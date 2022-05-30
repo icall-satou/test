@@ -15,7 +15,10 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'ipax-select'),
+    'default' => env('DB_CONNECTION', 'ipax_select'),
+
+    'ipax_select' => env('DB_CONNECTION', 'ipax_select'),
+    'ipax_admin_system' => env('DB_CONNECTION_', 'ipax_admin_system'),
 
     /*
     |--------------------------------------------------------------------------
@@ -35,7 +38,7 @@ return [
 
     'connections' => [
 
-        'ipax-admin-system' => [
+        'ipax_admin_system' => [
             'driver' => 'sqlsrv',
 #            'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', 'localhost'),
@@ -50,7 +53,7 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
-        'ipax-select' => [
+        'ipax_select' => [
             'driver' => 'sqlsrv',
 #            'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', 'localhost'),
