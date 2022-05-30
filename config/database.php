@@ -18,7 +18,7 @@ return [
     'default' => env('DB_CONNECTION', 'ipax_select'),
 
     'ipax_select' => env('DB_CONNECTION', 'ipax_select'),
-    'ipax_admin_system' => env('DB_CONNECTION_', 'ipax_admin_system'),
+    'ipax_client_manage' => env('DB_CONNECTION_iPAX_Client_Manage', 'ipax_client_manage'),
 
     /*
     |--------------------------------------------------------------------------
@@ -38,12 +38,12 @@ return [
 
     'connections' => [
 
-        'ipax_admin_system' => [
+        'ipax_select' => [
             'driver' => 'sqlsrv',
 #            'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '1433'),
-            'database' => env('DB_DATABASE_iPAX_ADMIN_SYSTEM', 'forge'),
+            'database' => env('DB_DATABASE', 'forge'),
             'username' => env('DB_USERNAME', 'forge'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => 'utf8',
@@ -53,12 +53,12 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
-        'ipax_select' => [
+        'ipax_client_manage' => [
             'driver' => 'sqlsrv',
 #            'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '1433'),
-            'database' => env('DB_DATABASE', 'forge'),
+            'database' => env('DB_DATABASE_iPAX_Client_Manage', 'forge'),
             'username' => env('DB_USERNAME', 'forge'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => 'utf8',
