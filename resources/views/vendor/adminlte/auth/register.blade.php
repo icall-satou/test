@@ -90,6 +90,42 @@
             @enderror
         </div>
 
+        {{-- Client ID field --}}
+        <div class="input-group mb-3">
+            <input type="text" name="client_id" class="form-control @error('client_id') is-invalid @enderror"
+                   value="{{ old('client_id') }}" placeholder="顧客ID" autofocus>
+
+            <div class="input-group-append">
+                <div class="input-group-text">
+                    <span class="fas fa-user {{ config('adminlte.classes_auth_icon', '') }}"></span>
+                </div>
+            </div>
+
+            @error('client_id')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+
+        {{-- Role field --}}
+        <div class="input-group mb-3">
+            <input type="text" name="role" class="form-control @error('role') is-invalid @enderror"
+                   value="{{ old('role') }}" placeholder="権限 ※アイコール:1、顧客:10" autofocus>
+
+            <div class="input-group-append">
+                <div class="input-group-text">
+                    <span class="fas fa-user {{ config('adminlte.classes_auth_icon', '') }}"></span>
+                </div>
+            </div>
+
+            @error('role')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+
         {{-- Register button --}}
         <button type="submit" class="btn btn-block {{ config('adminlte.classes_auth_btn', 'btn-flat btn-primary') }}">
             <span class="fas fa-user-plus"></span>

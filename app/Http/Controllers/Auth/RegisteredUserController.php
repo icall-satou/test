@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\Rule;
 
 class RegisteredUserController extends Controller
 {
@@ -37,12 +38,16 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:ipax_client_manage.D_ClientAccount'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'client_id' => ['required', 'integer', 'exists:ipax_client_manage.M_Client'],
+            'role' => ['required', 'integer', Rule::in(array_values(config("const.role_list")))],
         ]);
 
         $user = D_ClientAccount::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'client_id' => $request->client_id,
+            'role' => $request->role,
         ]);
 
         event(new Registered($user));
