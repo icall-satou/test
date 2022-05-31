@@ -62,7 +62,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => App\Models\User::class,
+            'model' => App\Models\iPAX_Client_Manage\D_ClientAccount::class,
         ],
 
         // 'users' => [

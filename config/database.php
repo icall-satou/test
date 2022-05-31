@@ -15,10 +15,10 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'ipax_select'),
+    'default' => env('DB_CONNECTION', 'ipax_client_manage'),
 
-    'ipax_select' => env('DB_CONNECTION', 'ipax_select'),
-    'ipax_client_manage' => env('DB_CONNECTION_iPAX_Client_Manage', 'ipax_client_manage'),
+    'ipax_select' => env('DB_CONNECTION_iPAX_SELECT', 'ipax_select'),
+    'ipax_client_manage' => env('DB_CONNECTION', 'ipax_client_manage'),
 
     /*
     |--------------------------------------------------------------------------
@@ -43,7 +43,7 @@ return [
 #            'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '1433'),
-            'database' => env('DB_DATABASE', 'forge'),
+            'database' => env('DB_DATABASE_iPAX_SELECT', 'forge'),
             'username' => env('DB_USERNAME', 'forge'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => 'utf8',
@@ -58,7 +58,7 @@ return [
 #            'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '1433'),
-            'database' => env('DB_DATABASE_iPAX_Client_Manage', 'forge'),
+            'database' => env('DB_DATABASE', 'forge'),
             'username' => env('DB_USERNAME', 'forge'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => 'utf8',
