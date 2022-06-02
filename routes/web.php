@@ -13,12 +13,24 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
+// ログイン認証
+Route::group(['middleware' => 'auth'], function() {
+    // 閲覧IPでのアクセス制限
+    Route::group(['middleware' => 'ip_permission'], function() {
+
+        Route::get('/', function () {
+            return view('welcome');
+        });
+        
+        Route::get('/dashboard', function () {
+            return view('dashboard');
+        })->name('dashboard');
+    });
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth'])->name('dashboard');
+// 存在しないURLは自動的にTOPにリダイレクトさせる。
+Route::fallback(function(){
+    return redirect(route('home')); 
+});
 
 require __DIR__.'/auth.php';

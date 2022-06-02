@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Repositories\iPAX_Client_Manage\Client;
+
+interface M_ClientRepositoryInterface
+{
+    /**
+     * 指定された顧客IDの顧客情報を取得する
+     * @param  int      $client_id    顧客ID
+     * @return object                 M_ClientのCollection
+     */
+    public function getClient($client_id);
+
+    /**
+     * 指定された顧客IDの閲覧IP情報を取得する
+     * @param  int      $client_id    顧客ID
+     * @return object                 D_ClientAllowIPのCollection
+     */
+    public function getAllowIp($client_id);
+
+}

@@ -13,7 +13,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\M_ClientRepository::class
+        );
+
     }
 
     /**

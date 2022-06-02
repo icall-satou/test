@@ -8,19 +8,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+// ログイン認証に使うテーブルのモデル
 class D_ClientAccount extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
-    protected $table;
-    protected $connection;  //DB接続先
-
-    // カラム名をオーバーライド
+    // タイムスタンプのカラム名をオーバーライド
     const CREATED_AT = 'ins_date';
     const UPDATED_AT = 'upd_date';
 
@@ -46,6 +39,7 @@ class D_ClientAccount extends Authenticatable
     {
         parent::__construct($attributes);
         $this->table      = 'D_ClientAccount';
+        $this->primaryKey = 'id';
         $this->connection = config('database.ipax_client_manage');
     }
 
