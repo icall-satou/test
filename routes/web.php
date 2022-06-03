@@ -16,15 +16,15 @@ use Illuminate\Support\Facades\Route;
 // ログイン認証
 Route::group(['middleware' => 'auth'], function() {
     // 閲覧IPでのアクセス制限
-    Route::group(['middleware' => 'ip_permission'], function() {
+    Route::group(['middleware' => 'ip_permission', 'namespace' => 'App\Http\Controllers'], function() {
 
         Route::get('/', function () {
             return view('home');
         })->name('home');
 
-        Route::get('/spotter', [App\Http\Controllers\Spotter\IndexController::class,'index'])->name('spotter.index');
+        Route::get('/spotter', 'Spotter\IndexController@index')->name('spotter.index');
 
-        Route::get('/spotter/detail/{log_id}', [App\Http\Controllers\Spotter\DetailController::class,'index'])->name('spotter.detail');
+        Route::get('/spotter/detail/{log_id}', 'Spotter\DetailController@index')->name('spotter.detail');
 
         Route::get('/dashboard', function () {
             return view('dashboard');
