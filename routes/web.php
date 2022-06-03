@@ -24,7 +24,7 @@ Route::group(['middleware' => 'auth'], function() {
 
         Route::get('/spotter', [App\Http\Controllers\Spotter\IndexController::class,'index'])->name('spotter.index');
 
-        Route::get('/spotter/detail/{log_id}', [App\Http\Controllers\Spotter\IndexController::class,'index'])->name('spotter.detail');
+        Route::get('/spotter/detail/{log_id}', [App\Http\Controllers\Spotter\DetailController::class,'index'])->name('spotter.detail');
 
         Route::get('/dashboard', function () {
             return view('dashboard');
