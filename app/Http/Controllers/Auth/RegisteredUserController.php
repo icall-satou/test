@@ -39,7 +39,7 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:ipax_client_manage.D_ClientAccount'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'client_id' => ['required', 'integer', 'exists:ipax_client_manage.M_Client'],
-            'role' => ['required', 'integer', Rule::in(array_values(config("const.role_list")))],
+            'role' => ['required', 'integer', Rule::in(array_values(config("const.ROLE_LIST")))],
         ]);
 
         $user = D_ClientAccount::create([

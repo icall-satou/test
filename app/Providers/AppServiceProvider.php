@@ -17,6 +17,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\Client\M_ClientRepository::class
         );
+        $this->app->bind(
+            \App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface::class,
+            \App\Repositories\iPAX_SELECT\L_ReplaceDomainRepository::class
+        );
 
     }
 

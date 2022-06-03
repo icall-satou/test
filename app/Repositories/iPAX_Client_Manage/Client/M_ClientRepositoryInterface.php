@@ -18,4 +18,11 @@ interface M_ClientRepositoryInterface
      */
     public function getAllowIp($client_id);
 
+    /**
+     * 指定された顧客IDの顧客コードを取得する
+     * @param  int      $client_id    顧客ID
+     * @return object                 M_ClientCodeのCollection
+     */
+    public function getClientCodeList($client_id);
+
 }

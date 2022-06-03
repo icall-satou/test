@@ -1,0 +1,73 @@
+@extends('adminlte::page')
+
+@section('title', 'Dashboard')
+
+@section('content_header')
+<h1>着弾メール確認</h1>
+@stop
+
+@section('content')
+<table id="example1" class="table table-bordered table-striped">
+<thead>
+    <th>受信日時</th>
+    <th>キャリア</th>
+    <th>FROMドメイン</th>
+    <th>メール詳細</th>
+</thead>
+<tbody>
+    @foreach($mail_log_list as $mail_log)
+    <tr>
+        <td>{{$mail_log->msg_date}}</td>
+        <td>{{$mail_log->domain}}</td>
+        <td>{{$mail_log->carrier}}</td>
+        <td><a href={{route('spotter.detail')/$mail_log->log_id}} type="button" class="btn btn-block btn-info btn-xs">確認</button></td>
+    </tr>
+    @endforeach
+</tbody>
+</table>
+@stop
+
+@section('css')
+<link rel=”stylesheet” href=”/css/admin_custom.css”>
+@stop
+
+@section('js')
+<script>
+$(function () {
+    // デフォルトの設定を変更
+    $.extend( $.fn.dataTable.defaults, { 
+        language: {
+            url: "https://cdn.datatables.net/plug-ins/9dcbecd42ad/i18n/Japanese.json"
+        } 
+    });
+    $("#example1").DataTable({
+        dom: 'l<"row d-flex"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>>rtip',
+        order: [0, 'desc'],
+        buttons: [
+            {
+                extend: 'copy',
+                text: 'コピー',
+            },{
+                extend: 'csv',
+                text: 'CSV出力',
+                title: '着弾メール確認',
+            },{
+                extend: 'excel',
+                text: 'エクセル出力',
+                title: '着弾メール確認',
+            },{
+                extend: 'pdf',
+                text: 'PDF出力',
+                title: '着弾メール確認',
+            },{
+                extend: 'print',
+                text: '印刷',
+            }, {
+                extend: 'colvis',
+                text: 'カラムの表示切替',
+            }
+        ]
+    });
+});
+</script>
+@stop

@@ -19,18 +19,22 @@ Route::group(['middleware' => 'auth'], function() {
     Route::group(['middleware' => 'ip_permission'], function() {
 
         Route::get('/', function () {
-            return view('welcome');
-        });
-        
+            return view('home');
+        })->name('home');
+
+        Route::get('/spotter', [App\Http\Controllers\Spotter\IndexController::class,'index'])->name('spotter.index');
+
+        Route::get('/spotter/detail/{log_id}', [App\Http\Controllers\Spotter\IndexController::class,'index'])->name('spotter.detail');
+
         Route::get('/dashboard', function () {
             return view('dashboard');
         })->name('dashboard');
     });
 });
 
-// 存在しないURLは自動的にTOPにリダイレクトさせる。
+// 存在しないURLは404ページにリダイレクト。
 Route::fallback(function(){
-    return redirect(route('home')); 
+    abort(404);
 });
 
 require __DIR__.'/auth.php';

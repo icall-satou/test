@@ -24,4 +24,13 @@ class M_ClientRepository implements M_ClientRepositoryInterface
         return M_Client::find($client_id)->allow_ip;
     }
 
+    /**
+     * 指定された顧客IDの顧客コードを取得する
+     * @param  int      $client_id    顧客ID
+     * @return object                 M_ClientCodeのCollection
+     */
+    public function getClientCodeList($client_id) {
+        return M_Client::find($client_id)->client_code;
+    }
+
 }

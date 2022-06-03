@@ -9,14 +9,15 @@ interface L_ReplaceDomainRepositoryInterface
      * @param  int      $limit  取得するレコード数
      * @return object           L_ReplaceDomainのCollection
      */
-    public function getAll($limit);
+    public function getAll($limit=0);
 
     /**
      * 指定された顧客の全てのデータを取得する
-     * @param  int      $client_code    顧客識別子
-     * @return object                   L_ReplaceDomainのCollection
+     * @param  array    $client_code_list   顧客コード
+     * @param  int      $limit              取得するレコード数
+     * @return object                       L_ReplaceDomainのCollection
      */
-    public function getDataByClientCode($client_code, $limit);
+    public function getLatestDataByClientCodeList($client_code_list, $limit=0);
 
     /**
      * 指定されたログIDのデータを取得する

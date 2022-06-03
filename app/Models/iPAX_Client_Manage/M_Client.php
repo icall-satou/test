@@ -42,12 +42,22 @@ class M_Client extends Base
 
     /**
      * 閲覧IP情報を取得
-     * @return 閲覧情報
+     * @return 閲覧IP
      */
     public function allow_ip()
     {
         //[client_id]を条件にリレーション
         return $this->hasMany("App\Models\iPAX_Client_Manage\D_ClientAllowIP", "client_id");
+    }
+
+    /**
+     * 顧客コードを取得
+     * @return 顧客コード
+     */
+    public function client_code()
+    {
+        //[client_id]を条件にリレーション
+        return $this->hasMany("App\Models\iPAX_Client_Manage\M_ClientCode", "client_id");
     }
 
 }

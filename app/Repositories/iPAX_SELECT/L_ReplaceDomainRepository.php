@@ -16,12 +16,32 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
     }
 
     /**
-     * 指定された顧客の全てのデータを取得する
-     * @param  int      $client_code    顧客識別子
-     * @return object                   L_ReplaceDomainのCollection
+     * 指定された顧客コードで受信時刻の新しいデータを取得する
+     * @param  array    $client_code_list   顧客コード
+     * @param  int      $limit              取得するレコード数
+     * @return object                       L_ReplaceDomainのCollection
      */
-    public function getDataByClientCode($client_code, $limit = 100) {
-        return L_ReplaceDomain::where('serv_name', 'LIKE', $client_code.'%')->limit($limit)->get();
+    public function getLatestDataByClientCodeList($client_code_list, $limit=0) {
+        // 顧客コードで絞り込み
+        $query = L_ReplaceDomain::where(function ($q) use ($client_code_list) {
+            foreach($client_code_list as $index => $client_code) {
+                if ($index === array_key_first($client_code_list)) {
+                    $q->where('serv_name', 'like', $client_code.'%');
+                } else {
+                    $q->orWhere('serv_name', 'like', $client_code.'%');
+                }
+            }
+        });
+
+        // 受信日時の新しい順でソート
+        $query->orderBy('msg_date', 'desc');
+
+        // 取得するレコード数を指定
+        if (!empty($limit)) {
+            $query->limit($limit);
+        }
+
+        return $query->get();
     }
 
     /**
