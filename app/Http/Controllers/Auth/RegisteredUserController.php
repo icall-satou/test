@@ -52,8 +52,11 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        Auth::login($user);
+        // アカウント登録後の自動ログイン無効化
+        // Auth::login($user);
 
-        return redirect(RouteServiceProvider::HOME);
+        // return redirect(RouteServiceProvider::HOME);
+        // 登録成功画面に遷移
+        return view('auth.register_success', ['request' => $request]);
     }
 }
