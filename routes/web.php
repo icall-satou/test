@@ -22,9 +22,9 @@ Route::group(['middleware' => 'auth'], function() {
             return view('home');
         })->name('home');
 
-        Route::get('/spotter', 'Spotter\IndexController@index')->name('spotter.index');
+        Route::get('/recieve_check', 'RecieveCheck\IndexController@index')->name('recieve_check.index');
 
-        Route::get('/spotter/detail/{log_id}', 'Spotter\DetailController@index')->name('spotter.detail');
+        Route::get('/recieve_check/detail/{log_id}', 'RecieveCheck\DetailController@index')->name('recieve_check.detail');
 
         Route::get('/dashboard', function () {
             return view('dashboard');
