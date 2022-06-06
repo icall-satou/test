@@ -1,6 +1,6 @@
 @extends('adminlte::page')
 
-@section('title', 'Dashboard')
+@section('title', '着弾メール詳細')
 
 @section('content_header')
 <h1>着弾メール詳細</h1>

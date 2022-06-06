@@ -22,13 +22,14 @@ Route::group(['middleware' => 'auth'], function() {
             return view('home');
         })->name('home');
 
+        Route::get('/home', function () {
+            return view('home');
+        })->name('home');
+
         Route::get('/recieve_check', 'RecieveCheck\IndexController@index')->name('recieve_check.index');
 
         Route::get('/recieve_check/detail/{log_id}', 'RecieveCheck\DetailController@index')->name('recieve_check.detail');
 
-        Route::get('/dashboard', function () {
-            return view('dashboard');
-        })->name('dashboard');
     });
 });
 
