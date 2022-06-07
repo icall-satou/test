@@ -319,7 +319,7 @@ return [
                     'type' => 'js',
                     'asset' => false,
 //                    'location' => '//cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js',
-                    'location' => '/js/vfs_fonts.js',
+                    'location' => '/js/pdfmake/vfs_fonts.js',
                 ],
                 [
                     'type' => 'js',
