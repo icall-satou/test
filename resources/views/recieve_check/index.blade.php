@@ -40,6 +40,14 @@ $(function () {
             url: "https://cdn.datatables.net/plug-ins/9dcbecd42ad/i18n/Japanese.json"
         } 
     });
+    pdfMake.fonts = {
+        GenShin: {
+        normal: 'GenShinGothic-Normal-Sub.ttf',
+        bold: 'GenShinGothic-Normal-Sub.ttf',
+        italics: 'GenShinGothic-Normal-Sub.ttf',
+        bolditalics: 'GenShinGothic-Normal-Sub.ttf'
+        }
+    }
     $("#example1").DataTable({
         dom: 'l<"row d-flex"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>>rtip',
         order: [0, 'desc'],
@@ -59,6 +67,9 @@ $(function () {
                 extend: 'pdf',
                 text: 'PDF出力',
                 title: '着弾メール確認',
+                customize: function (doc) {
+                    doc.defaultStyle.font= 'GenShin';
+                }
             },{
                 extend: 'print',
                 text: '印刷',
