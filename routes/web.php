@@ -26,9 +26,9 @@ Route::group(['middleware' => 'auth'], function() {
             return view('home');
         })->name('home');
 
-        Route::get('/recieve_check', 'RecieveCheck\IndexController@index')->name('recieve_check.index');
+        Route::get('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
 
-        Route::get('/recieve_check/detail/{log_id}', 'RecieveCheck\DetailController@index')->name('recieve_check.detail');
+        Route::get('/receive_check/detail/{log_id}', 'ReceiveCheck\DetailController@index')->name('receive_check.detail');
 
     });
 });

@@ -244,7 +244,7 @@ return [
         ['header' => '着弾確認システム'],
         [
             'text' => '着弾メール確認',
-            'url'  => 'recieve_check',
+            'url'  => 'receive_check',
             'icon' => 'fas fa-fw fa-user',
         ],
 /*

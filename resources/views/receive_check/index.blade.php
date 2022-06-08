@@ -20,7 +20,7 @@
         <td>{{$mail_log->msg_date}}</td>
         <td>{{$mail_log->carrier}}</td>
         <td>{{$mail_log->domain}}</td>
-        <td><a href={{route('recieve_check.detail', ['log_id'=>$mail_log->log_id])}} type="button" class="btn btn-block btn-info btn-xs"  target="_blank">確認</button></td>
+        <td><a href={{route('receive_check.detail', ['log_id'=>$mail_log->log_id])}} type="button" class="btn btn-block btn-info btn-xs"  target="_blank">確認</button></td>
     </tr>
     @endforeach
 </tbody>

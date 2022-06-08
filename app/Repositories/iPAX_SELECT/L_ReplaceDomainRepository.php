@@ -50,7 +50,7 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
      * @return object                   L_ReplaceDomainのCollection
      */
     public function getDataByLogId($log_id) {
-        return L_ReplaceDomain::where('log_id', $log_id)->get();
+        return L_ReplaceDomain::where('log_id', $log_id)->first();
 
     }
 
