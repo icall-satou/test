@@ -18,10 +18,11 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
     /**
      * 指定された顧客コードで受信時刻の新しいデータを取得する
      * @param  array    $client_code_list   顧客コード
-     * @param  int      $limit              取得するレコード数
+     * @param  int      $limit_cnt          取得するレコード数
+     * @param  date     $limit_date         取得する日時の制限
      * @return object                       L_ReplaceDomainのCollection
      */
-    public function getLatestDataByClientCodeList($client_code_list, $limit=0) {
+    public function getLatestDataByClientCodeList($client_code_list, $limit_cnt, $limit_date) {
         // 顧客コードで絞り込み
         $query = L_ReplaceDomain::where(function ($q) use ($client_code_list) {
             foreach($client_code_list as $index => $client_code) {
@@ -32,13 +33,15 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
                 }
             }
         });
+        // $limit_date 以降に受信したメールに絞り込み
+        $query->where('msg_date', '>', $limit_date);
 
         // 受信日時の新しい順でソート
         $query->orderBy('msg_date', 'desc');
 
         // 取得するレコード数を指定
-        if (!empty($limit)) {
-            $query->limit($limit);
+        if (!empty($limit_cnt)) {
+            $query->limit($limit_cnt);
         }
 
         return $query->get();
