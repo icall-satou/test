@@ -13,4 +13,15 @@ return [
         'ROLE_USER' => 10,
     ],
 
+    // htmlspecialcharsがサポートする文字セット一覧
+    // ※メール送信時に使われそうなものだけ抽出
+    'HTMLSPECIALCHARS_SUPPORT_CHAR_SET_LIST' => [
+        'utf-8',
+        'shift_jis',
+        'sjis',
+        'sjis-win',
+        'euc-jp',
+        'eucjp',
+        'eucjp-win',
+    ],
 ];

@@ -18,10 +18,18 @@
             <td>{{$mail_decode_data[$key]}}</td>
         </tr>
         @endforeach
+        @if(!empty($mail_decode_data['body']['text']))
         <tr>
             <td>本文</td>
-            <td><div style="word-wrap: break-word; white-space: pre-wrap;">{{$mail_decode_data['body']}}</div></td>
+            <td><div style="word-wrap: break-word; white-space: pre-wrap;">{{$mail_decode_data['body']['text']}}</div></td>
         </tr>
+        @endif
+        @if(!empty($mail_decode_data['body']['html']))
+        <tr>
+            <td>本文(HTML)</td>
+            <td><div style="word-wrap: break-word; white-space: pre-wrap;">{{$mail_decode_data['body']['html']}}</div></td>
+        </tr>
+        @endif
         <tr>
             <td colspan='2'>
                 <button class="btn btn-primary" type="button" data-toggle="collapse" data-target="#collapse_mail_raw_data" aria-expanded="false" aria-controls="collapse_mail_raw_data">

@@ -36,40 +36,44 @@ class DetailController extends Controller
         // ログIDから着弾メールデータを取得
         $mail_log_data = $this->L_ReplaceDomain_repository->getDataByLogId($log_id, $client_code_list);
 
-        $mail_log_client_code = explode('.', $mail_log_data->serv_name)[0];
-
         $mail_decode_data = [];
         $mail_raw_data = "";
 
-        // 他顧客の着弾メールデータにアクセスしていないかチェック
-        if (in_array($mail_log_client_code, $client_code_list) && !empty($mail_log_data->mail_data_path)) {
-            // メールファイルを取得
-            // http://mail.ipaxcore.net:59630/mail_data/{client_code}/{carrier}/{mail_data_path}
-            // 取得URL例 http://mail.ipaxcore.net:59630/mail_data//alr/yahoo/1654742487_bJeWt.txt
-            $url = config('const.receive_check.GET_MAIL_FILE_BASE_URL').$mail_log_client_code.'/'.$mail_log_data->carrier.'/'.$mail_log_data->mail_data_path;
-            $mail_raw_data = file_get_contents($url);
+        if (!$mail_log_data->isEmpty()) {
+            $mail_log_client_code = explode('.', $mail_log_data->serv_name)[0];
 
-            // メールファイルの解析
-            $parser = new Parser();
-            $parser->setText($mail_raw_data);
+            // 他顧客の着弾メールデータにアクセスしていないかチェック
+            if (in_array($mail_log_client_code, $client_code_list) && !empty($mail_log_data->mail_data_path)) {
+                // メールファイルを取得
+                // http://mail.ipaxcore.net:59630/mail_data/{client_code}/{carrier}/{mail_data_path}
+                // 取得URL例 http://mail.ipaxcore.net:59630/mail_data//alr/yahoo/1654742487_bJeWt.txt
+                $url = config('const.receive_check.GET_MAIL_FILE_BASE_URL').$mail_log_client_code.'/'.$mail_log_data->carrier.'/'.$mail_log_data->mail_data_path;
+                $mail_raw_data = file_get_contents($url);
 
-            // ヘッダー情報の取得
-            foreach (config('const.receive_check.DISPLAY_MAIL_HEADER_LIST') as $key => $value) {
-                $mail_decode_data[$key] = $parser->getHeader($key);
+                // メールファイルの解析
+                $parser = new Parser();
+                $parser->setText($mail_raw_data);
+
+                // ヘッダー情報の取得
+                foreach (config('const.receive_check.DISPLAY_MAIL_HEADER_LIST') as $key => $value) {
+                    $mail_decode_data[$key] = $parser->getHeader($key);
+                }
+
+                // 本文の取得
+                $mail_decode_data['body']['text'] = $parser->getMessageBody('text');
+                $mail_decode_data['body']['html'] = $parser->getMessageBody('html');
+
+                // メールファイルの文字コード取得
+                $encoding = mb_strtolower($parser->getParts()[1]['charset']);
+
+                // htmlspecialchars関数でサポートしていない文字コードの場合、文字コードを指定せずにエスケープ処理する
+                if (!in_array($encoding, config('const.HTMLSPECIALCHARS_SUPPORT_CHAR_SET_LIST'))) {
+                    $mail_raw_data = htmlspecialchars($mail_raw_data);
+                } else {
+                    // エスケープ処理+メールデータの本文がエンコードされておらず、そのまま表示した際に文字化けしないよう文字コード変換
+                    $mail_raw_data = mb_convert_encoding(htmlspecialchars($mail_raw_data, ENT_COMPAT, $encoding), 'UTF-8', $encoding);
+                }
             }
-
-            // 本文の取得
-            if ($parser->getParts()[1]['content-type'] == 'text/plain') {
-                $mail_decode_data['is_html'] = 0; // 本文の形式(0:テキスト, 1:HTML)
-                $mail_decode_data['body'] = $parser->getMessageBody('text');
-            } else {
-                $mail_decode_data['is_html'] = 1; // 本文の形式(0:テキスト, 1:HTML)
-                $mail_decode_data['body'] = $parser->getMessageBody('html');
-            }
-
-            // 生のメールデータの本文がエンコードされていない場合に文字化けしないよう文字コード変換
-            $encoding = $parser->getParts()[1]['charset'];
-            $mail_raw_data = mb_convert_encoding(htmlspecialchars($mail_raw_data, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, $encoding), 'UTF-8', $encoding);
         }
 
         return view('receive_check.detail', compact('mail_decode_data','mail_raw_data'));
