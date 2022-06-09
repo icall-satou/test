@@ -39,7 +39,7 @@ class DetailController extends Controller
         $mail_decode_data = [];
         $mail_raw_data = "";
 
-        if (!$mail_log_data->isEmpty()) {
+        if (!empty($mail_log_data)) {
             $mail_log_client_code = explode('.', $mail_log_data->serv_name)[0];
 
             // 他顧客の着弾メールデータにアクセスしていないかチェック

@@ -5,13 +5,6 @@ namespace App\Repositories\iPAX_SELECT;
 interface L_ReplaceDomainRepositoryInterface
 {
     /**
-     * 全てのデータを取得する
-     * @param  int      $limit  取得するレコード数
-     * @return object           L_ReplaceDomainのCollection
-     */
-    public function getAll($limit=0);
-
-    /**
      * 指定された顧客の全てのデータを取得する
      * @param  array    $client_code_list   顧客コード
      * @param  int      $limit_cnt          取得するレコード数
@@ -23,7 +16,7 @@ interface L_ReplaceDomainRepositoryInterface
     /**
      * 指定されたログIDのデータを取得する
      * @param  int      $log_id         ログID
-     * @return object                   L_ReplaceDomainのCollection
+     * @return object                   L_ReplaceDomainのModel
      */
     public function getDataByLogId($log_id);
 
