@@ -7,7 +7,7 @@
 @stop
 
 @section('content')
-<table id="example1" class="table table-bordered table-striped">
+<table id="mail_log_list" class="table table-bordered table-striped">
 <thead>
     <th>受信日時</th>
     <th>キャリア</th>
@@ -48,34 +48,52 @@ $(function () {
         bolditalics: 'GenShinGothic-Normal-Sub.ttf'
         }
     }
-    $("#example1").DataTable({
+    $("#mail_log_list").DataTable({
         dom: 'l<"row d-flex"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>>rtip',
         order: [0, 'desc'],
         buttons: [
             {
                 extend: 'copy',
                 text: 'コピー',
+                exportOptions: {
+                    columns: ':visible'
+                },
             },{
                 extend: 'csv',
                 text: 'CSV出力',
                 title: '着弾メール確認',
+                exportOptions: {
+                    columns: ':visible'
+                },
             },{
                 extend: 'excel',
                 text: 'エクセル出力',
                 title: '着弾メール確認',
+                exportOptions: {
+                    columns: ':visible'
+                },
             },{
                 extend: 'pdf',
                 text: 'PDF出力',
                 title: '着弾メール確認',
+                exportOptions: {
+                    columns: ':visible'
+                },
                 customize: function (doc) {
                     doc.defaultStyle.font= 'GenShin';
-                }
+                },
             },{
                 extend: 'print',
                 text: '印刷',
+                exportOptions: {
+                    columns: ':visible'
+                },
             }, {
                 extend: 'colvis',
                 text: 'カラムの表示切替',
+                exportOptions: {
+                    columns: ':visible'
+                },
             }
         ]
     });
