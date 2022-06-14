@@ -3,7 +3,7 @@
 return [
 
     // 着弾メール確認画面(/receive_check)で取得するデータの最大件数
-    'GET_LIST_LIMIT_CNT' => 100,
+    'GET_LIST_LIMIT_CNT' => 10000,
 
     // 着弾メール確認画面(/receive_check)で取得するデータの期間 ※〇日前までのデータを取得する
     'GET_LIST_LIMIT_DATE'    => 5,
