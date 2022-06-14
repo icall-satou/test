@@ -30,12 +30,7 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
         // 受信日時の新しい順でソート
         $query->orderBy('msg_date', 'desc');
 
-        // 取得するレコード数を指定
-        if (!empty($limit_cnt)) {
-            $query->limit($limit_cnt);
-        }
-
-        return $query->get(['log_id','msg_date','carrier','domain']);
+        return $query->paginate($limit_cnt);
     }
 
     /**

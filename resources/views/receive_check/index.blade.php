@@ -7,7 +7,25 @@
 @stop
 
 @section('content')
-<table id="mail_log_list" class="table table-bordered table-striped"></table>
+<table id="mail_log_list" class="table table-bordered table-striped">
+<thead>
+    <th>受信日時</th>
+    <th>キャリア</th>
+    <th>FROMドメイン</th>
+    <th>メール詳細</th>
+</thead>
+<tbody>
+    @foreach($mail_log_list as $mail_log)
+    <tr>
+        <td>{{$mail_log->msg_date}}</td>
+        <td>{{$mail_log->carrier}}</td>
+        <td>{{$mail_log->domain}}</td>
+        <td><a href={{route('receive_check.detail', ['log_id'=>$mail_log->log_id])}} type="button" class="btn btn-block btn-info btn-xs"  target="_blank">確認</button></td>
+    </tr>
+    @endforeach
+</tbody>
+</table>
+{{ $mail_log_list->links() }}
 @stop
 
 @section('css')
@@ -16,83 +34,5 @@
 
 @section('js')
 <script>
-$(function () {
-    // デフォルトの設定を変更
-    $.extend( $.fn.dataTable.defaults, { 
-        language: {
-            url: "https://cdn.datatables.net/plug-ins/9dcbecd42ad/i18n/Japanese.json"
-        } 
-    });
-    pdfMake.fonts = {
-        GenShin: {
-        normal: 'GenShinGothic-Normal-Sub.ttf',
-        bold: 'GenShinGothic-Normal-Sub.ttf',
-        italics: 'GenShinGothic-Normal-Sub.ttf',
-        bolditalics: 'GenShinGothic-Normal-Sub.ttf'
-        }
-    }
-    var mail_log_list = @json($mail_log_list);
-    $("#mail_log_list").DataTable({
-        data: mail_log_list,
-        columns: [
-            {title:"受信日時", data:"msg_date"},
-            {title:"キャリア", data:"carrier"},
-            {title:"FROMドメイン", data:"domain"},
-            {title:"メール詳細", data:"log_id",
-                render: function (data) {
-                    var url = '{{route("receive_check.detail", ["log_id"=>"*"])}}'.replace('*',data);
-                    return '<a href='+url+' type="button" class="btn btn-block btn-info btn-xs"  target="_blank">確認</a>';
-                }
-            }
-        ],
-        dom: 'l<"row d-flex"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>>rtip',
-        order: [0, 'desc'],
-        buttons: [
-            {
-                extend: 'copy',
-                text: 'コピー',
-                exportOptions: {
-                    columns: ':visible'
-                },
-            },{
-                extend: 'csv',
-                text: 'CSV出力',
-                title: '着弾メール確認',
-                exportOptions: {
-                    columns: ':visible'
-                },
-            },{
-                extend: 'excel',
-                text: 'エクセル出力',
-                title: '着弾メール確認',
-                exportOptions: {
-                    columns: ':visible'
-                },
-            },{
-                extend: 'pdf',
-                text: 'PDF出力',
-                title: '着弾メール確認',
-                exportOptions: {
-                    columns: ':visible'
-                },
-                customize: function (doc) {
-                    doc.defaultStyle.font= 'GenShin';
-                },
-            },{
-                extend: 'print',
-                text: '印刷',
-                exportOptions: {
-                    columns: ':visible'
-                },
-            }, {
-                extend: 'colvis',
-                text: 'カラムの表示切替',
-                exportOptions: {
-                    columns: ':visible'
-                },
-            }
-        ]
-    });
-});
 </script>
 @stop
