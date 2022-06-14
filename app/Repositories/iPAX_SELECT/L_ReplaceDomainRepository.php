@@ -35,7 +35,7 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
             $query->limit($limit_cnt);
         }
 
-        return $query->get();
+        return $query->get(['log_id','msg_date','carrier','domain']);
     }
 
     /**

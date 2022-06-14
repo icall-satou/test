@@ -7,24 +7,7 @@
 @stop
 
 @section('content')
-<table id="mail_log_list" class="table table-bordered table-striped">
-<thead>
-    <th>受信日時</th>
-    <th>キャリア</th>
-    <th>FROMドメイン</th>
-    <th>メール詳細</th>
-</thead>
-<tbody>
-    @foreach($mail_log_list as $mail_log)
-    <tr>
-        <td>{{$mail_log->msg_date}}</td>
-        <td>{{$mail_log->carrier}}</td>
-        <td>{{$mail_log->domain}}</td>
-        <td><a href={{route('receive_check.detail', ['log_id'=>$mail_log->log_id])}} type="button" class="btn btn-block btn-info btn-xs"  target="_blank">確認</button></td>
-    </tr>
-    @endforeach
-</tbody>
-</table>
+<table id="mail_log_list" class="table table-bordered table-striped"></table>
 @stop
 
 @section('css')
@@ -48,7 +31,20 @@ $(function () {
         bolditalics: 'GenShinGothic-Normal-Sub.ttf'
         }
     }
+    var mail_log_list = @json($mail_log_list);
     $("#mail_log_list").DataTable({
+        data: mail_log_list,
+        columns: [
+            {title:"受信日時", data:"msg_date"},
+            {title:"キャリア", data:"carrier"},
+            {title:"FROMドメイン", data:"domain"},
+            {title:"メール詳細", data:"log_id",
+                render: function (data) {
+                    var url = '{{route("receive_check.detail", ["log_id"=>"*"])}}'.replace('*',data);
+                    return '<a href='+url+' type="button" class="btn btn-block btn-info btn-xs"  target="_blank">確認</a>';
+                }
+            }
+        ],
         dom: 'l<"row d-flex"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>>rtip',
         order: [0, 'desc'],
         buttons: [
