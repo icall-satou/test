@@ -24,4 +24,16 @@ return [
         'eucjp',
         'eucjp-win',
     ],
+
+    // キャリア一覧
+    'CARRIER_LIST' => [
+        'docomo',
+        'au',
+        'softbank',
+        'i.softbank',
+        'gmail',
+        'yahoo',
+        'other',
+    ],
+
 ];

@@ -372,6 +372,32 @@ return [
                 ],
             ],
         ],
+        // datetimepickerの後継
+        'tempusdominus-bootstrap-4' => [
+            'active' => false,
+            'files' => [
+                [
+                    'type' => 'js',
+                    'asset' => false,
+                    'location' => '//cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.3/moment.min.js',
+                ],
+                [
+                    'type' => 'js',
+                    'asset' => false,
+                    'location' => '//cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.3/locale/ja.js',
+                ],
+                [
+                    'type' => 'js',
+                    'asset' => true,
+                    'location' => 'js/tempusdominus-bootstrap-4/tempusdominus-bootstrap-4.min.js',
+                ],
+                [
+                    'type' => 'css',
+                    'asset' => true,
+                    'location' => 'css/tempusdominus-bootstrap-4/tempusdominus-bootstrap-4.min.css',
+                ],
+            ],
+        ],
     ],
 
     /*
