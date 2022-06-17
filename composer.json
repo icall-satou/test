@@ -13,6 +13,7 @@
         "laravel/framework": "^9.11",
         "laravel/sanctum": "^2.14.1",
         "laravel/tinker": "^2.7",
+        "laravelcollective/html": "^6.3",
         "php-mime-mail-parser/php-mime-mail-parser": "^7.1"
     },
     "require-dev": {
