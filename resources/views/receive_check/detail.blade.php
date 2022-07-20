@@ -8,40 +8,42 @@
 
 @section('content')
     @if (!empty($mail_decode_data))
-    <table id="mail_detail" class="table table-bordered table-striped">
-    <thead>
-    </thead>
-    <tbody>
-        @foreach(config('const.receive_check.DISPLAY_MAIL_HEADER_LIST') as $key => $value)
-        <tr>
-            <td>{{$value}}</td>
-            <td>{{$mail_decode_data[$key]}}</td>
-        </tr>
-        @endforeach
-        @if(!empty($mail_decode_data['body']['text']))
-        <tr>
-            <td>本文</td>
-            <td><div style="word-wrap: break-word; white-space: pre-wrap;">{{$mail_decode_data['body']['text']}}</div></td>
-        </tr>
-        @endif
-        @if(!empty($mail_decode_data['body']['html']))
-        <tr>
-            <td>本文(HTML)</td>
-            <td><div style="word-wrap: break-word; white-space: pre-wrap;">{{$mail_decode_data['body']['html']}}</div></td>
-        </tr>
-        @endif
-        <tr>
-            <td colspan='2'>
-                <button class="btn btn-primary" type="button" data-toggle="collapse" data-target="#collapse_mail_raw_data" aria-expanded="false" aria-controls="collapse_mail_raw_data">
-                    ソースを表示する
-                </button>
-                <div class="collapse" id="collapse_mail_raw_data">
-                    <div style="word-wrap: break-word; white-space: pre-wrap;">{!! $mail_raw_data !!}</div>
-                </div>
-            </td>
-        </tr>
-    </tbody>
-    </table>
+    <div class="overflow-auto mw-100">
+        <table id="mail_detail" class="table table-bordered table-striped" style="word-break: keep-all;">
+        <thead>
+        </thead>
+        <tbody>
+            @foreach(config('const.receive_check.DISPLAY_MAIL_HEADER_LIST') as $key => $value)
+            <tr>
+                <td>{{$value}}</td>
+                <td>{{$mail_decode_data[$key]}}</td>
+            </tr>
+            @endforeach
+            @if(!empty($mail_decode_data['body']['text']))
+            <tr>
+                <td>本文</td>
+                <td><div style="word-wrap: break-word; white-space: pre-wrap;">{{$mail_decode_data['body']['text']}}</div></td>
+            </tr>
+            @endif
+            @if(!empty($mail_decode_data['body']['html']))
+            <tr>
+                <td>本文(HTML)</td>
+                <td><div style="word-wrap: break-word; white-space: pre-wrap;">{{$mail_decode_data['body']['html']}}</div></td>
+            </tr>
+            @endif
+            <tr>
+                <td colspan='2'>
+                    <button class="btn btn-primary" type="button" data-toggle="collapse" data-target="#collapse_mail_raw_data" aria-expanded="false" aria-controls="collapse_mail_raw_data">
+                        ソースを表示する
+                    </button>
+                    <div class="collapse" id="collapse_mail_raw_data">
+                        <div style="word-wrap: break-word; white-space: pre-wrap;">{!! $mail_raw_data !!}</div>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+        </table>
+    </div>
     @else
         該当のメールデータがありませんでした。
     @endif

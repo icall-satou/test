@@ -72,6 +72,17 @@ class DetailController extends Controller
                         // エスケープ処理+メールデータの本文がエンコードされておらず、そのまま表示した際に文字化けしないよう文字コード変換
                         $mail_raw_data = mb_convert_encoding(htmlspecialchars($mail_raw_data, ENT_COMPAT, $encoding), 'UTF-8', $encoding);
                     }
+
+                    // 宛先を示すメールヘッダー「To:」を削除して表示
+                    $mail_raw_data = preg_replace(config('const.REGEXP_MAIL_KEYWORD_TO'), '', $mail_raw_data);
+
+                    // キャリア別に、指定の宛先アドレスのマスク化対応を行う
+                    $carrier = $mail_log_data['carrier'];
+                    if (isset(config('const.REGEXP_MAIL_MASK')[$carrier])) {
+                        foreach (config('const.REGEXP_MAIL_MASK')[$carrier] as $mail) {
+                            $mail_raw_data = preg_replace('/'.$mail.'/u', config('const.MAIL_MASK'), $mail_raw_data);
+                        }
+                    }
                 }
             }
         }

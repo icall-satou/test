@@ -28,6 +28,11 @@ class IndexRequest extends FormRequest
             'carrier' => ['nullable', 'integer', Rule::in(array_keys(config("const.CARRIER_LIST")))],
             'msg_date.from' => ['nullable', 'date'],
             'msg_date.to' => ['nullable', 'date'],
+            'msg_send_date.from' => ['nullable', 'date'],
+            'msg_send_date.to' => ['nullable', 'date'],
+            'from_domain' => ['nullable', 'string'],
+            'send_type' => ['nullable', 'string', Rule::in(array_keys(config("const.SEND_TYPE_LIST.name")))],
+            'mail_status' => ['nullable', 'string', Rule::in(array_keys(config("const.MAIL_STATUS_LIST")))],
         ];
     }
 
@@ -41,6 +46,10 @@ class IndexRequest extends FormRequest
         $messages = [
             "carrier.*" => "キャリア：不正な入力です。",
             "msg_date.*" => "受信日時：不正な入力です。",
+            "msg_send_date.*" => "送信日時：不正な入力です。",
+            "from_domain.*" => "FROMドメイン：不正な入力です。",
+            "send_type.*" => "送信種別：不正な入力です。",
+            "mail_status.*" => "着弾状態：不正な入力です。",
         ];
 
         return $messages;
