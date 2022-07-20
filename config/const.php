@@ -36,4 +36,121 @@ return [
         'other',
     ],
 
+    // 送信種別 （nameとconditionのキーは、送信種別ごとに一致させてください）
+    // name : プルダウンや一覧表に表示される送信種別名
+    // search_condition : 送信種別を判定する条件
+    // regexp : [L_CheckmailSend]の「serv_name」から送信種別を判定する正規表現
+    'SEND_TYPE_LIST' => [
+        'name' => [
+            'all' => '全て',
+            'ipax_next' => 'iPAX-NEXT',
+            'ipax_select' => 'iPAX-SELECT',
+            'check+' => 'Check+',
+        ],
+        'condition' => [
+            'ipax_next' => ['search_condition' => '.pax-', 'regexp' => '/.*\.pax\-.*/'],
+            'ipax_select' => ['search_condition' => '', 'regexp' => ''],
+            'check+' => ['search_condition' => '.chk-', 'regexp' => '/.*\.chk\-.*/'],
+        ],
+    ],
+
+    // 着弾状況
+    'MAIL_STATUS_LIST' => [
+        'all' => '全て',
+        'unreceived' => '未受信',
+        'received' => '受信済',
+    ],
+
+    // 「ソースを表示する」の中のメールヘッダーのToヘッダーを検索する正規表現
+    'REGEXP_MAIL_KEYWORD_TO' => '/To: .*\n/u',
+
+    // キャリア別の宛先アドレスのマスク化対応（各キャリアごとにマスクを掛けたいメールアドレスを登録してください。）
+    'REGEXP_MAIL_MASK' => [
+        'docomo' => [
+            'jduc7si3kc@docomo.ne.jp',
+            'p3vf3hcr1ymfwfbq6zib@docomo.ne.jp',
+            'q6e0tdgidjg0nb8n7zgn@docomo.ne.jp',
+            'sh02j-droid-40@docomo.ne.jp',
+            'so01j-droid-30@docomo.ne.jp',
+            'xsgs2wfg0gvz7mazi2mb@docomo.ne.jp',
+            'zjk360hvcdhmf1y1xrye@docomo.ne.jp',
+        ],
+        'au' => [
+            '0at699282v34z8h@au.com',
+            '0fv3261-38d489x@au.com',
+            '0jr0t258726582a@au.com',
+            '0kr69c482w0377b@au.com',
+            '0ks2mb1y2jx2j7r@au.com',
+            '0pf32907055552a@au.com',
+            '0uy699282w3107j@au.com',
+            '0zj455073294x4x@au.com',
+            'relay-777@au.com',
+            'sandwichman@au.com',
+        ],
+        'softbank' => [
+            'amtamtamt328@softbank.ne.jp',
+            'c8847c8c722z2W23YW@softbank.ne.jp',
+            'gmlenxavgkuq@softbank.ne.jp',
+            'shougayaki@softbank.ne.jp',
+        ],
+        'i.softbank' => [
+            'dhqclyp3a875pl@i.softbank.jp',
+            'm6yb4wm6qd8p5j3@i.softbank.jp',
+            'tx2si7lyx4kf2i6@i.softbank.jp',
+        ],
+        'gmail' => [
+            'aavqj20en@gmail.com',
+            'bnfnsc6wyaf@gmail.com',
+            'dondocotarou@gmail.com',
+            'dopinnkutyann1125@gmail.com',
+            'fisfvtkf2f0c@gmail.com',
+            'free.wa.ve7373@gmail.com',
+            'gkngfv8sjnykhv@gmail.com',
+            'heopdukgj@gmail.com',
+            'hz597929@gmail.com',
+            'i4rujgcqy57rumi@gmail.com',
+            'icall.android.22@gmail.com',
+            'kangerxiaochi@gmail.com',
+            'kirara.star7707@gmail.com',
+            'koeryu966@gmail.com',
+            'ktiandao541@gmail.com',
+            'm.ohasi.test02@gmail.com',
+            'mountain.t3mine@gmail.com',
+            'muryounodeaitalk@gmail.com',
+            'naox5620@gmail.com',
+            'qianchuanziwei30@gmail.com',
+            'shanxiazhengjun710@gmail.com',
+            'srede4wcq@gmail.com',
+            'tatuki000987@gmail.com',
+            'tgyhuipool1187@gmail.com',
+            'ujhpkpxaesy3a@gmail.com',
+            'votc5bmny@gmail.com',
+            'yuantiankouichi2@gmail.com',
+            'yw453584@gmail.com',
+        ],
+        'yahoo' => [
+            'copy_0203@yahoo.co.jp',
+            'hfahj98@yahoo.co.jp',
+            'oioosa21@yahoo.co.jp',
+            'pasdh21@yahoo.co.jp',
+            'rspki82199@yahoo.co.jp',
+            'sbsbchk@yahoo.co.jp',
+            'xapi_paxi@yahoo.co.jp',
+        ],
+        'biglobe' => [
+            'kfdafoiufasdfa@kde.biglobe.ne.jp',
+        ],
+        'hotmail' => [
+            'xsender-typex@hotmail.com',
+        ],
+        'ocn' => [
+            'bamiyan@snow.ocn.ne.jp',
+        ],
+        'rakuten' => [
+            'milliongod@rakuten.jp',
+        ],
+    ],
+
+    // 宛先アドレスのマスク化で変換する文字列
+    'MAIL_MASK' => '****',
 ];

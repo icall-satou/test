@@ -18,13 +18,8 @@ Route::group(['middleware' => 'auth'], function() {
     // 閲覧IPでのアクセス制限
     Route::group(['middleware' => 'ip_permission', 'namespace' => 'App\Http\Controllers'], function() {
 
-        Route::get('/', function () {
-            return view('home');
-        })->name('home');
-
-        Route::get('/home', function () {
-            return view('home');
-        })->name('home');
+        Route::get('/', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
+        Route::get('/home', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
 
         Route::get('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
         Route::post('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');

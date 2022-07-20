@@ -29,8 +29,13 @@ class IndexController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;
 
+        //検索フォームで入力した条件
         $carrier = "";
         $msg_date = [];
+        $msg_send_date = [];
+        $from_domain = "";
+        $send_type = "";
+        $mail_status = "";
 
         $method = $request->method();
         // 初回アクセス・ページ移動
@@ -42,17 +47,27 @@ class IndexController extends Controller
                 if (!empty($session)) {
                     $carrier = $session['carrier'];
                     $msg_date = $session['msg_date'];
+                    $msg_send_date = $session['msg_send_date'];
+                    $from_domain = $session['from_domain'];
+                    $send_type = $session['send_type'];
+                    $mail_status = $session['mail_status'];
                 }
             // 初回アクセス
             } else {
                 $request->session()->forget('receive_check_search');
                 $msg_date['from'] = "";
                 $msg_date['to'] = "";
+                $msg_send_date['from'] = "";
+                $msg_send_date['to'] = "";
 
                 // セッションに検索条件を保存
                 $request ->session()->put('receive_check_search',[
                     'carrier' => $carrier,
                     'msg_date' => $msg_date,
+                    'msg_send_date' => $msg_send_date,
+                    'from_domain' => $from_domain,
+                    'send_type' => $send_type,
+                    'mail_status' => $mail_status,
                 ]
                 );
             }
@@ -62,6 +77,10 @@ class IndexController extends Controller
             // フォームから検索条件を取得
             $carrier = $request->carrier;
             $msg_date = $request->msg_date;
+            $msg_send_date = $request->msg_send_date;
+            $from_domain = $request->from_domain;
+            $send_type = $request->send_type;
+            $mail_status = $request->mail_status;
 
             if (!empty($msg_date['from'])) {
                 $msg_date['from'] = Carbon::parse($request->msg_date['from'])->format('Y-m-d H:i:00');
@@ -69,25 +88,42 @@ class IndexController extends Controller
             if (!empty($msg_date['to'])) {
                 $msg_date['to'] = Carbon::parse($request->msg_date['to'])->format('Y-m-d H:i:59');
             }
-    
+
+            if (!empty($msg_send_date['from'])) {
+                $msg_send_date['from'] = Carbon::parse($request->msg_send_date['from'])->format('Y-m-d H:i:00');
+            }
+            if (!empty($msg_send_date['to'])) {
+                $msg_send_date['to'] = Carbon::parse($request->msg_send_date['to'])->format('Y-m-d H:i:59');
+            }
+
             // セッションに検索条件を保存
             $request ->session()->put('receive_check_search',[
                 'carrier' => $carrier,
                 'msg_date' => $msg_date,
+                'msg_send_date' => $msg_send_date,
+                'from_domain' => $from_domain,
+                'send_type' => $send_type,
+                'mail_status' => $mail_status,
             ]);
         }
 
-        $where_carrier = config('const.CARRIER_LIST.'.$carrier);
-        $where_msg_date = $msg_date;
+        // getLatestDataBySearchFormに渡す検索フォームの条件
+        $where_param = [];
+        $where_param['carrier'] = config('const.CARRIER_LIST.'.$carrier);
+        $where_param['msg_date'] = $msg_date;
+        $where_param['msg_send_date'] = $msg_send_date;
+        $where_param['from_domain'] = $from_domain;
+        $where_param['send_type'] = config('const.SEND_TYPE_LIST.name.'.$send_type);
+        $where_param['mail_status'] = config('const.MAIL_STATUS_LIST.'.$mail_status);
 
         // 顧客コード取得
         $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->pluck('client_code')->toArray();
-        // 検索フォームの条件で受信時刻の新しい順に着弾メールデータを取得
-        $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code_list, config('const.receive_check.GET_LIST_LIMIT_CNT'), $where_carrier, $where_msg_date);
-
+        // 検索フォームの条件で送信時刻の新しい順に着弾メールデータを取得
+        $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code_list, config('const.receive_check.GET_LIST_LIMIT_CNT'), $where_param);
         // キャリア一覧リストに「全キャリア」を追加してテンプレートにアサイン
         $carrier_list = collect(config('const.CARRIER_LIST'))->prepend('全キャリア', '');
-        return view('receive_check.index', compact('mail_log_list','carrier_list','carrier','msg_date'));
+
+        return view('receive_check.index', compact('mail_log_list', 'carrier_list', 'carrier', 'from_domain', 'send_type', 'mail_status', 'msg_date', 'msg_send_date'));
     }
 
 }

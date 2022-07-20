@@ -7,64 +7,184 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4',true)
 @section('content')
-<x-adminlte-card title="検索フォーム" theme="primary" icon="fas fa-lg fa-search" collapsible>
-    {{ Form::open(['route' => 'receive_check.index']) }}
-    @if (count($errors) > 0)
-    <div class="alert alert-danger" role="alert">
-            @foreach($errors->all() as $error)
-            <strong>{{ $error }}</strong><br>
+
+<div class="container ml-lg-0">
+    <x-adminlte-card title="検索フォーム" theme="primary" icon="fas fa-lg fa-search" collapsible>
+        {{-- エラー --}}
+        @if (count($errors) > 0)
+            <div class="alert alert-danger" role="alert">
+                    @foreach($errors->all() as $error)
+                        <strong>{{ $error }}</strong><br>
+                    @endforeach
+            </div>
+        @endif
+
+        {{ Form::open(['route' => 'receive_check.index']) }}
+        <div class="row row-cols-1 row-cols-sm-2">
+            <div class="col col-sm-12 col-md-6 form-group">
+                <div class="row pr-md-2">
+                    {{ Form::label('msg_send_date','送信日時', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-12 col-xl-9">
+                        <div class="d-flex">
+                            <div class="input-group date" id="msg_send_date_from" data-target-input="nearest">
+                                {{ Form::text('msg_send_date[from]', old('msg_send_date[from]', !empty($msg_send_date['from']) ? $msg_send_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_send_date_from', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                            <div class="align-self-center p-1">
+                                &nbsp;～&nbsp;
+                            </div>
+                            <div class="input-group date" id="msg_send_date_to" data-target-input="nearest">
+                                {{ Form::text('msg_send_date[to]', old('msg_send_date[to]', !empty($msg_send_date['to']) ? $msg_send_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_send_date_to', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col col-sm-12 col-md-6 form-group">
+                <div class="row pl-md-2">
+                    {{ Form::label('msg_date','受信日時', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-12 col-xl-9">
+                        <div class="d-flex">
+                            <div class="input-group date" id="msg_date_from" data-target-input="nearest">
+                                {{ Form::text('msg_date[from]', old('msg_date[from]', !empty($msg_date['from']) ? $msg_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_date_from', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                            <div class="align-self-center p-1">
+                                &nbsp;～&nbsp;
+                            </div>
+                            <div class="input-group date" id="msg_date_to" data-target-input="nearest">
+                                {{ Form::text('msg_date[to]', old('msg_date[to]', !empty($msg_date['to']) ? $msg_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_date_to', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col form-group">
+                <div class="row pr-sm-2">
+                    {{Form::label('carrier','キャリア', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                        {{ Form::select('carrier', $carrier_list, $carrier, ['class' => 'form-control']) }}
+                    </div>
+                </div>
+            </div>
+            <div class="col form-group">
+                <div class="row pl-sm-2">
+                    {{Form::label('from_domain','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-md-7 col-xl-9">
+                        {{Form::text('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control'])}}
+                    </div>
+                </div>
+            </div>
+            <div class="col form-group">
+                <div class="row pr-sm-2">
+                    {{Form::label('send_type','送信種別', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                        {{ Form::select('send_type', config('const.SEND_TYPE_LIST.name'), $send_type, ['class' => 'form-control']) }}
+                    </div>
+                </div>
+            </div>
+            <div class="col form-group">
+                <div class="row pl-sm-2">
+                    {{Form::label('mail_status','着弾状況', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-md-7 col-xl-9">
+                        {{ Form::select('mail_status', config('const.MAIL_STATUS_LIST'), $mail_status, ['class' => 'form-control']) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            {{ Form::submit('検索', ['class' => 'btn btn-primary col-6 mx-auto']) }}
+        </div>
+        {{ Form::close() }}
+    </x-adminlte-card>
+</div>
+
+<p>
+    検索結果：{{$mail_log_list->total()}}件
+</p>
+
+<div class="overflow-auto mw-100">
+    <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+        <thead>
+            <th>送信日時</th>
+            <th>受信日時</th>
+            <th>キャリア</th>
+            <th>FROMドメイン</th>
+            <th>送信種別</th>
+            <th>メール詳細</th>
+        </thead>
+        <tbody>
+            @foreach($mail_log_list as $mail_log)
+            <tr>
+                <td>{{$mail_log->send_date}}</td>
+                <td>{{$mail_log->received_date}}</td>
+                <td>{{$mail_log->carrier}}</td>
+                <td>{{$mail_log->domain}}</td>
+                <td>
+                    @php
+                        $match_flag = false;
+                    @endphp
+                    @foreach(config('const.SEND_TYPE_LIST.condition') as $key => $value)
+                        @if ($value['regexp'] !== '' && preg_match($value['regexp'], $mail_log->serv_name))
+                            {{config('const.SEND_TYPE_LIST.name.'.$key)}}
+                            @php
+                                $match_flag = true;
+                                break;
+                            @endphp
+                        @endif
+                    @endforeach
+                    @if (!$match_flag)
+                        {{config('const.SEND_TYPE_LIST.name.ipax_select')}}
+                    @endif
+                </td>
+                <td>
+                    @if ($mail_log->msg_date)
+                        <button class="btn btn-block btn-info btn-xs" onclick="getDetail({{$mail_log->mail_log_id}})">
+                            確認
+                        </button>
+                    @endif
+                </td>
+            </tr>
             @endforeach
-    </div>
-    @endif
-
-    <div class="form-group form-inline m-0 mb-2">
-        {{Form::label('carrier','キャリア：'), ['class'=> 'col-form-label col-auto'] }}
-        <div class="col-auto p-0">
-            {{ Form::select('carrier', $carrier_list, $carrier, ['class' => 'form-control']) }}
-        </div>
-    </div>
-    <div class="form-group form-inline m-0 mb-2">
-        {{ Form::label('msg_date','受信日時：'), ['class'=> 'col-form-label col-auto'] }}
-        <div class="col-auto p-0 input-group date" id="msg_date_from" data-target-input="nearest">
-            {{ Form::text('msg_date[from]', old('msg_date[from]', !empty($msg_date['from']) ? $msg_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_date_from', 'autocomplete' => "off"]) }}
-            <div class="input-group-append">
-                <div class="input-group-text"><i class="fa fa-calendar"></i></div>
-            </div>
-        </div>
-        ～
-        <div class="col-auto p-0 input-group date" id="msg_date_to" data-target-input="nearest">
-            {{ Form::text('msg_date[to]', old('msg_date[to]', !empty($msg_date['to']) ? $msg_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_date_to', 'autocomplete' => "off"]) }}
-            <div class="input-group-append">
-                <div class="input-group-text"><i class="fa fa-calendar"></i></div>
-            </div>
-        </div>
-    </div>
-    {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
-    {{ Form::close() }}
-</x-adminlte-card>
-
-<table id="mail_log_list" class="table table-bordered table-striped">
-<thead>
-    <th>受信日時</th>
-    <th>キャリア</th>
-    <th>FROMドメイン</th>
-    <th>メール詳細</th>
-</thead>
-<tbody>
-    @foreach($mail_log_list as $mail_log)
-    <tr>
-        <td>{{$mail_log->msg_date}}</td>
-        <td>{{$mail_log->carrier}}</td>
-        <td>{{$mail_log->domain}}</td>
-        <td><a href={{route('receive_check.detail', ['log_id'=>$mail_log->log_id])}} type="button" class="btn btn-block btn-info btn-xs"  target="_blank">確認</button></td>
-    </tr>
-    @endforeach
-</tbody>
-</table>
+        </tbody>
+    </table>
+</div>
 {{ $mail_log_list->links() }}
+
+{{-- modal --}}
+<div id="modalWrap" class="modal-wrap" style="display: none;">
+    <div class="modal-bg js-modal-close"></div>
+    <div class="modal-frame-wrap">
+        <div class="modal-frame">
+            <div id="modalTarget" class="modal-contents">
+                {{-- コンテンツ --}}
+            </div>
+        </div>
+        <div class="modal-close-button js-modal-close">
+            {{-- 閉じるボタン --}}
+        </div>
+    </div>
+</div>
 @stop
 
 @section('css')
+    {{-- modal用css  --}}
+    <link rel="stylesheet" href="{{ asset('css/modal.css') }}">
+    <style><!--
+        .pagination{
+            flex-wrap: wrap;
+        }
+    --></style>
 @stop
 
 @section('js')
@@ -92,6 +212,87 @@
         $("#msg_date_to").on("change.datetimepicker", function (e) {
             $('#msg_date_from').datetimepicker('maxDate', e.date);
         });
+        $('#msg_send_date_from').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $('#msg_send_date_to').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $("#msg_send_date_from").on("change.datetimepicker", function (e) {
+            $('#msg_send_date_to').datetimepicker('minDate', e.date);
+        });
+        $("#msg_send_date_to").on("change.datetimepicker", function (e) {
+            $('#msg_send_date_from').datetimepicker('maxDate', e.date);
+        });
+
+        //modal
+        $('.js-modal-close').on('click', function() {
+            closeModal();
+        });
     });
+
+    // modal用処理
+    function openModal(){
+        $('#modalWrap').css('display', 'block');
+        // 背面を固定
+        const scrollbarWidth = window.innerWidth - document.body.clientWidth;
+        $('body').css({'overflow' : 'hidden', 'padding-right': scrollbarWidth + 'px'});
+    }
+    function closeModal(){
+        $('#modalWrap').css('display', 'none');
+        $('body').css({'overflow' : '', 'padding-right': ''});
+    }
+    function setModalContents(data, id){
+        $('#modalTarget').html('');
+
+        $('#modalTarget').append(getDetailPageLink(id));
+        $('#modalTarget').append(data);
+    }
+
+    function getDetailPageLink(id){
+        return '<p><a href="receive_check/detail/'+ id +'" class="btn btn-info btn-xs" target="_blank">ページで表示</a></p>';
+    }
+    //detailを取る通信
+    async function getDetail(id){
+        // modalを開く
+        $('#modalTarget').html('');
+        $('#modalTarget').append(getDetailPageLink(id));
+        $('#modalTarget').append("取得中" + id);
+        openModal();
+
+        // データ取得
+        await fetch('receive_check/detail/' + id, {method: 'GET'})
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network error');
+            }
+            return response.text();
+        })
+        .then(data => {
+            // データセット
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(data, "text/html");
+            if(doc.getElementById("mail_detail")){
+                const message = doc.getElementById("mail_detail").outerHTML;
+                setModalContents(message, id);
+            }else{
+                setModalContents($('<p>取得に失敗しました</p>'), id);
+            }
+        })
+        .catch(error => {
+            setModalContents($('<p>取得に失敗しました</p>'), id);
+        });
+    }
+
 </script>
 @stop
