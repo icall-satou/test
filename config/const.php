@@ -92,6 +92,7 @@ return [
             'c8847c8c722z2W23YW@softbank.ne.jp',
             'gmlenxavgkuq@softbank.ne.jp',
             'shougayaki@softbank.ne.jp',
+            'x63d9223a7v2cW23YW@softbank.ne.jp',
         ],
         'i.softbank' => [
             'dhqclyp3a875pl@i.softbank.jp',
