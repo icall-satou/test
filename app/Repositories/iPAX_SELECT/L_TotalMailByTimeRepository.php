@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Repositories\iPAX_SELECT;
+
+use App\Models\iPAX_SELECT\L_TotalMailByTime;
+use Carbon\Carbon;
+
+class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterface
+{
+    /**
+     * 日を指定して時間別集計データを取得する
+     *
+     * @param string $search_date     集計日
+     * @param int $client_id        顧客ID（nullの場合は全顧客のデータを取得）
+     * @return array
+     */
+    public function getTotalMailByTime($search_date, $client_id)
+    {
+        $query = L_TotalMailByTime::select('carrier', 'client_id', 'total_send', 'total_receive', 'send_success_rate', 'tally_date', 'time_period');
+        if ($client_id) {
+            $query->where('client_id', '=', $client_id);
+        }
+        $search_date = Carbon::parse($search_date)->format('Y-m-d');
+        $query->where('tally_date', '=', $search_date);
+        $query->orderBy('time_period', 'asc');
+
+        return $query->get();
+    }
+}

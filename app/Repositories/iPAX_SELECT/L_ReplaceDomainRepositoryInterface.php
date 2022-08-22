@@ -20,4 +20,6 @@ interface L_ReplaceDomainRepositoryInterface
      */
     public function getDataByLogId($log_id);
 
+
+    public function getReceiveData($search_date, $search_hour);
 }

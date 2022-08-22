@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Repositories\iPAX_SELECT;
+
+use App\Models\iPAX_SELECT\L_TotalMailDaily;
+use Carbon\Carbon;
+
+class L_TotalMailDailyRepository implements L_TotalMailDailyRepositoryInterface
+{
+    /**
+     *  時間を指定して日別集計データを取得する
+     *
+     * @param string $search_date     集計日
+     * @param int $client_id        顧客ID
+     * @return array
+     */
+    public function getTotalMailDaily($search_date, $client_id)
+    {
+        $query = L_TotalMailDaily::select('carrier', 'client_id', 'total_send', 'total_receive', 'send_success_rate', 'tally_date', 'day_period');
+        $query->where('client_id', '=', $client_id);
+
+        $last_day = date('t', strtotime($search_date));
+        $from_date = Carbon::parse($search_date.'-01')->format('Y-m-d');
+        $to_date = Carbon::parse($search_date.'-'.$last_day)->format('Y-m-d');
+
+        $query->where('tally_date', '>=', $from_date);
+        $query->where('tally_date', '<=', $to_date);
+        $query->orderBy('day_period', 'asc');
+
+        return $query->get();
+    }
+}
