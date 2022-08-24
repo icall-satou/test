@@ -5,10 +5,10 @@ namespace App\Repositories\iPAX_SELECT;
 interface L_CheckmailSendRepositoryInterface
 {
     /**
-     * 時間別・キャリア別に送信数をカウントする。
+     * 送信データを時間別に取得する
      *
-     * @param date $send_date     集計する日時（年月時）
-     * @return array
+     * @param   string $search_date_and_hour    年月日と時をセットにした時間
+     * @return  array                           時間別の送信データ集計結果
      */
-    public function getSendData($search_date, $search_hour);
+    public function getSendDataByTime($search_date_and_hour);
 }

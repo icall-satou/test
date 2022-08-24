@@ -125,28 +125,22 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
 
     }
 
-
-    public function getReceiveData($search_date, $search_hour)
+    /**
+     * 着弾データを時間別に取得する
+     *
+     * @param   string  $search_date_and_hour   年月日と時をセットにした時間
+     * @return  array                           時間別の着弾データ集計結果
+     */
+    public function getReceiveDataByTime($search_date_and_hour)
     {
-        // 送信データを取得する
         $query = L_ReplaceDomain::select('carrier');
         $query->selectRaw('COUNT(log_id) as count_receive');
         // 顧客IDを切り出す
         $query->selectRaw("SUBSTRING(serv_name, 1, CHARINDEX('.', serv_name) - 1) AS client_code");
 
-        $from_date = null;
-        $to_date = null;
-        if ($search_hour) {
-            // 時間が指定されている場合は、時間別集計
-            $from_date = Carbon::parse($search_date.$search_hour.':00')->format('Y-m-d H:i:00');
-            $to_date = Carbon::parse($search_date.$search_hour.':59')->format('Y-m-d H:i:59');
-        } else {
-            // 時間が指定されていない場合は、日別集計
-            $from_date = Carbon::parse($search_date.'00:00')->format('Y-m-d H:i:00');
-            $to_date = Carbon::parse($search_date.'23:59')->format('Y-m-d H:i:59');
-        }
-
-
+        // 時間を条件にセット
+        $from_date = Carbon::parse($search_date_and_hour.':00')->format('Y-m-d H:i:00');
+        $to_date = Carbon::parse($search_date_and_hour.':59')->format('Y-m-d H:i:59');
         $query->where('ins_date', '>=', $from_date);
         $query->where('ins_date', '<=', $to_date);
 

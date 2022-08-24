@@ -10,8 +10,8 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
     /**
      * 日を指定して時間別集計データを取得する
      *
-     * @param string $search_date     集計日
-     * @param int $client_id        顧客ID（nullの場合は全顧客のデータを取得）
+     * @param string    $search_date    集計日(年月日)
+     * @param int       $client_id      顧客ID(nullの場合は全顧客のデータを取得)
      * @return array
      */
     public function getTotalMailByTime($search_date, $client_id)

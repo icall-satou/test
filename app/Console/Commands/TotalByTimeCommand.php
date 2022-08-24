@@ -3,69 +3,53 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Auth;
-use App\Models\iPAX_Client_Manage\M_ClientCode;
-
 use App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_CheckmailSendRepositoryInterface;
+use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Models\iPAX_SELECT\L_TotalMailByTime;
 
 class TotalByTimeCommand extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
+    // コマンド名
     protected $signature = 'command:TotalByTimeCommand';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
+    // コマンドの説明
     protected $description = '時間別着弾集計';
-
-    const CARRIER_OTHER = "other";  // キャリア「その他」
-    const SEARCH_TYPE_BY_TIME = "by_time";  // 時間別指定
 
     protected $L_CheckmailSend_repository;
     protected $L_ReplaceDomain_repository;
+    protected $M_ClientCode_repository;
 
-    public function __construct(
-        L_CheckmailSendRepositoryInterface $L_CheckmailSend_repository,
-        L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository
-    )
-    {
-        $this->L_CheckmailSend_repository = $L_CheckmailSend_repository;
-        $this->L_ReplaceDomain_repository = $L_ReplaceDomain_repository;
-    }
+    const CARRIER_OTHER = "other";  // キャリア「その他」
 
     /**
      * 時間別着弾集計処理
      *
      * @return int
      */
-    public function handle()
+    public function handle(
+        L_CheckmailSendRepositoryInterface $L_CheckmailSend_repository,
+        L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository,
+        M_ClientCodeRepositoryInterface $M_ClientCode_repository
+    )
     {
+        $this->L_CheckmailSend_repository = $L_CheckmailSend_repository;
+        $this->L_ReplaceDomain_repository = $L_ReplaceDomain_repository;
+        $this->M_ClientCode_repository = $M_ClientCode_repository;
+
         $one_hour_ago_timestamp = strtotime('-1 hour', time());
         // 検索日（本日）
         $search_date = date("Y-m-d", $one_hour_ago_timestamp);
         // 検索時刻（1時間前）
         $search_hour = date("H", $one_hour_ago_timestamp);
 
-        // 顧客コードを指定することで、顧客IDを取得できるようにデータを整形する
-        $client_code_all_list = M_ClientCode::all();
-        $client_id_from_code = [];
-        foreach ($client_code_all_list as $value) {
-            $client_id_from_code[$value["client_code"]] = $value["client_id"];
-        }
+        // 顧客コードを指定することで、顧客IDを取得できるようなデータを生成する
+        $client_id_from_code = $this->M_ClientCode_repository->getClientIdFromCode();
 
         // キャリア・顧客別にデータを集計する
         // 受信データを取得
-        $receive_data = $this->L_ReplaceDomain_repository->getReceiveData($search_date, $search_hour);
+        $receive_data = $this->L_ReplaceDomain_repository->getReceiveDataByTime($search_date.' '.$search_hour);
         // 送信データを取得
-        $send_data = $this->L_CheckmailSend_repository->getSendData($search_date, $search_hour);
+        $send_data = $this->L_CheckmailSend_repository->getSendDataByTime($search_date.' '.$search_hour);
 
         // 以下集計したデータを整理する
         $total_data = [];   // 顧客ごと、キャリアごとに送信数と成功数を格納する配列
@@ -109,16 +93,26 @@ class TotalByTimeCommand extends Command
         }
 
         // 送信成功数を求める
-        $save_data = [];
-        $digits_under_decimal = 2;  // 送信成功率の小数点以下桁数
+        $insert_data = [];
         foreach ($total_data as $client_id => $value) {
             foreach (config('const.CARRIER_LIST') as $carrier) {
-                if (!empty($value[$carrier]["total_receive"]) && !empty($value[$carrier]["total_send"])) {
-                    $send_success_rate = ($value[$carrier]["total_receive"] / $value[$carrier]["total_send"]) * 100;
-                    $send_success_rate = round($send_success_rate, $digits_under_decimal);
+                if (!empty($value[$carrier])) {
+                    $send_success_rate = 0;
+                    // 0が送信成功率の計算で使われないように、送信数と着弾数をチェック
+                    if (empty($value[$carrier]["total_receive"])) {
+                        $value[$carrier]["total_receive"] = 0;
+                    }
+                    if (empty($value[$carrier]["total_send"])) {
+                        $value[$carrier]["total_send"] = 0;
+                    }
+                    if ($value[$carrier]["total_receive"] && $value[$carrier]["total_send"]) {
+                        $send_success_rate = ($value[$carrier]["total_receive"] / $value[$carrier]["total_send"]) * 100;
+                        // 送信成功率は四捨五入して整数にして格納
+                        $send_success_rate = round($send_success_rate);
+                    }
 
                     // 顧客ID・キャリア別にインサートする集計データを格納
-                    $save_data[] = [
+                    $insert_data[] = [
                         "carrier" => $carrier,                                  // キャリア
                         "client_id" => $client_id,                              // 顧客ID
                         "total_send" => $value[$carrier]["total_send"],         // 合計送信数
@@ -130,8 +124,7 @@ class TotalByTimeCommand extends Command
                 }
             }
         }
-
         // 時間別集計テーブルに、取得したデータを格納
-        L_TotalMailByTime::insert($save_data);
+        L_TotalMailByTime::insert($insert_data);
     }
 }
