@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface;
-use App\Repositories\iPAX_SELECT\L_CheckmailSendRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Models\iPAX_SELECT\L_TotalMailByTime;
@@ -17,7 +16,6 @@ class TotalByTimeCommand extends Command
     // コマンドの説明
     protected $description = '時間別着弾集計';
 
-    protected $L_CheckmailSend_repository;
     protected $L_ReplaceDomain_repository;
     protected $L_TotalMailByTime_repository;
     protected $M_ClientCode_repository;
@@ -31,13 +29,11 @@ class TotalByTimeCommand extends Command
      * @return int
      */
     public function handle(
-        L_CheckmailSendRepositoryInterface $L_CheckmailSend_repository,
         L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository,
         L_TotalMailByTimeRepositoryInterface $L_TotalMailByTime_repository,
         M_ClientCodeRepositoryInterface $M_ClientCode_repository
     )
     {
-        $this->L_CheckmailSend_repository = $L_CheckmailSend_repository;
         $this->L_ReplaceDomain_repository = $L_ReplaceDomain_repository;
         $this->L_TotalMailByTime_repository = $L_TotalMailByTime_repository;
         $this->M_ClientCode_repository = $M_ClientCode_repository;
