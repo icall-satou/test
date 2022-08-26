@@ -12,4 +12,12 @@ interface L_TotalMailDailyRepositoryInterface
      * @return array
      */
     public function getTotalMailDaily($search_date, $client_id);
+
+    /**
+     * 集計日を指定して時間別集計データを削除する
+     *
+     * @param string $search_date   削除したい集計データの日
+     * @return void
+     */
+    public function deleteTotalMailDaily($search_date);
 }

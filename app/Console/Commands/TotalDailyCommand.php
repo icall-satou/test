@@ -5,32 +5,68 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use App\Models\iPAX_SELECT\L_TotalMailDaily;
 use App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface;
+use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
+use Carbon\Carbon;
 
 class TotalDailyCommand extends Command
 {
-    // コマンド名
-    protected $signature = 'command:TotalDailyCommand';
+    // コマンド名(オプションには、'年:月:日'を入力)
+    protected $signature = 'command:TotalDailyCommand {--date=}';
     // コマンドの説明
     protected $description = '日別着弾集計';
 
     protected $L_TotalMailByTime_repository;
+    protected $L_TotalMailDaily_repository;
+
+    const FROM_HOUR = 0;    // 0時
+    const TO_HOUR = 23;     // 23時
 
     /**
      * 時間別着弾集計処理
      *
      * @return int
      */
-    public function handle(L_TotalMailByTimeRepositoryInterface $L_TotalMailByTime_repository)
+    public function handle(
+        L_TotalMailByTimeRepositoryInterface $L_TotalMailByTime_repository,
+        L_TotalMailDailyRepositoryInterface $L_TotalMailDaily_repository
+    )
     {
         $this->L_TotalMailByTime_repository = $L_TotalMailByTime_repository;
+        $this->L_TotalMailDaily_repository = $L_TotalMailDaily_repository;
 
-        $yesterday_timestamp = strtotime('-1 day', time());
-        // 検索日（1日前）
-        $search_date = date("Y-m-d", $yesterday_timestamp);
-        // 検索日（1日前）
-        $search_day = date("d", $yesterday_timestamp);
+        // 指定された集計日を取得
+        $option_search_date = '';
+        $option_search_date = $this->option('date');
 
-        // L_TotalMailByTimeテーブルから前日のデータ(0時台～23時台)を取得する
+        if ($option_search_date) {
+            // 集計日が指定されている場合、日を指定して集計を行う
+            $search_date = Carbon::parse($option_search_date)->format('Y-m-d');
+            // 再集計するため、前回集計した日別データを削除する
+            $this->L_TotalMailDaily_repository->deleteTotalMailDaily($search_date);
+            // 指定した日の時間別集計を再取得
+            for ($hour = self::FROM_HOUR; $hour <= self::TO_HOUR; $hour++) {
+                $this->call('command:TotalByTimeCommand', [
+                    '--date' => $search_date.' '.$hour.':00:00'
+                ]);
+            }
+            $this->totalByDaily($search_date);
+        } else {
+            // 集計日が指定されていない場合、現在時刻を当てはめて集計
+            $sub_hour_date = Carbon::now()->subDay();
+            $search_date = $sub_hour_date->format('Y-m-d');
+            $this->totalByDaily($search_date);
+        }
+    }
+
+    /**
+     * 日別着弾データ集計関数
+     *
+     * @param string $search_date   集計日(年月日)
+     * @return void
+     */
+    public function totalByDaily($search_date)
+    {
+        // L_TotalMailByTimeテーブルから指定の日のデータ(0時台～23時台)を取得する
         $total_by_time_data = $this->L_TotalMailByTime_repository->getTotalMailByTime($search_date, null);
 
         // 以下集計したデータを整理する
@@ -66,12 +102,13 @@ class TotalDailyCommand extends Command
                     } elseif (empty($value[$carrier]["total_send"])) {
                         $value[$carrier]["total_send"] = 0;
                     }
-                    if ($value[$carrier]["total_receive"] && $value[$carrier]["total_receive"]) {
+                    if ($value[$carrier]["total_receive"] && $value[$carrier]["total_send"]) {
                         $send_success_rate = ($value[$carrier]["total_receive"] / $value[$carrier]["total_send"]) * 100;
                         // 送信成功率は四捨五入して整数にして格納
                         $send_success_rate = round($send_success_rate);
                     }
 
+                    $search_day = Carbon::parse($search_date)->format('d');
                     // 顧客ID・キャリア別にインサートする集計データを格納
                     $insert_data[] = [
                         "carrier" => $carrier,                                  // キャリア

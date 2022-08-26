@@ -22,7 +22,7 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         $schedule->command('command:TotalByTimeCommand')->hourly(5);
-        $schedule->command('command:TotalDailyCommand')->dailyAt('00:15');
+        $schedule->command('command:TotalDailyCommand')->dailyAt('0'.config("const.RECOUNT_TIME").':15');
     }
 
     /**

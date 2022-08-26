@@ -12,4 +12,13 @@ interface L_TotalMailByTimeRepositoryInterface
      * @return array
      */
     public function getTotalMailByTime($search_date, $client_id);
+
+    /**
+     * 集計日を指定して時間別集計データを削除する
+     *
+     * @param string $search_date   削除したい集計データの日
+     * @param string $search_hour   削除したい集計データの時間帯
+     * @return void
+     */
+    public function deleteTotalMailByTime($search_date, $search_hour);
 }

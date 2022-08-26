@@ -19,14 +19,29 @@ class L_TotalMailDailyRepository implements L_TotalMailDailyRepositoryInterface
         $query = L_TotalMailDaily::select('carrier', 'client_id', 'total_send', 'total_receive', 'send_success_rate', 'tally_date', 'day_period');
         $query->where('client_id', '=', $client_id);
 
-        $last_day = date('t', strtotime($search_date));
-        $from_date = Carbon::parse($search_date.'-01')->format('Y-m-d');
-        $to_date = Carbon::parse($search_date.'-'.$last_day)->format('Y-m-d');
+        $from_date = Carbon::parse($search_date)->startOfMonth()->format('Y-m-d');
+        $to_date = Carbon::parse($search_date)->endOfMonth()->format('Y-m-d');
 
         $query->where('tally_date', '>=', $from_date);
         $query->where('tally_date', '<=', $to_date);
         $query->orderBy('day_period', 'asc');
 
         return $query->get();
+    }
+
+    /**
+     * 集計日を指定して時間別集計データを削除する
+     *
+     * @param string $search_date   削除したい集計データの日
+     * @return void
+     */
+    public function deleteTotalMailDaily($search_date)
+    {
+        $date = Carbon::parse($search_date)->format('Y-m-d');
+        $day = Carbon::parse($search_date)->format('d');
+
+        $query = L_TotalMailDaily::where('tally_date', '=', $date);
+        $query->where('day_period', '=', $day);
+        $query->delete();
     }
 }

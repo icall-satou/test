@@ -62,13 +62,13 @@
 
 <div>
     @if($search_type === "by_time" || $search_type === "")
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>date('Y-m-d', strtotime($search_date.' -1 day'))])}} type="button" class="btn btn-info">1日前</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>date("Y-m-d")])}} type="button" class="btn btn-info">今日</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>date('Y-m-d', strtotime($search_date.' +1 day'))])}} type="button" class="btn btn-info">1日後</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">1日前</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今日</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">1日後</button></a>
     @elseif($search_type === "daily")
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>date('Y-m', strtotime($search_date.' -1 month'))])}} type="button" class="btn btn-info">先月</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>date("Y-m")])}} type="button" class="btn btn-info">今月</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>date('Y-m', strtotime($search_date.' +1 month'))])}} type="button" class="btn btn-info">来月</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">先月</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今月</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">来月</button></a>
     @endif
 </div>
 <br>
@@ -94,29 +94,34 @@
             <th>合計</th>
             @foreach($carrier_list as $carrier)
                 <td>
-                    @if(!empty($result_carrier_total_data[$carrier]))
-                        {{$result_carrier_total_data[$carrier]['total_receive']}} / {{$result_carrier_total_data[$carrier]['total_send']}} ({{$result_carrier_total_data[$carrier]['send_success_rate']}}%)
-                    @else
-                        0 / 0 (0%)
-                    @endif
+                    {{$result_carrier_total_data[$carrier]['total_receive']}} / {{$result_carrier_total_data[$carrier]['total_send']}} ({{$result_carrier_total_data[$carrier]['send_success_rate']}}%)
                 </td>
             @endforeach
         </tfoot>
         <tbody>
-            @foreach($result_total_data as $key => $value)
-                <tr>
-                    <th>{{$key}}</th>
+            @if($search_type === "by_time" || $search_type === "")
+                @for($time = $start_of_heading; $time <= $end_of_heading; $time++)
+                    <tr>
+                        <th>{{$time}}</th>
                         @foreach($carrier_list as $carrier)
                             <td>
-                                @if(!empty($value[$carrier]))
-                                    {{$value[$carrier]['total_receive']}} / {{$value[$carrier]['total_send']}} ({{$value[$carrier]['send_success_rate']}}%)
-                                @else
-                                    0 / 0 (0%)
-                                @endif
+                                {{$result_total_data[$time][$carrier]['total_receive']}} / {{$result_total_data[$time][$carrier]['total_send']}} ({{$result_total_data[$time][$carrier]['send_success_rate']}}%)
                             </td>
                         @endforeach
-                    @endforeach
-                </tr>
+                    </tr>
+                @endfor
+            @elseif($search_type === "daily")
+                @for($day = $start_of_heading; $day <= $end_of_heading; $day++)
+                    <tr>
+                        <th>{{$day}}</th>
+                        @foreach($carrier_list as $carrier)
+                            <td>
+                                {{$result_total_data[$day][$carrier]['total_receive']}} / {{$result_total_data[$day][$carrier]['total_send']}} ({{$result_total_data[$day][$carrier]['send_success_rate']}}%)
+                            </td>
+                        @endforeach
+                    </tr>
+                @endfor
+            @endif
         </tbody>
     </table>
 </div>

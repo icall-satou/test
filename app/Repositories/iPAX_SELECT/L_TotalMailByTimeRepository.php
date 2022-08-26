@@ -26,4 +26,18 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
 
         return $query->get();
     }
+
+    /**
+     * 集計日を指定して時間別集計データを削除する
+     *
+     * @param string $search_date   削除したい集計データの日
+     * @param string $search_hour   削除したい集計データの時間帯
+     * @return void
+     */
+    public function deleteTotalMailByTime($search_date, $search_hour)
+    {
+        $query = L_TotalMailByTime::where('tally_date', '=', $search_date);
+        $query->where('time_period', '=', $search_hour);
+        $query->delete();
+    }
 }

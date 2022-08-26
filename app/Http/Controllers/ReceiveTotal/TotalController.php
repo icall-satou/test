@@ -83,23 +83,39 @@ class TotalController extends Controller
         }
 
         // 検索日の指定が無い場合、今日の日付を検索条件にしてデータを表示する
+        $now_date = Carbon::now()->format('Y-m-d');
         $exec_search_date = "";
         if (!$search_date) {
-            $exec_search_date = date("Y-m-d");
+            $exec_search_date = $now_date;
         } else {
             $exec_search_date = $search_date;
         }
 
-        $total_data = [];
-        $header_key = "";
+        $total_data = [];           // 着弾集計データ
+        $header_key = "";           // 着弾集計データから時間帯、または日を取得するためのキー
+        $display_date = "";         // 着弾集計画面に表示する検索日
+        $next_result_date = "";     // 「1日後」「来月」ボタンで使用する検索日
+        $previous_result_date = ""; // 「1日前」「先月」ボタンで使用する検索日
+        $start_of_heading = null;   // 一番左端の列の始まりの値
+        $end_of_heading = null;     // 一番左端の列の終わりの値
         if ($search_type === self::SEARCH_TYPE_BY_TIME) {
             // 時間別の場合、時間別着弾集計データを取得
             $total_data = $this->L_TotalMailByTime_repository->getTotalMailByTime($exec_search_date, $client_id);
             $header_key = self::HEADER_KEY_BY_TIME;
+            $display_date = Carbon::parse($exec_search_date)->format('Y年n日j日');
+            $next_result_date = Carbon::parse($exec_search_date)->addDay()->format('Y-n-j');
+            $previous_result_date = Carbon::parse($exec_search_date)->subDay()->format('Y-n-j');
+            $start_of_heading = 0;
+            $end_of_heading = 23;
         } elseif ($search_type === self::SEARCH_TYPE_DAILY) {
             // 日別の場合、日別着弾集計データを取得
             $total_data = $this->L_TotalMailDaily_repository->getTotalMailDaily($exec_search_date, $client_id);
             $header_key = self::HEADER_KEY_DAILY;
+            $display_date = Carbon::parse($exec_search_date)->format('Y年n月');
+            $next_result_date = Carbon::parse($exec_search_date)->addMonth()->format('Y-n');
+            $previous_result_date = Carbon::parse($exec_search_date)->subMonth()->format('Y-n');
+            $start_of_heading = 1;
+            $end_of_heading = Carbon::parse($exec_search_date)->endOfMonth()->format('d');
         }
 
         $result_total_data = [];            // 時間別、キャリア別に整理してテーブルに表示する配列
@@ -124,6 +140,18 @@ class TotalController extends Controller
                 }
             }
         }
+        // データが無い部分には0を入れて表示
+        for ($period = $start_of_heading; $period <= $end_of_heading; $period++) {
+            foreach (config('const.CARRIER_LIST') as $carrier) {
+                if (empty($result_total_data[$period][$carrier])) {
+                    $result_total_data[$period][$carrier] = [
+                        "total_receive" => 0,
+                        "total_send" => 0,
+                        "send_success_rate" => 0,
+                    ];
+                }
+            }
+        }
 
         // キャリアごとに合計の送信成功率を計算
         foreach (config('const.CARRIER_LIST') as $carrier) {
@@ -141,21 +169,18 @@ class TotalController extends Controller
                     // 送信成功率は四捨五入して整数で表示
                     $result_carrier_total_data[$carrier]["send_success_rate"] = round($send_success_rate);
                 }
+            } else {
+                // データが無い場合は0を入れて表示
+                $result_carrier_total_data[$carrier] = [
+                    "total_receive" => 0,
+                    "total_send" => 0,
+                    "send_success_rate" => 0,
+                ];
             }
-        }
-
-        // 検索フォーム下に表示する検索日を求める
-        $display_date = "";
-        if ($search_type === self::SEARCH_TYPE_DAILY) {
-            // 日別の場合
-            $display_date = date('Y年n月', strtotime($exec_search_date));
-        } else {
-            // 時間別、又は初回アクセス時の場合
-            $display_date = date('Y年n日j日', strtotime($exec_search_date));
         }
 
         $carrier_list = config('const.CARRIER_LIST');
 
-        return view('receive_total.index', compact('carrier_list', 'search_type', 'client_id', 'search_date', 'display_date', 'result_total_data', 'result_carrier_total_data'));
+        return view('receive_total.index', compact('carrier_list', 'search_type', 'client_id', 'search_date', 'display_date', 'result_total_data', 'result_carrier_total_data', 'start_of_heading', 'end_of_heading', 'next_result_date', 'previous_result_date', 'now_date'));
     }
 }

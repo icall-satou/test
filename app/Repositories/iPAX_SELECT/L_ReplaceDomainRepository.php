@@ -133,19 +133,25 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
      */
     public function getReceiveDataByTime($search_date_and_hour)
     {
-        $query = L_ReplaceDomain::select('carrier');
-        $query->selectRaw('COUNT(log_id) as count_receive');
+        $query = L_ReplaceDomain::select('L_CheckmailSend.carrier');
+        $query->selectRaw('COUNT(L_ReplaceDomain.log_id) as count_receive');
+        $query->selectRaw('COUNT(L_CheckmailSend.log_id) as count_send');
         // 顧客IDを切り出す
-        $query->selectRaw("SUBSTRING(serv_name, 1, CHARINDEX('.', serv_name) - 1) AS client_code");
+        $query->selectRaw("SUBSTRING(L_CheckmailSend.serv_name, 1, CHARINDEX('.', L_CheckmailSend.serv_name) - 1) AS client_code");
+
+        $query->rightJoin('L_CheckmailSend', function ($join) {
+            $join->on('L_ReplaceDomain.send_log_id', '=', 'L_CheckmailSend.log_id');
+            $join->where('L_CheckmailSend.mail_id', '<>', 0);
+        });
 
         // 時間を条件にセット
         $from_date = Carbon::parse($search_date_and_hour.':00')->format('Y-m-d H:i:00');
         $to_date = Carbon::parse($search_date_and_hour.':59')->format('Y-m-d H:i:59');
-        $query->where('ins_date', '>=', $from_date);
-        $query->where('ins_date', '<=', $to_date);
+        $query->where('L_CheckmailSend.ins_date', '>=', $from_date);
+        $query->where('L_CheckmailSend.ins_date', '<=', $to_date);
 
-        $query->groupByRaw("SUBSTRING(serv_name, 1, CHARINDEX('.', serv_name) - 1)");
-        $query->groupBy('carrier');
+        $query->groupByRaw("SUBSTRING(L_CheckmailSend.serv_name, 1, CHARINDEX('.', L_CheckmailSend.serv_name) - 1)");
+        $query->groupBy('L_CheckmailSend.carrier');
 
         return $query->get();
     }
