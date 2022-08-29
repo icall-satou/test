@@ -8,6 +8,7 @@ use App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Models\iPAX_SELECT\L_TotalMailByTime;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class TotalByTimeCommand extends Command
 {
@@ -74,9 +75,6 @@ class TotalByTimeCommand extends Command
      */
     public function totalByTime($search_date, $search_hour)
     {
-        // 再集計するため、前回集計したデータを削除する
-        $this->L_TotalMailByTime_repository->deleteTotalMailByTime($search_date, $search_hour);
-
         // キャリア・顧客別にデータを集計する
         // 着弾データを取得
         $mail_data = $this->L_ReplaceDomain_repository->getReceiveDataByTime($search_date.' '.$search_hour);
@@ -85,7 +83,11 @@ class TotalByTimeCommand extends Command
         $total_data = [];   // 顧客ごと、キャリアごとに送信数と成功数を格納する配列
         foreach ($mail_data as $value) {
             // 取得した顧客コードから顧客IDを求める
-            $client_id = $this->client_id_from_code[$value['client_code']];
+            if (!empty($this->client_id_from_code[$value['client_code']])) {
+                $client_id = $this->client_id_from_code[$value['client_code']];
+            } else {
+                continue;
+            }
 
             // 顧客ID・キャリア別に合計値求める
             $key_carrier = self::CARRIER_OTHER;
@@ -136,7 +138,12 @@ class TotalByTimeCommand extends Command
                 }
             }
         }
-        // 時間別集計テーブルに、取得したデータを格納
-        L_TotalMailByTime::insert($insert_data);
+
+        DB::transaction(function () use ($search_date, $search_hour, $insert_data) {
+            // 再集計するため、前回集計したデータを削除する
+            $this->L_TotalMailByTime_repository->deleteTotalMailByTime($search_date, $search_hour);
+            // 時間別集計テーブルに、取得したデータを格納
+            L_TotalMailByTime::insert($insert_data);
+        });
     }
 }

@@ -7,6 +7,7 @@ use App\Models\iPAX_SELECT\L_TotalMailDaily;
 use App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class TotalDailyCommand extends Command
 {
@@ -41,8 +42,6 @@ class TotalDailyCommand extends Command
         if ($option_search_date) {
             // 集計日が指定されている場合、日を指定して集計を行う
             $search_date = Carbon::parse($option_search_date)->format('Y-m-d');
-            // 再集計するため、前回集計した日別データを削除する
-            $this->L_TotalMailDaily_repository->deleteTotalMailDaily($search_date);
             // 指定した日の時間別集計を再取得
             for ($hour = self::FROM_HOUR; $hour <= self::TO_HOUR; $hour++) {
                 $this->call('command:TotalByTimeCommand', [
@@ -122,7 +121,12 @@ class TotalDailyCommand extends Command
                 }
             }
         }
-        // 時間別集計テーブルに、取得したデータを格納
-        L_TotalMailDaily::insert($insert_data);
+
+        DB::transaction(function () use ($search_date, $insert_data) {
+            // 再集計するため、前回集計した日別データを削除する
+            $this->L_TotalMailDaily_repository->deleteTotalMailDaily($search_date);
+            // 時間別集計テーブルに、取得したデータを格納
+            L_TotalMailDaily::insert($insert_data);
+        });
     }
 }
