@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Repositories\iPAX_SELECT;
+
+use App\Models\iPAX_SELECT\L_TotalMailDaily;
+use Carbon\Carbon;
+
+class L_TotalMailDailyRepository implements L_TotalMailDailyRepositoryInterface
+{
+    /**
+     *  月を指定して日別集計データを取得する
+     *
+     * @param string    $search_date    集計月(年月)
+     * @param int       $client_id      顧客ID
+     * @return array
+     */
+    public function getTotalMailDaily($search_date, $client_id)
+    {
+        $query = L_TotalMailDaily::select('carrier', 'client_id', 'total_send', 'total_receive', 'send_success_rate', 'tally_date', 'day_period');
+        $query->where('client_id', '=', $client_id);
+
+        $from_date = Carbon::parse($search_date)->startOfMonth()->format('Y-m-d');
+        $to_date = Carbon::parse($search_date)->endOfMonth()->format('Y-m-d');
+
+        $query->where('tally_date', '>=', $from_date);
+        $query->where('tally_date', '<=', $to_date);
+        $query->orderBy('day_period', 'asc');
+
+        return $query->get();
+    }
+
+    /**
+     * 集計日を指定して時間別集計データを削除する
+     *
+     * @param string $search_date   削除したい集計データの日
+     * @return void
+     */
+    public function deleteTotalMailDaily($search_date)
+    {
+        $date = Carbon::parse($search_date)->format('Y-m-d');
+        $day = Carbon::parse($search_date)->format('d');
+
+        $query = L_TotalMailDaily::where('tally_date', '=', $date);
+        $query->where('day_period', '=', $day);
+        $query->delete();
+    }
+}

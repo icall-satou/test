@@ -3,9 +3,14 @@
 namespace App\Repositories\iPAX_SELECT;
 
 use App\Models\iPAX_SELECT\L_ReplaceDomain;
+use Carbon\Carbon;
 
 class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
 {
+    //クラス定数
+    const SEARCH_TYPE_BY_TIME = "by_time";  // 時間別指定
+    const SEARCH_TYPE_DAILY = "daily";      // 日別指定
+
     /**
      * 指定された顧客のデータを検索フォームの条件で取得する
      * @param  array    $client_code_list   顧客コード
@@ -120,4 +125,34 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
 
     }
 
+    /**
+     * 着弾データを時間別に取得する
+     *
+     * @param   string  $search_date_and_hour   年月日と時をセットにした時間
+     * @return  array                           時間別の着弾データ集計結果
+     */
+    public function getReceiveDataByTime($search_date_and_hour)
+    {
+        $query = L_ReplaceDomain::select('L_CheckmailSend.carrier');
+        $query->selectRaw('COUNT(L_ReplaceDomain.log_id) as count_receive');
+        $query->selectRaw('COUNT(L_CheckmailSend.log_id) as count_send');
+        // 顧客IDを切り出す
+        $query->selectRaw("SUBSTRING(L_CheckmailSend.serv_name, 1, CHARINDEX('.', L_CheckmailSend.serv_name) - 1) AS client_code");
+
+        $query->rightJoin('L_CheckmailSend', function ($join) {
+            $join->on('L_ReplaceDomain.send_log_id', '=', 'L_CheckmailSend.log_id');
+            $join->where('L_CheckmailSend.mail_id', '<>', 0);
+        });
+
+        // 時間を条件にセット
+        $from_date = Carbon::parse($search_date_and_hour.':00')->format('Y-m-d H:i:00');
+        $to_date = Carbon::parse($search_date_and_hour.':59')->format('Y-m-d H:i:59');
+        $query->where('L_CheckmailSend.ins_date', '>=', $from_date);
+        $query->where('L_CheckmailSend.ins_date', '<=', $to_date);
+
+        $query->groupByRaw("SUBSTRING(L_CheckmailSend.serv_name, 1, CHARINDEX('.', L_CheckmailSend.serv_name) - 1)");
+        $query->groupBy('L_CheckmailSend.carrier');
+
+        return $query->get();
+    }
 }

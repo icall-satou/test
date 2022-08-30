@@ -24,6 +24,10 @@ Route::group(['middleware' => 'auth'], function() {
         Route::get('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
         Route::post('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
 
+        Route::get('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
+        Route::get('/receive_total/{search_type}/{search_date}', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
+        Route::post('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
+
         Route::get('/receive_check/detail/{log_id}', 'ReceiveCheck\DetailController@index')->name('receive_check.detail');
 
     });

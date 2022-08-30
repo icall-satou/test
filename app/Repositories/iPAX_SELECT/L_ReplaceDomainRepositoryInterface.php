@@ -20,4 +20,11 @@ interface L_ReplaceDomainRepositoryInterface
      */
     public function getDataByLogId($log_id);
 
+    /**
+     * 着弾データを時間別に取得する
+     *
+     * @param   string  $search_date_and_hour   年月日と時をセットにした時間
+     * @return  array                           時間別の着弾データ集計結果
+     */
+    public function getReceiveDataByTime($search_date_and_hour);
 }

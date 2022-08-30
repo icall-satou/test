@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+use App\Models\iPAX_SELECT\L_TotalMailDaily;
+use App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface;
+use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class TotalDailyCommand extends Command
+{
+    // コマンド名(オプションには、'年:月:日'を入力)
+    protected $signature = 'command:TotalDailyCommand {--date=}';
+    // コマンドの説明
+    protected $description = '日別着弾集計';
+
+    protected $L_TotalMailByTime_repository;
+    protected $L_TotalMailDaily_repository;
+
+    const FROM_HOUR = 0;    // 0時
+    const TO_HOUR = 23;     // 23時
+
+    /**
+     * 時間別着弾集計処理
+     *
+     * @return int
+     */
+    public function handle(
+        L_TotalMailByTimeRepositoryInterface $L_TotalMailByTime_repository,
+        L_TotalMailDailyRepositoryInterface $L_TotalMailDaily_repository
+    )
+    {
+        $this->L_TotalMailByTime_repository = $L_TotalMailByTime_repository;
+        $this->L_TotalMailDaily_repository = $L_TotalMailDaily_repository;
+
+        // 指定された集計日を取得
+        $option_search_date = '';
+        $option_search_date = $this->option('date');
+
+        if ($option_search_date) {
+            // 集計日が指定されている場合、日を指定して集計を行う
+            $search_date = Carbon::parse($option_search_date)->format('Y-m-d');
+            // 指定した日の時間別集計を再取得
+            for ($hour = self::FROM_HOUR; $hour <= self::TO_HOUR; $hour++) {
+                $this->call('command:TotalByTimeCommand', [
+                    '--date' => $search_date.' '.$hour.':00:00'
+                ]);
+            }
+            $this->totalByDaily($search_date);
+        } else {
+            // 集計日が指定されていない場合、現在時刻を当てはめて集計
+            $sub_hour_date = Carbon::now()->subDay();
+            $search_date = $sub_hour_date->format('Y-m-d');
+            $this->totalByDaily($search_date);
+        }
+    }
+
+    /**
+     * 日別着弾データ集計関数
+     *
+     * @param string $search_date   集計日(年月日)
+     * @return void
+     */
+    public function totalByDaily($search_date)
+    {
+        // L_TotalMailByTimeテーブルから指定の日のデータ(0時台～23時台)を取得する
+        $total_by_time_data = $this->L_TotalMailByTime_repository->getTotalMailByTime($search_date, null);
+
+        // 以下集計したデータを整理する
+        $total_data = [];   // 顧客ごと、キャリアごとに送信数と着弾数、成功数を格納する配列
+
+        // 前日の時間別集計データをまとめる
+        foreach ($total_by_time_data as $value) {
+            // 顧客ID・キャリア別に昨日の送信数、着弾数の合計値求める
+            foreach (config('const.CARRIER_LIST') as $carrier) {
+                $client_id = $value['client_id'];
+                if ($value["carrier"] === $carrier) {
+                    if (empty($total_data[$client_id][$carrier])) {
+                        $total_data[$client_id][$carrier]["total_send"] = $value["total_send"];
+                        $total_data[$client_id][$carrier]["total_receive"] = $value["total_receive"];
+                    } else {
+                        $total_data[$client_id][$carrier]["total_send"] += $value["total_send"];
+                        $total_data[$client_id][$carrier]["total_receive"] += $value["total_receive"];
+                    }
+                    break;
+                }
+            }
+        }
+
+        // 顧客ID・キャリア別に日別の送信成功数を求める
+        $insert_data = [];
+        $digit_under_decimal = 1;   // 送信成功成功率の小数点以下桁数
+        foreach ($total_data as $client_id => $value) {
+            foreach (config('const.CARRIER_LIST') as $carrier) {
+                if (!empty($value[$carrier])) {
+                    $send_success_rate = 0.0;
+                    // 0が送信成功率の計算で使われないように、送信数と着弾数をチェック
+                    if (empty($value[$carrier]["total_receive"])) {
+                        $value[$carrier]["total_receive"] = 0;
+                    } elseif (empty($value[$carrier]["total_send"])) {
+                        $value[$carrier]["total_send"] = 0;
+                    }
+                    if ($value[$carrier]["total_receive"] && $value[$carrier]["total_send"]) {
+                        $send_success_rate = ($value[$carrier]["total_receive"] / $value[$carrier]["total_send"]) * 100;
+                        // 送信成功率を求める
+                        $send_success_rate = round($send_success_rate, $digit_under_decimal);
+                    }
+
+                    $search_day = Carbon::parse($search_date)->format('d');
+                    // 顧客ID・キャリア別にインサートする集計データを格納
+                    $insert_data[] = [
+                        "carrier" => $carrier,                                  // キャリア
+                        "client_id" => $client_id,                              // 顧客ID
+                        "total_send" => $value[$carrier]["total_send"],         // 合計送信数
+                        "total_receive" => $value[$carrier]["total_receive"],   // 合計受信数
+                        "send_success_rate" => $send_success_rate,              // 送信成功率
+                        "tally_date" => $search_date,                           // 集計日（年・月・日）
+                        "day_period" => $search_day                             // 集計日（日）
+                    ];
+                }
+            }
+        }
+
+        DB::connection(config('database.ipax_select'))->beginTransaction();
+        try {
+            // 再集計するため、前回集計した日別データを削除する
+            $this->L_TotalMailDaily_repository->deleteTotalMailDaily($search_date);
+            // 時間別集計テーブルに、取得したデータを格納
+            L_TotalMailDaily::insert($insert_data);
+            DB::connection(config('database.ipax_select'))->commit();
+        } catch (\Exception $e) {
+            DB::connection(config('database.ipax_select'))->rollback();
+        }
+    }
+}
