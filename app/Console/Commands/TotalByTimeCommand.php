@@ -140,11 +140,15 @@ class TotalByTimeCommand extends Command
             }
         }
 
-        DB::transaction(function () use ($search_date, $search_hour, $insert_data) {
+        DB::connection(config('database.ipax_select'))->beginTransaction();
+        try {
             // 再集計するため、前回集計したデータを削除する
             $this->L_TotalMailByTime_repository->deleteTotalMailByTime($search_date, $search_hour);
             // 時間別集計テーブルに、取得したデータを格納
             L_TotalMailByTime::insert($insert_data);
-        });
+            DB::connection(config('database.ipax_select'))->commit();
+        } catch (\Exception $e) {
+            DB::connection(config('database.ipax_select'))->rollback();
+        }
     }
 }

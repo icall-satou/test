@@ -123,11 +123,15 @@ class TotalDailyCommand extends Command
             }
         }
 
-        DB::transaction(function () use ($search_date, $insert_data) {
+        DB::connection(config('database.ipax_select'))->beginTransaction();
+        try {
             // 再集計するため、前回集計した日別データを削除する
             $this->L_TotalMailDaily_repository->deleteTotalMailDaily($search_date);
             // 時間別集計テーブルに、取得したデータを格納
             L_TotalMailDaily::insert($insert_data);
-        });
+            DB::connection(config('database.ipax_select'))->commit();
+        } catch (\Exception $e) {
+            DB::connection(config('database.ipax_select'))->rollback();
+        }
     }
 }
