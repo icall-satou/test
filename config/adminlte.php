@@ -247,6 +247,11 @@ return [
             'url'  => 'receive_check',
             'icon' => 'fas fa-fw fa-user',
         ],
+        [
+            'text' => '着弾集計',
+            'url'  => 'receive_total',
+            'icon' => 'fas fa-fw fa-user',
+        ],
 /*
         ['header' => 'labels'],
         [
