@@ -147,16 +147,17 @@ class TotalController extends Controller
                     $result_total_data[$period][$carrier] = [
                         "total_receive" => 0,
                         "total_send" => 0,
-                        "send_success_rate" => 0,
+                        "send_success_rate" => 0.0,
                     ];
                 }
             }
         }
 
         // キャリアごとに合計の送信成功率を計算
+        $digit_under_decimal = 1;   // 送信成功成功率の小数点以下桁数
         foreach (config('const.CARRIER_LIST') as $carrier) {
             if (!empty($result_carrier_total_data[$carrier])) {
-                $result_carrier_total_data[$carrier]["send_success_rate"] = 0;
+                $result_carrier_total_data[$carrier]["send_success_rate"] = 0.0;
                 // 0が送信成功率の計算で使われないように、送信数と着弾数をチェック
                 if (empty($result_carrier_total_data[$carrier]["total_receive"])) {
                     $result_carrier_total_data[$carrier]["total_receive"] = 0;
@@ -166,15 +167,15 @@ class TotalController extends Controller
                 }
                 if ($result_carrier_total_data[$carrier]["total_receive"] && $result_carrier_total_data[$carrier]["total_send"]) {
                     $send_success_rate = ($result_carrier_total_data[$carrier]["total_receive"] / $result_carrier_total_data[$carrier]["total_send"]) * 100;
-                    // 送信成功率は四捨五入して整数で表示
-                    $result_carrier_total_data[$carrier]["send_success_rate"] = round($send_success_rate);
+                    // 送信成功率を求める
+                    $result_carrier_total_data[$carrier]["send_success_rate"] = round($send_success_rate, $digit_under_decimal);
                 }
             } else {
                 // データが無い場合は0を入れて表示
                 $result_carrier_total_data[$carrier] = [
                     "total_receive" => 0,
                     "total_send" => 0,
-                    "send_success_rate" => 0,
+                    "send_success_rate" => 0.0,
                 ];
             }
         }

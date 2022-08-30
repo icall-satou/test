@@ -94,7 +94,7 @@
             <th>合計</th>
             @foreach($carrier_list as $carrier)
                 <td>
-                    {{$result_carrier_total_data[$carrier]['total_receive']}} / {{$result_carrier_total_data[$carrier]['total_send']}} ({{$result_carrier_total_data[$carrier]['send_success_rate']}}%)
+                    {{$result_carrier_total_data[$carrier]['total_receive']}} / {{$result_carrier_total_data[$carrier]['total_send']}} ({{number_format($result_carrier_total_data[$carrier]['send_success_rate'], 1)}}%)
                 </td>
             @endforeach
         </tfoot>
@@ -105,7 +105,7 @@
                         <th>{{$time}}</th>
                         @foreach($carrier_list as $carrier)
                             <td>
-                                {{$result_total_data[$time][$carrier]['total_receive']}} / {{$result_total_data[$time][$carrier]['total_send']}} ({{$result_total_data[$time][$carrier]['send_success_rate']}}%)
+                                {{$result_total_data[$time][$carrier]['total_receive']}} / {{$result_total_data[$time][$carrier]['total_send']}} ({{number_format($result_total_data[$time][$carrier]['send_success_rate'], 1)}}%)
                             </td>
                         @endforeach
                     </tr>
@@ -116,7 +116,7 @@
                         <th>{{$day}}</th>
                         @foreach($carrier_list as $carrier)
                             <td>
-                                {{$result_total_data[$day][$carrier]['total_receive']}} / {{$result_total_data[$day][$carrier]['total_send']}} ({{$result_total_data[$day][$carrier]['send_success_rate']}}%)
+                                {{$result_total_data[$day][$carrier]['total_receive']}} / {{$result_total_data[$day][$carrier]['total_send']}} ({{number_format($result_total_data[$day][$carrier]['send_success_rate'], 1)}}%)
                             </td>
                         @endforeach
                     </tr>

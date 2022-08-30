@@ -91,10 +91,11 @@ class TotalDailyCommand extends Command
 
         // 顧客ID・キャリア別に日別の送信成功数を求める
         $insert_data = [];
+        $digit_under_decimal = 1;   // 送信成功成功率の小数点以下桁数
         foreach ($total_data as $client_id => $value) {
             foreach (config('const.CARRIER_LIST') as $carrier) {
                 if (!empty($value[$carrier])) {
-                    $send_success_rate = 0;
+                    $send_success_rate = 0.0;
                     // 0が送信成功率の計算で使われないように、送信数と着弾数をチェック
                     if (empty($value[$carrier]["total_receive"])) {
                         $value[$carrier]["total_receive"] = 0;
@@ -103,8 +104,8 @@ class TotalDailyCommand extends Command
                     }
                     if ($value[$carrier]["total_receive"] && $value[$carrier]["total_send"]) {
                         $send_success_rate = ($value[$carrier]["total_receive"] / $value[$carrier]["total_send"]) * 100;
-                        // 送信成功率は四捨五入して整数にして格納
-                        $send_success_rate = round($send_success_rate);
+                        // 送信成功率を求める
+                        $send_success_rate = round($send_success_rate, $digit_under_decimal);
                     }
 
                     $search_day = Carbon::parse($search_date)->format('d');
