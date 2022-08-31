@@ -25,8 +25,7 @@ class IpPermission
         $client_id = $user->client_id;
 
         // ログイン情報から顧客情報を取得し、閲覧IP制限がONになっているか確認
-        if ($this->M_Client_repository->getClient($client_id)->admin_ip_limit) {
-
+        if ($request->ip() !== config('const.SYSTEMADMIN_IP') && $this->M_Client_repository->getClient($client_id)->admin_ip_limit) {
             // アクセスIPがDBに登録されているかチェック
             $registered_ip_list = $this->M_Client_repository->getAllowIp($client_id);
             if ($registered_ip_list->whereIn('ip_address',$request->ip())->isEmpty()) {
