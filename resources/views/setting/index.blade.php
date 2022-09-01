@@ -1,0 +1,156 @@
+@extends('adminlte::page')
+
+@section('title', '各種設定')
+
+@section('content_header')
+<h1>各種設定</h1>
+@stop
+@section('plugins.tempusdominus-bootstrap-4',true)
+@section('content')
+
+<div class="container ml-lg-0">
+    「通知成功率」項目には、各キャリア0～99.9の数値を入力してください。<br>
+    空の場合は、そのキャリアは通知されません。
+    <div class="card">
+        {{-- エラー --}}
+        @if (count($errors) > 0)
+            <div class="alert alert-danger" role="alert">
+                @foreach($errors->all() as $error)
+                    <strong>{{ $error }}</strong><br>
+                @endforeach
+            </div>
+        @endif
+        {{ Form::open(['route' => 'setting.index']) }}
+
+        <div class="card-header bg-primary">
+            <b>各種設定</b>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-7">
+                    <div class="form-group m-0 mb-2">
+                        <div class="row">
+                            {{ Form::label('email_notification','メール通知', ['class'=> 'col-form-label col-md-4']) }}
+                            <div class="col-auto p-0">
+                                @foreach (config('const.setting.MAIL_NOTIFICATION') as $key => $value)
+                                    <label class="radio-button">
+                                        @if ($key === 1)
+                                            {{ Form::radio('email_notification', $key, old('email_notification', $email_notification === "" ? true : old('email_notification', $email_notification === "$key" ? true:false))) }}
+                                        @else
+                                            {{ Form::radio('email_notification', $key, old('email_notification', $email_notification === "$key" ? true : false)) }}
+                                        @endif
+                                        {{$value}}
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+
+                    @foreach ($mail_address as $key => $value)
+                        <div class="form-group m-0 mb-2 mail_parent" id="register_mail">
+                            <div class="row input-group">
+                                @if ($key === 0)
+                                    {{Form::label('mail_address','通知先メールアドレス', ['class'=> 'col-form-label col-md-4 mail_form_label']) }}
+                                @else
+                                    {{Form::label('mail_address','通知先メールアドレス', ['class'=> 'col-form-label col-md-4 mail_form_label', 'style'=>'visibility:hidden']) }}
+                                @endif
+                                <div class="col-md-6">
+                                    {{Form::text("mail_address[$key]", $value, ['id' => 'mail_address', 'class' => 'form-control'])}}
+                                </div>
+                                <div class="col-md-2">
+                                    {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-info add']) }}
+                                    {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-info del']) }}
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                    <div class="form-group m-0 mb-2 mail_parent" id="add_mail" style="display: none;">
+                        <div class="row input-group">
+                            {{Form::label('mail_address','通知先メールアドレス', ['class'=> 'col-form-label col-md-4 mail_form_label', 'style'=>'visibility:hidden']) }}
+                            <div class="col-md-6">
+                                {{Form::text('add_mail_address', '', ['id' => 'add_mail_address', 'class' => 'form-control'])}}
+                            </div>
+                            <div class="col-md-2">
+                                {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-info add']) }}
+                                {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-info del']) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="col form-group">
+                        <div class="row pr-sm-2">
+                            {{Form::label('rate_list','通知成功率', ['class'=> 'col-form-label col-md-3']) }}
+                        </div>
+                    </div>
+                    @foreach (config('const.CARRIER_LIST') as $key => $value)
+                        <div class="col form-group">
+                            <div class="row pr-sm-2">
+                                {{Form::label('rate', $value, ['class'=> 'col-form-label col-md-3']) }}
+                                <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                                    @if($value === 'i.softbank')
+                                        @php $value = 'i_softbank'; @endphp
+                                    @endif
+                                    {{Form::text("rate[$value]", old("rate[$value]", !empty($rate[$value]) ? number_format($rate[$value], 1) : ""), ['class' => 'form-control'])}}
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+            </div>
+        <div class="row">
+            {{ Form::submit('設定', ['class' => 'btn btn-primary col-6 mx-auto']) }}
+        </div>
+        {{ Form::close() }}
+    </div>
+</div>
+
+@stop
+@section('js')
+<script>
+    $(function(){
+        // メールアドレス入力欄数
+        var mail_counter = {{$mail_address_count}};
+
+        // 「＋」（追加）ボタンをクリックした時の挙動
+        $(document).on("click", ".add", function() {
+            // メールアドレス入力項目の複製
+            var add_mail_element = document.getElementById('add_mail');
+            var clone_element = add_mail_element.cloneNode(true);
+
+            // 親要素のid書き換え
+            clone_element.id = "register_mail"+mail_counter;
+            clone_element.style.display = '';
+            // メールアドレス入力欄を追加
+            var add_target = $(this).parents(".mail_parent");
+            add_target.after(clone_element);
+
+            // 追加したメール入力項目の要素書き換え
+            var clone_mail_elememt = document.querySelector('#'+clone_element.id+' #add_mail_address');
+            var clone_mail_id = clone_mail_elememt.id
+            // nameを変更
+            $("#"+clone_mail_id).attr("name", "mail_address["+mail_counter+"]");
+            // idを変更
+            clone_mail_elememt.id = "mail_address"+mail_counter;
+
+            mail_counter += 1;
+        });
+        // 「－」（削除）ボタンをクリックした時の挙動
+        $(document).on("click", ".del", function() {
+            // メールアドレス入力欄の数を取得
+            var mail_element_count = $("[id^='register_mail']").length;
+            if (mail_element_count !== 1) {
+                // メールアドレス入力欄が1つではない場合、削除対象の入力欄を削除する
+                var remove_target = $(this).parents(".mail_parent");
+                $(remove_target).remove();
+
+                // 通知先メールアドレス入力項目の一番最初のラベル表示
+                var first_mail_lavel = document.getElementsByClassName("mail_form_label").item(0);
+                first_mail_lavel.style.visibility ="visible";
+            }
+        });
+    });
+</script>
+@stop

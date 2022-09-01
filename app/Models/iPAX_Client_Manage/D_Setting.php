@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models\iPAX_Client_Manage;
+
+use App\Models\iPAX_Client_Manage\Base;
+
+class D_Setting extends Base
+{
+    protected $table;       //テーブル名
+    protected $primaryKey;  //PRIMARYキー
+
+    protected $fillable = [
+        "ID"
+        , "client_id"
+        , "email_notification"
+        , "docomo_rate"
+        , "au_rate"
+        , "softbank_rate"
+        , "i_softbank_rate"
+        , "gmail_rate"
+        , "yahoo_rate"
+        , "other_rate"
+        , "upd_date"
+    ];
+
+    public function __construct(array $attributes = [])
+    {
+        parent::__construct($attributes);
+        $this->table      = 'D_Setting';
+        $this->primaryKey = 'ID';
+    }
+}

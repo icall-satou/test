@@ -30,6 +30,8 @@ Route::group(['middleware' => 'auth'], function() {
 
         Route::get('/receive_check/detail/{log_id}', 'ReceiveCheck\DetailController@index')->name('receive_check.detail');
 
+        Route::get('/setting', 'Setting\SettingController@index')->name('setting.index');
+        Route::post('/setting', 'Setting\SettingController@index')->name('setting.index');
     });
 });
 

@@ -14,6 +14,15 @@ interface L_TotalMailByTimeRepositoryInterface
     public function getTotalMailByTime($search_date, $client_id);
 
     /**
+     * 集計日時を指定し、取得不要な顧客のデータを除外して時間別集計データを取得する
+     *
+     * @param string    $search_date                集計日(年月日 時)
+     * @param array     $exclusion_client_id_list   検索条件に含めない顧客IDのリスト
+     * @return array
+     */
+    public function getTotalMailByTimeConditionalExclusion($search_date, $exclusion_client_id_list);
+
+    /**
      * 集計日を指定して時間別集計データを削除する
      *
      * @param string $search_date   削除したい集計データの日

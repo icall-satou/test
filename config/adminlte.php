@@ -252,6 +252,11 @@ return [
             'url'  => 'receive_total',
             'icon' => 'fas fa-fw fa-user',
         ],
+        [
+            'text' => '各種設定',
+            'url'  => 'setting',
+            'icon' => 'fas fa-fw fa-user',
+        ],
 /*
         ['header' => 'labels'],
         [

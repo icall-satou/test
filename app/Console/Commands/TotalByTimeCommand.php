@@ -12,8 +12,10 @@ use Illuminate\Support\Facades\DB;
 
 class TotalByTimeCommand extends Command
 {
-    // コマンド名(オプションには、'年:月:日 時:分'を入力)
-    protected $signature = 'command:TotalByTimeCommand {--date=}';
+    // コマンド名
+    // --date : '年:月:日 時:分'を入力
+    // --send_mail : 通知メールを送信する場合 => on, しない場合 => off を入力
+    protected $signature = 'command:TotalByTimeCommand {--date=} {--send_mail=}';
     // コマンドの説明
     protected $description = '時間別着弾集計';
 
@@ -23,6 +25,8 @@ class TotalByTimeCommand extends Command
 
     private $client_id_from_code;   // 顧客コード指定で顧客IDを取得できる配列
     const CARRIER_OTHER = "other";  // キャリア「その他」
+    const OPTION_SEND_MAIL_ON = 'on';       // メール通知を送る
+    const OPTION_SEND_MAIL_OFF = 'off';      // メール通知を送らない
 
     /**
      * 時間別着弾集計処理
@@ -52,6 +56,19 @@ class TotalByTimeCommand extends Command
             $search_hour = Carbon::parse($option_search_date)->format('H');
 
             $this->totalByTime($search_date, $search_hour);
+
+            // 送信日が指定されていた場合は、オプションによって通知メールを送るかどうか決める（送信する：true, 送信しない：false）
+            $option_send_mail = self::OPTION_SEND_MAIL_OFF;
+            if ($this->option('send_mail')) {
+                $option_send_mail = $this->option('send_mail');
+            }
+            if ($option_send_mail === self::OPTION_SEND_MAIL_ON) {
+                // 定期集計完了後、閾値を下回ったキャリアがあった場合該当の顧客にメール送信
+                // オプションで送信する指定をしていた場合のみ実行
+                $this->call('command:SendNotificationMail', [
+                    '--date' => $search_date.' '.$search_hour.':00:00'
+                ]);
+            }
         } else {
             // 集計日が指定されていない場合、現在時刻を当てはめて集計
             $recount_time = config("const.RECOUNT_TIME");
@@ -62,6 +79,14 @@ class TotalByTimeCommand extends Command
                 $search_hour = $sub_hour_date->format('H');
 
                 $this->totalByTime($search_date, $search_hour);
+
+                if ($ago_hour === 1) {
+                    // 定期集計完了後、閾値を下回ったキャリアがあった場合該当の顧客にメール送信
+                    // 直近1時間のデータをチェックしてメール送信
+                    $this->call('command:SendNotificationMail', [
+                        '--date' => $search_date.' '.$search_hour.':00:00',
+                    ]);
+                }
             }
         }
     }

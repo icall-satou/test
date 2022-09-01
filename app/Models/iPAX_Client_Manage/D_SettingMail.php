@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models\iPAX_Client_Manage;
+
+use App\Models\iPAX_Client_Manage\Base;
+
+class D_SettingMail extends Base
+{
+    protected $table;       //テーブル名
+    protected $primaryKey;  //PRIMARYキー
+
+    protected $fillable = [
+        "ID"
+        , "client_id"
+        , "mail_address"
+        , "upd_date"
+    ];
+
+    public function __construct(array $attributes = [])
+    {
+        parent::__construct($attributes);
+        $this->table      = 'D_SettingMail';
+        $this->primaryKey = 'ID';
+    }
+}
