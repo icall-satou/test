@@ -5,6 +5,7 @@ namespace App\Http\Controllers\ReceiveCheck;
 use App\Http\Controllers\Controller;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface;
+use App\Repositories\iPAX_SELECT\L_CheckmailSendRepositoryInterface;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,14 +15,20 @@ class DetailController extends Controller
 {
     protected $M_Client_repository;
     protected $L_ReplaceDomain_repository;
+    protected $L_CheckmailSend_repository;
+
+    const GET_TYPE_RECEIVE = 'receive';     // L_ReplaceDomainからメール取得するタイプ
+    const GET_TYPE_SEND = 'send';           // L_CheckmailSendからメールを取得するタイプ
 
     public function __construct(
         M_ClientRepositoryInterface $M_Client_repository,
-        L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository
+        L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository,
+        L_CheckmailSendRepositoryInterface $L_CheckmailSend_repository
     )
     {
         $this->M_Client_repository = $M_Client_repository;
         $this->L_ReplaceDomain_repository = $L_ReplaceDomain_repository;
+        $this->L_CheckmailSend_repository = $L_CheckmailSend_repository;
     }
 
     public function index(Request $request) {
@@ -29,25 +36,35 @@ class DetailController extends Controller
         $client_id = $user->client_id;
 
         $log_id = $request->log_id;
+        $type = $request->type;     // L_ReplaceDomainとL_CheckmailSend、どちらからメールデータを取得するか判定
+        $mail_path = '';
 
         // 顧客コード取得
         $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->pluck('client_code')->toArray();
 
         // ログIDから着弾メールデータを取得
-        $mail_log_data = $this->L_ReplaceDomain_repository->getDataByLogId($log_id, $client_code_list);
-
+        if ($type === self::GET_TYPE_RECEIVE) {
+            $mail_log_data = $this->L_ReplaceDomain_repository->getDataByLogId($log_id, $client_code_list);
+        } elseif ($type === self::GET_TYPE_SEND) {
+            $mail_log_data = $this->L_CheckmailSend_repository->getDataByLogId($log_id, $client_code_list);
+        }
         $mail_decode_data = [];
         $mail_raw_data = "";
 
         if (!empty($mail_log_data)) {
             $mail_log_client_code = explode('.', $mail_log_data->serv_name)[0];
 
+            if ($type === self::GET_TYPE_RECEIVE) {
+                $mail_path = $mail_log_data->mail_data_path;
+            } elseif ($type === self::GET_TYPE_SEND) {
+                $mail_path = $mail_log_data->sent_data_path;
+            }
             // 他顧客の着弾メールデータにアクセスしていないかチェック
-            if (in_array($mail_log_client_code, $client_code_list) && !empty($mail_log_data->mail_data_path)) {
+            if (in_array($mail_log_client_code, $client_code_list) && !empty($mail_path)) {
                 // メールファイルを取得
                 // http://mail.ipaxcore.net:59630/mail_data/{client_code}/{carrier}/{mail_data_path}
                 // 取得URL例 http://mail.ipaxcore.net:59630/mail_data//alr/yahoo/1654742487_bJeWt.txt
-                $url = config('const.receive_check.GET_MAIL_FILE_BASE_URL').$mail_log_client_code.'/'.$mail_log_data->carrier.'/'.$mail_log_data->mail_data_path;
+                $url = config('const.receive_check.GET_MAIL_FILE_BASE_URL').$mail_log_client_code.'/'.$mail_log_data->carrier.'/'.$mail_path;
                 if ($mail_raw_data = @file_get_contents($url)) {
                     // メールファイルの解析
                     $parser = new Parser();
