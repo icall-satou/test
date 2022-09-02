@@ -37,7 +37,8 @@ class DetailController extends Controller
 
         $log_id = $request->log_id;
         $type = $request->type;     // L_ReplaceDomainとL_CheckmailSend、どちらからメールデータを取得するか判定
-        $mail_path = '';
+        $mail_path = '';        // 各メールごとに設定されたメールパス
+        $mail_base_path = "";   // メールファイル取得先のベースURL
 
         // 顧客コード取得
         $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->pluck('client_code')->toArray();
@@ -56,15 +57,17 @@ class DetailController extends Controller
 
             if ($type === self::GET_TYPE_RECEIVE) {
                 $mail_path = $mail_log_data->mail_data_path;
+                $mail_base_path = config('const.receive_check.GET_MAIL_FILE_BASE_URL');
             } elseif ($type === self::GET_TYPE_SEND) {
                 $mail_path = $mail_log_data->sent_data_path;
+                $mail_base_path = config('const.receive_check.GET_SEND_MAIL_FILE_BASE_URL');
             }
             // 他顧客の着弾メールデータにアクセスしていないかチェック
             if (in_array($mail_log_client_code, $client_code_list) && !empty($mail_path)) {
                 // メールファイルを取得
                 // http://mail.ipaxcore.net:59630/mail_data/{client_code}/{carrier}/{mail_data_path}
                 // 取得URL例 http://mail.ipaxcore.net:59630/mail_data//alr/yahoo/1654742487_bJeWt.txt
-                $url = config('const.receive_check.GET_MAIL_FILE_BASE_URL').$mail_log_client_code.'/'.$mail_log_data->carrier.'/'.$mail_path;
+                $url = $mail_base_path.$mail_log_client_code.'/'.$mail_log_data->carrier.'/'.$mail_path;
                 if ($mail_raw_data = @file_get_contents($url)) {
                     // メールファイルの解析
                     $parser = new Parser();
