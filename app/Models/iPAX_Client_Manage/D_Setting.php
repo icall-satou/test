@@ -8,6 +8,8 @@ class D_Setting extends Base
 {
     protected $table;       //テーブル名
     protected $primaryKey;  //PRIMARYキー
+    const CREATED_AT = null;
+    const UPDATED_AT = null;
 
     protected $fillable = [
         "ID"

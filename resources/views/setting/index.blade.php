@@ -1,3 +1,7 @@
+@php
+use App\Libs\CommonStringClass;
+@endphp
+
 @extends('adminlte::page')
 
 @section('title', '各種設定')
@@ -15,7 +19,7 @@
         {{-- エラー --}}
         @if (count($errors) > 0)
             <div class="alert alert-danger" role="alert">
-                @foreach($errors->all() as $error)
+                @foreach(array_unique($errors->all()) as $error)
                     <strong>{{ $error }}</strong><br>
                 @endforeach
             </div>
@@ -89,9 +93,7 @@
                             <div class="row pr-sm-2">
                                 {{Form::label('rate', $value, ['class'=> 'col-form-label col-md-3']) }}
                                 <div class="col-6 col-sm-8 col-md-7 col-xl-9">
-                                    @if($value === 'i.softbank')
-                                        @php $value = 'i_softbank'; @endphp
-                                    @endif
+                                    @php $value = CommonStringClass::replacePeriodToUnderscore($value); @endphp
                                     {{Form::text("rate[$value]", old("rate[$value]", !empty($rate[$value]) ? number_format($rate[$value], 1) : ""), ['class' => 'form-control'])}}
                                 </div>
                             </div>

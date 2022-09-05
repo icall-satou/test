@@ -41,10 +41,10 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
         foreach ($exclusion_client_id_list as $client_id) {
             $query->where('client_id', '<>', $client_id);
         }
-        $search_date = Carbon::parse($search_date)->format('Y-m-d');
-        $search_hour = Carbon::parse($search_date)->format('H');
-        $query->where('tally_date', '=', $search_date);
-        $query->where('time_period', '=', $search_hour);
+        $date = Carbon::parse($search_date)->format('Y-m-d');
+        $hour = Carbon::parse($search_date)->format('H');
+        $query->where('tally_date', '=', $date);
+        $query->where('time_period', '=', $hour);
 
         return $query->get();
     }

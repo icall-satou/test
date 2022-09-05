@@ -6,8 +6,8 @@ use Illuminate\Console\Command;
 use App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\D_SettingRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\D_SettingMailRepositoryInterface;
-use Illuminate\Support\Facades\DB;
-
+use App\Libs\CommonStringClass;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\NotificationMail;
 
@@ -26,6 +26,7 @@ class SendNotificationMail extends Command
     private $send_mail_list;                // 通知対象リストと送信するメール本文を格納する配列
     private $mail_address_list;             // 各顧客の通知先メールアドレスを格納する配列
     private $send_mail_exclusion_list;      // メールを送らない顧客のリスト
+    private $option_search_date;            // 設定した閾値とデータを比較する対象の日時
     const SEND_MAIL_ON = '1';               // メール通知を送る
     const SEND_MAIL_OFF = '0';              // メール通知を送らない
 
@@ -51,16 +52,16 @@ class SendNotificationMail extends Command
         $this->send_mail_exclusion_list = [];
 
         // 指定された集計日を取得
-        $option_search_date = '';
-        $option_search_date = $this->option('date');
+        $this->option_search_date = '';
+        $this->option_search_date = $this->option('date');
 
-        if ($option_search_date) {
+        if ($this->option_search_date) {
             // 各顧客の各種設定を取得
             $this->getThreshold();
             // 各顧客の通知先メールアドレスを取得
             $this->getMailList();
             // 集計データが設定した閾値以下かどうか確認し、メール本文を作成する
-            $this->checkLessThanThreshold($option_search_date);
+            $this->checkLessThanThreshold($this->option_search_date);
             //送信成功率が設定した閾値以下場合、メールを送る
             if (!empty($this->send_mail_list)) {
                 $this->sendMail();
@@ -87,7 +88,9 @@ class SendNotificationMail extends Command
             } elseif ($value['email_notification'] === self::SEND_MAIL_ON) {
                 foreach (config('const.CARRIER_LIST') as $carrier) {
                     // メール通知がON設定の場合は、顧客ごとに各キャリアの閾値を取得する
-                    $this->threshold_array[$value['client_id']][$carrier] = $value[$carrier.'_rate'];
+                    // 名前に「.」が付くキャリアは、D_Settingテーブルのカラム名では「_」に置き換えているので、変換して取得する。
+                    $column_name = CommonStringClass::replacePeriodToUnderscore($carrier);
+                    $this->threshold_array[$value['client_id']][$carrier] = $value[$column_name.'_rate'];
                 }
             }
         }
@@ -155,17 +158,19 @@ class SendNotificationMail extends Command
         // 閾値を下回ったキャリアがある顧客に対してメールを送信
         foreach ($this->send_mail_list as $client_id => $value) {
             // 本文
-            $text = "下記のキャリアが設定した閾値よりも送信成功率が下回っています。\n";
+            $text  = "下記のキャリアが設定した閾値よりも送信成功率が下回っています。\n";
             $text .= $value;
-            // 通知先メールアドレス
-            $to = '';
+            $display_date = Carbon::parse($this->option_search_date)->format('m/d H:i');
+
+            $to = '';                                                       // 通知先メールアドレス
+            $subject = '【'.$display_date.'】着弾率アラート';               // 件名
+            $headers = 'From:'.config('mail.from.address') . "\r\n";        // ヘッダー
+            $return_path = "-f".config('mail.return-path');                 // Return-Path
             // 登録されているメールアドレス分、メールを送信する
             if (!empty($this->mail_address_list[$client_id])) {
                 foreach ($this->mail_address_list[$client_id] as $mail) {
-                    $to = $mail;                                                    // 宛先
-                    $subject = '設定した閾値よりも送信成功率が下回っています';         // 件名
-                    $headers = 'From:'.config('mail.from.address') . "\r\n";        // ヘッダー
-                    $return_path = "-f".config('mail.return-path');                 // Return-Path
+                    // 宛先をセット
+                    $to = $mail;
                     // メール送信
                     mb_send_mail($to, $subject, $text, $headers, $return_path);
                 }
