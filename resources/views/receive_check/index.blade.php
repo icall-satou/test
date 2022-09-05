@@ -149,7 +149,11 @@
                 </td>
                 <td>
                     @if ($mail_log->msg_date)
-                        <button class="btn btn-block btn-info btn-xs" onclick="getDetail({{$mail_log->mail_log_id}})">
+                        <button class="btn btn-block btn-info btn-xs" onclick="getDetail({{$mail_log->mail_log_id}}, 'receive')">
+                            確認
+                        </button>
+                    @elseif ($mail_log->send_log_id)
+                        <button class="btn btn-block btn-info btn-xs" onclick="getDetail({{$mail_log->send_log_id}}, 'send')">
                             確認
                         </button>
                     @endif
@@ -252,26 +256,26 @@
         $('#modalWrap').css('display', 'none');
         $('body').css({'overflow' : '', 'padding-right': ''});
     }
-    function setModalContents(data, id){
+    function setModalContents(data, id, type){
         $('#modalTarget').html('');
 
-        $('#modalTarget').append(getDetailPageLink(id));
+        $('#modalTarget').append(getDetailPageLink(id, type));
         $('#modalTarget').append(data);
     }
 
-    function getDetailPageLink(id){
-        return '<p><a href="receive_check/detail/'+ id +'" class="btn btn-info btn-xs" target="_blank">ページで表示</a></p>';
+    function getDetailPageLink(id, type){
+        return '<p><a href="receive_check/detail/'+ id + '/' + type +'" class="btn btn-info btn-xs" target="_blank">ページで表示</a></p>';
     }
     //detailを取る通信
-    async function getDetail(id){
+    async function getDetail(id, type){
         // modalを開く
         $('#modalTarget').html('');
-        $('#modalTarget').append(getDetailPageLink(id));
+        $('#modalTarget').append(getDetailPageLink(id, type));
         $('#modalTarget').append("取得中" + id);
         openModal();
 
         // データ取得
-        await fetch('receive_check/detail/' + id, {method: 'GET'})
+        await fetch('receive_check/detail/' + id + '/' + type , {method: 'GET'})
         .then(response => {
             if (!response.ok) {
                 throw new Error('Network error');
@@ -284,13 +288,13 @@
             const doc = parser.parseFromString(data, "text/html");
             if(doc.getElementById("mail_detail")){
                 const message = doc.getElementById("mail_detail").outerHTML;
-                setModalContents(message, id);
+                setModalContents(message, id, type);
             }else{
-                setModalContents($('<p>取得に失敗しました</p>'), id);
+                setModalContents($('<p>取得に失敗しました</p>'), id, type);
             }
         })
         .catch(error => {
-            setModalContents($('<p>取得に失敗しました</p>'), id);
+            setModalContents($('<p>取得に失敗しました</p>'), id, type);
         });
     }
 

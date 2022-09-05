@@ -8,6 +8,9 @@ return [
     // 着弾メールファイル取得先のベースURL
     'GET_MAIL_FILE_BASE_URL' => 'http://mail.ipaxcore.net:59630/mail_data/',
 
+    // 未着弾の場合のメールファイル取得先のベースURL
+    'GET_SEND_MAIL_FILE_BASE_URL' => 'http://mail.ipaxcore.net:59630/sent_data/',
+
     // 着弾メール詳細画面に表示するヘッダー
     'DISPLAY_MAIL_HEADER_LIST' => [
         'return-path'   =>  'リターンパス',

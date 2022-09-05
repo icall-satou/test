@@ -19,6 +19,10 @@ class L_ReplaceDomain extends Base
         , "spf_file"
         , "ip"
         , "msg_date"
+        , "ins_date"
+        , "mail_data_path"
+        , "send_log_id"
+        , "receive_mail_id"
     ];
 
     public function __construct(array $attributes = [])
