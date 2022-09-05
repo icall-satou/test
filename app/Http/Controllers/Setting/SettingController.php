@@ -62,24 +62,14 @@ class SettingController extends Controller
             }
         }
 
-        // メールアドレスの表示
-        $old_session = session('_old_input');
-        if (!empty($old_session["mail_address"])) {
-            // 保存時にエラーがあった場合、メールアドレスの入力を保持
-            foreach ($old_session["mail_address"] as $mail) {
-                $mail_address[] = $mail;
-            }
-            // いくつメールアドレスを登録しようとしていたかデータを取得
-            $mail_address_count = count($old_session["mail_address"]);
-        } else {
-            // 保存時にエラーが無い、又はアクセス時、設定済のメールアドレスを取得
-            $saved_mail_data = [];
-            $saved_mail_data = $this->D_SettingMail_repository->getMailSetting($client_id);
-            foreach ($saved_mail_data as $value) {
-                $mail_address[] = $value['mail_address'];
-            }
-            // 通知先メールアドレス入力欄の初期表示数を取得
-            $mail_address_count = count($mail_address);
+        // メールアドレスの取得
+        $saved_mail_data = $this->D_SettingMail_repository->getMailSetting($client_id);
+        $mail_address = [];
+        foreach ($saved_mail_data as $value) {
+            $mail_address[] = $value['mail_address'];
+        }
+        if (empty($mail_address)) {
+            $mail_address[] = null;
         }
 
         return view('setting.index', compact('email_notification', 'mail_address', 'mail_address_count', 'rate'));

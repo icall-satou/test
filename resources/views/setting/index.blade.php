@@ -50,7 +50,7 @@ use App\Libs\CommonStringClass;
                         </div>
                     </div>
 
-                    @foreach ($mail_address as $key => $value)
+                    @foreach (old("mail_address", $mail_address) as $key => $value)
                         <div class="form-group m-0 mb-2 mail_parent" id="register_mail">
                             <div class="row input-group">
                                 @if ($key === 0)
@@ -59,7 +59,7 @@ use App\Libs\CommonStringClass;
                                     {{Form::label('mail_address','通知先メールアドレス', ['class'=> 'col-form-label col-md-4 mail_form_label', 'style'=>'visibility:hidden']) }}
                                 @endif
                                 <div class="col-md-6">
-                                    {{Form::text("mail_address[$key]", $value, ['id' => 'mail_address', 'class' => 'form-control'])}}
+                                    {{Form::text("mail_address[$key]", old("mail_address.$key", $value), ['id' => 'mail_address', 'class' => 'form-control'])}}
                                 </div>
                                 <div class="col-md-2">
                                     {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-info add']) }}
@@ -114,7 +114,7 @@ use App\Libs\CommonStringClass;
 <script>
     $(function(){
         // メールアドレス入力欄数
-        var mail_counter = {{$mail_address_count}};
+        var mail_counter = {{count(old("mail_address", $mail_address))}};
 
         // 「＋」（追加）ボタンをクリックした時の挙動
         $(document).on("click", ".add", function() {
