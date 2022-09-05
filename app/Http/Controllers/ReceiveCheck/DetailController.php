@@ -56,9 +56,11 @@ class DetailController extends Controller
             $mail_log_client_code = explode('.', $mail_log_data->serv_name)[0];
 
             if ($type === self::GET_TYPE_RECEIVE) {
+                // 着弾メールの場合
                 $mail_path = $mail_log_data->mail_data_path;
                 $mail_base_path = config('const.receive_check.GET_MAIL_FILE_BASE_URL');
             } elseif ($type === self::GET_TYPE_SEND) {
+                // 未着弾メールの場合
                 $mail_path = $mail_log_data->sent_data_path;
                 $mail_base_path = config('const.receive_check.GET_SEND_MAIL_FILE_BASE_URL');
             }
