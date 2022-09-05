@@ -14,6 +14,7 @@ class L_CheckmailSend extends Base
         , "serv_name"
         , "ins_date"
         , "mail_id"
+        , "sent_data_path"
     ];
 
     public function __construct(array $attributes = [])

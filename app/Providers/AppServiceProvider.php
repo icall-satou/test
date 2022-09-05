@@ -35,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_SELECT\L_ReplaceDomainRepository::class
         );
         $this->app->bind(
+            \App\Repositories\iPAX_SELECT\L_CheckmailSendRepositoryInterface::class,
+            \App\Repositories\iPAX_SELECT\L_CheckmailSendRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface::class,
             \App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepository::class
         );
