@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Repositories\iPAX_Client_Manage\Client;
+
+use App\Models\iPAX_Client_Manage\D_Setting;
+
+class D_SettingRepository implements D_SettingRepositoryInterface
+{
+    /**
+     * 保存済みの各種設定データを取得
+     *
+     * @param int $client_id
+     * @return void
+     */
+    public function getSetting($client_id)
+    {
+        $query = D_Setting::select('client_id', 'email_notification', 'docomo_rate', 'au_rate', 'softbank_rate', 'i_softbank_rate', 'gmail_rate', 'yahoo_rate', 'other_rate');
+        // 顧客IDの指定がある場合は、条件を付けて取得
+        if ($client_id) {
+            $query->where('client_id', '=', $client_id);
+            return $query->first();
+        } else {
+            return $query->get();
+        }
+    }
+
+    /**
+     * 各種設定を保存する
+     *
+     * @param array $data   各種設定のデータ
+     * @return void
+     */
+    public function saveSetting($data)
+    {
+        $search_data = ['client_id' => $data['client_id']];
+        // 各種設定データが無ければ追加、あれば更新する
+        D_Setting::updateOrCreate($search_data, $data);
+    }
+}

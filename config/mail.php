@@ -92,7 +92,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        'address' => env('MAIL_FROM_ADDRESS', 'notice@dev.ipax-admin.net'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
@@ -114,5 +114,8 @@ return [
             resource_path('views/vendor/mail'),
         ],
     ],
+
+    // Return-Path
+    'return-path' => 'notice@dev.ipax-admin.net',
 
 ];

@@ -28,6 +28,28 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
     }
 
     /**
+     * 集計日時を指定し、取得不要な顧客のデータを除外して時間別集計データを取得する
+     *
+     * @param string    $search_date                集計日(年月日 時)
+     * @param array     $exclusion_client_id_list   検索条件に含めない顧客IDのリスト
+     * @return array
+     */
+    public function getTotalMailByTimeConditionalExclusion($search_date, $exclusion_client_id_list)
+    {
+        $query = L_TotalMailByTime::select('carrier', 'client_id', 'total_send', 'total_receive', 'send_success_rate');
+        // 取得しない顧客のデータを除外して検索する
+        foreach ($exclusion_client_id_list as $client_id) {
+            $query->where('client_id', '<>', $client_id);
+        }
+        $date = Carbon::parse($search_date)->format('Y-m-d');
+        $hour = Carbon::parse($search_date)->format('H');
+        $query->where('tally_date', '=', $date);
+        $query->where('time_period', '=', $hour);
+
+        return $query->get();
+    }
+
+    /**
      * 集計日を指定して時間別集計データを削除する
      *
      * @param string $search_date   削除したい集計データの日
