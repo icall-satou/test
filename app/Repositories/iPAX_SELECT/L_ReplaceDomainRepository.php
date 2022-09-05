@@ -19,7 +19,7 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
      * @return object                       L_ReplaceDomain, L_CheckmailSendのCollection
      */
     public function getLatestDataBySearchForm($client_code_list, $limit_cnt, $where_param) {
-        $query = L_ReplaceDomain::select('L_ReplaceDomain.log_id as mail_log_id', 'L_ReplaceDomain.msg_date', 'L_ReplaceDomain.ins_date as received_date', 'L_ReplaceDomain.domain', 'L_CheckmailSend.log_id', 'L_CheckmailSend.carrier', 'L_CheckmailSend.serv_name', 'L_CheckmailSend.ins_date as send_date');
+        $query = L_ReplaceDomain::select('L_ReplaceDomain.log_id as mail_log_id', 'L_ReplaceDomain.msg_date', 'L_ReplaceDomain.ins_date as received_date', 'L_ReplaceDomain.domain', 'L_CheckmailSend.log_id as send_log_id', 'L_CheckmailSend.carrier', 'L_CheckmailSend.serv_name', 'L_CheckmailSend.ins_date as send_date');
 
         $query->rightJoin('L_CheckmailSend', function ($join) {
             $join->on('L_ReplaceDomain.send_log_id', '=', 'L_CheckmailSend.log_id');
