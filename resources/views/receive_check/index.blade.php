@@ -101,6 +101,14 @@
                     </div>
                 </div>
             </div>
+            <div class="col form-group">
+                <div class="row pr-sm-2">
+                    {{Form::label('spam','SPAM判定', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                        {{ Form::select('spam', $spam_list, $spam, ['class' => 'form-control']) }}
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="row">
             {{ Form::submit('検索', ['class' => 'btn btn-primary col-6 mx-auto']) }}
@@ -121,6 +129,7 @@
             <th>キャリア</th>
             <th>FROMドメイン</th>
             <th>送信種別</th>
+            <th>SPAM判定</th>
             <th>メール詳細</th>
         </thead>
         <tbody>
@@ -147,6 +156,7 @@
                         {{config('const.SEND_TYPE_LIST.name.ipax_select')}}
                     @endif
                 </td>
+                <td>{{config('const.SPAM_LIST.'.$mail_log->spam)}}</td>
                 <td>
                     @if ($mail_log->msg_date)
                         <button class="btn btn-block btn-info btn-xs" onclick="getDetail({{$mail_log->mail_log_id}}, 'receive')">

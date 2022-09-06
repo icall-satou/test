@@ -23,6 +23,7 @@ class L_ReplaceDomain extends Base
         , "mail_data_path"
         , "send_log_id"
         , "receive_mail_id"
+        , "spam"
     ];
 
     public function __construct(array $attributes = [])

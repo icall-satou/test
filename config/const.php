@@ -61,6 +61,12 @@ return [
         'received' => '受信済',
     ],
 
+    // SPAM判定
+    'SPAM_LIST' => [
+        0 => '受信',
+        1 => '迷惑'
+    ],
+
     // 「ソースを表示する」の中のメールヘッダーのToヘッダーを検索する正規表現
     'REGEXP_MAIL_KEYWORD_TO' => '/To: .*\n/u',
 
