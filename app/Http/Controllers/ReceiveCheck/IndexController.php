@@ -36,6 +36,7 @@ class IndexController extends Controller
         $from_domain = "";
         $send_type = "";
         $mail_status = "";
+        $spam = null;
 
         $method = $request->method();
         // 初回アクセス・ページ移動
@@ -51,6 +52,7 @@ class IndexController extends Controller
                     $from_domain = $session['from_domain'];
                     $send_type = $session['send_type'];
                     $mail_status = $session['mail_status'];
+                    $spam = $session['spam'];
                 }
             // 初回アクセス
             } else {
@@ -68,6 +70,7 @@ class IndexController extends Controller
                     'from_domain' => $from_domain,
                     'send_type' => $send_type,
                     'mail_status' => $mail_status,
+                    'spam' => $spam,
                 ]
                 );
             }
@@ -81,6 +84,7 @@ class IndexController extends Controller
             $from_domain = $request->from_domain;
             $send_type = $request->send_type;
             $mail_status = $request->mail_status;
+            $spam = $request->spam;
 
             if (!empty($msg_date['from'])) {
                 $msg_date['from'] = Carbon::parse($request->msg_date['from'])->format('Y-m-d H:i:00');
@@ -104,6 +108,7 @@ class IndexController extends Controller
                 'from_domain' => $from_domain,
                 'send_type' => $send_type,
                 'mail_status' => $mail_status,
+                'spam' => $spam,
             ]);
         }
 
@@ -115,6 +120,7 @@ class IndexController extends Controller
         $where_param['from_domain'] = $from_domain;
         $where_param['send_type'] = config('const.SEND_TYPE_LIST.name.'.$send_type);
         $where_param['mail_status'] = config('const.MAIL_STATUS_LIST.'.$mail_status);
+        $where_param['spam'] = $spam;
 
         // 顧客コード取得
         $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->pluck('client_code')->toArray();
@@ -122,8 +128,13 @@ class IndexController extends Controller
         $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code_list, config('const.receive_check.GET_LIST_LIMIT_CNT'), $where_param);
         // キャリア一覧リストに「全キャリア」を追加してテンプレートにアサイン
         $carrier_list = collect(config('const.CARRIER_LIST'))->prepend('全キャリア', '');
+        // SPAM判定の選択肢に「全て」を追加して、更に受信・迷惑の選択名にBOXを付けてテンプレートにアサイン
+        $spam_list[""] = '全て';
+        foreach (collect(config('const.SPAM_LIST')) as $key => $value) {
+            $spam_list[$key] = $value."BOX";
+        }
 
-        return view('receive_check.index', compact('mail_log_list', 'carrier_list', 'carrier', 'from_domain', 'send_type', 'mail_status', 'msg_date', 'msg_send_date'));
+        return view('receive_check.index', compact('mail_log_list', 'carrier_list', 'carrier', 'from_domain', 'send_type', 'mail_status', 'msg_date', 'msg_send_date', 'spam', 'spam_list'));
     }
 
 }
