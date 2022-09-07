@@ -92,7 +92,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'notice@dev.ipax-admin.net'),
+        'address' => env('MAIL_FROM_ADDRESS', 'notice@ipax-admin.net'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
