@@ -162,17 +162,18 @@ class SendNotificationMail extends Command
             $text .= $value;
             $display_date = Carbon::parse($this->option_search_date)->format('m/d H:i');
 
-            $to = '';                                                       // 通知先メールアドレス
-            $subject = '【'.$display_date.'】着弾率アラート';               // 件名
-            $headers = 'From:'.config('mail.from.address') . "\r\n";        // ヘッダー
-            $return_path = "-f".config('mail.return-path');                 // Return-Path
+            $to = '';                                                           // 通知先メールアドレス
+            $subject = '【'.$display_date.'】着弾率アラート';                    // 件名
+            $headers = 'From: '.config('mail.from.address')."\r\n";             // ヘッダー
+            $opt = "-f ".config('mail.from.address');                           // envelope-from
+
             // 登録されているメールアドレス分、メールを送信する
             if (!empty($this->mail_address_list[$client_id])) {
                 foreach ($this->mail_address_list[$client_id] as $mail) {
                     // 宛先をセット
                     $to = $mail;
                     // メール送信
-                    mb_send_mail($to, $subject, $text, $headers, $return_path);
+                    mb_send_mail($to, $subject, $text, $headers, $opt);
                 }
             }
         }
