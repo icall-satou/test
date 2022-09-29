@@ -13,7 +13,8 @@ use App\Libs\CommonStringClass;
 @section('content')
 
 <div class="container ml-lg-0">
-    「通知成功率」項目には、各キャリア0～99.9の数値を入力してください。<br>
+    「着弾成功率」項目には、各キャリア 0～99.9 の数値を入力してください。<br>
+    着弾成功率の設定値以下になった場合、通知先メールアドレスへ通知されます。<br>
     空の場合は、そのキャリアは通知されません。
     <div class="card">
         {{-- エラー --}}
@@ -85,7 +86,7 @@ use App\Libs\CommonStringClass;
                 <div class="col-md-5">
                     <div class="col form-group">
                         <div class="row pr-sm-2">
-                            {{Form::label('rate_list','通知成功率', ['class'=> 'col-form-label col-md-3']) }}
+                            {{Form::label('rate_list','着弾成功率', ['class'=> 'col-form-label col-md-3']) }}
                         </div>
                     </div>
                     @foreach (config('const.CARRIER_LIST') as $key => $value)
