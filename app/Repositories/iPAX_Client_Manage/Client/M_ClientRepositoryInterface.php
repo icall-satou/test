@@ -25,4 +25,11 @@ interface M_ClientRepositoryInterface
      */
     public function getClientCodeList($client_id);
 
+    /**
+     * 有効な顧客データを全て取得する
+     * 
+     * @return object                 M_Client, D_ClientAccountのCollection
+     */
+    public function getClientManage();
+
 }

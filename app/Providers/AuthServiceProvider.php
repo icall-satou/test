@@ -25,6 +25,10 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        // [顧客管理]メニューの表示制御
+        Gate::define("manage_auth", function ($user) {
+            $ip = $user->ipchk();
+            return $ip == config('const.SYSTEMADMIN_IP');
+		});
     }
 }
