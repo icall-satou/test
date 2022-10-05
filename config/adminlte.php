@@ -257,6 +257,12 @@ return [
             'url'  => 'setting',
             'icon' => 'fas fa-fw fa-user',
         ],
+        [
+            'text' => '顧客管理',
+            'url'  => 'client_manage',
+            'icon' => 'fas fa-fw fa-user',
+            'can'  => 'manage_auth'//認可の設定
+        ],
 /*
         ['header' => 'labels'],
         [

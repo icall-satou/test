@@ -24,6 +24,7 @@ class D_ClientAccount extends Authenticatable
         'client_id',
         'role',
     ];
+    public $ip;     //アクセスIP
 
     /**
      * The attributes that should be hidden for serialization.
@@ -43,4 +44,8 @@ class D_ClientAccount extends Authenticatable
         $this->connection = config('database.ipax_client_manage');
     }
 
+    public function ipchk()
+    {
+        return $this->ip;
+    }
 }
