@@ -23,6 +23,7 @@ class IpPermission
     {
         $user = Auth::user();
         $client_id = $user->client_id;
+        $user->ip = $request->ip();
 
         // ログイン情報から顧客情報を取得し、閲覧IP制限がONになっているか確認
         if ($request->ip() !== config('const.SYSTEMADMIN_IP') && $this->M_Client_repository->getClient($client_id)->admin_ip_limit) {

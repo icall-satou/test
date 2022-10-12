@@ -33,4 +33,22 @@ class M_ClientRepository implements M_ClientRepositoryInterface
         return M_Client::find($client_id)->client_code;
     }
 
+    /**
+     * 有効な顧客データを全て取得する
+     * 
+     * @return object                       M_Client, D_ClientAccountのCollection
+     */
+    public function getClientManage() {
+        $query = M_Client::select('M_Client.client_id as client_id', 'M_Client.client_name as client_name', 'D_ClientAccount.name as account_name', 'D_ClientAccount.email as email', 'D_ClientAccount.id as account_id');
+
+        $query->rightJoin('D_ClientAccount', function ($join) {
+            $join->on('M_Client.client_id', '=', 'D_ClientAccount.client_id');
+            $join->where('M_Client.client_status', '=', 0);
+        });
+
+        // ID順でソート
+        $query->orderBy('D_ClientAccount.id', 'asc');
+
+        return $query->get();
+    }
 }

@@ -32,6 +32,13 @@ Route::group(['middleware' => 'auth'], function() {
 
         Route::get('/setting', 'Setting\SettingController@index')->name('setting.index');
         Route::post('/setting', 'Setting\SettingController@saveSetting')->name('setting.index');
+
+        // アイコールIPのみアクセス可
+        Route::middleware('check_adminip')->group(function () {
+            Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+            Route::post('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+            Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+        });
     });
 });
 
