@@ -12,7 +12,6 @@ class CheckAdminIp
     {
         // アクセスしてきたIPがアイコールIPかどうかのチェック
         if ($request->ip() !== config('const.SYSTEMADMIN_IP')) {
-            dump(config('const.SYSTEMADMIN_IP'));
             // アイコールIPでない場合はエラー画面にリダイレクト
             return abort(403);
         }
