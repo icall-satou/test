@@ -34,6 +34,7 @@ class AuthServiceProvider extends ServiceProvider
         // [顧客管理]メニューの表示制御
         Gate::define("manage_auth", function ($user) {
             $ip = $user->ipchk();
+            // Check+の利用状況を確認
             $client_id = $user->client_id;
             $usage_status = $this->checkProductsUsage($client_id, self::USE_CHECKMAIL_ADMIN);
             return $ip == config('const.SYSTEMADMIN_IP') && $usage_status == self::USE_PRODUCTS_FLAG;
@@ -57,9 +58,9 @@ class AuthServiceProvider extends ServiceProvider
     /**
      * 特定の商材の利用状況を取得する処理
      *
-     * @param [int] $client_id              顧客ID
-     * @param [string] $products_column     利用状況を確認したい商材カラム名
-     * @return void
+     * @param   [int]       $client_id              顧客ID
+     * @param   [string]    $products_column        利用状況を確認したい商材カラム名
+     * @return  [int]       $usage_status           利用状況（0:利用していない、1:利用中）
      */
     private function checkProductsUsage($client_id, $products_column)
     {
