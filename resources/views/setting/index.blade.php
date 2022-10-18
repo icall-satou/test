@@ -4,18 +4,15 @@ use App\Libs\CommonStringClass;
 
 @extends('adminlte::page')
 
-@section('title', '各種設定')
+@section('title', 'Check+設定')
 
 @section('content_header')
-<h1>各種設定</h1>
+<h1>Check+設定</h1>
 @stop
 @section('plugins.tempusdominus-bootstrap-4',true)
 @section('content')
 
 <div class="container ml-lg-0">
-    「着弾成功率」項目には、各キャリア 0～99.9 の数値を入力してください。<br>
-    着弾成功率の設定値以下になった場合、通知先メールアドレスへ通知されます。<br>
-    空の場合は、そのキャリアは通知されません。
     <div class="card">
         {{-- エラー --}}
         @if (count($errors) > 0)
@@ -28,9 +25,14 @@ use App\Libs\CommonStringClass;
         {{ Form::open(['route' => 'setting.index']) }}
 
         <div class="card-header bg-primary">
-            <b>各種設定</b>
+            <b>Check+設定</b>
         </div>
         <div class="card-body">
+            <div>
+                「着弾成功率」項目には、各キャリア 0～99.9 の数値を入力してください。<br>
+                着弾成功率の設定値以下になった場合、通知先メールアドレスへ通知されます。<br>
+                空の場合は、そのキャリアは通知されません。
+            </div>
             <div class="row">
                 <div class="col-md-7">
                     <div class="form-group m-0 mb-2">
