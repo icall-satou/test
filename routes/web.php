@@ -18,27 +18,35 @@ Route::group(['middleware' => 'auth'], function() {
     // 閲覧IPでのアクセス制限
     Route::group(['middleware' => 'ip_permission', 'namespace' => 'App\Http\Controllers'], function() {
 
+        // 以下、Check+利用中の顧客に表示する画面
+        // 「着弾メール確認」画面
         Route::get('/', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
         Route::get('/home', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
 
         Route::get('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
         Route::post('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
+        Route::get('/receive_check/detail/{log_id}/{type}', 'ReceiveCheck\DetailController@index')->name('receive_check.detail');
 
+        // 「着弾集計」画面
         Route::get('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
         Route::get('/receive_total/{search_type}/{search_date}', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
         Route::post('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
 
-        Route::get('/receive_check/detail/{log_id}/{type}', 'ReceiveCheck\DetailController@index')->name('receive_check.detail');
-
-        Route::get('/setting', 'Setting\SettingController@index')->name('setting.index');
-        Route::post('/setting', 'Setting\SettingController@saveSetting')->name('setting.index');
-
+        // 「顧客管理」画面
         // アイコールIPのみアクセス可
         Route::middleware('check_adminip')->group(function () {
             Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
             Route::post('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
             Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@index')->name('client_manage.index');
         });
+
+        // 「Check+設定」画面
+        Route::get('/setting', 'Setting\SettingController@index')->name('setting.index');
+        Route::post('/setting', 'Setting\SettingController@saveSetting')->name('setting.index');
+
+        // 以下、Opt+利用中の顧客に表示する画面
+        // 「Opt+設定」画面
+        Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
     });
 });
 

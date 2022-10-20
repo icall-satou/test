@@ -241,27 +241,43 @@ return [
             'type' => 'sidebar-menu-search',
             'text' => 'search',
         ],
-        ['header' => '着弾確認システム'],
+        // 「Check+」項目
+        [   'header' => 'Check+',
+            'can' => 'usage_check',
+        ],
         [
             'text' => '着弾メール確認',
             'url'  => 'receive_check',
             'icon' => 'fas fa-fw fa-user',
+            'can' => 'usage_check',
         ],
         [
             'text' => '着弾集計',
             'url'  => 'receive_total',
             'icon' => 'fas fa-fw fa-user',
-        ],
-        [
-            'text' => '各種設定',
-            'url'  => 'setting',
-            'icon' => 'fas fa-fw fa-user',
+            'can' => 'usage_check',
         ],
         [
             'text' => '顧客管理',
             'url'  => 'client_manage',
             'icon' => 'fas fa-fw fa-user',
-            'can'  => 'manage_auth'//認可の設定
+            'can'  => 'manage_auth',//認可の設定
+        ],
+        [
+            'text' => 'Check+設定',
+            'url'  => 'setting',
+            'icon' => 'fas fa-fw fa-user',
+            'can' => 'usage_check',
+        ],
+        // 「Opt+」項目
+        [   'header' => 'Opt+',
+            'can' => 'usage_opt',
+        ],
+        [
+            'text' => 'Opt+設定',
+            'url'  => 'setting_opt',
+            'icon' => 'fas fa-fw fa-user',
+            'can' => 'usage_opt',
         ],
 /*
         ['header' => 'labels'],
