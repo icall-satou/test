@@ -1,0 +1,248 @@
+@extends('adminlte::page')
+
+@section('title', 'オプトデータ検索')
+
+@section('content_header')
+<h1>オプトデータ検索</h1>
+@stop
+@section('plugins.tempusdominus-bootstrap-4',true)
+@section('content')
+
+<div class="container ml-lg-0">
+    <x-adminlte-card title="検索フォーム" theme="primary" icon="fas fa-lg fa-search" collapsible>
+        {{-- エラー --}}
+        @if (count($errors) > 0)
+            <div class="alert alert-danger" role="alert">
+                    @foreach($errors->all() as $error)
+                        <strong>{{ $error }}</strong><br>
+                    @endforeach
+            </div>
+        @endif
+
+        {{ Form::open(['route' => 'receive_opt.index']) }}
+        <div class="row row-cols-1 row-cols-sm-2">
+            <div class="col form-group">
+                <div class="row pr-sm-2">
+                    {{Form::label('mail_address','メールアドレス', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                        {{Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control'])}}
+                    </div>
+                </div>
+            </div>
+            <div class="col form-group">
+                <div class="row pl-sm-2">
+                    {{Form::label('from_domain','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-md-7 col-xl-9">
+                        {{Form::text('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control'])}}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col col-sm-12 col-md-6 form-group">
+                <div class="row pr-sm-2">
+                    {{Form::label('opt_status','オプトステータス', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                        {{ Form::select('opt_status', config('const.receive_opt.OPT_STATUS_LIST'), $opt_status, ['class' => 'form-control']) }}
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col col-sm-12 col-md-6 form-group">
+                <div class="row pl-md-2">
+                    {{ Form::label('opt_status_change_date','オプト変更日時', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-12 col-xl-9">
+                        <div class="d-flex">
+                            <div class="input-group date" id="opt_status_change_date_from" data-target-input="nearest">
+                                {{ Form::text('opt_status_change_date[from]', old('opt_status_change_date[from]', !empty($opt_status_change_date['from']) ? $opt_status_change_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_status_change_date_from', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                            <div class="align-self-center p-1">
+                                &nbsp;～&nbsp;
+                            </div>
+                            <div class="input-group date" id="opt_status_change_date_to" data-target-input="nearest">
+                                {{ Form::text('opt_status_change_date[to]', old('opt_status_change_date[to]', !empty($opt_status_change_date['to']) ? $opt_status_change_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_status_change_date_to', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col col-sm-12 col-md-6 form-group">
+                <div class="row pr-md-2">
+                    {{ Form::label('opt_in_date','オプトイン時間', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-12 col-xl-9">
+                        <div class="d-flex">
+                            <div class="input-group date" id="opt_in_date_from" data-target-input="nearest">
+                                {{ Form::text('opt_in_date[from]', old('opt_in_date[from]', !empty($opt_in_date['from']) ? $opt_in_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_in_date_from', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                            <div class="align-self-center p-1">
+                                &nbsp;～&nbsp;
+                            </div>
+                            <div class="input-group date" id="opt_in_date_to" data-target-input="nearest">
+                                {{ Form::text('opt_in_date[to]', old('opt_in_date[to]', !empty($opt_in_date['to']) ? $opt_in_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_in_date_to', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col col-sm-12 col-md-6 form-group">
+                <div class="row pl-md-2">
+                    {{ Form::label('opt_out_date','オプトアウト時間', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-12 col-xl-9">
+                        <div class="d-flex">
+                            <div class="input-group date" id="opt_out_date_from" data-target-input="nearest">
+                                {{ Form::text('opt_out_date[from]', old('opt_out_date[from]', !empty($opt_out_date['from']) ? $opt_out_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_out_date_from', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                            <div class="align-self-center p-1">
+                                &nbsp;～&nbsp;
+                            </div>
+                            <div class="input-group date" id="opt_out_date_to" data-target-input="nearest">
+                                {{ Form::text('opt_out_date[to]', old('opt_out_date[to]', !empty($opt_out_date['to']) ? $opt_out_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_out_date_to', 'autocomplete' => "off"]) }}
+                                <div class="input-group-append">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
+            {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
+        </div>
+        {{ Form::close() }}
+    </x-adminlte-card>
+</div>
+
+<p>
+    検索結果：{{$opt_data_list->total()}}件
+</p>
+
+<div class="overflow-auto mw-100">
+    <table id="opt_data_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+        <thead>
+            @foreach (config('const.receive_opt.OPT_SEARCH_DATA_VIEW_ITEM') as $item)
+                <th>{{$item}}</th>
+            @endforeach
+        </thead>
+        <tbody>
+            @foreach($opt_data_list as $mail_log)
+            <tr>
+                <td>{{$mail_log->mail_address}}</td>
+                <td>{{$mail_log->from_domain}}</td>
+                <td>
+                    @if ($mail_log->opt_in_flag)
+                        {{config("const.receive_opt.OPT_STATUS_LIST.1")}}
+                    @elseif ($mail_log->opt_out_flag)
+                        {{config("const.receive_opt.OPT_STATUS_LIST.2")}}
+                    @else
+                        {{config("const.receive_opt.OPT_STATUS_LIST.3")}}
+                    @endif
+                </td>
+                <td>
+                    @if (!$mail_log->opt_in_flag && !$mail_log->opt_out_flag)
+                        {{$mail_log->ins_date}}
+                    @else
+                        {{$mail_log->opt_status_change_date}}
+                    @endif
+                </td>
+                <td>{{$mail_log->opt_in_date}}</td>
+                <td>{{$mail_log->opt_out_date}}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+{{ $opt_data_list->links() }}
+@stop
+
+@section('js')
+<script>
+    $(function(){
+        $('#opt_out_date_from').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $('#opt_out_date_to').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $("#opt_out_date_from").on("change.datetimepicker", function (e) {
+            $('#opt_out_date_to').datetimepicker('minDate', e.date);
+        });
+        $("#opt_out_date_to").on("change.datetimepicker", function (e) {
+            $('#opt_out_date_from').datetimepicker('maxDate', e.date);
+        });
+
+        $('#opt_in_date_from').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $('#opt_in_date_to').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $("#opt_in_date_from").on("change.datetimepicker", function (e) {
+            $('#opt_in_date_to').datetimepicker('minDate', e.date);
+        });
+        $("#opt_in_date_to").on("change.datetimepicker", function (e) {
+            $('#opt_in_date_from').datetimepicker('maxDate', e.date);
+        });
+
+        $('#opt_status_change_date_from').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $('#opt_status_change_date_to').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $("#opt_status_change_date_from").on("change.datetimepicker", function (e) {
+            $('#opt_status_change_date_to').datetimepicker('minDate', e.date);
+        });
+        $("#opt_status_change_date_to").on("change.datetimepicker", function (e) {
+            $('#opt_status_change_date_from').datetimepicker('maxDate', e.date);
+        });
+    });
+</script>
+@stop

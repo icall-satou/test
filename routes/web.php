@@ -45,6 +45,10 @@ Route::group(['middleware' => 'auth'], function() {
         Route::post('/setting', 'Setting\SettingController@saveSetting')->name('setting.index');
 
         // 以下、Opt+利用中の顧客に表示する画面
+        // 「オプトデータ検索」
+        Route::get('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
+        Route::post('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
+
         // 「Opt+設定」画面
         Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
     });

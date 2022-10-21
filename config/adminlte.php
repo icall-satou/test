@@ -274,6 +274,12 @@ return [
             'can' => 'usage_opt',
         ],
         [
+            'text' => 'オプトデータ検索',
+            'url'  => 'receive_opt',
+            'icon' => 'fas fa-fw fa-user',
+            'can' => 'usage_opt',
+        ],
+        [
             'text' => 'Opt+設定',
             'url'  => 'setting_opt',
             'icon' => 'fas fa-fw fa-user',

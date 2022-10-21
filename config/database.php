@@ -19,6 +19,7 @@ return [
 
     'ipax_select' => env('DB_CONNECTION_iPAX_SELECT', 'ipax_select'),
     'ipax_client_manage' => env('DB_CONNECTION', 'ipax_client_manage'),
+    'filter' => env('MONGODB_CONNECTION', 'filter'),
 
     /*
     |--------------------------------------------------------------------------
@@ -68,6 +69,14 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
+        'filter' => [
+            'driver' => 'mongodb',
+            'host' => env('MONGODB_HOST'),
+            'port' => env('MONGODB_PORT'),
+            'database' => env('MONGODB_DATABASE'),
+            'username' => env('MONGODB_USERNAME'),
+            'password' => env('MONGODB_PASSWORD'),
+        ],
     ],
 
     /*

@@ -46,6 +46,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface::class,
             \App\Repositories\iPAX_SELECT\L_TotalMailDailyRepository::class
         );
+        $this->app->bind(
+            \App\Repositories\filter\UsersRepositoryInterface::class,
+            \App\Repositories\filter\UsersRepository::class
+        );
     }
 
     /**
