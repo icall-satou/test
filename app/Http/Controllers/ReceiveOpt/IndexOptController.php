@@ -10,14 +10,10 @@ use Carbon\Carbon;
 
 class IndexOptController extends Controller
 {
-    protected $M_Client_repository;
-    protected $L_ReplaceDomain_repository;
     protected $users_repository;
 
     const METHOD_MODE_GET = "GET";                  // GET送信
     const METHOD_MODE_POST = "POST";                // POST送信
-    const BUTTON_NAME_SEARCH = "btn_search";        // 検索ボタンのname
-    const BUTTON_NAME_CSV = "btn_csv";              // CSV出力ボタンのname
     const OPT_STATUS_IN = "1";                      // オプトステータス：オプトイン
     const OPT_STATUS_OUT = "2";                     // オプトステータス：オプトアウト
     const OPT_STATUS_EITHER_NO = "3";               // オプトステータス：初期
@@ -76,7 +72,6 @@ class IndexOptController extends Controller
                     'opt_out_date' => $opt_out_date,
                 ]);
             }
-        // 検索
         } elseif ($method == self::METHOD_MODE_POST) {
             if ($request->btn_search) {
                 // 「検索」ボタン押下時
