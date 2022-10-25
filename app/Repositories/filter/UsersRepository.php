@@ -73,7 +73,7 @@ class UsersRepository implements UsersRepositoryInterface
             $query->where('opt_out_date', '<=', $where_param['opt_out_date']['to']);
         }
 
-        // 送信日時の新しい順でソート
+        // 登録日時の新しい順でソート
         $query->orderBy('ins_date', 'desc');
 
         if ($limit_cnt) {
