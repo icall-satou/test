@@ -69,7 +69,9 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
-        'filter' => [
+        // 以下、opt+のMongoDB接続設定
+        // 各顧客の接続設定名は、「filter顧客ID」としてください
+        'filter3' => [
             'driver' => 'mongodb',
             'host' => env('MONGODB_HOST'),
             'port' => env('MONGODB_PORT'),

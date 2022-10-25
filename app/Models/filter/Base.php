@@ -3,6 +3,7 @@
 namespace App\Models\filter;
 
 use Jenssegers\Mongodb\Eloquent\Model as Moloquent;
+use Illuminate\Support\Facades\Auth;
 
 class Base extends Moloquent
 {
@@ -16,6 +17,10 @@ class Base extends Moloquent
     public function __construct(array $attributes = [])
     {
         parent::__construct($attributes);
-        $this->connection = config('database.filter');
+        $user = Auth::user();
+        $client_id = $user->client_id;
+
+        // 顧客別にMongoDB接続情報を変更
+        $this->connection = config('database.filter').$client_id;
     }
 }
