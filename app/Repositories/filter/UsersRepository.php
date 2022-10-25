@@ -7,11 +7,6 @@ use Carbon\Carbon;
 
 class UsersRepository implements UsersRepositoryInterface
 {
-    //クラス定数
-    const OPT_STATUS_IN = "1";            // オプトステータス：オプトイン
-    const OPT_STATUS_OUT = "2";           // オプトステータス：オプトアウト
-    const OPT_STATUS_EITHER_NO = "3";     // オプトステータス：初期
-
     /**
      * 指定されたオプトデータを検索フォームの条件で取得する
      * @param  int      $limit_cnt          取得するレコード数（0を指定すると全て取得）
@@ -36,13 +31,13 @@ class UsersRepository implements UsersRepositoryInterface
 
         // 検索条件：オプトステータス
         if (isset($where_param['opt_status'])) {
-            if ($where_param['opt_status'] === self::OPT_STATUS_IN) {
+            if ($where_param['opt_status'] === config('const.receive_opt.OPT_STATUS_IN')) {
                 // オプトインの場合
                 $query->where('opt_in_flag', '=', true);
-            } elseif ($where_param['opt_status'] === self::OPT_STATUS_OUT) {
+            } elseif ($where_param['opt_status'] === config('const.receive_opt.OPT_STATUS_OUT')) {
                 // オプトアウトの場合
                 $query->where('opt_out_flag', '=', true);
-            } elseif ($where_param['opt_status'] === self::OPT_STATUS_EITHER_NO) {
+            } elseif ($where_param['opt_status'] === config('const.receive_opt.OPT_STATUS_EITHER_NO')) {
                 // オプトイン、オプトアウトどちらでもない場合
                 $query->where('opt_in_flag', '=', false);
                 $query->where('opt_out_flag', '=', false);

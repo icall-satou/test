@@ -14,9 +14,6 @@ class IndexOptController extends Controller
 
     const METHOD_MODE_GET = "GET";                  // GET送信
     const METHOD_MODE_POST = "POST";                // POST送信
-    const OPT_STATUS_IN = "1";                      // オプトステータス：オプトイン
-    const OPT_STATUS_OUT = "2";                     // オプトステータス：オプトアウト
-    const OPT_STATUS_EITHER_NO = "3";               // オプトステータス：初期
 
     public function __construct(UsersRepositoryInterface $users_repository)
     {
@@ -171,13 +168,13 @@ class IndexOptController extends Controller
         // CSV中身
         foreach ($data as $value) {
             // オプトステータス
-            $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".self::OPT_STATUS_EITHER_NO);
+            $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_EITHER_NO'));
             // オプト変更日時
             $opt_status_change_date = $value->opt_status_change_date;
             if ($value->opt_in_flag) {
-                $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".self::OPT_STATUS_IN);
+                $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_IN'));
             } elseif ($value->opt_out_flag) {
-                $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".self::OPT_STATUS_OUT);
+                $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_OUT'));
             } else {
                 // オプトインでもアウトでも無い場合のオプト変更日時はレコードinsert日時とする
                 $opt_status_change_date = $value->ins_date;

@@ -19,7 +19,7 @@ return [
 
     'ipax_select' => env('DB_CONNECTION_iPAX_SELECT', 'ipax_select'),
     'ipax_client_manage' => env('DB_CONNECTION', 'ipax_client_manage'),
-    'filter' => env('MONGODB_CONNECTION', 'filter'),
+    'filter' => env('OPTPLUS_CONNECTION', 'filter'),
 
     /*
     |--------------------------------------------------------------------------
@@ -73,11 +73,11 @@ return [
         // 各顧客の接続設定名は、「filter顧客ID」としてください
         'filter3' => [
             'driver' => 'mongodb',
-            'host' => env('MONGODB_HOST'),
-            'port' => env('MONGODB_PORT'),
-            'database' => env('MONGODB_DATABASE'),
-            'username' => env('MONGODB_USERNAME'),
-            'password' => env('MONGODB_PASSWORD'),
+            'host' => env('OPTPLUS_HOST'),
+            'port' => env('OPTPLUS_PORT'),
+            'database' => env('OPTPLUS_DATABASE'),
+            'username' => env('OPTPLUS_USERNAME'),
+            'password' => env('OPTPLUS_PASSWORD'),
         ],
     ],
 

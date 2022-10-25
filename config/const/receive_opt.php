@@ -13,6 +13,11 @@ return [
         '3' => '初期'
     ],
 
+    // オプトステータスを示す各番号
+    'OPT_STATUS_IN' => '1',             // オプトイン
+    'OPT_STATUS_OUT' => '2',            // オプトアウト
+    'OPT_STATUS_EITHER_NO' => '3',      // 初期
+
     // 検索結果のヘッダー
     'OPT_SEARCH_DATA_VIEW_ITEM' => [
         "メールアドレス",
