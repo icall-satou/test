@@ -66,5 +66,6 @@ class Kernel extends HttpKernel
         'ip_permission' => \App\Http\Middleware\IpPermission::class,
         'check_root' => \App\Http\Middleware\CheckRoot::class,
         'check_adminip' => \App\Http\Middleware\CheckAdminIp::class,
+        'check_mongodb_setting' => \App\Http\Middleware\CheckMongoDbSetting::class,
     ];
 }
