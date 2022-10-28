@@ -156,6 +156,9 @@ return [
         'rakuten' => [
             'milliongod@rakuten.jp',
         ],
+        'icloud' => [
+            'iphone6s_silver_call@icloud.com',
+        ],
     ],
 
     // 宛先アドレスのマスク化で変換する文字列
