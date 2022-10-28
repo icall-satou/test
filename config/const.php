@@ -156,7 +156,7 @@ return [
         'rakuten' => [
             'milliongod@rakuten.jp',
         ],
-        'icloud' => [
+        'other' => [
             'iphone6s_silver_call@icloud.com',
         ],
     ],
