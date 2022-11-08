@@ -280,6 +280,12 @@ return [
             'can' => 'usage_opt',
         ],
         [
+            'text' => '配信集計',
+            'url'  => 'receive_total_opt',
+            'icon' => 'fas fa-fw fa-user',
+            'can' => 'usage_opt',
+        ],
+        [
             'text' => 'Opt+設定',
             'url'  => 'setting_opt',
             'icon' => 'fas fa-fw fa-user',
