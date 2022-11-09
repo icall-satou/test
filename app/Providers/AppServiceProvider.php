@@ -50,6 +50,14 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\UsersRepositoryInterface::class,
             \App\Repositories\filter\UsersRepository::class
         );
+        $this->app->bind(
+            \App\Repositories\filter\NormalSendCountRepositoryInterface::class,
+            \App\Repositories\filter\NormalSendCountRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\filter\SesSendCountRepositoryInterface::class,
+            \App\Repositories\filter\SesSendCountRepository::class
+        );
     }
 
     /**

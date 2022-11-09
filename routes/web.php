@@ -51,6 +51,11 @@ Route::group(['middleware' => 'auth'], function() {
             Route::post('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
         });
 
+        // 「配信集計」画面
+        Route::get('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
+        Route::get('/receive_total_opt/{search_type}/{search_date}', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
+        Route::post('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
+
         // 「Opt+設定」画面
         Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
     });
