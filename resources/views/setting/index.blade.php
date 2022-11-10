@@ -83,6 +83,13 @@ use App\Libs\CommonStringClass;
                             </div>
                         </div>
                     </div>
+                    <div class="form-group m-0 mb-2">
+                        <div class="row">
+                            {{Form::label('rate_list','FROMドメイングループ', ['class'=> 'col-form-label col-md-4']) }}
+                            <a href={{route('from_domain_group_manage.index')}} class="btn btn-primary">編集</a>
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="col-md-5">

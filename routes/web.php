@@ -44,6 +44,9 @@ Route::group(['middleware' => 'auth'], function() {
         Route::get('/setting', 'Setting\SettingController@index')->name('setting.index');
         Route::post('/setting', 'Setting\SettingController@saveSetting')->name('setting.index');
 
+        // 「FROMドメイングループ管理」
+        Route::get('/from_domain_group_manage', 'FromDomainGroupManage\IndexController@index')->name('from_domain_group_manage.index');
+
         // 以下、Opt+利用中の顧客に表示する画面
         // 「オプトデータ検索」
         Route::middleware('check_mongodb_setting')->group(function () {
