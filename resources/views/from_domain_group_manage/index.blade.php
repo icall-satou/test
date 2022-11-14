@@ -7,7 +7,6 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4',true)
 @section('content')
-
 <div class="container ml-lg-0">
     <x-adminlte-card title="{{$op_name}}フォーム" theme="primary" icon="fas fa-lg fa-edit" collapsible>
     {{-- エラー --}}
@@ -67,9 +66,16 @@
                 <tr>
                     <td>{{$data->group_name}}</td>
                     <td>
-                        @foreach($data->from_domain_list_ary as $from_domain)
-                        {{$from_domain}}<br>
+                        <ul class='from_domain_list'>
+                        @foreach($data->from_domain_list_ary as $i => $from_domain)
+                            <li @if ($i >= 5) class='hidden_item' @endif>
+                                {{$from_domain}}
+                            </li>
                         @endforeach
+                        </ul>
+                        @if (count($data->from_domain_list_ary) >= 5)
+                        <p class="accordion" style="text-decoration:underline"></p>
+                        @endif
                     </td>
                     <td>
                        <a href={{route('from_domain_group_manage.edit', ['id' => $data->id])}} class="btn btn-info">編集</a>
@@ -87,10 +93,31 @@
     </x-adminlte-card>
 
 </div>
+<style>
+    .from_domain_list {
+        list-style-type: none;
+        padding-left: 0;
+    }
+    p.accordion::after {
+        content: "もっと見る";
+    }
+    p.accordion.on-click::after {
+        content: "閉じる";
+    }
+</style>
+
 @stop
 
 @section('js')
 <script>
+	//FROMドメインの「もっと見る」のトグル処理
+	$('.hidden_item').toggle();
+	$('.accordion').click(function(){
+        $(this).toggleClass("on-click");
+		$(this).prevAll('ul').children('.hidden_item').slideToggle();
+	});
+
+    // 削除ボタン押下時の確認ポップアップ
     function actionDelete(elem) {
         if(window.confirm('削除してよろしいでしょうか？')){
             $('#id').val($(elem).data("id"));
@@ -100,6 +127,5 @@
             return false;
         }
     }
-
 </script>
 @stop
