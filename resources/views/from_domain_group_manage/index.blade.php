@@ -68,12 +68,12 @@
                     <td>
                         <ul class='from_domain_list'>
                         @foreach($data->from_domain_list_ary as $i => $from_domain)
-                            <li @if ($i >= 5) class='hidden_item' @endif>
+                            <li @if ($i >= config('const.from_domain_group_manage.FROM_DOMAIN_DEFAULT_DISPLAY_NUM')) class='hidden_item' @endif>
                                 {{$from_domain}}
                             </li>
                         @endforeach
                         </ul>
-                        @if (count($data->from_domain_list_ary) >= 5)
+                        @if (count($data->from_domain_list_ary) >= config('const.from_domain_group_manage.FROM_DOMAIN_DEFAULT_DISPLAY_NUM'))
                         <p class="accordion" style="text-decoration:underline"></p>
                         @endif
                     </td>
