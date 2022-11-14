@@ -9,7 +9,7 @@
 @section('content')
 
 <div class="container ml-lg-0">
-    <x-adminlte-card title={{$op_name}}"フォーム" theme="primary" icon="fas fa-lg fa-search" collapsible>
+    <x-adminlte-card title="{{$op_name}}フォーム" theme="primary" icon="fas fa-lg fa-edit" collapsible>
     {{-- エラー --}}
     @if (count($errors) > 0)
         <div class="alert alert-danger" role="alert">
@@ -18,7 +18,14 @@
         @endforeach
         </div>
     @endif
-        {{ Form::open(['route' => 'from_domain_group_manage.index']) }}
+    {{-- 成功 --}}
+    @if (session('message'))
+        <div class="alert alert-success">
+            <strong>{{ session('message') }}</strong>
+        </div>
+    @endif
+
+        {{ Form::open(['url' => $route_name]) }}
         <div class="row row-cols-1 row-cols-sm-2">
             <div class="col col-sm-12 col-md-6 form-group">
                 <div class="row pr-md-2">
@@ -32,19 +39,22 @@
         <div class="row row-cols-1 row-cols-sm-2">
             <div class="col col-sm-12 col-md-6 form-group">
                 <div class="row pr-md-2">
-                    {{ Form::label('from_domain_list','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    {{ Form::label('from_domain_list_text','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
                     <div class="col-6 col-md-7 col-xl-9">
-                        {{Form::textarea('from_domain_list', $from_domain_list, ['id' => 'from_domain_list', 'class' => 'form-control'])}}
+                        {{Form::textarea('from_domain_list_text', $from_domain_list_text, ['id' => 'from_domain_list_text', 'class' => 'form-control'])}}
                     </div>
                 </div>
             </div>
         </div>
-        <div class="row">
-            {{ Form::submit($op_name, ['class' => 'btn btn-primary col-6 mx-auto']) }}
+        <div class="text-center">
+            {{ Form::submit($op_name, ['class' => 'btn btn-primary mx-auto']) }}
+            <a href={{route('from_domain_group_manage.index')}} class="btn btn-secondary mx-auto">クリア</a>
         </div>
         {{ Form::close() }}
     </x-adminlte-card>
     <x-adminlte-card title="登録済み一覧" body-class="table-responsive p-0">
+        {{ Form::open(['route' => 'from_domain_group_manage.delete', 'id' => 'form']) }}
+        {{ Form::hidden('id', '', ['id' => 'id'])}}
         <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
             <thead>
                 <th>グループ名</th>
@@ -52,25 +62,27 @@
                 <th></th>
             </thead>
             <tbody>
+                @if(!empty($from_domain_group_list))
+                    @foreach($from_domain_group_list as $data)
                 <tr>
-                    <td>てすと</td>
-                    <td>てすと</td>
-                    <td>編集/削除ボタン</td>
+                    <td>{{$data->group_name}}</td>
+                    <td>
+                        @foreach($data->from_domain_list_ary as $from_domain)
+                        {{$from_domain}}<br>
+                        @endforeach
+                    </td>
+                    <td>
+                       <a href={{route('from_domain_group_manage.edit', ['id' => $data->id])}} class="btn btn-info">編集</a>
+                        {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
+                    </td>
                 </tr>
-                @if(false)
-                @foreach($mail_log_list as $mail_log)
-                <tr>
-                    <td>{{$mail_log->send_date}}</td>
-                    <td>{{$mail_log->received_date}}</td>
-                    <td>{{$mail_log->carrier}}</td>
-                    <td>{{$mail_log->domain}}</td>
-                </tr>
-                @endforeach
+                    @endforeach
                 @endif
             </tbody>
         </table>
+        {{ Form::close() }}
         @if(false)
-        {{ $mail_log_list->links() }}
+        {{ $from_domain_group_list->links() }}
         @endif
     </x-adminlte-card>
 
@@ -79,5 +91,15 @@
 
 @section('js')
 <script>
+    function actionDelete(elem) {
+        if(window.confirm('削除してよろしいでしょうか？')){
+            $('#id').val($(elem).data("id"));
+            $('#form').attr('action', '/from_domain_group_manage/delete');
+            $('#form').submit();
+        }else {
+            return false;
+        }
+    }
+
 </script>
 @stop

@@ -46,6 +46,10 @@ Route::group(['middleware' => 'auth'], function() {
 
         // 「FROMドメイングループ管理」
         Route::get('/from_domain_group_manage', 'FromDomainGroupManage\IndexController@index')->name('from_domain_group_manage.index');
+        Route::get('/from_domain_group_manage/edit}', 'FromDomainGroupManage\IndexController@index')->name('from_domain_group_manage.edit');
+        Route::post('/from_domain_group_manage/regist', 'FromDomainGroupManage\IndexController@regist')->name('from_domain_group_manage.regist');
+        Route::post('/from_domain_group_manage/update', 'FromDomainGroupManage\IndexController@update')->name('from_domain_group_manage.update');
+        Route::post('/from_domain_group_manage/delete', 'FromDomainGroupManage\IndexController@delete')->name('from_domain_group_manage.delete');
 
         // 以下、Opt+利用中の顧客に表示する画面
         // 「オプトデータ検索」

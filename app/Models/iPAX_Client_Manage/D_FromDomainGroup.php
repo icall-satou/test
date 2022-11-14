@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models\iPAX_Client_Manage;
+
+use App\Models\iPAX_Client_Manage\Base;
+
+class D_FromDomainGroup extends Base
+{
+
+    // タイムスタンプのカラム名をオーバーライド
+    const CREATED_AT = 'ins_date';
+    const UPDATED_AT = 'upd_date';
+    
+    protected $fillable = [
+        "client_id"
+        , "group_name"
+        , "from_domain_list"
+    ];
+
+    protected $appends = ['from_domain_list_ary'];
+
+    public function __construct(array $attributes = [])
+    {
+        parent::__construct($attributes);
+        $this->table      = 'D_FromDomainGroup';
+        $this->primaryKey = 'id';
+    }
+
+    /**
+     * テキスト形式のFROMドメインリストを配列化して取得
+     */
+    public function getFromDomainListAryAttribute()
+    {
+        return explode("\n", $this->from_domain_list);
+    }
+
+}
