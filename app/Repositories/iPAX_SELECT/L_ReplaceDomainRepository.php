@@ -88,6 +88,11 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
             $query->where('L_ReplaceDomain.domain', 'like', '%'.$where_param['from_domain'].'%');
         }
 
+        // 検索条件：FORMドメイングループ(L_ReplaceDomain)
+        if (!empty($where_param['from_domain_group'])) {
+            $query->whereIn('L_ReplaceDomain.domain', $where_param['from_domain_group']);
+        }
+
         // 検索条件：送信種別(L_CheckmailSend)
         // [L_CheckmailSend]の「serv_name」に応じて、どの送信種別か判定
         if (!empty($where_param['send_type'])) {

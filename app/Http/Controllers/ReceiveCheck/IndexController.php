@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveCheck\IndexRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface;
+use App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,14 +16,17 @@ class IndexController extends Controller
 {
     protected $M_Client_repository;
     protected $L_ReplaceDomain_repository;
+    protected $D_FromDomainGroup_repository;
 
     public function __construct(
         M_ClientRepositoryInterface $M_Client_repository,
-        L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository
+        L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository,
+        D_FromDomainGroupRepositoryInterface $D_FromDomainGroup_repository
     )
     {
         $this->M_Client_repository = $M_Client_repository;
         $this->L_ReplaceDomain_repository = $L_ReplaceDomain_repository;
+        $this->D_FromDomainGroup_repository = $D_FromDomainGroup_repository;
     }
 
     public function index(IndexRequest $request) {
@@ -37,6 +41,7 @@ class IndexController extends Controller
         $send_type = "";
         $mail_status = "";
         $spam = null;
+        $from_domain_group = 0;
 
         $method = $request->method();
         // 初回アクセス・ページ移動
@@ -53,6 +58,7 @@ class IndexController extends Controller
                     $send_type = $session['send_type'];
                     $mail_status = $session['mail_status'];
                     $spam = $session['spam'];
+                    $from_domain_group = $session['from_domain_group'];
                 }
             // 初回アクセス
             } else {
@@ -71,6 +77,7 @@ class IndexController extends Controller
                     'send_type' => $send_type,
                     'mail_status' => $mail_status,
                     'spam' => $spam,
+                    'from_domain_group' => $from_domain_group,
                 ]
                 );
             }
@@ -85,6 +92,7 @@ class IndexController extends Controller
             $send_type = $request->send_type;
             $mail_status = $request->mail_status;
             $spam = $request->spam;
+            $from_domain_group = $request->from_domain_group;
 
             if (!empty($msg_date['from'])) {
                 $msg_date['from'] = Carbon::parse($request->msg_date['from'])->format('Y-m-d H:i:00');
@@ -109,6 +117,7 @@ class IndexController extends Controller
                 'send_type' => $send_type,
                 'mail_status' => $mail_status,
                 'spam' => $spam,
+                'from_domain_group' => $from_domain_group,
             ]);
         }
 
@@ -121,6 +130,16 @@ class IndexController extends Controller
         $where_param['send_type'] = config('const.SEND_TYPE_LIST.name.'.$send_type);
         $where_param['mail_status'] = config('const.MAIL_STATUS_LIST.'.$mail_status);
         $where_param['spam'] = $spam;
+        // FROMドメイングループ
+        if (!empty($from_domain_group)) {
+            $from_domain_group_ary = [];
+            if (!empty($request->from_domain_group)) {
+                $from_domain_group_ary = $this->D_FromDomainGroup_repository->getById($from_domain_group)->from_domain_list;
+                $from_domain_group_ary = str_replace(array("\r\n", "\r", "\n", "\\r\\n", "\\r", "\\n"), "\\n", $from_domain_group_ary);
+                $from_domain_group_ary = explode("\\n",$from_domain_group_ary);
+            }
+            $where_param['from_domain_group'] = $from_domain_group_ary;
+        }
 
         // 顧客コード取得
         $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->pluck('client_code')->toArray();
@@ -133,8 +152,10 @@ class IndexController extends Controller
         foreach (collect(config('const.SPAM_LIST')) as $key => $value) {
             $spam_list[$key] = $value."BOX";
         }
+        // 登録済みのFROMドメイングループリスト取得
+        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_id)->pluck('group_name', 'id')->prepend('-----', '');
 
-        return view('receive_check.index', compact('mail_log_list', 'carrier_list', 'carrier', 'from_domain', 'send_type', 'mail_status', 'msg_date', 'msg_send_date', 'spam', 'spam_list'));
+        return view('receive_check.index', compact('mail_log_list', 'carrier_list', 'carrier', 'from_domain', 'send_type', 'mail_status', 'msg_date', 'msg_send_date', 'spam', 'spam_list', 'from_domain_group_list', 'from_domain_group'));
     }
 
 }
