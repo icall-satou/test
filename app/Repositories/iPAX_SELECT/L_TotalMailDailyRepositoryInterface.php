@@ -9,9 +9,11 @@ interface L_TotalMailDailyRepositoryInterface
      *
      * @param string    $search_date    集計月(年月)
      * @param int       $client_id      顧客ID
+     * @param array     $from_domain_group      FROMドメイングループ(FROMドメインのリスト)
+     * @param string    $from_domain      FROMドメイン
      * @return array
      */
-    public function getTotalMailDaily($search_date, $client_id);
+    public function getTotalMailDaily($search_date, $client_id, $from_domain_group, $from_domain);
 
     /**
      * 集計日を指定して時間別集計データを削除する

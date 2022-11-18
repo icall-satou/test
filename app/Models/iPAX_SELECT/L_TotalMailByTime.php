@@ -17,6 +17,7 @@ class L_TotalMailByTime extends Base
         , "send_success_rate"
         , "tally_date"
         , "time_period"
+        , "from_domain"
     ];
 
     public function __construct(array $attributes = [])

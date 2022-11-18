@@ -12,12 +12,23 @@ class L_TotalMailDailyRepository implements L_TotalMailDailyRepositoryInterface
      *
      * @param string    $search_date    集計月(年月)
      * @param int       $client_id      顧客ID
+     * @param array     $from_domain_group      FROMドメイングループ(FROMドメインのリスト)
+     * @param string    $from_domain      FROMドメイン
      * @return array
      */
-    public function getTotalMailDaily($search_date, $client_id)
+    public function getTotalMailDaily($search_date, $client_id, $from_domain_group=null, $from_domain=null)
     {
-        $query = L_TotalMailDaily::select('carrier', 'client_id', 'total_send', 'total_receive', 'send_success_rate', 'tally_date', 'day_period');
+        $query = L_TotalMailDaily::select('carrier', 'client_id', 'total_send', 'total_receive', 'tally_date', 'day_period', 'from_domain');
         $query->where('client_id', '=', $client_id);
+
+        // FROMドメイングループ
+        if ($from_domain_group) {
+            $query->whereIn('from_domain', $from_domain_group);
+        }
+        // FROMドメイン
+        if ($from_domain) {
+            $query->where('from_domain', 'like', $from_domain);
+        }
 
         $from_date = Carbon::parse($search_date)->startOfMonth()->format('Y-m-d');
         $to_date = Carbon::parse($search_date)->endOfMonth()->format('Y-m-d');

@@ -9,7 +9,7 @@
 @section('content')
 
 <div class="container ml-lg-0">
-    <div class="card">
+    <x-adminlte-card title="検索フォーム" theme="primary" icon="fas fa-lg fa-search" collapsible>
         {{-- エラー --}}
         @if (count($errors) > 0)
             <div class="alert alert-danger" role="alert">
@@ -18,24 +18,28 @@
                 @endforeach
             </div>
         @endif
+
         {{ Form::open(['route' => 'receive_total.index']) }}
-        <div class="card-header bg-primary">
-            {{ Form::label('search_type','検索日', ['class'=> 'col-form-label px-xl-0']) }}
-                @foreach (config("const.receive_total.SEARCH_TYPE_RADIO_LIST") as $key => $value)
-                    <label class="radio-button">
-                        @if ($key === "by_time")
-                            {{ Form::radio('search_type', $key, old('search_type', $search_type === "" ? true : old('search_type', $search_type === $key ? true:false)), ['class' => 'radio-button__input']) }}
-                        @else
-                            {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false), ['class' => 'radio-button__input']) }}
-                        @endif
-                        <span class="radio-button__icon">{{$value}}</span>
-                    </label>
-                @endforeach
-        </div>
-        <div class="card-body">
-            <div class="row row-cols-1 row-cols-sm-1">
+            <div class="row row-cols-1 row-cols-sm-2">
+                <div class="col form-group">
+                    <div class="row pr-sm-2">
+                        {{Form::label('from_domain_group','FROMドメイングループ', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                        <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                            {{ Form::select('from_domain_group', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control']) }}
+                        </div>
+                    </div>
+                </div>
+                <div class="col form-group">
+                    <div class="row pl-sm-2">
+                        {{Form::label('from_domain','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        <div class="col-6 col-md-7 col-xl-9">
+                            {{Form::text('from_domain', old('from_domain', $from_domain), ['id' => 'from_domain', 'class' => 'form-control'])}}
+                        </div>
+                    </div>
+                </div>
                 <div class="col col-sm-12 col-md-6 form-group">
                     <div class="row pr-md-2">
+                        {{ Form::label('search_type','検索日', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
                         <div class="col-12 col-xl-9">
                             <div class="input-group date" id="search_date" data-target-input="nearest">
                                 {{ Form::text('search_date', old('search_date', !empty($search_date) ? $search_date : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#search_date', 'autocomplete' => "off"]) }}
@@ -46,14 +50,30 @@
                         </div>
                     </div>
                 </div>
+                <div class="col col-sm-12 col-md-6 form-group">
+                    <div class="row pl-md-2">
+                        {{ Form::label('search_type','検索結果種別', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        <div class="col-12 col-xl-9">
+                            @foreach (config("const.receive_total.SEARCH_TYPE_RADIO_LIST") as $key => $value)
+                            <label class="radio-button">
+                                @if ($key === "by_time")
+                                {{ Form::radio('search_type', $key, old('search_type', $search_type === "" ? true : old('search_type', $search_type === $key ? true:false)), ['class' => 'radio-button__input']) }}
+                                @else
+                                {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false), ['class' => 'radio-button__input']) }}
+                                @endif
+                                <span class="radio-button__icon">{{$value}}</span>
+                            </label>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="row">
+            <div class="text-center">
                 {{ Form::submit('検索する', ['class' => 'btn btn-primary col-3 mr-3']) }}
                 {{ Form::button('クリア', ['class' => 'btn btn-primary clear-button col-3']) }}
             </div>
-        </div>
         {{ Form::close() }}
-    </div>
+    </x-adminlte-card>
 </div>
 
 <p>
@@ -62,13 +82,13 @@
 
 <div>
     @if($search_type === "by_time" || $search_type === "")
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">1日前</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今日</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">1日後</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$previous_result_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">1日前</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$now_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">今日</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$next_result_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">1日後</button></a>
     @elseif($search_type === "daily")
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">先月</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今月</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">来月</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$previous_result_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">先月</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$now_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">今月</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$next_result_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">来月</button></a>
     @endif
 </div>
 <br>

@@ -12,14 +12,25 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
      *
      * @param string    $search_date    集計日(年月日)
      * @param int       $client_id      顧客ID(nullの場合は全顧客のデータを取得)
+     * @param array     $from_domain_group      FROMドメイングループ(FROMドメインのリスト)
+     * @param string    $from_domain      FROMドメイン
      * @return array
      */
-    public function getTotalMailByTime($search_date, $client_id)
+    public function getTotalMailByTime($search_date, $client_id, $from_domain_group=null, $from_domain=null)
     {
-        $query = L_TotalMailByTime::select('carrier', 'client_id', 'total_send', 'total_receive', 'send_success_rate', 'tally_date', 'time_period');
+        $query = L_TotalMailByTime::select('carrier', 'client_id', 'total_send', 'total_receive', 'tally_date', 'time_period', 'from_domain');
         if ($client_id) {
             $query->where('client_id', '=', $client_id);
         }
+        // FROMドメイングループ
+        if ($from_domain_group) {
+            $query->whereIn('from_domain', $from_domain_group);
+        }
+        // FROMドメイン
+        if ($from_domain) {
+            $query->where('from_domain', 'like', $from_domain);
+        }
+
         $search_date = Carbon::parse($search_date)->format('Y-m-d');
         $query->where('tally_date', '=', $search_date);
         $query->orderBy('time_period', 'asc');

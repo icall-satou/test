@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveTotal\TotalRequest;
 use App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
+use App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface;
 
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -14,6 +15,7 @@ class TotalController extends Controller
 {
     protected $L_TotalMailByTime_repository;
     protected $L_TotalMailDaily_repository;
+    protected $D_FromDomainGroup_repository;
 
     //クラス定数
     const SEARCH_TYPE_BY_TIME = "by_time";      // 時間別指定
@@ -24,11 +26,13 @@ class TotalController extends Controller
 
     public function __construct(
         L_TotalMailDailyRepositoryInterface $L_TotalMailDaily_repository,
-        L_TotalMailByTimeRepositoryInterface $L_TotalMailByTime_repository
+        L_TotalMailByTimeRepositoryInterface $L_TotalMailByTime_repository,
+        D_FromDomainGroupRepositoryInterface $D_FromDomainGroup_repository
     )
     {
         $this->L_TotalMailDaily_repository = $L_TotalMailDaily_repository;
         $this->L_TotalMailByTime_repository = $L_TotalMailByTime_repository;
+        $this->D_FromDomainGroup_repository = $D_FromDomainGroup_repository;
     }
 
     public function index(TotalRequest $request)
@@ -91,6 +95,17 @@ class TotalController extends Controller
             $exec_search_date = $search_date;
         }
 
+        // FROMドメイングループ
+        $from_domain_group = $request->from_domain_group;
+        $from_domain_group_ary = [];
+        if (!empty($request->from_domain_group)) {
+            $from_domain_group_ary = $this->D_FromDomainGroup_repository->getById($from_domain_group)->from_domain_list;
+            $from_domain_group_ary = str_replace(array("\r\n", "\r", "\n", "\\r\\n", "\\r", "\\n"), "\\n", $from_domain_group_ary);
+            $from_domain_group_ary = explode("\\n",$from_domain_group_ary);
+        }
+        // FROMドメイン
+        $from_domain = $request->from_domain;
+
         $total_data = [];           // 着弾集計データ
         $header_key = "";           // 着弾集計データから時間帯、または日を取得するためのキー
         $display_date = "";         // 着弾集計画面に表示する検索日
@@ -100,7 +115,7 @@ class TotalController extends Controller
         $end_of_heading = null;     // 一番左端の列の終わりの値
         if ($search_type === self::SEARCH_TYPE_BY_TIME) {
             // 時間別の場合、時間別着弾集計データを取得
-            $total_data = $this->L_TotalMailByTime_repository->getTotalMailByTime($exec_search_date, $client_id);
+            $total_data = $this->L_TotalMailByTime_repository->getTotalMailByTime($exec_search_date, $client_id, $from_domain_group_ary, $from_domain);
             $header_key = self::HEADER_KEY_BY_TIME;
             $display_date = Carbon::parse($exec_search_date)->format('Y年n日j日');
             $next_result_date = Carbon::parse($exec_search_date)->addDay()->format('Y-n-j');
@@ -109,7 +124,7 @@ class TotalController extends Controller
             $end_of_heading = 23;
         } elseif ($search_type === self::SEARCH_TYPE_DAILY) {
             // 日別の場合、日別着弾集計データを取得
-            $total_data = $this->L_TotalMailDaily_repository->getTotalMailDaily($exec_search_date, $client_id);
+            $total_data = $this->L_TotalMailDaily_repository->getTotalMailDaily($exec_search_date, $client_id, $from_domain_group_ary, $from_domain);
             $header_key = self::HEADER_KEY_DAILY;
             $display_date = Carbon::parse($exec_search_date)->format('Y年n月');
             $next_result_date = Carbon::parse($exec_search_date)->addMonth()->format('Y-n');
@@ -123,23 +138,29 @@ class TotalController extends Controller
         foreach ($total_data as $value) {
             foreach (config('const.CARRIER_LIST') as $carrier) {
                 if ($value['carrier'] === $carrier) {
-                    // 集計データに重複があった場合、合計の計算に含めないようにする
+                    // 時間帯ごとにキャリアの集計データを格納
                     if (empty($result_total_data[$value[$header_key]][$carrier])) {
-                        // 時間帯ごとにキャリアの集計データを格納
-                        $result_total_data[$value[$header_key]][$carrier] = $value;
+                        $result_total_data[$value[$header_key]][$carrier]['total_send'] = $value['total_send'];
+                        $result_total_data[$value[$header_key]][$carrier]['total_receive'] = $value['total_receive'];
+                    } else {
+                        $result_total_data[$value[$header_key]][$carrier]['total_send'] += $value['total_send'];
+                        $result_total_data[$value[$header_key]][$carrier]['total_receive'] += $value['total_receive'];
+                    }
 
-                        // キャリア別に送信数と着弾数の合計を取得
-                        if (empty($result_carrier_total_data[$carrier])) {
-                            $result_carrier_total_data[$carrier]["total_send"] = $value['total_send'];
-                            $result_carrier_total_data[$carrier]["total_receive"] = $value['total_receive'];
-                        } else {
-                            $result_carrier_total_data[$carrier]["total_send"] += $value['total_send'];
-                            $result_carrier_total_data[$carrier]["total_receive"] += $value['total_receive'];
-                        }
+                    // キャリア別に送信数と着弾数の合計を取得
+                    if (empty($result_carrier_total_data[$carrier])) {
+                        $result_carrier_total_data[$carrier]["total_send"] = $value['total_send'];
+                        $result_carrier_total_data[$carrier]["total_receive"] = $value['total_receive'];
+                    } else {
+                        $result_carrier_total_data[$carrier]["total_send"] += $value['total_send'];
+                        $result_carrier_total_data[$carrier]["total_receive"] += $value['total_receive'];
                     }
                 }
             }
         }
+
+        $digit_under_decimal = 1;   // 送信成功成功率の小数点以下桁数
+
         // データが無い部分には0を入れて表示
         for ($period = $start_of_heading; $period <= $end_of_heading; $period++) {
             foreach (config('const.CARRIER_LIST') as $carrier) {
@@ -149,12 +170,15 @@ class TotalController extends Controller
                         "total_send" => 0,
                         "send_success_rate" => 0.0,
                     ];
+                // 送信成功率の計算
+                } else {
+                    $send_success_rate = $result_total_data[$period][$carrier]['total_receive']/$result_total_data[$period][$carrier]['total_send']*100;
+                    $result_total_data[$period][$carrier]['send_success_rate'] = round($send_success_rate, $digit_under_decimal);
                 }
             }
         }
 
         // キャリアごとに合計の送信成功率を計算
-        $digit_under_decimal = 1;   // 送信成功成功率の小数点以下桁数
         foreach (config('const.CARRIER_LIST') as $carrier) {
             if (!empty($result_carrier_total_data[$carrier])) {
                 $result_carrier_total_data[$carrier]["send_success_rate"] = 0.0;
@@ -182,6 +206,9 @@ class TotalController extends Controller
 
         $carrier_list = config('const.CARRIER_LIST');
 
-        return view('receive_total.index', compact('carrier_list', 'search_type', 'client_id', 'search_date', 'display_date', 'result_total_data', 'result_carrier_total_data', 'start_of_heading', 'end_of_heading', 'next_result_date', 'previous_result_date', 'now_date'));
+        // 登録済みのFROMドメイングループリスト取得
+        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_id)->pluck('group_name', 'id')->prepend('-----', '');
+
+        return view('receive_total.index', compact('carrier_list', 'search_type', 'client_id', 'search_date', 'display_date', 'result_total_data', 'result_carrier_total_data', 'start_of_heading', 'end_of_heading', 'next_result_date', 'previous_result_date', 'now_date', 'from_domain_group_list', 'from_domain_group', 'from_domain'));
     }
 }
