@@ -37,10 +37,11 @@ class IndexController extends Controller
         $op = $request->op;
         $op_name = "登録";
         $route_name = route('from_domain_group_manage.regist');
+        $client_id = Auth::user()->client_id;
 
         if (!empty($id)) {
             // 編集対象のデータを取得
-            $edit_target_data = $this->D_FromDomainGroup_repository->getById($id);
+            $edit_target_data = $this->D_FromDomainGroup_repository->getById($client_id, $id);
 
             // 対象のデータが無かった場合はTOP画面へリダイレクト
             if (empty($edit_target_data)) {
@@ -53,7 +54,7 @@ class IndexController extends Controller
         }
 
         // 登録済み一覧データを取得
-        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll(Auth::user()->client_id);
+        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_id);
 
         return view('from_domain_group_manage.index', compact('group_name', 'from_domain_list_text', 'from_domain_group_list', 'id', 'op', 'op_name', 'route_name'));
     }
@@ -77,11 +78,13 @@ class IndexController extends Controller
      */
     public function update(UpdateRequest $request)
     {
+        $client_id = Auth::user()->client_id;
+
         // 更新対象のデータを取得
-        $target_data = $this->D_FromDomainGroup_repository->getById($request->id);
+        $target_data = $this->D_FromDomainGroup_repository->getById($client_id, $request->id);
         // 対象のデータが無かった場合はTOP画面へリダイレクト
         if (empty($target_data)) {
-            redirect()->route('from_domain_group_manage.index');
+            return redirect()->route('from_domain_group_manage.index');
         }
 
         $data = [
@@ -97,11 +100,13 @@ class IndexController extends Controller
      */
     public function delete(Request $request)
     {
+        $client_id = Auth::user()->client_id;
+
         // 削除対象のデータを取得
-        $target_data = $this->D_FromDomainGroup_repository->getById($request->id);
+        $target_data = $this->D_FromDomainGroup_repository->getById($client_id, $request->id);
         // 対象のデータが無かった場合はTOP画面へリダイレクト
         if (empty($target_data)) {
-            redirect()->route('from_domain_group_manage.index');
+            return redirect()->route('from_domain_group_manage.index');
         }
 
         $this->D_FromDomainGroup_repository->delete($request->id);

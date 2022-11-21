@@ -9,11 +9,11 @@ interface L_TotalMailByTimeRepositoryInterface
      *
      * @param string    $search_date    集計日(年月日)
      * @param int       $client_id      顧客ID(nullの場合は全顧客のデータを取得)
-     * @param array     $from_domain_group      FROMドメイングループ(FROMドメインのリスト)
-     * @param string    $from_domain      FROMドメイン
+     * @param array     $from_domain_group      FROMドメイングループから取得したFROMドメインリスト
+     * @param array     $from_domain_list       ユーザーが入力したFROMドメインリスト
      * @return array
      */
-    public function getTotalMailByTime($search_date, $client_id, $from_domain_group, $from_domain);
+    public function getTotalMailByTime($search_date, $client_id, $from_domain_group=null, $from_domain_list=null);
 
     /**
      * 集計日時を指定し、取得不要な顧客のデータを除外して時間別集計データを取得する

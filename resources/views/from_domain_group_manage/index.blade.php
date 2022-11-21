@@ -73,7 +73,7 @@
                             </li>
                         @endforeach
                         </ul>
-                        @if (count($data->from_domain_list_ary) >= config('const.from_domain_group_manage.FROM_DOMAIN_DEFAULT_DISPLAY_NUM'))
+                        @if (count($data->from_domain_list_ary) > config('const.from_domain_group_manage.FROM_DOMAIN_DEFAULT_DISPLAY_NUM'))
                         <p class="accordion" style="text-decoration:underline"></p>
                         @endif
                     </td>

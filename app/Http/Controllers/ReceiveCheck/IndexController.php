@@ -41,7 +41,7 @@ class IndexController extends Controller
         $send_type = "";
         $mail_status = "";
         $spam = null;
-        $from_domain_group = 0;
+        $from_domain_group = [];
 
         $method = $request->method();
         // 初回アクセス・ページ移動
@@ -126,20 +126,35 @@ class IndexController extends Controller
         $where_param['carrier'] = config('const.CARRIER_LIST.'.$carrier);
         $where_param['msg_date'] = $msg_date;
         $where_param['msg_send_date'] = $msg_send_date;
-        $where_param['from_domain'] = $from_domain;
         $where_param['send_type'] = config('const.SEND_TYPE_LIST.name.'.$send_type);
         $where_param['mail_status'] = config('const.MAIL_STATUS_LIST.'.$mail_status);
         $where_param['spam'] = $spam;
         // FROMドメイングループ
         if (!empty($from_domain_group)) {
             $from_domain_group_ary = [];
-            if (!empty($request->from_domain_group)) {
-                $from_domain_group_ary = $this->D_FromDomainGroup_repository->getById($from_domain_group)->from_domain_list;
-                $from_domain_group_ary = str_replace(array("\r\n", "\r", "\n", "\\r\\n", "\\r", "\\n"), "\\n", $from_domain_group_ary);
-                $from_domain_group_ary = explode("\\n",$from_domain_group_ary);
+            if (!empty($from_domain_group)) {
+                $from_domain_group_data = $this->D_FromDomainGroup_repository->getByIds($client_id, $from_domain_group);
+                if (!$from_domain_group_data->isEmpty()) {
+                    foreach ($from_domain_group_data as $data) {
+                        $from_domain_group_ary = array_merge($from_domain_group_ary, $data->from_domain_list_ary);
+                    }
+                }
             }
             $where_param['from_domain_group'] = $from_domain_group_ary;
         }
+
+        // FROMドメイン（テキストエリア）を整形して配列化
+        $from_domain_list = [];
+        if (!empty($from_domain)) {
+            $tmp_from_domain_list = str_replace(array("\r\n", "\r", "\n", "\\r\\n", "\\r", "\\n"), "\\n", $from_domain);
+            $tmp_from_domain_list = explode("\\n", $tmp_from_domain_list);
+            $tmp_from_domain_list = array_map('trim', $tmp_from_domain_list);
+            // 空要素を除外する
+            $tmp_from_domain_list = array_filter($tmp_from_domain_list, 'strlen');
+            // ドメインを全て小文字に統一する
+            $from_domain_list = array_map('strtolower', $tmp_from_domain_list);
+        }
+        $where_param['from_domain_list'] = $from_domain_list;
 
         // 顧客コード取得
         $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->pluck('client_code')->toArray();
@@ -153,7 +168,7 @@ class IndexController extends Controller
             $spam_list[$key] = $value."BOX";
         }
         // 登録済みのFROMドメイングループリスト取得
-        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_id)->pluck('group_name', 'id')->prepend('-----', '');
+        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_id)->pluck('group_name', 'id');
 
         return view('receive_check.index', compact('mail_log_list', 'carrier_list', 'carrier', 'from_domain', 'send_type', 'mail_status', 'msg_date', 'msg_send_date', 'spam', 'spam_list', 'from_domain_group_list', 'from_domain_group'));
     }

@@ -34,6 +34,7 @@ class IndexRequest extends FormRequest
             'send_type' => ['nullable', 'string', Rule::in(array_keys(config("const.SEND_TYPE_LIST.name")))],
             'mail_status' => ['nullable', 'string', Rule::in(array_keys(config("const.MAIL_STATUS_LIST")))],
             'spam' => ['nullable', 'integer', Rule::in(array_keys(config("const.SPAM_LIST")))],
+            'from_domain_group' => ['nullable', 'array'],
         ];
     }
 
@@ -52,6 +53,7 @@ class IndexRequest extends FormRequest
             "send_type.*" => "送信種別：不正な入力です。",
             "mail_status.*" => "着弾状態：不正な入力です。",
             "spam.*" => "SPAM判定：不正な入力です。",
+            "from_domain_group.*" => "FROMドメイングループ：不正な入力です。",
         ];
 
         return $messages;

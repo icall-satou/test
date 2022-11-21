@@ -31,7 +31,8 @@ class D_FromDomainGroup extends Base
      */
     public function getFromDomainListAryAttribute()
     {
-        return explode("\n", $this->from_domain_list);
+        $from_domain_list = str_replace(array("\r\n", "\r", "\n", "\\r\\n", "\\r", "\\n"), "\\n", $this->from_domain_list);
+        return explode("\\n", $from_domain_list);
     }
 
 }

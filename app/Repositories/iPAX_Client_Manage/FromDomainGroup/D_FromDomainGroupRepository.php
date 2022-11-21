@@ -18,12 +18,24 @@ class D_FromDomainGroupRepository implements D_FromDomainGroupRepositoryInterfac
 
     /**
      * 指定されたIDのFROMドメイングループ情報を取得する
-     * @param  int                                              $id     顧客ID
-     * @return App\Models\iPAX_Client_Manage\D_FromDomainGroup          FROMドメイングループ情報
+     * @param  int                                                  $client_id  顧客ID
+     * @param  int                                                  $id         FROMドメイングループID
+     * @return App\Models\iPAX_Client_Manage\D_FromDomainGroup                  FROMドメイングループ情報
      */
-    public function getById($id)
+    public function getById($client_id, $id)
     {
-        return D_FromDomainGroup::find($id);
+        return D_FromDomainGroup::where('client_id', $client_id)->where('id', $id)->first();
+    }
+
+    /**
+     * 指定されたIDリストのFROMドメイングループ情報を取得する
+     * @param  int                                   $client_id  顧客ID
+     * @param  array                                 $id_list  顧客IDリスト
+     * @return Illuminate\Support\Collection         FROMドメイングループ情報
+     */
+    public function getByIds($client_id, $id_list)
+    {
+        return D_FromDomainGroup::where('client_id', $client_id)->whereIn('id', $id_list)->get();
     }
 
     /**

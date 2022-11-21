@@ -25,7 +25,7 @@ class TotalRequest extends FormRequest
     public function rules()
     {
         return [
-            'from_domain_group' => ['nullable', 'integer'],
+            'from_domain_group' => ['nullable', 'array'],
             'from_domain' => ['nullable', 'string'],
             'search_type' => ['nullable', 'string', Rule::in(array_keys(config("const.receive_total.SEARCH_TYPE_RADIO_LIST")))],
             'search_date' => ['nullable', 'date'],

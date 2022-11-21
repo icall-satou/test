@@ -25,15 +25,15 @@
                     <div class="row pr-sm-2">
                         {{Form::label('from_domain_group','FROMドメイングループ', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
                         <div class="col-6 col-sm-8 col-md-7 col-xl-9">
-                            {{ Form::select('from_domain_group', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control']) }}
+                            {{ Form::select('from_domain_group[]', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control', 'multiple' => 'multiple', 'id' => 'from_domain_group']) }}
                         </div>
                     </div>
                 </div>
                 <div class="col form-group">
                     <div class="row pl-sm-2">
-                        {{Form::label('from_domain','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        {{ Form::label('from_domain','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
                         <div class="col-6 col-md-7 col-xl-9">
-                            {{Form::text('from_domain', old('from_domain', $from_domain), ['id' => 'from_domain', 'class' => 'form-control'])}}
+                            {{Form::textarea('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control'])}}
                         </div>
                     </div>
                 </div>
@@ -81,14 +81,14 @@
 </p>
 
 <div>
-    @if($search_type === "by_time" || $search_type === "")
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$previous_result_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">1日前</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$now_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">今日</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$next_result_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">1日後</button></a>
+@if($search_type === "by_time" || $search_type === "")
+        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">1日前</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今日</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">1日後</button></a>
     @elseif($search_type === "daily")
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$previous_result_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">先月</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$now_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">今月</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$next_result_date, 'from_domain_group' => $from_domain_group, 'from_domain' => $from_domain])}} type="button" class="btn btn-info">来月</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">先月</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今月</button></a>
+        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">来月</button></a>
     @endif
 </div>
 <br>
@@ -191,13 +191,21 @@
         }
     }
 
-    // 「クリア」ボタン押下時の処理、検索日に入力した値を削除
+    // 「クリア」ボタン押下時の処理、FROMドメイングループの選択解除、FROMドメイン・検索日に入力した値を削除
     function clearForm (oform) {
+        // FROMドメイングループの選択解除
+        $('#from_domain_group').find("option:selected").prop("selected", false);
+
+        // FROMドメインに入力した値を削除
+        $('#from_domain').val("");
+
+        // 検索日に入力した値を削除
         $(oform)
             .find("input")
             .not(":button, :submit, :hidden, :radio")
             .val("")
         ;
+
     }
 
 </script>

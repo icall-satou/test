@@ -82,10 +82,9 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
             }
         }
 
-        // 検索条件：FORMドメイン(L_ReplaceDomain)
-        if (!empty($where_param['from_domain'])) {
-            // 部分一致検索を行う
-            $query->where('L_ReplaceDomain.domain', 'like', '%'.$where_param['from_domain'].'%');
+        // 検索条件：FROMドメイン(L_ReplaceDomain)
+        if (!empty($where_param['from_domain_list'])) {
+            $query->whereIn('L_ReplaceDomain.domain', $where_param['from_domain_list']);
         }
 
         // 検索条件：FORMドメイングループ(L_ReplaceDomain)

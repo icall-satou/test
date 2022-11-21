@@ -13,10 +13,19 @@ interface D_FromDomainGroupRepositoryInterface
 
     /**
      * 指定されたIDのFROMドメイングループ情報を取得する
-     * @param  int                              $id  顧客ID
+     * @param  int                                                  $client_id  顧客ID
+     * @param  int                                                  $id         FROMドメイングループID
+     * @return App\Models\iPAX_Client_Manage\D_FromDomainGroup                  FROMドメイングループ情報
+     */
+    public function getById($client_id, $id);
+
+    /**
+     * 指定されたIDリストのFROMドメイングループ情報を取得する
+     * @param  int                                   $client_id  顧客ID
+     * @param  array                                 $id_list  顧客IDリスト
      * @return Illuminate\Support\Collection         FROMドメイングループ情報
      */
-    public function getById($id);
+    public function getByIds($client_id, $id_list);
 
     /**
      * FROMドメイングループ情報の登録

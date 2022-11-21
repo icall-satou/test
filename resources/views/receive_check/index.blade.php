@@ -105,15 +105,15 @@
                 <div class="row pr-sm-2">
                     {{Form::label('from_domain_group','FROMドメイングループ', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
                     <div class="col-6 col-sm-8 col-md-7 col-xl-9">
-                        {{ Form::select('from_domain_group', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control']) }}
+                        {{ Form::select('from_domain_group[]', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control', 'multiple' => 'multiple']) }}
                     </div>
                 </div>
             </div>
             <div class="col form-group">
                 <div class="row pl-sm-2">
-                    {{Form::label('from_domain','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    {{ Form::label('from_domain','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
                     <div class="col-6 col-md-7 col-xl-9">
-                        {{Form::text('from_domain', old('from_domain', $from_domain), ['id' => 'from_domain', 'class' => 'form-control'])}}
+                        {{Form::textarea('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control'])}}
                     </div>
                 </div>
             </div>
