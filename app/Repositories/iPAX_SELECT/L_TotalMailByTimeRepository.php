@@ -12,14 +12,25 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
      *
      * @param string    $search_date    集計日(年月日)
      * @param int       $client_id      顧客ID(nullの場合は全顧客のデータを取得)
+     * @param array     $from_domain_group      FROMドメイングループから取得したFROMドメインリスト
+     * @param array     $from_domain_list       ユーザーが入力したFROMドメインリスト
      * @return array
      */
-    public function getTotalMailByTime($search_date, $client_id)
+    public function getTotalMailByTime($search_date, $client_id, $from_domain_group=null, $from_domain_list=null)
     {
-        $query = L_TotalMailByTime::select('carrier', 'client_id', 'total_send', 'total_receive', 'send_success_rate', 'tally_date', 'time_period');
+        $query = L_TotalMailByTime::select('carrier', 'client_id', 'total_send', 'total_receive', 'tally_date', 'time_period', 'from_domain');
         if ($client_id) {
             $query->where('client_id', '=', $client_id);
         }
+        // FROMドメイングループ
+        if ($from_domain_group) {
+            $query->whereIn('from_domain', $from_domain_group);
+        }
+        // FROMドメイン
+        if ($from_domain_list) {
+            $query->whereIn('from_domain', $from_domain_list);
+        }
+
         $search_date = Carbon::parse($search_date)->format('Y-m-d');
         $query->where('tally_date', '=', $search_date);
         $query->orderBy('time_period', 'asc');
@@ -36,7 +47,13 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
      */
     public function getTotalMailByTimeConditionalExclusion($search_date, $exclusion_client_id_list)
     {
-        $query = L_TotalMailByTime::select('carrier', 'client_id', 'total_send', 'total_receive', 'send_success_rate');
+        $query = L_TotalMailByTime::select('carrier', 'client_id');
+        $query->selectRaw('SUM(total_send) as total_send');
+        $query->selectRaw('SUM(total_receive) as total_receive');
+        $query->selectRaw('CASE WHEN SUM(total_send) < 1 OR SUM(total_receive) < 1 THEN 0.0 '
+            .'ELSE CAST(ROUND((1.0*SUM(total_receive) / SUM(total_send))*100,1) as DECIMAL(4,1)) END as send_success_rate'
+        );
+
         // 取得しない顧客のデータを除外して検索する
         foreach ($exclusion_client_id_list as $client_id) {
             $query->where('client_id', '<>', $client_id);
@@ -45,6 +62,7 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
         $hour = Carbon::parse($search_date)->format('H');
         $query->where('tally_date', '=', $date);
         $query->where('time_period', '=', $hour);
+        $query->groupBy('carrier', 'client_id');
 
         return $query->get();
     }

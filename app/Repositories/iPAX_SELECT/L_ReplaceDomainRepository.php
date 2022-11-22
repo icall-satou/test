@@ -82,10 +82,14 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
             }
         }
 
-        // 検索条件：FORMドメイン(L_ReplaceDomain)
-        if (!empty($where_param['from_domain'])) {
-            // 部分一致検索を行う
-            $query->where('L_ReplaceDomain.domain', 'like', '%'.$where_param['from_domain'].'%');
+        // 検索条件：FROMドメイン(L_ReplaceDomain)
+        if (!empty($where_param['from_domain_list'])) {
+            $query->whereIn('L_ReplaceDomain.domain', $where_param['from_domain_list']);
+        }
+
+        // 検索条件：FORMドメイングループ(L_ReplaceDomain)
+        if (!empty($where_param['from_domain_group'])) {
+            $query->whereIn('L_ReplaceDomain.domain', $where_param['from_domain_group']);
         }
 
         // 検索条件：送信種別(L_CheckmailSend)
@@ -138,7 +142,7 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
      */
     public function getReceiveDataByTime($search_date_and_hour)
     {
-        $query = L_ReplaceDomain::select('L_CheckmailSend.carrier');
+        $query = L_ReplaceDomain::select('L_CheckmailSend.carrier', 'L_ReplaceDomain.domain as from_domain');
         $query->selectRaw('COUNT(L_ReplaceDomain.log_id) as count_receive');
         $query->selectRaw('COUNT(L_CheckmailSend.log_id) as count_send');
         // 顧客IDを切り出す
@@ -156,8 +160,8 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
         $query->where('L_CheckmailSend.ins_date', '<=', $to_date);
 
         $query->groupByRaw("SUBSTRING(L_CheckmailSend.serv_name, 1, CHARINDEX('.', L_CheckmailSend.serv_name) - 1)");
-        $query->groupBy('L_CheckmailSend.carrier');
-
+        $query->groupBy('L_CheckmailSend.carrier', 'L_ReplaceDomain.domain');
+        $query->orderBy('L_CheckmailSend.carrier');
         return $query->get();
     }
 }
