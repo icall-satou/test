@@ -132,12 +132,10 @@ class IndexController extends Controller
         // FROMドメイングループ
         if (!empty($from_domain_group)) {
             $from_domain_group_ary = [];
-            if (!empty($from_domain_group)) {
-                $from_domain_group_data = $this->D_FromDomainGroup_repository->getByIds($client_id, $from_domain_group);
-                if (!$from_domain_group_data->isEmpty()) {
-                    foreach ($from_domain_group_data as $data) {
-                        $from_domain_group_ary = array_merge($from_domain_group_ary, $data->from_domain_list_ary);
-                    }
+            $from_domain_group_data = $this->D_FromDomainGroup_repository->getByIds($client_id, $from_domain_group);
+            if (!$from_domain_group_data->isEmpty()) {
+                foreach ($from_domain_group_data as $data) {
+                    $from_domain_group_ary = array_merge($from_domain_group_ary, $data->from_domain_list_ary);
                 }
             }
             $where_param['from_domain_group'] = $from_domain_group_ary;
