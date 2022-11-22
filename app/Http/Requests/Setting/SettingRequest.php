@@ -26,6 +26,7 @@ class SettingRequest extends FormRequest
     {
         return [
             'email_notification' => ['integer', Rule::in(array_keys(config("const.setting.MAIL_NOTIFICATION")))],
+            'email_notification_threshold' => ['integer', 'gte:0'],
             'rate.*' => ['nullable', 'numeric', 'between:0,99.9'],
             'mail_address.*' => ['email', 'distinct'],
         ];
@@ -39,6 +40,7 @@ class SettingRequest extends FormRequest
     {
         return [
             'email_notification' => 'メール通知',
+            'email_notification_threshold' => '通知対象送信数',
             'rate.*' => '通知成功率の閾値',
             'mail_address.*' => '通知先メールアドレス'
         ];
@@ -52,6 +54,7 @@ class SettingRequest extends FormRequest
     {
         $messages = [
             "email_notification.*" => "メール通知：不正な入力です。",
+            "email_notification_threshold.*" => "通知対象送信数：0以上の整数を入力してください。",
             "rate.*.numeric" => "各キャリアの送信成功率の閾値：数値を入力してください。",
             "rate.*.between" => "各キャリアの送信成功率の閾値：0～99.9までの数値を入力してください。",
             "mail_address.*.email" => "メールアドレス：不正な入力です。",
