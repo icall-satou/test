@@ -55,9 +55,10 @@ use App\Libs\CommonStringClass;
                     <div class="form-group m-0 mb-2">
                         <div class="row input-group">
                             {{Form::label('rate_list','通知対象送信数', ['class'=> 'col-form-label col-md-4']) }}
-                            <div class="col-md-6">
+                            <div class="col-md-2">
                                 {{Form::text("email_notification_threshold", old("email_notification_threshold", $email_notification_threshold), ['class' => 'form-control'])}}
                             </div>
+                            <div class="col-md-2 d-flex align-items-center">通以上</div>
                         </div>
                     </div>
 
