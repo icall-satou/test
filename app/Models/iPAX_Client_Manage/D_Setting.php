@@ -23,6 +23,7 @@ class D_Setting extends Base
         , "yahoo_rate"
         , "other_rate"
         , "upd_date"
+        , "email_notification_threshold"
     ];
 
     public function __construct(array $attributes = [])
