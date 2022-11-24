@@ -58,6 +58,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\SesSendCountRepositoryInterface::class,
             \App\Repositories\filter\SesSendCountRepository::class
         );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepository::class
+        );
     }
 
     /**

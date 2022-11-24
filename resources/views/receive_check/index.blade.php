@@ -79,9 +79,9 @@
             </div>
             <div class="col form-group">
                 <div class="row pl-sm-2">
-                    {{Form::label('from_domain','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                    <div class="col-6 col-md-7 col-xl-9">
-                        {{Form::text('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control'])}}
+                    {{Form::label('spam','SPAM判定', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                        {{ Form::select('spam', $spam_list, $spam, ['class' => 'form-control']) }}
                     </div>
                 </div>
             </div>
@@ -103,9 +103,17 @@
             </div>
             <div class="col form-group">
                 <div class="row pr-sm-2">
-                    {{Form::label('spam','SPAM判定', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                    <label for="from_domain_group" class="col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0">FROMドメイン<br>グループ</label>
                     <div class="col-6 col-sm-8 col-md-7 col-xl-9">
-                        {{ Form::select('spam', $spam_list, $spam, ['class' => 'form-control']) }}
+                        {{ Form::select('from_domain_group[]', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control', 'multiple' => 'multiple', 'size' => 5]) }}
+                    </div>
+                </div>
+            </div>
+            <div class="col form-group">
+                <div class="row pl-sm-2">
+                    {{ Form::label('from_domain','FROMドメイン', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                    <div class="col-6 col-md-7 col-xl-9">
+                        {{Form::textarea('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control', 'rows' => 5])}}
                     </div>
                 </div>
             </div>

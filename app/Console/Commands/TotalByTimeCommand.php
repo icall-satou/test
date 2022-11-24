@@ -27,6 +27,7 @@ class TotalByTimeCommand extends Command
     const CARRIER_OTHER = "other";  // キャリア「その他」
     const OPTION_SEND_MAIL_ON = 'on';       // メール通知を送る
     const OPTION_SEND_MAIL_OFF = 'off';      // メール通知を送らない
+    const INSERT_CHUNK_SIZE = 200;          // バルクインサート時の分割件数
 
     /**
      * 時間別着弾集計処理
@@ -100,12 +101,12 @@ class TotalByTimeCommand extends Command
      */
     public function totalByTime($search_date, $search_hour)
     {
-        // キャリア・顧客別にデータを集計する
+        // キャリア・FROMドメイン・顧客別にデータを集計する
         // 着弾データを取得
         $mail_data = $this->L_ReplaceDomain_repository->getReceiveDataByTime($search_date.' '.$search_hour);
 
         // 以下集計したデータを整理する
-        $total_data = [];   // 顧客ごと、キャリアごとに送信数と成功数を格納する配列
+        $total_data = [];   // 顧客ごと、キャリアごと、FROMドメインごとに送信数と成功数を格納する配列
         foreach ($mail_data as $value) {
             // 取得した顧客コードから顧客IDを求める
             if (!empty($this->client_id_from_code[$value['client_code']])) {
@@ -114,7 +115,7 @@ class TotalByTimeCommand extends Command
                 continue;
             }
 
-            // 顧客ID・キャリア別に合計値求める
+            // 顧客ID・キャリア・FROMドメイン別に合計値求める
             $key_carrier = self::CARRIER_OTHER;
             foreach (config('const.CARRIER_LIST') as $carrier) {
                 if ($value["carrier"] === $carrier) {
@@ -122,12 +123,18 @@ class TotalByTimeCommand extends Command
                     break;
                 }
             }
-            if (empty($total_data[$client_id][$key_carrier])) {
-                $total_data[$client_id][$key_carrier]["total_receive"] = $value["count_receive"];
-                $total_data[$client_id][$key_carrier]["total_send"] = $value["count_send"];
+            $key_from_domain = $value["from_domain"];
+            // 配列のインデックスにnullは不適切なので文字列に変える
+            if (is_null($key_from_domain)) {
+                $key_from_domain = "NULL";
+            }
+
+            if (empty($total_data[$client_id][$key_carrier][$key_from_domain])) {
+                $total_data[$client_id][$key_carrier][$key_from_domain]["total_receive"] = $value["count_receive"];
+                $total_data[$client_id][$key_carrier][$key_from_domain]["total_send"] = $value["count_send"];
             } else {
-                $total_data[$client_id][$key_carrier]["total_receive"] += $value["count_receive"];
-                $total_data[$client_id][$key_carrier]["total_send"] += $value["count_send"];
+                $total_data[$client_id][$key_carrier][$key_from_domain]["total_receive"] += $value["count_receive"];
+                $total_data[$client_id][$key_carrier][$key_from_domain]["total_send"] += $value["count_send"];
             }
         }
 
@@ -137,43 +144,52 @@ class TotalByTimeCommand extends Command
         foreach ($total_data as $client_id => $value) {
             foreach (config('const.CARRIER_LIST') as $carrier) {
                 if (!empty($value[$carrier])) {
-                    $send_success_rate = 0.0;
-                    // 0が送信成功率の計算で使われないように、送信数と着弾数をチェック
-                    if (empty($value[$carrier]["total_receive"])) {
-                        $value[$carrier]["total_receive"] = 0;
-                    }
-                    if (empty($value[$carrier]["total_send"])) {
-                        $value[$carrier]["total_send"] = 0;
-                    }
-                    if ($value[$carrier]["total_receive"] && $value[$carrier]["total_send"]) {
-                        $send_success_rate = ($value[$carrier]["total_receive"] / $value[$carrier]["total_send"]) * 100;
-                        // 送信成功率を求める
-                        $send_success_rate = round($send_success_rate, $digit_under_decimal);
-                    }
+                    foreach ($value[$carrier] as $from_domain => $val) {
+                        $send_success_rate = 0.0;
+                        // 0が送信成功率の計算で使われないように、送信数と着弾数をチェック
+                        if (empty($val["total_receive"])) {
+                            $val["total_receive"] = 0;
+                        }
+                        if (empty($val["total_send"])) {
+                            $val["total_send"] = 0;
+                        }
+                        if ($val["total_receive"] && $val["total_send"]) {
+                            $send_success_rate = ($val["total_receive"] / $val["total_send"]) * 100;
+                            // 送信成功率を求める
+                            $send_success_rate = round($send_success_rate, $digit_under_decimal);
+                        }
+                        // 一時的に文字列nullにしていたものをデータのnullに戻す
+                        if ($from_domain == "NULL") {
+                            $from_domain = NULL;
+                        }
 
-                    // 顧客ID・キャリア別にインサートする集計データを格納
-                    $insert_data[] = [
-                        "carrier" => $carrier,                                  // キャリア
-                        "client_id" => $client_id,                              // 顧客ID
-                        "total_send" => $value[$carrier]["total_send"],         // 合計送信数
-                        "total_receive" => $value[$carrier]["total_receive"],   // 合計受信数
-                        "send_success_rate" => $send_success_rate,              // 送信成功率
-                        "tally_date" => $search_date,                           // 集計日（年・月・日）
-                        "time_period" => $search_hour                           // 集計時間帯（時）
-                    ];
+                        // 顧客ID・キャリア別にインサートする集計データを格納
+                        $insert_data[] = [
+                            "carrier" => $carrier,                                  // キャリア
+                            "client_id" => $client_id,                              // 顧客ID
+                            "total_send" => $val["total_send"],                     // 合計送信数
+                            "total_receive" => $val["total_receive"],               // 合計受信数
+                            "send_success_rate" => $send_success_rate,              // 送信成功率
+                            "tally_date" => $search_date,                           // 集計日（年・月・日）
+                            "time_period" => $search_hour,                          // 集計時間帯（時）
+                            "from_domain" => $from_domain                           // FROMドメイン
+                        ];
+                    }
                 }
             }
         }
-
         DB::connection(config('database.ipax_select'))->beginTransaction();
         try {
             // 再集計するため、前回集計したデータを削除する
             $this->L_TotalMailByTime_repository->deleteTotalMailByTime($search_date, $search_hour);
             // 時間別集計テーブルに、取得したデータを格納
-            L_TotalMailByTime::insert($insert_data);
+            foreach(array_chunk($insert_data, self::INSERT_CHUNK_SIZE) as $chunk_insert_data) {
+                L_TotalMailByTime::insert($chunk_insert_data);
+            }
             DB::connection(config('database.ipax_select'))->commit();
         } catch (\Exception $e) {
             DB::connection(config('database.ipax_select'))->rollback();
+            echo $e->getMessage();
         }
     }
 }

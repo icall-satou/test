@@ -17,6 +17,7 @@ class L_TotalMailDaily extends Base
         , "send_success_rate"
         , "tally_date"
         , "day_period"
+        , "from_domain"
     ];
 
     public function __construct(array $attributes = [])
