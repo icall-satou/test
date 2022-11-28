@@ -73,11 +73,11 @@ return [
         // 各顧客の接続設定名は、「filter顧客ID」としてください
         'filter3' => [
             'driver' => 'mongodb',
-            'host' => env('OPTPLUS_HOST'),
-            'port' => env('OPTPLUS_PORT'),
-            'database' => env('OPTPLUS_DATABASE'),
-            'username' => env('OPTPLUS_USERNAME'),
-            'password' => env('OPTPLUS_PASSWORD'),
+            'host' => '172.17.4.30',
+            'port' => '27017',
+            'database' => 'filter',
+            'username' => 'worker',
+            'password' => 'Wy6TPdCeZfzhQE4',
         ],
         'filter5' => [
             'driver' => 'mongodb',
@@ -86,6 +86,14 @@ return [
             'database' => 'filter',
             'username' => 'worker',
             'password' => 'd5AdCmLiJQkNCj4',
+        ],
+        'filter124' => [
+            'driver' => 'mongodb',
+            'host' => '172.17.4.34',
+            'port' => '27017',
+            'database' => 'filter',
+            'username' => 'worker',
+            'password' => 'hwXvr5Eqxhhqhcq',
         ],
     ],
 
