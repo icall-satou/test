@@ -42,6 +42,7 @@ class SettingController extends Controller
 
         // 各種設定のフォームに表示するデータ
         $email_notification = "";   // メール通知
+        $email_notification_threshold = 0; // 通知対象送信数
         $mail_address = [];         // 通知先メールアドレス
         $rate = [];                 // 各キャリアの通知成功率
         $mail_address_count = 1;    // 表示するメールアドレス入力欄数
@@ -55,6 +56,7 @@ class SettingController extends Controller
         // 保存済の設定がある場合は、「各種設定」画面の各項目に表示
         if (!empty($saved_data)) {
             $email_notification = $saved_data['email_notification'];
+            $email_notification_threshold = $saved_data['email_notification_threshold'];
             foreach (config('const.CARRIER_LIST') as $value) {
                 // 各キャリア名の「.」を「_」に変更して通知成功率取得（カラム名に「.」の使用ができず、「_」で代用しているため、i.softbankなど）
                 $carrier = CommonStringClass::replacePeriodToUnderscore($value);
@@ -72,7 +74,7 @@ class SettingController extends Controller
             $mail_address[] = null;
         }
 
-        return view('setting.index', compact('email_notification', 'mail_address', 'mail_address_count', 'rate'));
+        return view('setting.index', compact('email_notification', 'email_notification_threshold', 'mail_address', 'mail_address_count', 'rate'));
     }
 
 
@@ -89,6 +91,7 @@ class SettingController extends Controller
 
         // フォームから設定値を取得
         $email_notification = $request->email_notification;     // メール通知
+        $email_notification_threshold = $request->email_notification_threshold;     // 通知対象送信数
         $mail_address = $request->mail_address;                 // メールアドレス
         $mail_address_count = count($mail_address);             // 登録するメールアドレス数
         $rate = $request->rate;                                 // 各キャリアの通知成功率の設定
@@ -100,6 +103,7 @@ class SettingController extends Controller
         $save_data = [
             'client_id' => $client_id,
             'email_notification' => $email_notification,
+            'email_notification_threshold' => $email_notification_threshold,
             'upd_date' => $upd_date
         ];
 
@@ -129,6 +133,6 @@ class SettingController extends Controller
             DB::connection(config('database.ipax_client_manage'))->rollback();
         }
 
-        return view('setting.index', compact('email_notification', 'mail_address', 'mail_address_count', 'rate'));
+        return view('setting.index', compact('email_notification', 'email_notification_threshold', 'mail_address', 'mail_address_count', 'rate'));
     }
 }

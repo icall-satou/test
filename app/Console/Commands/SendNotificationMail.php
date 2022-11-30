@@ -91,6 +91,8 @@ class SendNotificationMail extends Command
                     // 名前に「.」が付くキャリアは、D_Settingテーブルのカラム名では「_」に置き換えているので、変換して取得する。
                     $column_name = CommonStringClass::replacePeriodToUnderscore($carrier);
                     $this->threshold_array[$value['client_id']][$carrier] = $value[$column_name.'_rate'];
+                    // 通知対象送信数
+                    $this->threshold_array[$value['client_id']]['email_notification_threshold'] = $value['email_notification_threshold'];
                 }
             }
         }
@@ -130,18 +132,22 @@ class SendNotificationMail extends Command
             if (!empty($this->threshold_array[$client_id])) {
                 foreach (config('const.CARRIER_LIST') as $carrier) {
                     if ($value['carrier'] === $carrier && $value['total_send'] !== 0) {
-                        // 送信数が0でない場合は、閾値と送信成功率を比較して通知するかしないか判定する
-                        $threshold = $this->threshold_array[$client_id][$carrier];
-                        if ($threshold !== null && $value['send_success_rate'] <= $threshold) {
-                            //閾値の設定がnullでない、かつ送信成功率が閾値以下の場合、メールを送るようにデータを格納
-                            $add_text = $carrier." ".$value['total_receive']."/".$value['total_send']."(".number_format($value['send_success_rate'], $digit_under_decimal)."%)\n";
-                            if (empty($this->send_mail_list[$client_id])) {
-                                $this->send_mail_list[$client_id] = $add_text;
-                            } else {
-                                $this->send_mail_list[$client_id] .= $add_text;
+                        // 送信数が通知対象送信数以上の場合は通知する
+                        $email_notification_threshold = $this->threshold_array[$client_id]['email_notification_threshold'];
+                        if ($email_notification_threshold <= $value['total_send']) {
+                            // 閾値と送信成功率を比較して通知するかしないか判定する
+                            $threshold = $this->threshold_array[$client_id][$carrier];
+                            if ($threshold !== null && $value['send_success_rate'] <= $threshold) {
+                                //閾値の設定がnullでない、かつ送信成功率が閾値以下の場合、メールを送るようにデータを格納
+                                $add_text = $carrier." ".$value['total_receive']."/".$value['total_send']."(".number_format($value['send_success_rate'], $digit_under_decimal)."%)\n";
+                                if (empty($this->send_mail_list[$client_id])) {
+                                    $this->send_mail_list[$client_id] = $add_text;
+                                } else {
+                                    $this->send_mail_list[$client_id] .= $add_text;
+                                }
                             }
+                            break;
                         }
-                        break;
                     }
                 }
             }
