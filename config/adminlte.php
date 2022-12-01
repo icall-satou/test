@@ -258,12 +258,6 @@ return [
             'can' => 'usage_check',
         ],
         [
-            'text' => '顧客管理',
-            'url'  => 'client_manage',
-            'icon' => 'fas fa-fw fa-user',
-            'can'  => 'manage_auth',//認可の設定
-        ],
-        [
             'text' => 'Check+設定',
             'url'  => 'setting',
             'icon' => 'fas fa-fw fa-user',
@@ -290,6 +284,16 @@ return [
             'url'  => 'setting_opt',
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
+        ],
+        // アイコールIPのみ閲覧可能な項目
+        [   'header' => 'アイコール管理',
+            'can' => 'manage_auth',
+        ],
+        [
+            'text' => '顧客管理',
+            'url'  => 'client_manage',
+            'icon' => 'fas fa-fw fa-user',
+            'can'  => 'manage_auth',//認可の設定
         ],
 /*
         ['header' => 'labels'],
