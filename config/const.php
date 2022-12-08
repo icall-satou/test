@@ -99,6 +99,7 @@ return [
             'gmlenxavgkuq@softbank.ne.jp',
             'shougayaki@softbank.ne.jp',
             'x63d9223a7v2cW23YW@softbank.ne.jp',
+            'strongsetting@softbank.ne.jp',
         ],
         'i.softbank' => [
             'dhqclyp3a875pl@i.softbank.jp',
