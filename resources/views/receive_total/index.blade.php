@@ -304,6 +304,11 @@
             @elseif($search_type === "daily")
                 sXAxisUnit = "日";
             @endif
+
+            // 小数点第一位が0の数値は整数になっているので、小数点が表示されるように変換
+            if (Number.isInteger(y)) {
+                y = y+".0";
+            }
             $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '%')
             .css({
                 top : item.pageY,
