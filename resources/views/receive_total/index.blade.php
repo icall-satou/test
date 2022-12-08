@@ -76,6 +76,14 @@
     </x-adminlte-card>
 </div>
 
+<div class="container ml-lg-0">
+    <x-adminlte-card title="各キャリアの着弾成功率" theme="primary" icon="far fa-chart-bar" collapsible>
+        <div class="card-body">
+            <div id="line-chart" style="height: 300px;"></div>
+        </div>
+    </x-adminlte-card>
+</div>
+
 <p>
     {{$display_date}}の配信
 </p>
@@ -148,6 +156,8 @@
 
 @stop
 @section('js')
+<script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
+<script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
 <script>
     $(function(){
         // 検索日指定の時に表示するカレンダー
@@ -172,6 +182,142 @@
         // クリアボタン押下時の処理
         $(".clear-button").on("click", function () {
             clearForm(this.form);
+        });
+
+        // 各キャリアの着弾成功率のグラフを表示する処理（LineChart）
+        // 各キャリアのグラフデータ格納配列を定義
+        var docomo = [],
+            au = [],
+            softbank = [],
+            i_softbank = [],
+            gmail = [],
+            yahoo = [],
+            other = []
+
+        // 各キャリアのグラフデータを取得
+        @if($search_type === "by_time" || $search_type === "")
+            // 検索条件が「時間別」の場合
+            @for($time = $start_of_heading; $time <= $end_of_heading; $time++)
+                docomo.push([{{$time}}, {{number_format($result_total_data[$time]["docomo"]['send_success_rate'], 1)}}]);
+                au.push([{{$time}}, {{number_format($result_total_data[$time]["au"]['send_success_rate'], 1)}}]);
+                softbank.push([{{$time}}, {{number_format($result_total_data[$time]["softbank"]['send_success_rate'], 1)}}]);
+                i_softbank.push([{{$time}}, {{number_format($result_total_data[$time]["i.softbank"]['send_success_rate'], 1)}}]);
+                gmail.push([{{$time}}, {{number_format($result_total_data[$time]["gmail"]['send_success_rate'], 1)}}]);
+                yahoo.push([{{$time}}, {{number_format($result_total_data[$time]["yahoo"]['send_success_rate'], 1)}}]);
+                other.push([{{$time}}, {{number_format($result_total_data[$time]["other"]['send_success_rate'], 1)}}]);
+            @endfor
+        @elseif($search_type === "daily")
+            // 検索条件が「日別」の場合
+            @for($day = $start_of_heading; $day <= $end_of_heading; $day++)
+                docomo.push([{{$day}}, {{number_format($result_total_data[$day]["docomo"]['send_success_rate'], 1)}}]);
+                au.push([{{$day}}, {{number_format($result_total_data[$day]["au"]['send_success_rate'], 1)}}]);
+                softbank.push([{{$day}}, {{number_format($result_total_data[$day]["softbank"]['send_success_rate'], 1)}}]);
+                i_softbank.push([{{$day}}, {{number_format($result_total_data[$day]["i.softbank"]['send_success_rate'], 1)}}]);
+                gmail.push([{{$day}}, {{number_format($result_total_data[$day]["gmail"]['send_success_rate'], 1)}}]);
+                yahoo.push([{{$day}}, {{number_format($result_total_data[$day]["yahoo"]['send_success_rate'], 1)}}]);
+                other.push([{{$day}}, {{number_format($result_total_data[$day]["other"]['send_success_rate'], 1)}}]);
+            @endfor
+        @endif
+
+        // 各キャリアの表示するグラフデータを格納
+        var docomo_data = {
+            data : docomo,
+            color: '{{config("const.CARRIER_COLOR_LIST.docomo")}}',
+            lavel: "docomo"
+        }
+        var au_data = {
+            data : au,
+            color: '{{config("const.CARRIER_COLOR_LIST.au")}}',
+            lavel: "au"
+        }
+        var softbank_data = {
+            data : softbank,
+            color: '{{config("const.CARRIER_COLOR_LIST.softbank")}}',
+            lavel: "softbank"
+        }
+        var i_softbank_data = {
+            data : i_softbank,
+            color: '{{config("const.CARRIER_COLOR_LIST.i_softbank")}}',
+            lavel: "i.softbank"
+        }
+        var gmail_data = {
+            data : gmail,
+            color: '{{config("const.CARRIER_COLOR_LIST.gmail")}}',
+            lavel: "gmail"
+        }
+        var yahoo_data = {
+            data : yahoo,
+            color: '{{config("const.CARRIER_COLOR_LIST.yahoo")}}',
+            lavel: "yahoo"
+        }
+        var other_data = {
+            data : other,
+            color: '{{config("const.CARRIER_COLOR_LIST.other")}}',
+            lavel: "other"
+        }
+
+        // グラフ生成
+        $.plot('#line-chart', [docomo_data, au_data, softbank_data, i_softbank_data, gmail_data, yahoo_data, other_data], {
+            grid  : {
+            hoverable  : true,
+            borderColor: '#f3f3f3',
+            borderWidth: 1,
+            tickColor  : '#f3f3f3'
+            },
+            series: {
+                shadowSize: 0,
+                lines : {
+                    show: true
+                },
+                points : {
+                    show: true
+                }
+            },
+            lines : {
+                fill : false,
+                color: ['#3c8dbc', '#f56954']
+            },
+            yaxis : {
+                show: true,
+            },
+            xaxis : {
+                show: true,
+            }
+        });
+
+        $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
+            position: 'absolute',
+            display : 'none',
+            opacity : 0.8
+        }).appendTo('body');
+
+        // 時間（日）毎の小さい〇にマウスオーバーした際の処理
+        $('#line-chart').bind('plothover', function (event, pos, item) {
+            if (item) {
+            var x = item.datapoint[0]
+                y = item.datapoint[1]
+                carrier = item.series.lavel
+                sXAxisUnit = ""
+
+            @if($search_type === "by_time" || $search_type === "")
+                sXAxisUnit = "時";
+            @elseif($search_type === "daily")
+                sXAxisUnit = "日";
+            @endif
+
+            // 小数点第一位が0の数値は整数になっているので、小数点が表示されるように変換
+            if (Number.isInteger(y)) {
+                y = y+".0";
+            }
+            $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '%')
+            .css({
+                top : item.pageY,
+                left: item.pageX
+            })
+            .fadeIn(200)
+            } else {
+                $('#line-chart-tooltip').hide()
+            }
         });
     });
 
@@ -205,8 +351,6 @@
             .not(":button, :submit, :hidden, :radio")
             .val("")
         ;
-
     }
-
 </script>
 @stop
