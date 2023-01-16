@@ -82,7 +82,7 @@
                 <th>日付(日)</th>
             @endif
             <th>総送信数</th>
-            <th>通常リレー送信数</th>
+            <th>通常回線送信数</th>
             <th>専用回線送信数</th>
         </thead>
         <tfoot>

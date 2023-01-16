@@ -56,7 +56,7 @@ return [
             'all' => '全て',
             'ipax_next' => 'iPAX-NEXT',
             'ipax_select' => 'iPAX-SELECT',
-            'check+' => 'Check+',
+            'check+' => 'CHECK+',
         ],
         'condition' => [
             'ipax_next' => ['search_condition' => '.pax-', 'regexp' => '/.*\.pax\-.*/'],

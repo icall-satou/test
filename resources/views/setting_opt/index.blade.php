@@ -4,10 +4,10 @@ use App\Libs\CommonStringClass;
 
 @extends('adminlte::page')
 
-@section('title', 'Opt+設定')
+@section('title', 'OPT+設定')
 
 @section('content_header')
-<h1>Opt+設定</h1>
+<h1>OPT+設定</h1>
 @stop
 @section('plugins.tempusdominus-bootstrap-4',true)
 @section('content')
@@ -16,7 +16,7 @@ use App\Libs\CommonStringClass;
     <div class="card">
         {{ Form::open(['route' => 'setting_opt.index']) }}
         <div class="card-header bg-primary">
-            <b>Opt+設定</b>
+            <b>OPT+設定</b>
         </div>
         <div class="card-body">
             {{ Form::close() }}
