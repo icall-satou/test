@@ -241,8 +241,8 @@ return [
             'type' => 'sidebar-menu-search',
             'text' => 'search',
         ],
-        // 「Check+」項目
-        [   'header' => 'Check+',
+        // 「CHECK+」項目
+        [   'header' => 'CHECK+',
             'can' => 'usage_check',
         ],
         [
@@ -258,13 +258,13 @@ return [
             'can' => 'usage_check',
         ],
         [
-            'text' => 'Check+設定',
+            'text' => 'CHECK+設定',
             'url'  => 'setting',
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_check',
         ],
-        // 「Opt+」項目
-        [   'header' => 'Opt+',
+        // 「OPT+」項目
+        [   'header' => 'OPT+',
             'can' => 'usage_opt',
         ],
         [
@@ -279,12 +279,13 @@ return [
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
         ],
-        [
-            'text' => 'Opt+設定',
+        // 「OPT+設定」画面が作成・使用されるようになった時に以下コメントアウトを外してください
+        /* [
+            'text' => 'OPT+設定',
             'url'  => 'setting_opt',
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
-        ],
+        ], */
         // アイコールIPのみ閲覧可能な項目
         [   'header' => 'アイコール管理',
             'can' => 'manage_auth',

@@ -36,6 +36,17 @@ return [
         'other',
     ],
 
+    // キャリアカラー
+    'CARRIER_COLOR_LIST' => [
+        'docomo' => '#dc143c',
+        'au' => '#ff4500',
+        'softbank' => '#808080',
+        'i_softbank' => 'b0c4de',
+        'gmail' => '#228b22',
+        'yahoo' => '#ff0000',
+        'other' => '#7b68ee',
+    ],
+
     // 送信種別 （nameとconditionのキーは、送信種別ごとに一致させてください）
     // name : プルダウンや一覧表に表示される送信種別名
     // search_condition : 送信種別を判定する条件
@@ -45,7 +56,7 @@ return [
             'all' => '全て',
             'ipax_next' => 'iPAX-NEXT',
             'ipax_select' => 'iPAX-SELECT',
-            'check+' => 'Check+',
+            'check+' => 'CHECK+',
         ],
         'condition' => [
             'ipax_next' => ['search_condition' => '.pax-', 'regexp' => '/.*\.pax\-.*/'],

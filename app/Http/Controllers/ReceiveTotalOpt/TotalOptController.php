@@ -32,7 +32,7 @@ class TotalOptController extends Controller
     public function index(TotalOptRequest $request)
     {
         // 集計取得処理で各送信数や表示データを格納する配列
-        $normal_send_data = [];             // 通常リレー送信数
+        $normal_send_data = [];             // 通常回線送信数
         $ses_send_data = [];                // 専用回線送信数
         $view_tbody_send_data = [];         // 配信集計画面に表示するデータ
         $view_tfoot_send_total_data = [];   // 各項目の合計データ
@@ -119,7 +119,7 @@ class TotalOptController extends Controller
             $start_of_heading = 1;
             $end_of_heading = Carbon::parse($search_date)->endOfMonth()->format('d');
 
-            // 1日ごとの通常リレー送信数を求める
+            // 1日ごとの通常回線送信数を求める
             $normal_send_data_result = $this->NormalSendCount_repository->getDailyNormalSendCount($exec_search_date, $client_id);
             foreach ($normal_send_data_result as $value) {
                 foreach ($value as $detail) {
