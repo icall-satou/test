@@ -34,11 +34,13 @@ class UsersRepository implements UsersRepositoryInterface
             if ($where_param['opt_status'] === config('const.receive_opt.OPT_STATUS_IN')) {
                 // オプトインの場合
                 $query->where('opt_in_flag', '=', true);
+                $query->where('opt_out_flag', '=', false);
             } elseif ($where_param['opt_status'] === config('const.receive_opt.OPT_STATUS_OUT')) {
                 // オプトアウトの場合
+                $query->where('opt_in_flag', '=', true);
                 $query->where('opt_out_flag', '=', true);
             } elseif ($where_param['opt_status'] === config('const.receive_opt.OPT_STATUS_EITHER_NO')) {
-                // オプトイン、オプトアウトどちらでもない場合
+                // オプトイン、オプトアウトどちらでもない場合（初期値）
                 $query->where('opt_in_flag', '=', false);
                 $query->where('opt_out_flag', '=', false);
             }
