@@ -147,21 +147,15 @@
                 <td>{{$mail_log->mail_address}}</td>
                 <td>{{$mail_log->from_domain}}</td>
                 <td>
-                    @if ($mail_log->opt_in_flag)
+                    @if ($mail_log->opt_in_flag && !$mail_log->opt_out_flag)
                         {{config("const.receive_opt.OPT_STATUS_LIST.1")}}
-                    @elseif ($mail_log->opt_out_flag)
+                    @elseif ($mail_log->opt_in_flag && $mail_log->opt_out_flag)
                         {{config("const.receive_opt.OPT_STATUS_LIST.2")}}
-                    @else
+                    @elseif (!$mail_log->opt_in_flag && !$mail_log->opt_out_flag)
                         {{config("const.receive_opt.OPT_STATUS_LIST.3")}}
                     @endif
                 </td>
-                <td>
-                    @if (!$mail_log->opt_in_flag && !$mail_log->opt_out_flag)
-                        {{$mail_log->ins_date}}
-                    @else
-                        {{$mail_log->opt_status_change_date}}
-                    @endif
-                </td>
+                <td>{{$mail_log->opt_status_change_date}}</td>
                 <td>{{$mail_log->opt_in_date}}</td>
                 <td>{{$mail_log->opt_out_date}}</td>
             </tr>
