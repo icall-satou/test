@@ -155,13 +155,7 @@
                         {{config("const.receive_opt.OPT_STATUS_LIST.3")}}
                     @endif
                 </td>
-                <td>
-                    @if (!$mail_log->opt_in_flag && !$mail_log->opt_out_flag)
-                        {{$mail_log->ins_date}}
-                    @else
-                        {{$mail_log->opt_status_change_date}}
-                    @endif
-                </td>
+                <td>{{$mail_log->opt_status_change_date}}</td>
                 <td>{{$mail_log->opt_in_date}}</td>
                 <td>{{$mail_log->opt_out_date}}</td>
             </tr>

@@ -153,13 +153,17 @@ class IndexOptController extends Controller
      */
     public function createNowResultCsv($data)
     {
-        // CSVファイル生成
-        $fp = fopen('php://output', 'w');
-        stream_filter_append($fp, 'convert.iconv.UTF-8/CP932//TRANSLIT', STREAM_FILTER_WRITE);
-
         // CSVファイル名
         $now_date = Carbon::now()->format('YmdHis');
         $filename = $now_date.".csv";
+
+        header('Content-Type: application/octet-stream');
+        header("Content-Disposition: attachment; filename=$filename");
+        header('Content-Transfer-Encoding: binary');
+
+        // CSVファイル生成
+        $fp = fopen('php://output', 'w');
+        stream_filter_append($fp, 'convert.iconv.UTF-8/CP932//TRANSLIT', STREAM_FILTER_WRITE);
 
         // CSVヘッダー書き込み
         $header = config('const.receive_opt.OPT_SEARCH_DATA_VIEW_ITEM');
@@ -169,34 +173,25 @@ class IndexOptController extends Controller
         foreach ($data as $value) {
             // オプトステータス
             $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_EITHER_NO'));
-            // オプト変更日時
-            $opt_status_change_date = $value->opt_status_change_date;
-            if ($value->opt_in_flag) {
+            if ($value->opt_in_flag && !$value->opt_out_flag) {
                 $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_IN'));
-            } elseif ($value->opt_out_flag) {
+            } elseif ($value->opt_in_flag && $value->opt_out_flag) {
                 $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_OUT'));
-            } else {
-                // オプトインでもアウトでも無い場合のオプト変更日時はレコードinsert日時とする
-                $opt_status_change_date = $value->ins_date;
             }
 
             // CSVファイルの中身を設定
             $csv_data = array(
-                $value->mail_address,       // メールアドレス
-                $value->from_domain,        // FROMドメイン
-                $opt_status,                // オプトステータス
-                $opt_status_change_date,    // オプト変更日時
-                $value->opt_in_date,        // オプトイン時間
-                $value->opt_out_date        // オプトアウト時間
+                $value->mail_address,               // メールアドレス
+                $value->from_domain,                // FROMドメイン
+                $opt_status,                        // オプトステータス
+                $value->opt_status_change_date,     // オプト変更日時
+                $value->opt_in_date,                // オプトイン時間
+                $value->opt_out_date                // オプトアウト時間
             );
 
             fputcsv($fp, $csv_data, ',', '"');
         }
         fclose($fp);
-
-        header('Content-Type: application/octet-stream');
-        header("Content-Disposition: attachment; filename=$filename");
-        header('Content-Transfer-Encoding: binary');
         exit;
     }
 }
