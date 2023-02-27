@@ -103,6 +103,14 @@ return [
             'username' => 'worker',
             'password' => 'gNfr5wPEpikRfGD',
         ],
+        'filter187' => [
+            'driver' => 'mongodb',
+            'host' => '172.17.4.37',
+            'port' => '27017',
+            'database' => 'filter',
+            'username' => 'worker',
+            'password' => 'yp79FmPVcqyb5Mb',
+        ],
     ],
 
     /*
