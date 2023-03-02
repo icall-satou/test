@@ -15,6 +15,7 @@ class D_FromDomainGroup extends Base
         "client_id"
         , "group_name"
         , "from_domain_list"
+        , "client_code"
     ];
 
     protected $appends = ['from_domain_list_ary'];

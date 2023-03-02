@@ -10,17 +10,18 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
     /**
      * 日を指定して時間別集計データを取得する
      *
-     * @param string    $search_date    集計日(年月日)
-     * @param int       $client_id      顧客ID(nullの場合は全顧客のデータを取得)
-     * @param array     $from_domain_group      FROMドメイングループから取得したFROMドメインリスト
-     * @param array     $from_domain_list       ユーザーが入力したFROMドメインリスト
-     * @return array
+     * @param   string    $search_date            集計日(年月日)
+     * @param   string    $client_code            顧客コード(nullの場合は全顧客のデータを取得)
+     * @param   array     $from_domain_group      FROMドメイングループから取得したFROMドメインリスト
+     * @param   array     $from_domain_list       ユーザーが入力したFROMドメインリスト
+     * @return  array
      */
-    public function getTotalMailByTime($search_date, $client_id, $from_domain_group=null, $from_domain_list=null)
+    public function getTotalMailByTime($search_date, $client_code, $from_domain_group = null, $from_domain_list = null)
     {
-        $query = L_TotalMailByTime::select('carrier', 'client_id', 'total_send', 'total_receive', 'tally_date', 'time_period', 'from_domain');
-        if ($client_id) {
-            $query->where('client_id', '=', $client_id);
+        $query = L_TotalMailByTime::select('carrier', 'client_id', 'client_code', 'total_send', 'total_receive', 'tally_date', 'time_period', 'from_domain');
+        // 顧客コード
+        if ($client_code) {
+            $query->where('client_code', '=', $client_code);
         }
         // FROMドメイングループ
         if ($from_domain_group) {
@@ -31,6 +32,7 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
             $query->whereIn('from_domain', $from_domain_list);
         }
 
+        // 集計日
         $search_date = Carbon::parse($search_date)->format('Y-m-d');
         $query->where('tally_date', '=', $search_date);
         $query->orderBy('time_period', 'asc');
@@ -41,13 +43,13 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
     /**
      * 集計日時を指定し、取得不要な顧客のデータを除外して時間別集計データを取得する
      *
-     * @param string    $search_date                集計日(年月日 時)
-     * @param array     $exclusion_client_id_list   検索条件に含めない顧客IDのリスト
-     * @return array
+     * @param   string    $search_date                  集計日(年月日 時)
+     * @param   array     $exclusion_client_code_list   検索条件に含めない顧客コードのリスト
+     * @return  array
      */
-    public function getTotalMailByTimeConditionalExclusion($search_date, $exclusion_client_id_list)
+    public function getTotalMailByTimeConditionalExclusion($search_date, $exclusion_client_code_list)
     {
-        $query = L_TotalMailByTime::select('carrier', 'client_id');
+        $query = L_TotalMailByTime::select('carrier', 'client_code');
         $query->selectRaw('SUM(total_send) as total_send');
         $query->selectRaw('SUM(total_receive) as total_receive');
         $query->selectRaw('CASE WHEN SUM(total_send) < 1 OR SUM(total_receive) < 1 THEN 0.0 '
@@ -55,14 +57,14 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
         );
 
         // 取得しない顧客のデータを除外して検索する
-        foreach ($exclusion_client_id_list as $client_id) {
-            $query->where('client_id', '<>', $client_id);
+        foreach ($exclusion_client_code_list as $client_code) {
+            $query->where('client_code', '<>', $client_code);
         }
         $date = Carbon::parse($search_date)->format('Y-m-d');
         $hour = Carbon::parse($search_date)->format('H');
         $query->where('tally_date', '=', $date);
         $query->where('time_period', '=', $hour);
-        $query->groupBy('carrier', 'client_id');
+        $query->groupBy('carrier', 'client_code');
 
         return $query->get();
     }

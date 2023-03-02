@@ -7,10 +7,10 @@ interface D_SettingRepositoryInterface
     /**
      * 保存済みの各種設定データを取得
      *
-     * @param int $client_id
-     * @return void
+     * @param   string  $client_code    顧客コード
+     * @return  void
      */
-    public function getSetting($client_id);
+    public function getSetting($client_code);
 
     /**
      * 各種設定を保存する

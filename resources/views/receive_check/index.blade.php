@@ -9,42 +9,61 @@
 @section('content')
 
 <div class="container ml-lg-0">
-    <x-adminlte-card title="検索フォーム" theme="primary" icon="fas fa-lg fa-search" collapsible>
-        {{-- エラー --}}
-        @if (count($errors) > 0)
-            <div class="alert alert-danger" role="alert">
-                    @foreach($errors->all() as $error)
-                        <strong>{{ $error }}</strong><br>
-                    @endforeach
+    {{ Form::open(['route' => 'receive_check.index']) }}
+    <div class="card card-primary">
+        <div class="card-header">
+            <div class="card-title col-form-label">
+                <i class="fas fa-lg fa-search mr-1"></i>
+                検索フォーム
             </div>
-        @endif
+            <div class="card-tools">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-la fa-minus">
+                    </i>
+                </button>
+            </div>
+            <div class="row pl-sm-1">
+                <div class="col-12">
+                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                </div>
+            </div>
+        </div>
 
-        {{ Form::open(['route' => 'receive_check.index']) }}
-        <div class="row row-cols-1 row-cols-sm-2">
-            <div class="col col-sm-12 col-md-6 form-group">
-                <div class="row pr-md-2">
-                    {{ Form::label('msg_send_date','送信日時', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                    <div class="col-12 col-xl-9">
-                        <div class="d-flex">
-                            <div class="input-group date" id="msg_send_date_from" data-target-input="nearest">
-                                {{ Form::text('msg_send_date[from]', old('msg_send_date[from]', !empty($msg_send_date['from']) ? $msg_send_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_send_date_from', 'autocomplete' => "off"]) }}
-                                <div class="input-group-append">
-                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+        <div class="card-body" style="display: block;">
+            {{-- エラー --}}
+            @if (count($errors) > 0)
+                <div class="alert alert-danger" role="alert">
+                        @foreach($errors->all() as $error)
+                            <strong>{{ $error }}</strong><br>
+                        @endforeach
+                </div>
+            @endif
+
+            <div class="row row-cols-1 row-cols-sm-2">
+                <div class="col col-sm-12 col-md-6 form-group">
+                    <div class="row pr-md-2">
+                        {{ Form::label('msg_send_date','送信日時', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        <div class="col-12 col-xl-9">
+                            <div class="d-flex">
+                                <div class="input-group date" id="msg_send_date_from" data-target-input="nearest">
+                                    {{ Form::text('msg_send_date[from]', old('msg_send_date[from]', !empty($msg_send_date['from']) ? $msg_send_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_send_date_from', 'autocomplete' => "off"]) }}
+                                    <div class="input-group-append">
+                                        <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="align-self-center p-1">
-                                &nbsp;～&nbsp;
-                            </div>
-                            <div class="input-group date" id="msg_send_date_to" data-target-input="nearest">
-                                {{ Form::text('msg_send_date[to]', old('msg_send_date[to]', !empty($msg_send_date['to']) ? $msg_send_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_send_date_to', 'autocomplete' => "off"]) }}
-                                <div class="input-group-append">
-                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                <div class="align-self-center p-1">
+                                    &nbsp;～&nbsp;
+                                </div>
+                                <div class="input-group date" id="msg_send_date_to" data-target-input="nearest">
+                                    {{ Form::text('msg_send_date[to]', old('msg_send_date[to]', !empty($msg_send_date['to']) ? $msg_send_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#msg_send_date_to', 'autocomplete' => "off"]) }}
+                                    <div class="input-group-append">
+                                        <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
             <div class="col col-sm-12 col-md-6 form-group">
                 <div class="row pl-md-2">
                     {{ Form::label('msg_date','受信日時', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
@@ -121,8 +140,8 @@
         <div class="row">
             {{ Form::submit('検索', ['class' => 'btn btn-primary col-6 mx-auto']) }}
         </div>
-        {{ Form::close() }}
-    </x-adminlte-card>
+    </div>
+    {{ Form::close() }}
 </div>
 
 <p>
@@ -261,6 +280,15 @@
         $('.js-modal-close').on('click', function() {
             closeModal();
         });
+
+        // 顧客コードのselect要素を取得
+		var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+		// 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+		oClientCodeSelectElement.addEventListener('change',function(){
+			var sClientCode = oClientCodeSelectElement.value;
+            var sUrl = "/receive_check/"+sClientCode;
+            window.location.href = sUrl;
+		});
     });
 
     // modal用処理

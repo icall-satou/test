@@ -8,34 +8,34 @@ class D_FromDomainGroupRepository implements D_FromDomainGroupRepositoryInterfac
 {
     /**
      * 指定された顧客IDのFROMドメイングループ情報を取得する
-     * @param  int                              $client_id  顧客ID
-     * @return Illuminate\Support\Collection                FROMドメイングループ情報
+     * @param  string                           $client_code    顧客コード
+     * @return Illuminate\Support\Collection                    FROMドメイングループ情報
      */
-    public function getAll($client_id)
+    public function getAll($client_code)
     {
-        return D_FromDomainGroup::where('client_id', $client_id)->get();
+        return D_FromDomainGroup::where('client_code', $client_code)->get();
     }
 
     /**
      * 指定されたIDのFROMドメイングループ情報を取得する
-     * @param  int                                                  $client_id  顧客ID
-     * @param  int                                                  $id         FROMドメイングループID
+     * @param  string                                           $client_code    顧客コード
+     * @param  int                                              $id             FROMドメイングループID
      * @return App\Models\iPAX_Client_Manage\D_FromDomainGroup                  FROMドメイングループ情報
      */
-    public function getById($client_id, $id)
+    public function getById($client_code, $id)
     {
-        return D_FromDomainGroup::where('client_id', $client_id)->where('id', $id)->first();
+        return D_FromDomainGroup::where('client_code', $client_code)->where('id', $id)->first();
     }
 
     /**
      * 指定されたIDリストのFROMドメイングループ情報を取得する
-     * @param  int                                   $client_id  顧客ID
-     * @param  array                                 $id_list  顧客IDリスト
-     * @return Illuminate\Support\Collection         FROMドメイングループ情報
+     * @param  string                           $client_code    顧客コード
+     * @param  array                            $id_list        顧客IDリスト
+     * @return Illuminate\Support\Collection                    FROMドメイングループ情報
      */
-    public function getByIds($client_id, $id_list)
+    public function getByIds($client_code, $id_list)
     {
-        return D_FromDomainGroup::where('client_id', $client_id)->whereIn('id', $id_list)->get();
+        return D_FromDomainGroup::where('client_code', $client_code)->whereIn('id', $id_list)->get();
     }
 
     /**

@@ -14,20 +14,33 @@ use App\Libs\CommonStringClass;
 
 <div class="container ml-lg-0">
     <div class="card">
-        {{-- エラー --}}
-        @if (count($errors) > 0)
-            <div class="alert alert-danger" role="alert">
-                @foreach(array_unique($errors->all()) as $error)
-                    <strong>{{ $error }}</strong><br>
-                @endforeach
-            </div>
-        @endif
         {{ Form::open(['route' => 'setting.index']) }}
-
         <div class="card-header bg-primary">
-            <b>CHECK+設定</b>
+            <div class="card-title col-form-label">
+                CHECK+設定
+            </div>
+            <div class="row pl-sm-1">
+                <div class="col-12">
+                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control', 'id' => 'client_code']) }}
+                </div>
+            </div>
         </div>
+
         <div class="card-body">
+            {{-- エラー --}}
+            @if (count($errors) > 0)
+                <div class="alert alert-danger" role="alert">
+                    @foreach(array_unique($errors->all()) as $error)
+                        <strong>{{ $error }}</strong><br>
+                    @endforeach
+                </div>
+            @endif
+            {{-- 成功 --}}
+            @if (session('message'))
+                <div class="alert alert-success">
+                    <strong>{{ session('message') }}</strong>
+                </div>
+            @endif
             <div>
                 「着弾成功率」項目には、各キャリア 0～99.9 の数値を入力してください。<br>
                 着弾成功率の設定値以下になった場合、通知先メールアドレスへ通知されます。<br>
@@ -95,7 +108,7 @@ use App\Libs\CommonStringClass;
                     <div class="form-group m-0 mb-2">
                         <div class="row">
                             {{Form::label('rate_list','FROMドメイングループ', ['class'=> 'col-form-label col-md-4']) }}
-                            <a href={{route('from_domain_group_manage.index')}} class="btn btn-primary">編集</a>
+                            <a href={{route('from_domain_group_manage.index', ['client_code'=>$client_code])}} class="btn btn-primary">編集</a>
                         </div>
                     </div>
 
@@ -127,8 +140,8 @@ use App\Libs\CommonStringClass;
         {{ Form::close() }}
     </div>
 </div>
-
 @stop
+
 @section('js')
 <script>
     $(function(){
@@ -172,6 +185,15 @@ use App\Libs\CommonStringClass;
                 first_mail_lavel.style.visibility ="visible";
             }
         });
+
+        // 顧客コードのselect要素を取得
+		var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+		// 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+		oClientCodeSelectElement.addEventListener('change',function(){
+			var sClientCode = oClientCodeSelectElement.value;
+            var sUrl = "/setting/"+sClientCode;
+            window.location.href = sUrl;
+		});
     });
 </script>
 @stop

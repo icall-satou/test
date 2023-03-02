@@ -13,12 +13,13 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
 
     /**
      * 指定された顧客のデータを検索フォームの条件で取得する
-     * @param  array    $client_code_list   顧客コード
+     * @param  string   $client_code        顧客コード
+     * 
      * @param  int      $limit_cnt          取得するレコード数
      * @param  array    $where_param        検索条件
      * @return object                       L_ReplaceDomain, L_CheckmailSendのCollection
      */
-    public function getLatestDataBySearchForm($client_code_list, $limit_cnt, $where_param) {
+    public function getLatestDataBySearchForm($client_code, $limit_cnt, $where_param) {
         $query = L_ReplaceDomain::select('L_ReplaceDomain.log_id as mail_log_id', 'L_ReplaceDomain.msg_date', 'L_ReplaceDomain.ins_date as received_date', 'L_ReplaceDomain.domain', 'L_ReplaceDomain.spam', 'L_CheckmailSend.log_id as send_log_id', 'L_CheckmailSend.carrier', 'L_CheckmailSend.serv_name', 'L_CheckmailSend.ins_date as send_date');
 
         $query->rightJoin('L_CheckmailSend', function ($join) {
@@ -27,15 +28,7 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
         });
 
         // 顧客コードで絞り込み
-        $query->where(function ($q) use ($client_code_list) {
-            foreach ($client_code_list as $index => $client_code) {
-                if ($index === array_key_first($client_code_list)) {
-                    $q->where('L_CheckmailSend.serv_name', 'like', $client_code.'%');
-                } else {
-                    $q->orWhere('L_CheckmailSend.serv_name', 'like', $client_code.'%');
-                }
-            }
-        });
+        $query->where('L_CheckmailSend.serv_name', 'like', $client_code.'%');
 
         // 検索条件：着弾状況
         $use_received_date_flag = true;
@@ -131,7 +124,6 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
      */
     public function getDataByLogId($log_id) {
         return L_ReplaceDomain::where('log_id', $log_id)->first();
-
     }
 
     /**
@@ -145,7 +137,7 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
         $query = L_ReplaceDomain::select('L_CheckmailSend.carrier', 'L_ReplaceDomain.domain as from_domain');
         $query->selectRaw('COUNT(L_ReplaceDomain.log_id) as count_receive');
         $query->selectRaw('COUNT(L_CheckmailSend.log_id) as count_send');
-        // 顧客IDを切り出す
+        // 顧客コード取得
         $query->selectRaw("SUBSTRING(L_CheckmailSend.serv_name, 1, CHARINDEX('.', L_CheckmailSend.serv_name) - 1) AS client_code");
 
         $query->rightJoin('L_CheckmailSend', function ($join) {
