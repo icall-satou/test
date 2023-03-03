@@ -70,14 +70,17 @@ return [
         ],
 
         // 以下、opt+のMongoDB接続設定
-        // 各顧客の接続設定名は、「filter顧客ID」としてください
+        // 各顧客の接続設定名は「filter顧客ID」という名前の配列にまとめてください。この配列の中に顧客コードごとの接続設定を登録してください。
+        // 例）顧客IDが「3」で、顧客コードが「ic」の接続設定は、「filter3.ic」に設定します。
         'filter3' => [
-            'driver' => 'mongodb',
-            'host' => '172.17.4.30',
-            'port' => '27017',
-            'database' => 'filter',
-            'username' => 'worker',
-            'password' => 'Wy6TPdCeZfzhQE4',
+            'ic' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.30',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Wy6TPdCeZfzhQE4',
+            ],
         ],
         'filter5' => [
             'driver' => 'mongodb',
