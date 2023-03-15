@@ -65,6 +65,12 @@ Route::group(['middleware' => 'auth'], function() {
 
         // 「Opt+設定」画面
         Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+
+        // 「CSVクリーニング」画面
+        Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+        Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+        Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
+        Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
     });
 });
 

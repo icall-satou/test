@@ -20,6 +20,7 @@ return [
     'ipax_select' => env('DB_CONNECTION_iPAX_SELECT', 'ipax_select'),
     'ipax_client_manage' => env('DB_CONNECTION', 'ipax_client_manage'),
     'filter' => env('OPTPLUS_CONNECTION', 'filter'),
+    'dbReference' => env('DB_CONNECTION_DBREFERENCE', 'dbReference'),
 
     /*
     |--------------------------------------------------------------------------
@@ -110,6 +111,14 @@ return [
             'database' => 'filter',
             'username' => 'worker',
             'password' => 'gNfr5wPEpikRfGD',
+        ],
+        'dbReference' => [
+            'driver' => 'mysql',
+            'host' => env('DBREFERENCE_HOST'),
+            'port' => env('DBREFERENCE_PORT'),
+            'database' => env('DBREFERENCE_DATABASE'),
+            'username' => env('DBREFERENCE_USERNAME'),
+            'password' => env('DBREFERENCE_PASSWORD'),
         ],
     ],
 

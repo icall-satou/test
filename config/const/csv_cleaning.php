@@ -1,0 +1,99 @@
+<?php
+
+return [
+    // CSVクリーニング画面で1ページに表示するデータ件数
+    'LIST_LIMIT_CNT' => 100,
+
+    // CSVクリーニング画面で出力データ項目を指定させるラジオボタンの選択肢
+    'OUTPUTDATA_TYPE_RADIO_LIST' => [
+        1 => 'インポート時データあり',
+        2 => 'メールアドレスのみ'
+    ],
+
+    // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
+    'OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST' => [
+        1 => '全データの結果CSV',
+        2 => 'RCPT550 CSV',
+        3 => 'DATA550 CSV'
+    ],
+
+    // CSVクリーニング画面でのメールアドレスの入力サイズ(変更時はD_UploadCsvFileのメールアドレス系カラムのサイズも変更)
+    'CLEANING_CSV_MAILADDRESS_SIZE' => 500,
+
+    // [Check+管理画面側]クリーニングCSVファイル関連の保存ディレクトリ
+    'CLEANING_CSV_STORAGE_DIRECTRY' => 'csv_cleaning',
+
+    // CSVクリーニング画面で表示する処理状況
+    'STATUS_LIST' => [
+        0 => '実行待ち',
+        1 => '実行中',
+        2 => '実行中',
+        3 => '実行中',
+        4 => '実行中',
+        5 => '実行中',
+        6 => '実行中',
+        10 => '完了',
+        99 => 'エラー'
+    ],
+    // CSVクリーニング画面で表示する処理状況が完了
+    'STATUS_LIST_CSVUPLOADCOMPLETE' => 10,
+
+    // 【定数】キャンセル状況
+    // 処理状況(キャンセルなし)
+    'CANCEL_NO' => 0,
+    // 処理状況(キャンセル中)
+    'CANCEL_YES' => 1,
+
+    // 【定数】処理状況
+    // 処理状況(実行待ち)
+    'STATUS_TYPE_WAITING' => 0,
+    // 処理状況(実行中)
+    'STATUS_TYPE_EXECUTION' => 1,
+    // 処理状況(完了)
+    'STATUS_TYPE_COMPLETE' => 3,
+    // 処理状況(キャンセル)
+    'STATUS_TYPE_CANCEL' => 90,
+    // 処理状況(エラー)
+    'STATUS_TYPE_ERROR' => 99,
+    
+    // 【定数】ボタン押下動作
+    // ボタン押下動作(DL key再配送)
+    'ACTION_TYPE_DLKEYRESEND' => 1,
+    // ボタン押下動作(CSV DL)
+    'ACTION_TYPE_CSVDOWNLOAD' => 2,
+    // ボタン押下動作(その他CSV DL)
+    'ACTION_TYPE_OTHERCSVDOWNLOAD' => 3,
+    // ボタン押下動作(キャンセル)
+    'ACTION_TYPE_CANCEL' => 4,
+
+    // CSVクリーニング画面からCSVをダウンロードする際のCSVファイルの保存ディレクトリ
+    'CLEANING_CSV_DOWNLOAD_BASE_DIRECTRY' => 'base',            // [DL CSV]用の保存ディレクトリ
+    'CLEANING_CSV_DOWNLOAD_ORIGINAL_DIRECTRY' => 'original',    // [その他CSV(全データの結果CSV)]用の保存ディレクトリ
+    'CLEANING_CSV_DOWNLOAD_RCPTERROR_DIRECTRY' => 'rcpt',       // [その他CSV(RCPT550 CSV)]用の保存ディレクトリ
+    'CLEANING_CSV_DOWNLOAD_DATAERROR_DIRECTRY' => 'dataerror',  // [その他CSV(DATA550 CSV)]用の保存ディレクトリ
+
+    // [クリーニングサーバー側]クリーニングCSVファイル関連のアップロード時用保存ディレクトリ
+    'CLEANING_CSV_UPLOAD_DIRECTRY' => 'upload',
+
+    // [クリーニングサーバー側]クリーニングCSVファイル関連のアップロード時一時保存ディレクトリ
+    'CLEANING_CSV_TEMP_UPLOAD_DIRECTRY' => 'cleaning',
+
+    // CSVファイルやデータの削除期限
+    'DELETE_CSVFILE_TERM_DAY' => 30,                   // CSVファイルの削除期限(●日前以前)
+
+    // [Check+管理画面側] CSVファイル削除期限（日）
+    'DELETE_CSV_DOWNLOAD_FILES_TERM_DAY' => 7,
+
+    // [クリーニングサーバー側] CSVファイル及びデータベースのデータ削除期限（日）
+    'DELETE_CSV_UPLOAD_FILES_TERM_DAY' => 3,
+
+    // DL Key再配送の送信内容
+    // 件名
+    'RESEND_DELIVERY_KEY_SUBJECT' => 'クリーニング処理結果通知',
+    // 本文（DLキー以外の内容）
+    'RESEND_DELIVERY_KEY_BODY' =>   "対象ファイルのクリーニング処理が完了致しました。\n以下のkey情報を利用して結果ファイルの確認をお願い致します。\n\nkey情報\n～～～～～～～～～～～～～～～～～～～～～\n",
+
+    // CSVクリーニングサーバーにてAWSクリーニングを行うかどうかのフラグ(CSVクリーニング側とあわせてください)
+    'USE_CSVCLEANING_AWSCHECK' => false,
+
+];
