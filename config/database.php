@@ -119,6 +119,14 @@ return [
             'username' => 'worker',
             'password' => '2fSRETmZR23jPXM',
         ],
+        'filter124' => [
+            'driver' => 'mongodb',
+            'host' => '172.17.4.39',
+            'port' => '27017',
+            'database' => 'filter',
+            'username' => 'worker',
+            'password' => 'j5uwRHEugjM6nGZ',
+        ],
     ],
 
     /*
