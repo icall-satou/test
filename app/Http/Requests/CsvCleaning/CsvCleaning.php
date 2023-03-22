@@ -27,7 +27,7 @@ class CsvCleaning extends FormRequest
         return [
             'from_address' => ['string', 'max:config("const.setting.CLEANING_CSV_MAILADDRESS_SIZE")'],
             'mailaddress_column' => ['integer', 'min:1', 'max:999'],
-            'csvfile_upload' => ['file', 'mimes:csv'],
+            'csvfile_upload' => ['file', 'mimes:csv,txt', 'mimetypes:text/plain'],
             'resultnotice_address' => ['string', 'max:500'],
         ];
     }
