@@ -29,6 +29,7 @@ class M_Client extends Base
         , 'use_optout'
         , 'admin_ip_limit'
         , 'cleaning_server_id'
+        , 'use_cleanplus'
     ];
 
     // 自動設定されるタイムスタンプカラムの有無
