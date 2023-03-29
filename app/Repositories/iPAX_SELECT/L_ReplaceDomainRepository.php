@@ -134,11 +134,9 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
      */
     public function getReceiveDataByTime($search_date_and_hour)
     {
-        $query = L_ReplaceDomain::select('L_CheckmailSend.carrier', 'L_ReplaceDomain.domain as from_domain');
+        $query = L_ReplaceDomain::select('L_CheckmailSend.carrier', 'L_ReplaceDomain.domain as from_domain', 'L_CheckmailSend.serv_name');
         $query->selectRaw('COUNT(L_ReplaceDomain.log_id) as count_receive');
         $query->selectRaw('COUNT(L_CheckmailSend.log_id) as count_send');
-        // 顧客コード取得
-        $query->selectRaw("SUBSTRING(L_CheckmailSend.serv_name, 1, CHARINDEX('.', L_CheckmailSend.serv_name) - 1) AS client_code");
 
         $query->rightJoin('L_CheckmailSend', function ($join) {
             $join->on('L_ReplaceDomain.send_log_id', '=', 'L_CheckmailSend.log_id');
@@ -151,9 +149,9 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
         $query->where('L_CheckmailSend.ins_date', '>=', $from_date);
         $query->where('L_CheckmailSend.ins_date', '<=', $to_date);
 
-        $query->groupByRaw("SUBSTRING(L_CheckmailSend.serv_name, 1, CHARINDEX('.', L_CheckmailSend.serv_name) - 1)");
-        $query->groupBy('L_CheckmailSend.carrier', 'L_ReplaceDomain.domain');
+        $query->groupBy('L_CheckmailSend.carrier', 'L_ReplaceDomain.domain', 'L_CheckmailSend.serv_name');
         $query->orderBy('L_CheckmailSend.carrier');
+
         return $query->get();
     }
 }

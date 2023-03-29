@@ -202,20 +202,33 @@ class IndexOptController extends Controller
         foreach ($data as $value) {
             // オプトステータス
             $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_EITHER_NO'));
-            if ($value->opt_in_flag && !$value->opt_out_flag) {
+            if ($value["opt_in_flag"] && !$value["opt_out_flag"]) {
                 $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_IN'));
-            } elseif ($value->opt_in_flag && $value->opt_out_flag) {
+            } elseif ($value["opt_in_flag"] && $value["opt_out_flag"]) {
                 $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_OUT'));
+            }
+
+            $opt_status_change_date = "";   // オプト変更日時
+            $opt_in_date = "";              // オプトイン時間
+            $opt_out_date = "";             // オプトアウト時間
+            if (isset($value["opt_status_change_date"])) {
+                $opt_status_change_date = $value["opt_status_change_date"];
+            }
+            if (isset($value["opt_in_date"])) {
+                $opt_in_date = $value["opt_in_date"];
+            }
+            if (isset($value["opt_out_date"])) {
+                $opt_out_date = $value["opt_out_date"];
             }
 
             // CSVファイルの中身を設定
             $csv_data = array(
-                $value->mail_address,               // メールアドレス
-                $value->from_domain,                // FROMドメイン
-                $opt_status,                        // オプトステータス
-                $value->opt_status_change_date,     // オプト変更日時
-                $value->opt_in_date,                // オプトイン時間
-                $value->opt_out_date                // オプトアウト時間
+                $value["mail_address"],         // メールアドレス
+                $value["from_domain"],          // FROMドメイン
+                $opt_status,                    // オプトステータス
+                $opt_status_change_date,        // オプト変更日時
+                $opt_in_date,                   // オプトイン時間
+                $opt_out_date                   // オプトアウト時間
             );
 
             fputcsv($fp, $csv_data, ',', '"');

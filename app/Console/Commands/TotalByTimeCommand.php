@@ -109,7 +109,8 @@ class TotalByTimeCommand extends Command
         $total_data = [];   // 顧客ごと、キャリアごと、FROMドメインごとに送信数と成功数を格納する配列
         foreach ($mail_data as $value) {
             // 顧客コード取得
-            $client_code = $value['client_code'];
+            $serv_name = $value['serv_name'];
+            $client_code = mb_substr($serv_name, 0, mb_strpos($serv_name, "."));
 
             // 取得した顧客コードから顧客IDを求める
             if (isset($this->client_id_from_code[$client_code])) {

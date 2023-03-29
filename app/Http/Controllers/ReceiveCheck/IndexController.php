@@ -113,7 +113,6 @@ class IndexController extends Controller
             $mail_status = $request->mail_status;
             $spam = $request->spam;
             $from_domain_group = $request->from_domain_group;
-            $client_code = $request->client_code;
 
             if (!empty($msg_date['from'])) {
                 $msg_date['from'] = Carbon::parse($request->msg_date['from'])->format('Y-m-d H:i:00');
