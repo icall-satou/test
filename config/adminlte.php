@@ -288,13 +288,13 @@ return [
         ],
 	// 「CLEAN+」項目
         [   'header' => 'CLEAN+',
-            'can' => 'usage_check',
+            'can' => 'usage_cleanplus',
         ],
         [
             'text' => 'CSVクリーニング',
             'url'  => 'csv_cleaning',
             'icon' => 'fas fa-fw fa-user',
-            'can' => 'usage_check',
+            'can' => 'usage_cleanplus',
         ],
         // アイコールIPのみ閲覧可能な項目
         [   'header' => 'アイコール管理',
