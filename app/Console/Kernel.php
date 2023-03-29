@@ -8,8 +8,10 @@ use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 class Kernel extends ConsoleKernel
 {
     protected $commands = [
-        \App\Console\Commands\TotalByTimeCommand::class,
-        \App\Console\Commands\TotalDailyCommand::class
+        \App\Console\Commands\TotalByTimeCommand::class
+        , \App\Console\Commands\TotalDailyCommand::class
+        , \App\Console\Commands\DeleteCsvDownloadFiles::class
+        , \App\Console\Commands\DeleteCsvUploadFiles::class
     ];
 
     /**
@@ -23,6 +25,8 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         $schedule->command('command:TotalByTimeCommand')->hourly(5);
         $schedule->command('command:TotalDailyCommand')->dailyAt('0'.config("const.RECOUNT_TIME").':15');
+        $schedule->command('command:DeleteCsvDownloadFiles')->dailyAt('00:20');
+        $schedule->command('command:DeleteCsvUploadFiles')->dailyAt('00:25');
     }
 
     /**

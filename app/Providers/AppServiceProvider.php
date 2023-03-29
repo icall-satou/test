@@ -59,6 +59,14 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\SesSendCountRepository::class
         );
         $this->app->bind(
+            \App\Repositories\iPAX_DBReference\D_Rcpt550RepositoryInterface::class,
+            \App\Repositories\iPAX_DBReference\D_Rcpt550Repository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_DBReference\D_UploadCsvFileRepositoryInterface::class,
+            \App\Repositories\iPAX_DBReference\D_UploadCsvFileRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepository::class
         );

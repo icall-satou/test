@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Repositories\iPAX_DBReference;
+
+use App\Models\iPAX_DBReference\D_UploadCsvFile;
+use Carbon\Carbon;
+
+class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
+{
+    /**
+     * 指定されたアップロードCSVデータを条件で取得する
+     * @param  array    $client_id          顧客ID
+     * @param  int      $limit_cnt          取得するレコード数
+     * @param  array    $where_param        検索条件
+     * @return object                       D_UploadCsvFileのCollection
+     */
+    public function getLatestUploadCsvCleaningSearchForm($client_id, $limit_cnt, $where_param) {
+        $query = D_UploadCsvFile::select('D_UploadCsvFile.log_id as log_id', 'D_UploadCsvFile.client_id as client_id', 'D_UploadCsvFile.csvfile_name as csvfile_name', 'D_UploadCsvFile.data_count as data_count', 'D_UploadCsvFile.complate_count as complate_count', 'D_UploadCsvFile.dl_key as dl_key', 'D_UploadCsvFile.status as status', 'D_UploadCsvFile.cancel as cancel', 'D_UploadCsvFile.csvfile_savename as csvfile_savename', 'D_UploadCsvFile.created_at as created_at', 'D_UploadCsvFile.complate_date as complate_date');
+
+        /*
+        $query->rightJoin('L_CheckmailSend', function ($join) {
+            $join->on('L_ReplaceDomain.send_log_id', '=', 'L_CheckmailSend.log_id');
+            $join->where('L_CheckmailSend.mail_id', '<>', 0);
+        });
+        */
+
+        // 顧客コードで絞り込み
+        $query->where('D_UploadCsvFile.client_id', '=', $client_id);
+
+        // 検索条件：登録日時(D_UploadCsvFile)
+        if (!empty($where_param['regist_date']['from'])) {
+            $query->where('D_UploadCsvFile.created_at', '>=', $where_param['regist_date']['from']);
+        }
+        if (!empty($where_param['regist_date']['to'])) {
+            $query->where('D_UploadCsvFile.created_at', '<=', $where_param['regist_date']['to']);
+        }
+
+        // 登録日時の新しい順でソート
+        $query->orderBy('D_UploadCsvFile.created_at', 'desc');
+
+        return $query->paginate($limit_cnt);
+    }
+
+    /**
+     * 指定されたアップロードCSVデータをログIDから取得する
+     * @param  array    $log_id             ログID
+     * @return object                       D_UploadCsvFileのCollection
+     */
+    public function getTargetUploadCsvCleaning($log_id) {
+        $query = D_UploadCsvFile::select('D_UploadCsvFile.log_id as log_id', 'D_UploadCsvFile.client_id as client_id', 'D_UploadCsvFile.csvfile_name as csvfile_name', 'D_UploadCsvFile.data_count as data_count', 'D_UploadCsvFile.complate_count as complate_count', 'D_UploadCsvFile.dl_key as dl_key', 'D_UploadCsvFile.status as status', 'D_UploadCsvFile.cancel as cancel', 'D_UploadCsvFile.csvfile_savename as csvfile_savename', 'D_UploadCsvFile.resultnotice_address as resultnotice_address', 'D_UploadCsvFile.created_at as created_at', 'D_UploadCsvFile.complate_date as complate_date');
+
+        /*
+        $query->rightJoin('L_CheckmailSend', function ($join) {
+            $join->on('L_ReplaceDomain.send_log_id', '=', 'L_CheckmailSend.log_id');
+            $join->where('L_CheckmailSend.mail_id', '<>', 0);
+        });
+        */
+
+        // ログIDで絞り込み
+        if ($log_id > 0) {
+            $query->where('D_UploadCsvFile.log_id', '=', $log_id);
+        }
+
+        return $query->first();
+    }
+
+    /**
+     * アップロードCSVデータを登録する
+     * @param array $data   各種設定のデータ
+     * @return 
+     */
+    public function insertUploadCsvCleaning($data) {
+        D_UploadCsvFile::create([
+            'client_id' => $data['client_id'],
+            'client_code' => $data['client_code'],
+            'csvfile_name' => $data['csvfile_name'],
+            'data_count' => 0,
+            'complate_count' => 0,
+            'dl_key' => '',
+            'status' => 0,
+            'csvfile_savename' => $data['csvfile_savename'],
+            'fromaddress' => $data['fromaddress'],
+            'mailaddress_column' => $data['mailaddress_column'],
+            'resultnotice_address' => $data['resultnotice_address'],
+            'outputdata_item_type' => $data['outputdata_item_type']
+        ]);
+    }
+
+    /**
+     * アップロードCSVデータを更新する
+     * @param  array $log_id ログID
+     * @param  array $data   各種設定のデータ
+     * @return 
+     */
+    public function updateUploadCsvCleaning($log_id, $data) {
+        return D_UploadCsvFile::where('log_id', $log_id)->update($data);
+    }
+
+    /**
+     * 作成日から$term_date日が過ぎている保存用のCSVファイルデータを取得する処理
+     *
+     * @param   string $term_date   保存期限（日）
+     * @return  array               保存期間が過ぎたデータ
+     */
+    public function getCreationWithSpecifiedTimePastData($term_date)
+    {
+        $now_date = new Carbon();                       // 現在時刻
+        $save_limit = $now_date->subDays($term_date);   // 保存期限
+
+        $query = D_UploadCsvFile::select('log_id', 'client_id', 'client_code', 'csvfile_savename');
+        $query->where('updated_at', '<', $save_limit);
+        return $query->get();
+    }
+
+    /**
+     * ログIDを指定して、データベースに保存されているCSVデータを削除する
+     *
+     * @param   array $log_id_array 削除するログID（複数指定可能、配列の形で指定）
+     * @return  void
+     */
+    public function deleteData($log_id_array)
+    {
+        $query = D_UploadCsvFile::whereIn('log_id', $log_id_array);
+        $query->delete();
+    }
+}
