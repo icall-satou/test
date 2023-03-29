@@ -47,13 +47,14 @@
         </div>
         <div class="text-center">
             {{ Form::submit($op_name, ['class' => 'btn btn-primary mx-auto']) }}
-            <a href={{route('from_domain_group_manage.index')}} class="btn btn-secondary mx-auto">クリア</a>
+            <a href={{route('from_domain_group_manage.index', ['client_code'=>$client_code])}} class="btn btn-secondary mx-auto">クリア</a>
         </div>
         {{ Form::close() }}
     </x-adminlte-card>
     <x-adminlte-card title="登録済み一覧" body-class="table-responsive p-0">
         {{ Form::open(['route' => 'from_domain_group_manage.delete', 'id' => 'form']) }}
         {{ Form::hidden('id', '', ['id' => 'id'])}}
+        {{ Form::hidden('client_code', $client_code, ['id' => 'client_code'])}}
         <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
             <thead>
                 <th>グループ名</th>
@@ -78,7 +79,7 @@
                         @endif
                     </td>
                     <td>
-                       <a href={{route('from_domain_group_manage.edit', ['id' => $data->id])}} class="btn btn-info">編集</a>
+                       <a href={{route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code])}} class="btn btn-info">編集</a>
                         {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
                     </td>
                 </tr>

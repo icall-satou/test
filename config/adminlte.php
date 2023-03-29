@@ -306,7 +306,15 @@ return [
             'icon' => 'fas fa-fw fa-user',
             'can'  => 'manage_auth',//認可の設定
         ],
-
+        // 「その他」項目
+        [
+            'header' => 'その他',
+        ],
+        [
+            'text' => '共通設定',
+            'url'  => 'common_setting',
+            'icon' => 'fas fa-fw fa-user',
+        ],
 /*
         ['header' => 'labels'],
         [

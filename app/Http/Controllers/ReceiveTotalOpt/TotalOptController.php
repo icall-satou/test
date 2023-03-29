@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ReceiveTotalOpt;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveTotalOpt\TotalOptRequest;
+use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\SesSendCountRepositoryInterface;
 use App\Repositories\filter\NormalSendCountRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +12,7 @@ use Carbon\Carbon;
 
 class TotalOptController extends Controller
 {
+    protected $M_ClientCode_repository;
     protected $SesSendCount_repository;
     protected $NormalSendCount_repository;
 
@@ -20,10 +22,12 @@ class TotalOptController extends Controller
     const END_TIME = 23;                            // 時刻の終わりの値(時)
 
     public function __construct(
+        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         NormalSendCountRepositoryInterface $NormalSendCount_repository,
         SesSendCountRepositoryInterface $SesSendCount_repository
     )
     {
+        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->SesSendCount_repository = $SesSendCount_repository;
         $this->NormalSendCount_repository = $NormalSendCount_repository;
     }
@@ -54,6 +58,18 @@ class TotalOptController extends Controller
         $client_id = $user->client_id;              // 顧客id
         $search_type = self::SEARCH_TYPE_BY_TIME;   // 検索タイプ(デフォルトで時間別を指定する)
         $search_date = "";                          // 検索日
+        $client_code = $request->client_code;       // 顧客コード
+
+        // 顧客コード一覧データを取得
+        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
+        if (!$client_code) {
+            // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
+            reset($client_code_data_sel);
+            $client_code = key($client_code_data_sel);
+        } elseif (!in_array($client_code, array_keys($client_code_data_sel))) {
+            // 他顧客の配信集計データを閲覧しようとしている場合は403ページにリダイレクト
+            abort(403);
+        }
 
         //検索フォームで入力した条件、またはボタン（1日前、今日、1日後）の内容を取得
         if (!empty($request->search_type)) {
@@ -81,7 +97,7 @@ class TotalOptController extends Controller
             $end_of_heading = self::END_TIME;
 
             // 1時間ごとの通常リレー送信数を求める
-            $normal_send_data_result = $this->NormalSendCount_repository->getHourlyNormalSendCount($exec_search_date, $client_id);
+            $normal_send_data_result = $this->NormalSendCount_repository->getHourlyNormalSendCount($exec_search_date, $client_id, $client_code);
             foreach ($normal_send_data_result as $value) {
                 // 時刻を取得（$value->send_count_dateには2022110810など、年月日時の形で値が格納されている）
                 $time = substr($value->send_count_date, $substr_secondary_argument);
@@ -96,7 +112,7 @@ class TotalOptController extends Controller
             }
 
             // 1時間ごとの専用回線送信数を求める
-            $ses_send_data_result = $this->SesSendCount_repository->getHourlySesSendCount($exec_search_date, $client_id);
+            $ses_send_data_result = $this->SesSendCount_repository->getHourlySesSendCount($exec_search_date, $client_id, $client_code);
             foreach ($ses_send_data_result as $value) {
                 // 時刻を取得
                 $time = substr($value->send_count_date, $substr_secondary_argument);
@@ -120,7 +136,7 @@ class TotalOptController extends Controller
             $end_of_heading = Carbon::parse($search_date)->endOfMonth()->format('d');
 
             // 1日ごとの通常回線送信数を求める
-            $normal_send_data_result = $this->NormalSendCount_repository->getDailyNormalSendCount($exec_search_date, $client_id);
+            $normal_send_data_result = $this->NormalSendCount_repository->getDailyNormalSendCount($exec_search_date, $client_id, $client_code);
             foreach ($normal_send_data_result as $value) {
                 foreach ($value as $detail) {
                     $day = substr($detail->send_count_date, $substr_secondary_argument);
@@ -135,7 +151,7 @@ class TotalOptController extends Controller
             }
 
             // 1日ごとの専用回線送信数を求める
-            $ses_send_data_result = $this->SesSendCount_repository->getDailySesSendCount($exec_search_date);
+            $ses_send_data_result = $this->SesSendCount_repository->getDailySesSendCount($exec_search_date, $client_id, $client_code);
             foreach ($ses_send_data_result as $value) {
                 $day = substr($value->ses_id, $substr_secondary_argument);
                 $day = ltrim($day, $ltrim_secondary_argument);
@@ -186,6 +202,19 @@ class TotalOptController extends Controller
             , 'total_send_count' => $total_all_send_count
         );
 
-        return view('receive_total_opt.index', compact('search_type', 'search_date', 'display_date', 'view_tbody_send_data', 'view_tfoot_send_total_data', 'start_of_heading', 'end_of_heading', 'next_result_date', 'previous_result_date', 'now_date'));
+        return view('receive_total_opt.index', compact(
+            'search_type',
+            'search_date',
+            'display_date',
+            'view_tbody_send_data',
+            'view_tfoot_send_total_data',
+            'start_of_heading',
+            'end_of_heading',
+            'next_result_date',
+            'previous_result_date',
+            'now_date',
+            'client_code_data_sel',
+            'client_code'
+        ));
     }
 }

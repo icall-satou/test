@@ -6,26 +6,26 @@ interface D_FromDomainGroupRepositoryInterface
 {
     /**
      * 指定された顧客IDのFROMドメイングループ情報を取得する
-     * @param  int                              $client_id  顧客ID
-     * @return Illuminate\Support\Collection                FROMドメイングループ情報
+     * @param  string                           $client_code    顧客コード
+     * @return Illuminate\Support\Collection                    FROMドメイングループ情報
      */
-    public function getAll($client_id);
+    public function getAll($client_code);
 
     /**
      * 指定されたIDのFROMドメイングループ情報を取得する
-     * @param  int                                                  $client_id  顧客ID
-     * @param  int                                                  $id         FROMドメイングループID
+     * @param  string                                           $client_code    顧客コード
+     * @param  int                                              $id             FROMドメイングループID
      * @return App\Models\iPAX_Client_Manage\D_FromDomainGroup                  FROMドメイングループ情報
      */
-    public function getById($client_id, $id);
+    public function getById($client_code, $id);
 
     /**
      * 指定されたIDリストのFROMドメイングループ情報を取得する
-     * @param  int                                   $client_id  顧客ID
-     * @param  array                                 $id_list  顧客IDリスト
-     * @return Illuminate\Support\Collection         FROMドメイングループ情報
+     * @param  string                           $client_code    顧客コード
+     * @param  array                            $id_list        顧客IDリスト
+     * @return Illuminate\Support\Collection                    FROMドメイングループ情報
      */
-    public function getByIds($client_id, $id_list);
+    public function getByIds($client_code, $id_list);
 
     /**
      * FROMドメイングループ情報の登録

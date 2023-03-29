@@ -84,15 +84,15 @@ class SendNotificationMail extends Command
         foreach ($result as $value) {
             if ($value['email_notification'] === self::SEND_MAIL_OFF) {
                 // メール通知がOFF設定の場合は、通知除外リストに登録
-                $this->send_mail_exclusion_list[] = $value['client_id'];
+                $this->send_mail_exclusion_list[] = $value['client_code'];
             } elseif ($value['email_notification'] === self::SEND_MAIL_ON) {
                 foreach (config('const.CARRIER_LIST') as $carrier) {
                     // メール通知がON設定の場合は、顧客ごとに各キャリアの閾値を取得する
                     // 名前に「.」が付くキャリアは、D_Settingテーブルのカラム名では「_」に置き換えているので、変換して取得する。
                     $column_name = CommonStringClass::replacePeriodToUnderscore($carrier);
-                    $this->threshold_array[$value['client_id']][$carrier] = $value[$column_name.'_rate'];
+                    $this->threshold_array[$value['client_code']][$carrier] = $value[$column_name.'_rate'];
                     // 通知対象送信数
-                    $this->threshold_array[$value['client_id']]['email_notification_threshold'] = $value['email_notification_threshold'];
+                    $this->threshold_array[$value['client_code']]['email_notification_threshold'] = $value['email_notification_threshold'];
                 }
             }
         }
@@ -108,7 +108,7 @@ class SendNotificationMail extends Command
         // 通知先のメールアドレスを取得
         $result = $this->D_SettingMail_repository->getMailSetting(null);
         foreach ($result as $value) {
-            $this->mail_address_list[$value['client_id']][] = $value['mail_address'];
+            $this->mail_address_list[$value['client_code']][] = $value['mail_address'];
         }
     }
 
@@ -127,23 +127,23 @@ class SendNotificationMail extends Command
         // 集計データと設定した閾値の値を比較する
         foreach ($mail_data as $value) {
             $threshold = null;          // 通知を行う閾値
-            $client_id = $value['client_id'];
+            $client_code = $value['client_code'];
             // 閾値の設定がされている場合、比較を行う
-            if (!empty($this->threshold_array[$client_id])) {
+            if (!empty($this->threshold_array[$client_code])) {
                 foreach (config('const.CARRIER_LIST') as $carrier) {
                     if ($value['carrier'] === $carrier && $value['total_send'] !== 0) {
                         // 送信数が通知対象送信数以上の場合は通知する
-                        $email_notification_threshold = $this->threshold_array[$client_id]['email_notification_threshold'];
+                        $email_notification_threshold = $this->threshold_array[$client_code]['email_notification_threshold'];
                         if ($email_notification_threshold <= $value['total_send']) {
                             // 閾値と送信成功率を比較して通知するかしないか判定する
-                            $threshold = $this->threshold_array[$client_id][$carrier];
+                            $threshold = $this->threshold_array[$client_code][$carrier];
                             if ($threshold !== null && $value['send_success_rate'] <= $threshold) {
                                 //閾値の設定がnullでない、かつ送信成功率が閾値以下の場合、メールを送るようにデータを格納
                                 $add_text = $carrier." ".$value['total_receive']."/".$value['total_send']."(".number_format($value['send_success_rate'], $digit_under_decimal)."%)\n";
-                                if (empty($this->send_mail_list[$client_id])) {
-                                    $this->send_mail_list[$client_id] = $add_text;
+                                if (empty($this->send_mail_list[$client_code])) {
+                                    $this->send_mail_list[$client_code] = $add_text;
                                 } else {
-                                    $this->send_mail_list[$client_id] .= $add_text;
+                                    $this->send_mail_list[$client_code] .= $add_text;
                                 }
                             }
                             break;
@@ -162,7 +162,7 @@ class SendNotificationMail extends Command
     public function sendMail()
     {
         // 閾値を下回ったキャリアがある顧客に対してメールを送信
-        foreach ($this->send_mail_list as $client_id => $value) {
+        foreach ($this->send_mail_list as $client_code => $value) {
             // 本文
             $text  = "下記のキャリアが設定した閾値よりも送信成功率が下回っています。\n";
             $text .= $value;
@@ -174,8 +174,8 @@ class SendNotificationMail extends Command
             $opt = "-f ".config('mail.from.address');                           // envelope-from
 
             // 登録されているメールアドレス分、メールを送信する
-            if (!empty($this->mail_address_list[$client_id])) {
-                foreach ($this->mail_address_list[$client_id] as $mail) {
+            if (!empty($this->mail_address_list[$client_code])) {
+                foreach ($this->mail_address_list[$client_code] as $mail) {
                     // 宛先をセット
                     $to = $mail;
                     // メール送信

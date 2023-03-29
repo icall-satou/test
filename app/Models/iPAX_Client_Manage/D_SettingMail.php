@@ -16,6 +16,7 @@ class D_SettingMail extends Base
         , "client_id"
         , "mail_address"
         , "upd_date"
+        , "client_code"
     ];
 
     public function __construct(array $attributes = [])
