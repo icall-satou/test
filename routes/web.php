@@ -79,6 +79,12 @@ Route::group(['middleware' => 'auth'], function() {
         // 「共通設定」画面
         Route::get('/common_setting', 'CommonSetting\CommonSettingController@index')->name('common_setting.index');
         Route::post('/common_setting', 'CommonSetting\CommonSettingController@update')->name('common_setting.index');
+
+        // 「CSVクリーニング」画面
+        Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+        Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+        Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
+        Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
     });
 });
 

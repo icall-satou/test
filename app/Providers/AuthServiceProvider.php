@@ -19,6 +19,7 @@ class AuthServiceProvider extends ServiceProvider
 
     const USE_CHECKMAIL_ADMIN = "use_checkmail_admin";  // 「Check+」の商材利用状況管理カラム
     const USE_OPTPLUS = "use_optplus";                  // 「オプトプラス」の商材利用状況管理カラム
+    const USE_CLEANPLUS = "use_cleanplus";              // 「CLEAN+」の商材利用状況管理カラム
     const USE_PRODUCTS_FLAG = 1;                        // 該当の商材を利用している場合のフラグ
     const NOT_USE_PRODUCTS_FLAG = 0;                    // 該当の商材を利用していない場合のフラグ
 
@@ -33,12 +34,14 @@ class AuthServiceProvider extends ServiceProvider
 
         // [顧客管理]メニューの表示制御
         Gate::define("manage_auth", function ($user) {
-            $ip = $user->ipchk();
-            return $ip == config('const.SYSTEMADMIN_IP');
-		});
+            return $this->checkIp($user);
+        });
 
         // Check+の利用状況
         Gate::define("usage_check", function ($user) {
+            if ($this->checkIp($user)) {
+                return true;
+            }
             $client_id = $user->client_id;
             $usage_status = $this->checkProductsUsage($client_id, self::USE_CHECKMAIL_ADMIN);
             return $usage_status == self::USE_PRODUCTS_FLAG;
@@ -48,6 +51,13 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define("usage_opt", function ($user) {
             $client_id = $user->client_id;
             $usage_status = $this->checkProductsUsage($client_id, self::USE_OPTPLUS);
+            return $usage_status == self::USE_PRODUCTS_FLAG;
+        });
+
+        // CLEAN+の利用状況
+        Gate::define("usage_cleanplus", function ($user) {
+            $client_id = $user->client_id;
+            $usage_status = $this->checkProductsUsage($client_id, self::USE_CLEANPLUS);
             return $usage_status == self::USE_PRODUCTS_FLAG;
         });
     }
@@ -70,5 +80,17 @@ class AuthServiceProvider extends ServiceProvider
             $usage_status = $result->$products_column;
         }
         return $usage_status;
+    }
+
+    /**
+     * ログイン中のアカウントがアイコールIPかどうか確認する処理
+     *
+     * @param   object $user    ログイン中のユーザー情報
+     * @return  bool            true：アイコールIP、 false：アイコールIP以外
+     */
+    private function checkIp($user)
+    {
+        $ip = $user->ipchk();
+        return $ip == config('const.SYSTEMADMIN_IP');
     }
 }

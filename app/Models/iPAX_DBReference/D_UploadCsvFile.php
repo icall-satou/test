@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models\iPAX_DBReference;
+
+use App\Models\iPAX_DBReference\Base;
+
+class D_UploadCsvFile extends Base
+{
+    protected $table;       //テーブル名
+    protected $primaryKey;  //PRIMARYキー
+    protected $fillable = [
+        "log_id"
+        , "client_id"
+        , "client_code"
+        , "csvfile_name"
+        , "data_count"
+        , "complate_count"
+        , "dl_key"
+        , "status"
+        , "csvfile_savename"
+        , "fromaddress"
+        , "mailaddress_column"
+        , "resultnotice_address"
+        , "outputdata_item_type"
+        , "complate_date"
+        , "updated_at"
+        , "created_at"
+    ];
+
+    public function __construct(array $attributes = [])
+    {
+        parent::__construct($attributes);
+        
+        $this->table      = 'D_UploadCsvFile';
+        $this->primaryKey = 'log_id';
+    }
+}

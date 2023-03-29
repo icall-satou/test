@@ -280,12 +280,22 @@ return [
             'can' => 'usage_opt',
         ],
         // 「OPT+設定」画面が作成・使用されるようになった時に以下コメントアウトを外してください
-        /* [
+        [
             'text' => 'OPT+設定',
             'url'  => 'setting_opt',
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
-        ], */
+        ],
+	// 「CLEAN+」項目
+        [   'header' => 'CLEAN+',
+            'can' => 'usage_cleanplus',
+        ],
+        [
+            'text' => 'CSVクリーニング',
+            'url'  => 'csv_cleaning',
+            'icon' => 'fas fa-fw fa-user',
+            'can' => 'usage_cleanplus',
+        ],
         // アイコールIPのみ閲覧可能な項目
         [   'header' => 'アイコール管理',
             'can' => 'manage_auth',
