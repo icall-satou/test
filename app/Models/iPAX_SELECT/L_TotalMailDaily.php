@@ -18,6 +18,7 @@ class L_TotalMailDaily extends Base
         , "tally_date"
         , "day_period"
         , "from_domain"
+        , "client_code"
     ];
 
     public function __construct(array $attributes = [])

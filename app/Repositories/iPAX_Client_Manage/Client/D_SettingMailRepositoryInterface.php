@@ -7,26 +7,25 @@ interface D_SettingMailRepositoryInterface
     /**
      * 設定済のメールアドレスのデータを取得
      *
-     * @param int $client_id    顧客ID
-     * @return array
+     * @param   string  $client_code    顧客コード
+     * @return  array                   メールアドレス一覧データ
      */
-    public function getMailSetting($client_id);
+    public function getMailSetting($client_code);
 
     /**
      * 通知先メールアドレスの保存
      *
-     * @param int $client_id        顧客ID
-     * @param array $insert_data    挿入データ
-     * @return void
+     * @param   string  $client_code    顧客コード
+     * @param   array   $insert_data    挿入データ
+     * @return  void
      */
-    public function saveMailSetting($save_date, $insert_data);
+    public function saveMailSetting($client_code, $insert_data);
 
     /**
-     * 指定の顧客IDの通知先メールアドレスのデータを削除する
+     * 指定の顧客コードの通知先メールアドレスのデータを削除する
      *
-     * @param int $client_id    顧客ID
-     * @return void
+     * @param   string  $client_code    顧客コード
+     * @return  void
      */
-    public function deleteMailSetting($client_id);
-
+    public function deleteMailSetting($client_code);
 }
