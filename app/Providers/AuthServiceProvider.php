@@ -33,12 +33,14 @@ class AuthServiceProvider extends ServiceProvider
 
         // [顧客管理]メニューの表示制御
         Gate::define("manage_auth", function ($user) {
-            $ip = $user->ipchk();
-            return $ip == config('const.SYSTEMADMIN_IP');
-		});
+            return $this->checkIp($user);
+        });
 
         // Check+の利用状況
         Gate::define("usage_check", function ($user) {
+            if ($this->checkIp($user)) {
+                return true;
+            }
             $client_id = $user->client_id;
             $usage_status = $this->checkProductsUsage($client_id, self::USE_CHECKMAIL_ADMIN);
             return $usage_status == self::USE_PRODUCTS_FLAG;
@@ -70,5 +72,17 @@ class AuthServiceProvider extends ServiceProvider
             $usage_status = $result->$products_column;
         }
         return $usage_status;
+    }
+
+    /**
+     * ログイン中のアカウントがアイコールIPかどうか確認する処理
+     *
+     * @param   object $user    ログイン中のユーザー情報
+     * @return  bool            true：アイコールIP、 false：アイコールIP以外
+     */
+    private function checkIp($user)
+    {
+        $ip = $user->ipchk();
+        return $ip == config('const.SYSTEMADMIN_IP');
     }
 }
