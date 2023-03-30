@@ -279,14 +279,20 @@ return [
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
         ],
-        // 「OPT+設定」画面が作成・使用されるようになった時に以下コメントアウトを外してください
         [
+            'text' => 'バウンスデータ検索',
+            'url'  => 'search_bounce',
+            'icon' => 'fas fa-fw fa-user',
+            'can' => 'usage_opt',
+        ],
+        // 「OPT+設定」画面が作成・使用されるようになった時に以下コメントアウトを外してください
+        /*[
             'text' => 'OPT+設定',
             'url'  => 'setting_opt',
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
-        ],
-	// 「CLEAN+」項目
+        ],*/
+        // 「CLEAN+」項目
         [   'header' => 'CLEAN+',
             'can' => 'usage_cleanplus',
         ],
