@@ -6,12 +6,12 @@ interface D_UploadCsvFileRepositoryInterface
 {
     /**
      * 指定されたアップロードCSVデータを条件で取得する
-     * @param  array    $client_id          顧客ID
+     * @param  array    $client_code        顧客コード
      * @param  int      $limit_cnt          取得するレコード数
      * @param  array    $where_param        検索条件
      * @return object                       D_UploadCsvFileのCollection
      */
-    public function getLatestUploadCsvCleaningSearchForm($client_id, $limit_cnt, $where_param);
+    public function getLatestUploadCsvCleaningSearchForm($client_code, $limit_cnt, $where_param);
 
     /**
      * 指定されたアップロードCSVデータをログIDから取得する
