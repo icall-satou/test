@@ -6,6 +6,8 @@ use App\Models\iPAX_Client_Manage\M_ClientCode;
 
 class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
 {
+    const USE_FLAG = 1;     // 各商材を利用中のフラグ
+
     /**
      * 顧客コードを指定することで、顧客IDを取得できるようなデータを生成
      * @return array                 顧客コードがキーの顧客IDの配列
@@ -30,7 +32,27 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
     public function getClientCodeData($client_id)
     {
         $query = M_ClientCode::select('client_code', 'client_code_name');
+
         $query->where('client_id', '=', $client_id);
+        $query->orderBy('client_code', 'asc');
+
+        return $query->get();
+    }
+
+    /**
+     * 第二引数に指定した商材を利用中の顧客コードとその名前のみを取得する
+     * $product_column_name に指定したM_ClientCodeテーブルのカラムの値が1のものだけ取得
+     *
+     * @param   int     $client_id          顧客ID
+     * @param   string  $product_column     M_ClientCodeの商材利用状況データを格納しているカラム名
+     * @return  array                       顧客コードと名前のデータ
+     */
+    public function getClientCodeDataOnToContractStatus($client_id, $product_column)
+    {
+        $query = M_ClientCode::select('client_code', 'client_code_name');
+
+        $query->where('client_id', '=', $client_id);
+        $query->where($product_column, '=', self::USE_FLAG);
         $query->orderBy('client_code', 'asc');
 
         return $query->get();
@@ -39,14 +61,20 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
     /**
      * 顧客IDを指定して顧客コードプルダウンデータを生成する
      *
-     * @param   int     $client_id      顧客ID
-     * @return  array                   顧客コードプルダウンデータ
+     * @param   int     $client_id          顧客ID
+     * @param   string  $product_column     顧客コード毎に商材の契約を管理している場合は指定してください。
+     *                                      M_ClientCodeの各商材契約フラグを管理しているカラム名を入れてください。
+     * @return  array                       顧客コードプルダウンデータ
      */
-    public function makeClientCodeSel($client_id)
+    public function makeClientCodeSel($client_id, $product_column = null)
     {
-        $client_code_data = $this->getClientCodeData($client_id);
-        $client_code_data_sel = [];     // 顧客コードのプルダウンデータ格納用配列
+        if ($product_column) {
+            $client_code_data = $this->getClientCodeDataOnToContractStatus($client_id, $product_column);
+        } else {
+            $client_code_data = $this->getClientCodeData($client_id);
+        }
 
+        $client_code_data_sel = [];     // 顧客コードのプルダウンデータ格納用配列
         foreach ($client_code_data as $value) {
             $client_code_data_sel[$value["client_code"]] = $value["client_code"]."(".$value["client_code_name"].")";
         }
