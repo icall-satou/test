@@ -1,0 +1,92 @@
+<?php
+
+return [
+
+    // バウンスデータ検索画面(/search_bounce)で1ページに表示するデータ件数
+    'GET_LIST_LIMIT_CNT' => 100,
+
+    // 「バウンスタイプ」項目の選択肢
+    'TYPE_LIST' => [
+        'Permanent' => '恒久的エラー',
+        'Transient' => '一時的エラー',
+        'Undetermined' => '不明'
+    ],
+
+    // 「ステータス」項目の選択肢
+    'SUB_TYPE_LIST' => [
+        'NoEmail' => '宛先不明',
+        'General' => 'その他',
+        'Suppressed' => 'その他',
+        'OnAccountSuppressionList' => 'その他',
+        'MailboxFull' => 'メールボックス容量超過',
+        'MessageTooLarge' => '本文サイズ超過',
+        'ContentRejected' => 'メール形式エラー',
+        'AttachmentRejected' => '添付ファイル受信拒否',
+        'Undetermined' => '不明',
+    ],
+
+    // バウンスタイプ項目で「恒久的エラー」選択時のステータス項目の選択肢
+    'SUB_TYPE_PERMANENT_LIST' => [
+        '8' => '全て',
+        '1' => '宛先不明',
+        '2' => 'その他',
+    ],
+
+    // バウンスタイプ項目で「一時的エラー」選択時のステータス項目の選択肢
+    'SUB_TYPE_TRANSIENT_LIST' => [
+        '8' => '全て',
+        '2' => 'その他',
+        '3' => 'メールボックス容量超過',
+        '4' => '本文サイズ超過',
+        '5' => 'メール形式エラー',
+        '6' => '添付ファイル受信拒否',
+    ],
+
+    // バウンス項目が「不明」選択時のステータス項目の選択肢
+    'SUB_TYPE_UNDETERMINED_LIST' => [
+        '7' => '不明',
+    ],
+
+    // 「ステータス」項目の各選択肢の値
+    'SUB_TYPE_VALUE_LIST' => [
+        '1' => 'NoEmail',
+        '2' => [
+            'Permanent' => [
+                'General',
+                'Suppressed',
+                'OnAccountSuppressionList',
+            ],
+            'Transient' => [
+                'General',
+            ],
+        ],
+        '3' => 'MailboxFull',
+        '4' => 'MessageTooLarge',
+        '5' => 'ContentRejected',
+        '6' => 'AttachmentRejected',
+        '7' => 'Undetermined',
+        '8' => [
+            'Permanent' => [
+                'NoEmail',
+                'General',
+                'Suppressed',
+                'OnAccountSuppressionList',
+            ],
+            'Transient' => [
+                'General',
+                'MailboxFull',
+                'MessageTooLarge',
+                'AttachmentRejected',
+                'Undetermined',
+            ],
+        ],
+    ],
+
+    // 検索結果のヘッダー
+    'BOUNCE_SEARCH_DATA_VIEW_ITEM' => [
+        "メールアドレス",
+        "バウンス判定日時",
+        "バウンスタイプ",
+        "ステータス"
+    ],
+];
