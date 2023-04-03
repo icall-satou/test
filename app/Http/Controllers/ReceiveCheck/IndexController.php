@@ -5,6 +5,7 @@ namespace App\Http\Controllers\ReceiveCheck;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveCheck\IndexRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface;
+use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface;
 
@@ -15,16 +16,19 @@ use Carbon\Carbon;
 class IndexController extends Controller
 {
     protected $M_Client_repository;
+    protected $M_ClientCode_repository;
     protected $L_ReplaceDomain_repository;
     protected $D_FromDomainGroup_repository;
 
     public function __construct(
         M_ClientRepositoryInterface $M_Client_repository,
+        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository,
         D_FromDomainGroupRepositoryInterface $D_FromDomainGroup_repository
     )
     {
         $this->M_Client_repository = $M_Client_repository;
+        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->L_ReplaceDomain_repository = $L_ReplaceDomain_repository;
         $this->D_FromDomainGroup_repository = $D_FromDomainGroup_repository;
     }
@@ -34,20 +38,28 @@ class IndexController extends Controller
         $client_id = $user->client_id;
 
         //検索フォームで入力した条件
-        $carrier = "";
-        $msg_date = [];
-        $msg_send_date = [];
-        $from_domain = "";
-        $send_type = "";
-        $mail_status = "";
-        $spam = null;
-        $from_domain_group = [];
+        $carrier = "";                          // キャリア
+        $msg_date = [];                         // 受信日時
+        $msg_send_date = [];                    // 送信日時
+        $from_domain = "";                      // FROMドメイン
+        $send_type = "";                        // 送信種別
+        $mail_status = "";                      // 着弾状況
+        $spam = null;                           // SPAM判定
+        $from_domain_group = [];                // FROMドメイングループ
+        $client_code = $request->client_code;   // 顧客コード
+
+        // 顧客ID別の顧客コード一覧プルダウンデータを取得
+        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
+        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
+            // 他顧客の着弾メールデータを閲覧しようとしている場合は403ページにリダイレクト
+            abort(403);
+        }
 
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == "GET") {
-            // ページ移動
-            if (!empty($request->page)) {
+            // ページ移動、又は顧客コード変更時
+            if (!empty($request->page) || $client_code) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_check_search');
                 if (!empty($session)) {
@@ -59,6 +71,10 @@ class IndexController extends Controller
                     $mail_status = $session['mail_status'];
                     $spam = $session['spam'];
                     $from_domain_group = $session['from_domain_group'];
+                    // ページ遷移の場合、顧客コードをセッションから取得
+                    if (!empty($request->page)) {
+                        $client_code = $session['client_code'];
+                    }
                 }
             // 初回アクセス
             } else {
@@ -68,8 +84,12 @@ class IndexController extends Controller
                 $msg_send_date['from'] = "";
                 $msg_send_date['to'] = "";
 
+                // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
+                reset($client_code_data_sel);
+                $client_code = key($client_code_data_sel);
+
                 // セッションに検索条件を保存
-                $request ->session()->put('receive_check_search',[
+                $request ->session()->put('receive_check_search', [
                     'carrier' => $carrier,
                     'msg_date' => $msg_date,
                     'msg_send_date' => $msg_send_date,
@@ -78,12 +98,12 @@ class IndexController extends Controller
                     'mail_status' => $mail_status,
                     'spam' => $spam,
                     'from_domain_group' => $from_domain_group,
-                ]
-                );
+                    'client_code' => $client_code,
+                ]);
             }
 
         // 検索
-        } else if ($method == "POST") {
+        } elseif ($method == "POST") {
             // フォームから検索条件を取得
             $carrier = $request->carrier;
             $msg_date = $request->msg_date;
@@ -109,7 +129,7 @@ class IndexController extends Controller
             }
 
             // セッションに検索条件を保存
-            $request ->session()->put('receive_check_search',[
+            $request ->session()->put('receive_check_search', [
                 'carrier' => $carrier,
                 'msg_date' => $msg_date,
                 'msg_send_date' => $msg_send_date,
@@ -118,6 +138,7 @@ class IndexController extends Controller
                 'mail_status' => $mail_status,
                 'spam' => $spam,
                 'from_domain_group' => $from_domain_group,
+                'client_code' => $client_code,
             ]);
         }
 
@@ -129,10 +150,11 @@ class IndexController extends Controller
         $where_param['send_type'] = config('const.SEND_TYPE_LIST.name.'.$send_type);
         $where_param['mail_status'] = config('const.MAIL_STATUS_LIST.'.$mail_status);
         $where_param['spam'] = $spam;
+
         // FROMドメイングループ
         if (!empty($from_domain_group)) {
             $from_domain_group_ary = [];
-            $from_domain_group_data = $this->D_FromDomainGroup_repository->getByIds($client_id, $from_domain_group);
+            $from_domain_group_data = $this->D_FromDomainGroup_repository->getByIds($client_code, $from_domain_group);
             if (!$from_domain_group_data->isEmpty()) {
                 foreach ($from_domain_group_data as $data) {
                     $from_domain_group_ary = array_merge($from_domain_group_ary, $data->from_domain_list_ary);
@@ -154,10 +176,8 @@ class IndexController extends Controller
         }
         $where_param['from_domain_list'] = $from_domain_list;
 
-        // 顧客コード取得
-        $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->pluck('client_code')->toArray();
         // 検索フォームの条件で送信時刻の新しい順に着弾メールデータを取得
-        $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code_list, config('const.receive_check.GET_LIST_LIMIT_CNT'), $where_param);
+        $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code, config('const.receive_check.GET_LIST_LIMIT_CNT'), $where_param);
         // キャリア一覧リストに「全キャリア」を追加してテンプレートにアサイン
         $carrier_list = collect(config('const.CARRIER_LIST'))->prepend('全キャリア', '');
         // SPAM判定の選択肢に「全て」を追加して、更に受信・迷惑の選択名にBOXを付けてテンプレートにアサイン
@@ -166,9 +186,23 @@ class IndexController extends Controller
             $spam_list[$key] = $value."BOX";
         }
         // 登録済みのFROMドメイングループリスト取得
-        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_id)->pluck('group_name', 'id');
+        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_code)->pluck('group_name', 'id');
 
-        return view('receive_check.index', compact('mail_log_list', 'carrier_list', 'carrier', 'from_domain', 'send_type', 'mail_status', 'msg_date', 'msg_send_date', 'spam', 'spam_list', 'from_domain_group_list', 'from_domain_group'));
+        return view('receive_check.index', compact(
+            'mail_log_list',
+            'carrier_list',
+            'carrier',
+            'from_domain',
+            'send_type',
+            'mail_status',
+            'msg_date',
+            'msg_send_date',
+            'spam',
+            'spam_list',
+            'from_domain_group_list',
+            'from_domain_group',
+            'client_code_data_sel',
+            'client_code'
+        ));
     }
-
 }

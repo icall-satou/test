@@ -23,6 +23,11 @@
             <div class="card-title col-form-label">
                 CSVアップロード
             </div>
+            <div class="row pl-sm-1">
+                <div class="col-12">
+                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                </div>
+            </div>
         </div>
         <div class="card-body">
             <div>
@@ -167,6 +172,17 @@
 
 @section('js')
 <script>
+    $(function(){
+        // 顧客コードのselect要素を取得
+		var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+		// 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+		oClientCodeSelectElement.addEventListener('change',function(){
+			var sClientCode = oClientCodeSelectElement.value;
+            var sUrl = "/csv_cleaning/"+sClientCode
+            window.location.href = sUrl;
+		});
+    });
+
     // 「DL key再配送」ボタン押下時の処理
     function dlkeyDelivery (log_id) {
         $.ajaxSetup( {

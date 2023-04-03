@@ -4,40 +4,56 @@ namespace App\Http\Controllers\ReceiveOpt;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveOpt\ReceiveOptRequest;
+use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\UsersRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 class IndexOptController extends Controller
 {
+    protected $M_ClientCode_repository;
     protected $users_repository;
 
     const METHOD_MODE_GET = "GET";                  // GET送信
     const METHOD_MODE_POST = "POST";                // POST送信
 
-    public function __construct(UsersRepositoryInterface $users_repository)
+    public function __construct(M_ClientCodeRepositoryInterface $M_ClientCode_repository, UsersRepositoryInterface $users_repository)
     {
+        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->users_repository = $users_repository;
     }
 
     public function index(ReceiveOptRequest $request)
     {
         $user = Auth::user();
-        $client_id = $user->client_id;      // 顧客ID
+        $client_id = $user->client_id;          // 顧客ID
 
         //検索フォームで入力した条件
-        $mail_address = "";                 // メールアドレス
-        $from_domain = "";                  // FROMドメイン
-        $opt_status = "";                   // オプトステータス
-        $opt_status_change_date = [];       // オプト変更日時
-        $opt_in_date = [];                  // オプトイン時間
-        $opt_out_date = [];                 // オプトアウト時間
+        $mail_address = "";                     // メールアドレス
+        $from_domain = "";                      // FROMドメイン
+        $opt_status = "";                       // オプトステータス
+        $opt_status_change_date = [];           // オプト変更日時
+        $opt_in_date = [];                      // オプトイン時間
+        $opt_out_date = [];                     // オプトアウト時間
+        $client_code = $request->client_code;   // 顧客コード
 
         $method = $request->method();
+
+        // 顧客コードデータを取得
+        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
+        if (!$client_code) {
+            // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
+            reset($client_code_data_sel);
+            $client_code = key($client_code_data_sel);
+        } elseif (!in_array($client_code, array_keys($client_code_data_sel))) {
+            // 他顧客のオプトデータ検索を閲覧しようとしている場合は403ページにリダイレクト
+            abort(403);
+        }
+
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
-            // ページ移動
-            if (!empty($request->page)) {
+            // ページ移動、又は顧客コード変更時
+            if (!empty($request->page) || !empty($request->client_code)) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_opt_search');
                 if (!empty($session)) {
@@ -67,6 +83,7 @@ class IndexOptController extends Controller
                     'opt_status_change_date' => $opt_status_change_date,
                     'opt_in_date' => $opt_in_date,
                     'opt_out_date' => $opt_out_date,
+                    'client_code' => $client_code,
                 ]);
             }
         } elseif ($method == self::METHOD_MODE_POST) {
@@ -79,7 +96,7 @@ class IndexOptController extends Controller
                 $opt_status_change_date = $request->opt_status_change_date;
                 $opt_in_date = $request->opt_in_date;
                 $opt_out_date = $request->opt_out_date;
-
+                $client_code = $request->client_code;
 
                 if (!empty($opt_status_change_date['from'])) {
                     $opt_status_change_date['from'] = Carbon::parse($request->opt_status_change_date['from'])->format('Y-m-d H:i:00');
@@ -110,6 +127,7 @@ class IndexOptController extends Controller
                     'opt_status_change_date' => $opt_status_change_date,
                     'opt_in_date' => $opt_in_date,
                     'opt_out_date' => $opt_out_date,
+                    'client_code' => $client_code,
                 ]);
             } elseif ($request->btn_csv) {
                 // 「CSV」ボタン押下時
@@ -133,6 +151,7 @@ class IndexOptController extends Controller
         $where_param['opt_status_change_date'] = $opt_status_change_date;
         $where_param['opt_in_date'] = $opt_in_date;
         $where_param['opt_out_date'] = $opt_out_date;
+        $where_param['client_code'] = $client_code;
 
         if ($request->btn_csv) {
             // 「CSV出力」ボタン押下時は、現在表示中のデータをCSV出力する
@@ -142,7 +161,17 @@ class IndexOptController extends Controller
         // 検索フォームの条件でオプトデータを取得
         $opt_data_list = $this->users_repository->getOptDataBySearchForm(config('const.receive_opt.GET_LIST_LIMIT_CNT'), $where_param);
 
-        return view('receive_opt.index', compact('opt_data_list', 'mail_address', 'from_domain', 'opt_status', 'opt_status_change_date', 'opt_in_date', 'opt_out_date'));
+        return view('receive_opt.index', compact(
+            'opt_data_list',
+            'mail_address',
+            'from_domain',
+            'opt_status',
+            'opt_status_change_date',
+            'opt_in_date',
+            'opt_out_date',
+            'client_code_data_sel',
+            'client_code'
+        ));
     }
 
     /**
@@ -173,20 +202,33 @@ class IndexOptController extends Controller
         foreach ($data as $value) {
             // オプトステータス
             $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_EITHER_NO'));
-            if ($value->opt_in_flag && !$value->opt_out_flag) {
+            if ($value["opt_in_flag"] && !$value["opt_out_flag"]) {
                 $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_IN'));
-            } elseif ($value->opt_in_flag && $value->opt_out_flag) {
+            } elseif ($value["opt_in_flag"] && $value["opt_out_flag"]) {
                 $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_OUT'));
+            }
+
+            $opt_status_change_date = "";   // オプト変更日時
+            $opt_in_date = "";              // オプトイン時間
+            $opt_out_date = "";             // オプトアウト時間
+            if (isset($value["opt_status_change_date"])) {
+                $opt_status_change_date = $value["opt_status_change_date"];
+            }
+            if (isset($value["opt_in_date"])) {
+                $opt_in_date = $value["opt_in_date"];
+            }
+            if (isset($value["opt_out_date"])) {
+                $opt_out_date = $value["opt_out_date"];
             }
 
             // CSVファイルの中身を設定
             $csv_data = array(
-                $value->mail_address,               // メールアドレス
-                $value->from_domain,                // FROMドメイン
-                $opt_status,                        // オプトステータス
-                $value->opt_status_change_date,     // オプト変更日時
-                $value->opt_in_date,                // オプトイン時間
-                $value->opt_out_date                // オプトアウト時間
+                $value["mail_address"],         // メールアドレス
+                $value["from_domain"],          // FROMドメイン
+                $opt_status,                    // オプトステータス
+                $opt_status_change_date,        // オプト変更日時
+                $opt_in_date,                   // オプトイン時間
+                $opt_out_date                   // オプトアウト時間
             );
 
             fputcsv($fp, $csv_data, ',', '"');

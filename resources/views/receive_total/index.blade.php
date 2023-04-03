@@ -9,17 +9,37 @@
 @section('content')
 
 <div class="container ml-lg-0">
-    <x-adminlte-card title="検索フォーム" theme="primary" icon="fas fa-lg fa-search" collapsible>
-        {{-- エラー --}}
-        @if (count($errors) > 0)
-            <div class="alert alert-danger" role="alert">
-                @foreach($errors->all() as $error)
-                    <strong>{{ $error }}</strong><br>
-                @endforeach
+    {{ Form::open(['route' => 'receive_total.index']) }}
+    <div class="card card-primary">
+        <div class="card-header">
+            <div class="card-title col-form-label">
+                <i class="fas fa-lg fa-search mr-1">
+                </i>
+                検索フォーム
             </div>
-        @endif
+            <div class="card-tools">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-la fa-minus">
+                    </i>
+                </button>
+            </div>
+            <div class="row pl-sm-1">
+                <div class="col-12">
+                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                </div>
+            </div>
+        </div>
 
-        {{ Form::open(['route' => 'receive_total.index']) }}
+        <div class="card-body" style="display: block;">
+            {{-- エラー --}}
+            @if (count($errors) > 0)
+                <div class="alert alert-danger" role="alert">
+                    @foreach($errors->all() as $error)
+                        <strong>{{ $error }}</strong><br>
+                    @endforeach
+                </div>
+            @endif
+
             <div class="row row-cols-1 row-cols-sm-2">
                 <div class="col form-group">
                     <div class="row pr-sm-2">
@@ -72,16 +92,30 @@
                 {{ Form::submit('検索する', ['class' => 'btn btn-primary col-3 mr-3']) }}
                 {{ Form::button('クリア', ['class' => 'btn btn-primary clear-button col-3']) }}
             </div>
-        {{ Form::close() }}
-    </x-adminlte-card>
+        </div>
+    </div>
+    {{ Form::close() }}
 </div>
 
 <div class="container ml-lg-0">
-    <x-adminlte-card title="各キャリアの着弾成功率" theme="primary" icon="far fa-chart-bar" collapsible>
+    <div class="card card-primary">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="far fa-chart-bar mr-1">
+                </i>
+                各キャリアの着弾成功率
+            </div>
+            <div class="card-tools">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-la fa-minus">
+                    </i>
+                </button>
+            </div>
+        </div>
         <div class="card-body">
             <div id="line-chart" style="height: 300px;"></div>
         </div>
-    </x-adminlte-card>
+    </div>
 </div>
 
 <p>
@@ -90,13 +124,13 @@
 
 <div>
 @if($search_type === "by_time" || $search_type === "")
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">1日前</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今日</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'by_time', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">1日後</button></a>
+        <a href={{route('receive_total.index', ['client_code'=>$client_code, 'search_type'=>'by_time', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">1日前</button></a>
+        <a href={{route('receive_total.index', ['client_code'=>$client_code, 'search_type'=>'by_time', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今日</button></a>
+        <a href={{route('receive_total.index', ['client_code'=>$client_code, 'search_type'=>'by_time', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">1日後</button></a>
     @elseif($search_type === "daily")
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">先月</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今月</button></a>
-        <a href={{route('receive_total.index', ['search_type'=>'daily', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">来月</button></a>
+        <a href={{route('receive_total.index', ['client_code'=>$client_code, 'search_type'=>'daily', 'search_date'=>$previous_result_date])}} type="button" class="btn btn-info">先月</button></a>
+        <a href={{route('receive_total.index', ['client_code'=>$client_code, 'search_type'=>'daily', 'search_date'=>$now_date])}} type="button" class="btn btn-info">今月</button></a>
+        <a href={{route('receive_total.index', ['client_code'=>$client_code, 'search_type'=>'daily', 'search_date'=>$next_result_date])}} type="button" class="btn btn-info">来月</button></a>
     @endif
 </div>
 <br>
@@ -153,8 +187,8 @@
         </tbody>
     </table>
 </div>
-
 @stop
+
 @section('js')
 <script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
 <script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
@@ -319,6 +353,15 @@
                 $('#line-chart-tooltip').hide()
             }
         });
+
+        // 顧客コードのselect要素を取得
+		var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+		// 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+		oClientCodeSelectElement.addEventListener('change',function(){
+			var sClientCode = oClientCodeSelectElement.value;
+            var sUrl = "/receive_total/"+sClientCode
+            window.location.href = sUrl;
+		});
     });
 
     // 時間別・日別によって検索日選択の表示を切り替える
