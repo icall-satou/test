@@ -3,6 +3,8 @@
 namespace App\Repositories\filter;
 
 use App\Models\filter\users;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 class UsersRepository implements UsersRepositoryInterface
@@ -10,12 +12,23 @@ class UsersRepository implements UsersRepositoryInterface
     /**
      * 指定されたオプトデータを検索フォームの条件で取得する
      * @param  int      $limit_cnt          取得するレコード数（0を指定すると全て取得）
-     * @param  array    $where_param        検索条件
+     * @param  array    $where_param        検索条件（顧客コードは必須）
      * @return object                       usersコレクションの検索結果
      */
     public function getOptDataBySearchForm($limit_cnt, $where_param)
     {
-        $query = users::select('mail_address', 'from_domain', 'ins_date', 'opt_in_flag', 'opt_out_flag', 'opt_in_date', 'opt_out_date', 'opt_status_change_date');
+        $user = Auth::user();
+        $client_id = $user->client_id;
+
+        $db_connection_name = config('database.filter').$client_id.".".$where_param["client_code"];
+        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
+        if (empty(config('database.connections.'.$db_connection_name))) {
+            // 接続設定が無い場合はエラー画面にリダイレクト
+            abort(403);
+        }
+        // 顧客ID、顧客コードに合わせて新規DB接続
+        $query = DB::connection($db_connection_name)->table('users');
+        $query->select('mail_address', 'from_domain', 'ins_date', 'opt_in_flag', 'opt_out_flag', 'opt_in_date', 'opt_out_date', 'opt_status_change_date');
 
         // 検索条件：メールアドレス
         if (!empty($where_param['mail_address'])) {

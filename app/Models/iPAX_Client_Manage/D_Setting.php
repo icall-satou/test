@@ -24,6 +24,7 @@ class D_Setting extends Base
         , "other_rate"
         , "upd_date"
         , "email_notification_threshold"
+        , "client_code"
     ];
 
     public function __construct(array $attributes = [])

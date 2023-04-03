@@ -9,12 +9,12 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
 {
     /**
      * 指定されたアップロードCSVデータを条件で取得する
-     * @param  array    $client_id          顧客ID
+     * @param  array    $client_code        顧客コード
      * @param  int      $limit_cnt          取得するレコード数
      * @param  array    $where_param        検索条件
      * @return object                       D_UploadCsvFileのCollection
      */
-    public function getLatestUploadCsvCleaningSearchForm($client_id, $limit_cnt, $where_param) {
+    public function getLatestUploadCsvCleaningSearchForm($client_code, $limit_cnt, $where_param) {
         $query = D_UploadCsvFile::select('D_UploadCsvFile.log_id as log_id', 'D_UploadCsvFile.client_id as client_id', 'D_UploadCsvFile.csvfile_name as csvfile_name', 'D_UploadCsvFile.data_count as data_count', 'D_UploadCsvFile.complate_count as complate_count', 'D_UploadCsvFile.dl_key as dl_key', 'D_UploadCsvFile.status as status', 'D_UploadCsvFile.cancel as cancel', 'D_UploadCsvFile.csvfile_savename as csvfile_savename', 'D_UploadCsvFile.created_at as created_at', 'D_UploadCsvFile.complate_date as complate_date');
 
         /*
@@ -25,7 +25,7 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
         */
 
         // 顧客コードで絞り込み
-        $query->where('D_UploadCsvFile.client_id', '=', $client_id);
+        $query->where('D_UploadCsvFile.client_code', '=', $client_code);
 
         // 検索条件：登録日時(D_UploadCsvFile)
         if (!empty($where_param['regist_date']['from'])) {

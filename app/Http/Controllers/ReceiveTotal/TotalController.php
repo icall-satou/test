@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ReceiveTotal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveTotal\TotalRequest;
+use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface;
@@ -13,6 +14,7 @@ use Carbon\Carbon;
 
 class TotalController extends Controller
 {
+    protected $M_ClientCode_repository;
     protected $L_TotalMailByTime_repository;
     protected $L_TotalMailDaily_repository;
     protected $D_FromDomainGroup_repository;
@@ -25,11 +27,13 @@ class TotalController extends Controller
     const HEADER_KEY_DAILY = "day_period";      // 日別集計データの日にちのキー
 
     public function __construct(
+        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         L_TotalMailDailyRepositoryInterface $L_TotalMailDaily_repository,
         L_TotalMailByTimeRepositoryInterface $L_TotalMailByTime_repository,
         D_FromDomainGroupRepositoryInterface $D_FromDomainGroup_repository
     )
     {
+        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->L_TotalMailDaily_repository = $L_TotalMailDaily_repository;
         $this->L_TotalMailByTime_repository = $L_TotalMailByTime_repository;
         $this->D_FromDomainGroup_repository = $D_FromDomainGroup_repository;
@@ -43,47 +47,65 @@ class TotalController extends Controller
         //検索フォームで入力した条件
         $search_type = self::SEARCH_TYPE_BY_TIME;   // 検索タイプ(デフォルトで時間別を指定する)
         $search_date = "";                          // 検索日
-        $from_domain_group = [];
-        $from_domain = "";
+        $from_domain_group = [];                    // FROMドメイングループ
+        $from_domain = "";                          // FROMドメイン
+        $client_code = $request->client_code;       // 顧客コード
 
+        // 顧客ID別の顧客コード一覧プルダウンデータを取得
+        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
+        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
+            // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
+            abort(403);
+        }
+        //dump($client_code);
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == "GET") {
-            // ボタンで条件を変更して集計結果を確認している場合
-            if (!empty($request->search_type)) {
-                $search_type = $request->search_type;
-                if ($search_type === self::SEARCH_TYPE_BY_TIME) {
-                    $search_date = Carbon::parse($request->search_date)->format('Y-m-d');
-                } elseif ($search_type === self::SEARCH_TYPE_DAILY) {
-                    $search_date = Carbon::parse($request->search_date)->format('Y-m');
-                }
+            // ボタンで条件を変更して集計結果を確認、または顧客コードを変更した場合
+            if (!empty($request->search_type) || $client_code) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_total_search');
                 if (!empty($session)) {
                     $from_domain_group = $session['from_domain_group'];
                     $from_domain = $session['from_domain'];
                 }
-            // 初回アクセス
+                if (!empty($request->search_type)) {
+                    $search_type = $request->search_type;
+                    if ($search_type === self::SEARCH_TYPE_BY_TIME) {
+                        $search_date = Carbon::parse($request->search_date)->format('Y-m-d');
+                    } elseif ($search_type === self::SEARCH_TYPE_DAILY) {
+                        $search_date = Carbon::parse($request->search_date)->format('Y-m');
+                    }
+                } else {
+                    $search_type = $session['search_type'];
+                    $search_date = $session["search_date"];
+                }
             } else {
+                // 初回アクセス
                 $request->session()->forget('receive_total_search');
+
+                // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
+                reset($client_code_data_sel);
+                $client_code = key($client_code_data_sel);
+
                 // セッションに検索条件を保存
                 $request ->session()->put('receive_total_search', [
                     'from_domain_group' => $from_domain_group,
                     'from_domain' => $from_domain,
                     'search_type' => $search_type,
                     'search_date' => $search_date,
+                    'client_code' => $client_code,
                 ]);
             }
         // 検索
         } elseif ($method == "POST") {
             // フォームから検索条件を取得
-            // FROMドメイングループ
-            $from_domain_group = $request->from_domain_group;
-            // FROMドメイン
-            $from_domain = $request->from_domain;
+            $from_domain_group = $request->from_domain_group;   // FROMドメイングループ
+            $from_domain = $request->from_domain;               // FROMドメイン
+            $client_code = $request->client_code;               // 顧客コード
 
-            $search_type = $request->search_type;   // 検索タイプ
-            $search_date = $request->search_date;   // 検索日
+            $search_type = $request->search_type;               // 検索タイプ
+            $search_date = $request->search_date;               // 検索日
 
             if (!empty($search_date)) {
                 // 検索時間データを整形
@@ -100,6 +122,7 @@ class TotalController extends Controller
                 'from_domain' => $from_domain,
                 'search_type' => $search_type,
                 'search_date' => $search_date,
+                'client_code' => $client_code,
             ]);
         }
 
@@ -115,7 +138,7 @@ class TotalController extends Controller
         // FROMドメイングループに登録されているFROMドメインリストを取得
         $from_domain_group_ary = [];
         if (!empty($from_domain_group)) {
-            $from_domain_group_data = $this->D_FromDomainGroup_repository->getByIds($client_id, $from_domain_group);
+            $from_domain_group_data = $this->D_FromDomainGroup_repository->getByIds($client_code, $from_domain_group);
             if (!$from_domain_group_data->isEmpty()) {
                 foreach ($from_domain_group_data as $data) {
                     $from_domain_group_ary = array_merge($from_domain_group_ary, $data->from_domain_list_ary);
@@ -144,7 +167,7 @@ class TotalController extends Controller
         $end_of_heading = null;     // 一番左端の列の終わりの値
         if ($search_type === self::SEARCH_TYPE_BY_TIME) {
             // 時間別の場合、時間別着弾集計データを取得
-            $total_data = $this->L_TotalMailByTime_repository->getTotalMailByTime($exec_search_date, $client_id, $from_domain_group_ary, $from_domain_list);
+            $total_data = $this->L_TotalMailByTime_repository->getTotalMailByTime($exec_search_date, $client_code, $from_domain_group_ary, $from_domain_list);
             $header_key = self::HEADER_KEY_BY_TIME;
             $display_date = Carbon::parse($exec_search_date)->format('Y年n日j日');
             $next_result_date = Carbon::parse($exec_search_date)->addDay()->format('Y-n-j');
@@ -153,7 +176,7 @@ class TotalController extends Controller
             $end_of_heading = 23;
         } elseif ($search_type === self::SEARCH_TYPE_DAILY) {
             // 日別の場合、日別着弾集計データを取得
-            $total_data = $this->L_TotalMailDaily_repository->getTotalMailDaily($exec_search_date, $client_id, $from_domain_group_ary, $from_domain_list);
+            $total_data = $this->L_TotalMailDaily_repository->getTotalMailDaily($exec_search_date, $client_code, $from_domain_group_ary, $from_domain_list);
             $header_key = self::HEADER_KEY_DAILY;
             $display_date = Carbon::parse($exec_search_date)->format('Y年n月');
             $next_result_date = Carbon::parse($exec_search_date)->addMonth()->format('Y-n');
@@ -236,8 +259,26 @@ class TotalController extends Controller
         $carrier_list = config('const.CARRIER_LIST');
 
         // 登録済みのFROMドメイングループリスト取得
-        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_id)->pluck('group_name', 'id');
+        $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_code)->pluck('group_name', 'id');
 
-        return view('receive_total.index', compact('carrier_list', 'search_type', 'client_id', 'search_date', 'display_date', 'result_total_data', 'result_carrier_total_data', 'start_of_heading', 'end_of_heading', 'next_result_date', 'previous_result_date', 'now_date', 'from_domain_group_list', 'from_domain_group', 'from_domain'));
+        return view('receive_total.index', compact(
+            'carrier_list',
+            'search_type',
+            'client_id',
+            'search_date',
+            'display_date',
+            'result_total_data',
+            'result_carrier_total_data',
+            'start_of_heading',
+            'end_of_heading',
+            'next_result_date',
+            'previous_result_date',
+            'now_date',
+            'from_domain_group_list',
+            'from_domain_group',
+            'from_domain',
+            'client_code_data_sel',
+            'client_code'
+        ));
     }
 }
