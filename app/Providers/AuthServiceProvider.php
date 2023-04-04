@@ -51,7 +51,7 @@ class AuthServiceProvider extends ServiceProvider
         // Opt+の利用状況
         Gate::define("usage_opt", function ($user) {
             $client_id = $user->client_id;
-            $usage_status = $this->checkProductsUsage($client_id, self::USE_OPTPLUS);
+            $usage_status = $this->checkProductUsageByClientCode($client_id, self::USE_OPTPLUS);
             return $usage_status == self::USE_PRODUCTS_FLAG;
         });
 

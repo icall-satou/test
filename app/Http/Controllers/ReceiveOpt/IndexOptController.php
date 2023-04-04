@@ -40,7 +40,7 @@ class IndexOptController extends Controller
         $method = $request->method();
 
         // 顧客コードデータを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
+        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
         if (!$client_code) {
             // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
             reset($client_code_data_sel);
@@ -63,6 +63,9 @@ class IndexOptController extends Controller
                     $opt_status_change_date = $session['opt_status_change_date'];
                     $opt_in_date = $session['opt_in_date'];
                     $opt_out_date = $session['opt_out_date'];
+                }
+                if (empty($request->client_code)) {
+                    $client_code = $session['client_code'];
                 }
             // 初回アクセス
             } else {
