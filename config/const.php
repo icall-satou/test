@@ -182,4 +182,7 @@ return [
 
     // アイコールのIP
     'SYSTEMADMIN_IP' => "221.117.53.242",
+
+    // オプト＋の契約状況管理カラム（M_ClientCode）
+    'USE_OPTPLUS_COLUMN_NAME' => "use_optplus",
 ];
