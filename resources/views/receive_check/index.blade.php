@@ -310,7 +310,7 @@
     }
 
     function getDetailPageLink(id, type){
-        return '<p><a href="receive_check/detail/'+ id + '/' + type +'" class="btn btn-info btn-xs" target="_blank">ページで表示</a></p>';
+        return '<p><a href="/receive_check/detail/'+ id + '/' + type +'" class="btn btn-info btn-xs" target="_blank">ページで表示</a></p>';
     }
     //detailを取る通信
     async function getDetail(id, type){
@@ -321,7 +321,7 @@
         openModal();
 
         // データ取得
-        await fetch('receive_check/detail/' + id + '/' + type , {method: 'GET'})
+        await fetch('/receive_check/detail/' + id + '/' + type , {method: 'GET'})
         .then(response => {
             if (!response.ok) {
                 throw new Error('Network error');
