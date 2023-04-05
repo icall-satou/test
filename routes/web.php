@@ -70,6 +70,13 @@ Route::group(['middleware' => 'auth'], function() {
             Route::post('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
         });
 
+        // 「バウンスデータ検索」画面
+        Route::middleware('check_mongodb_setting')->group(function () {
+            Route::get('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+            Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+            Route::post('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+        });
+
         // 「Opt+設定」画面
         Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
         Route::get('/setting_opt/{client_code}', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
