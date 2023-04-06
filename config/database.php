@@ -131,6 +131,14 @@ return [
             'username' => 'worker',
             'password' => 'j5uwRHEugjM6nGZ',
         ],
+        'filter91' => [
+            'driver' => 'mongodb',
+            'host' => '172.17.4.38',
+            'port' => '27017',
+            'database' => 'filter',
+            'username' => 'worker',
+            'password' => 'gdSQBW5Cx3tjaw9',
+        ],
         'dbReference' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST'),
