@@ -33,9 +33,6 @@ class CsvCleaningController extends Controller
     const OTHERCSV_DOWNLOAD_TYPE_RCPT = 2;          // RCPT550 CSV
     const OTHERCSV_DOWNLOAD_TYPE_ERRORDATA = 3;     // DATA550 CSV
 
-    // cleanの契約状況を管理するM_ClientCodeのカラム名
-    const USE_CLEANPLUS_COLUMN_NAME = "use_cleanplus";
-
     protected $M_ClientCodeRepository;
     protected $M_ClientRepository;
     protected $D_UploadCsvFileRepository;
@@ -70,7 +67,7 @@ class CsvCleaningController extends Controller
         $mailaddress_column = $request->mailaddress_column;
 
         // 顧客コードプルダウンを取得
-        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id, self::USE_CLEANPLUS_COLUMN_NAME);
+        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
         if (!$client_code) {
             // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
             reset($client_code_data_sel);

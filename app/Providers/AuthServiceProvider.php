@@ -18,11 +18,8 @@ class AuthServiceProvider extends ServiceProvider
         // 'App\Models\Model' => 'App\Policies\ModelPolicy',
     ];
 
-    const USE_CHECKMAIL_ADMIN = "use_checkmail_admin";  // 「Check+」の商材利用状況管理カラム
-    const USE_OPTPLUS = "use_optplus";                  // 「オプトプラス」の商材利用状況管理カラム
-    const USE_CLEANPLUS = "use_cleanplus";              // 「CLEAN+」の商材利用状況管理カラム
-    const USE_PRODUCTS_FLAG = 1;                        // 該当の商材を利用している場合のフラグ
-    const NOT_USE_PRODUCTS_FLAG = 0;                    // 該当の商材を利用していない場合のフラグ
+    const USE_PRODUCTS_FLAG = 1;        // 該当の商材を利用している場合のフラグ
+    const NOT_USE_PRODUCTS_FLAG = 0;    // 該当の商材を利用していない場合のフラグ
 
     /**
      * Register any authentication / authorization services.
@@ -44,21 +41,21 @@ class AuthServiceProvider extends ServiceProvider
                 return true;
             }
             $client_id = $user->client_id;
-            $usage_status = $this->checkProductsUsage($client_id, self::USE_CHECKMAIL_ADMIN);
+            $usage_status = $this->checkProductsUsage($client_id, config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME'));
             return $usage_status == self::USE_PRODUCTS_FLAG;
         });
 
         // Opt+の利用状況
         Gate::define("usage_opt", function ($user) {
             $client_id = $user->client_id;
-            $usage_status = $this->checkProductUsageByClientCode($client_id, self::USE_OPTPLUS);
+            $usage_status = $this->checkProductUsageByClientCode($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
             return $usage_status == self::USE_PRODUCTS_FLAG;
         });
 
         // CLEAN+の利用状況
         Gate::define("usage_cleanplus", function ($user) {
             $client_id = $user->client_id;
-            $usage_status = $this->checkProductUsageByClientCode($client_id, self::USE_CLEANPLUS);
+            $usage_status = $this->checkProductUsageByClientCode($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
             return $usage_status == self::USE_PRODUCTS_FLAG;
         });
     }
