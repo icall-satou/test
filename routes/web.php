@@ -74,12 +74,12 @@ Route::group(['middleware' => 'auth'], function() {
             Route::get('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
             Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
             Route::post('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
-        });
 
-        // 「Opt+設定」画面
-        Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
-        Route::get('/setting_opt/{client_code}', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
-        Route::post('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+            // 「Opt+設定」画面
+            Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+            Route::get('/setting_opt/{client_code}', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+            Route::post('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+        });
 
 
         // 以下、大項目「その他」
@@ -88,11 +88,14 @@ Route::group(['middleware' => 'auth'], function() {
         Route::post('/common_setting', 'CommonSetting\CommonSettingController@update')->name('common_setting.index');
 
 
-        // 「CSVクリーニング」画面
-        Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
-        Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
-        Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
-        Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
+        // 以下、CLEAN+利用中の顧客に表示する画面
+        Route::middleware('check_use_cleanplus_admin')->group(function () {
+             // 「CSVクリーニング」画面
+            Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+            Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+            Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
+            Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
+        });
     });
 });
 
