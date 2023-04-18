@@ -201,4 +201,7 @@ return [
         'use_optplus_admin' => 'receive_opt',       // OPT+商材ページTOP
         'use_cleanplus_admin' => 'csv_cleaning',    // CLEAN商材ページTOP
     ],
+
+    // メールアドレスの正規表現
+    'REGEXP_MAIL_ADDRESS' => '/^[0-9a-z_.\/?-]+@([0-9a-z-]+\.)+[0-9a-z-]+$/',
 ];
