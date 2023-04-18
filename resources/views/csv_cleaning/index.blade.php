@@ -35,12 +35,14 @@
             </div>
             <div class="row row-cols-1 row-cols-sm-1">
                 <div class="col col-sm-12 col-md-6 form-group">
+                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK'))
                     <div class="row pr-md-2">
                         {{Form::label('from_address','Fromアドレス', ['class'=> 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
                         <div class="col-12 col-xl-8">
                             {{Form::textarea('from_address', null, ['class' => 'form-control', 'id' => 'from_address', 'placeholder' => '', 'rows' => '3'])}}
                         </div>
                     </div>
+                    @endif
                     <div class="row pr-md-2">
                         {{Form::label('mailaddress_column','メールアドレス記載列', ['class'=> 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
                         <div class="col-12 col-xl-6">
