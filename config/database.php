@@ -84,14 +84,6 @@ return [
             ],
         ],
         'filter124' => [
-            'la1' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.34',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'hwXvr5Eqxhhqhcq',
-            ],
             'la2' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.34',
@@ -100,13 +92,13 @@ return [
                 'username' => 'worker',
                 'password' => 'hwXvr5Eqxhhqhcq',
             ],
-            'lat' => [
+            'la4' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.34',
+                'host' => '172.17.4.35',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'hwXvr5Eqxhhqhcq',
+                'password' => 'xGZz4cvieFpkyEe',
             ],
         ],
         'filter181' => [
@@ -150,15 +142,7 @@ return [
             ],
         ],
         'filter194' => [
-            'la3' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.39',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'j5uwRHEugjM6nGZ',
-            ],
-            'la5' => [
+            'la4' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.35',
                 'port' => '27017',
