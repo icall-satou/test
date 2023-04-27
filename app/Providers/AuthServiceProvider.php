@@ -70,4 +70,16 @@ class AuthServiceProvider extends ServiceProvider
         $ip = $user->ipchk();
         return $ip == config('const.SYSTEMADMIN_IP');
     }
+
+    /**
+     * ログイン中のアカウントがアイコールIPかどうか確認する処理
+     *
+     * @param   object $user    ログイン中のユーザー情報
+     * @return  bool            true：アイコールIP、 false：アイコールIP以外
+     */
+    private function checkIp($user)
+    {
+        $ip = $user->ipchk();
+        return $ip == config('const.SYSTEMADMIN_IP');
+    }
 }
