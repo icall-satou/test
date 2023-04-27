@@ -93,11 +93,6 @@ return [
             'zjk360hvcdhmf1y1xrye@docomo.ne.jp',
         ],
         'au' => [
-            '0at699282v34z8h@au.com',
-            '0fv3261-38d489x@au.com',
-            '0jr0t258726582a@au.com',
-            '0kr69c482w0377b@au.com',
-            '0ks2mb1y2jx2j7r@au.com',
             '0pf32907055552a@au.com',
             '0uy699282w3107j@au.com',
             '0zj455073294x4x@au.com',
@@ -182,4 +177,26 @@ return [
 
     // アイコールのIP
     'SYSTEMADMIN_IP' => "221.117.53.242",
+
+    // 「Check+」の契約状況管理カラム（M_Client）
+    'USE_CHECKMAIL_ADMIN_COLUMN_NAME' => "use_checkmail_admin",
+
+    // 「オプト＋」の契約状況管理カラム（M_ClientCode）
+    'USE_OPTPLUS_COLUMN_NAME' => "use_optplus_admin",
+
+    // 「clean」の契約状況管理カラム（M_ClientCode）
+    'USE_CLEANPLUS_COLUMN_NAME' => "use_cleanplus_admin",
+
+    // 各商材のTOP画面
+    // 左メニューの表示順（上から下）に記載するようにしてください
+    // Key部分  ：商材の契約状況を管理するカラム名
+    // Value部分：各商材のTOPページ
+    'TOP_PAGE' => [
+        'use_checkmail_admin' => 'receive_check',   // CHECK+商材ページTOP
+        'use_optplus_admin' => 'receive_opt',       // OPT+商材ページTOP
+        'use_cleanplus_admin' => 'csv_cleaning',    // CLEAN商材ページTOP
+    ],
+
+    // メールアドレスの正規表現
+    'REGEXP_MAIL_ADDRESS' => '/^[0-9a-z_.\/?-]+@([0-9a-z-]+\.)+[0-9a-z-]+$/',
 ];

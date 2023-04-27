@@ -15,6 +15,7 @@
         "laravel/sanctum": "^2.14.1",
         "laravel/tinker": "^2.7",
         "laravelcollective/html": "^6.3",
+        "league/flysystem-sftp-v3": "^3.0",
         "php-mime-mail-parser/php-mime-mail-parser": "^7.1"
     },
     "require-dev": {

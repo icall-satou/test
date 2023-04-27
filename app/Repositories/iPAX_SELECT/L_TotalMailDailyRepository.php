@@ -10,16 +10,16 @@ class L_TotalMailDailyRepository implements L_TotalMailDailyRepositoryInterface
     /**
      *  月を指定して日別集計データを取得する
      *
-     * @param string    $search_date    集計月(年月)
-     * @param int       $client_id      顧客ID
+     * @param string    $search_date            集計月(年月)
+     * @param string    $client_code            顧客コード
      * @param array     $from_domain_group      FROMドメイングループから取得したFROMドメインリスト
      * @param array     $from_domain_list       ユーザーが入力したFROMドメインリスト
      * @return array
      */
-    public function getTotalMailDaily($search_date, $client_id, $from_domain_group=null, $from_domain_list=null)
+    public function getTotalMailDaily($search_date, $client_code, $from_domain_group=null, $from_domain_list=null)
     {
-        $query = L_TotalMailDaily::select('carrier', 'client_id', 'total_send', 'total_receive', 'tally_date', 'day_period', 'from_domain');
-        $query->where('client_id', '=', $client_id);
+        $query = L_TotalMailDaily::select('carrier', 'client_id', 'total_send', 'total_receive', 'tally_date', 'day_period', 'from_domain', 'client_code');
+        $query->where('client_code', '=', $client_code);
 
         // FROMドメイングループ
         if ($from_domain_group) {

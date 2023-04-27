@@ -279,22 +279,28 @@ return [
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
         ],
-        // 「OPT+設定」画面が作成・使用されるようになった時に以下コメントアウトを外してください
         [
+            'text' => 'バウンスデータ検索',
+            'url'  => 'search_bounce',
+            'icon' => 'fas fa-fw fa-user',
+            'can' => 'usage_opt',
+        ],
+        // 「OPT+設定」画面が作成・使用されるようになった時に以下コメントアウトを外してください
+        /*[
             'text' => 'OPT+設定',
             'url'  => 'setting_opt',
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
-        ],
-	// 「CLEAN+」項目
+        ],*/
+        // 「CLEAN+」項目
         [   'header' => 'CLEAN+',
-            'can' => 'usage_check',
+            'can' => 'usage_cleanplus',
         ],
         [
             'text' => 'CSVクリーニング',
             'url'  => 'csv_cleaning',
             'icon' => 'fas fa-fw fa-user',
-            'can' => 'usage_check',
+            'can' => 'usage_cleanplus',
         ],
         // アイコールIPのみ閲覧可能な項目
         [   'header' => 'アイコール管理',
@@ -306,7 +312,15 @@ return [
             'icon' => 'fas fa-fw fa-user',
             'can'  => 'manage_auth',//認可の設定
         ],
-
+        // 「その他」項目
+        [
+            'header' => 'その他',
+        ],
+        [
+            'text' => '共通設定',
+            'url'  => 'common_setting',
+            'icon' => 'fas fa-fw fa-user',
+        ],
 /*
         ['header' => 'labels'],
         [

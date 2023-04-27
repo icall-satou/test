@@ -71,46 +71,95 @@ return [
         ],
 
         // 以下、opt+のMongoDB接続設定
-        // 各顧客の接続設定名は、「filter顧客ID」としてください
+        // 各顧客の接続設定名は「filter顧客ID」という名前の配列にまとめてください。この配列の中に顧客コードごとの接続設定を登録してください。
+        // 例）顧客IDが「3」で、顧客コードが「ic」の接続設定は、「filter3.ic」に設定します。
         'filter3' => [
-            'driver' => 'mongodb',
-            'host' => '172.17.4.30',
-            'port' => '27017',
-            'database' => 'filter',
-            'username' => 'worker',
-            'password' => 'Wy6TPdCeZfzhQE4',
-        ],
-        'filter5' => [
-            'driver' => 'mongodb',
-            'host' => '172.17.4.31',
-            'port' => '27017',
-            'database' => 'filter',
-            'username' => 'worker',
-            'password' => 'd5AdCmLiJQkNCj4',
+            'ic' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.30',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Wy6TPdCeZfzhQE4',
+            ],
         ],
         'filter124' => [
-            'driver' => 'mongodb',
-            'host' => '172.17.4.34',
-            'port' => '27017',
-            'database' => 'filter',
-            'username' => 'worker',
-            'password' => 'hwXvr5Eqxhhqhcq',
-        ],
-        'filter98' => [
-            'driver' => 'mongodb',
-            'host' => '172.17.4.35',
-            'port' => '27017',
-            'database' => 'filter',
-            'username' => 'worker',
-            'password' => 'p02CbStNZvxAcps',
+            'la2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.34',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'hwXvr5Eqxhhqhcq',
+            ],
+            'la4' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.35',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'xGZz4cvieFpkyEe',
+            ],
         ],
         'filter181' => [
-            'driver' => 'mongodb',
-            'host' => '172.17.4.32',
-            'port' => '27017',
-            'database' => 'filter',
-            'username' => 'worker',
-            'password' => 'gNfr5wPEpikRfGD',
+            'liv' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.32',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'gNfr5wPEpikRfGD',
+            ],
+        ],
+        'filter187' => [
+            'gra' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.37',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'yp79FmPVcqyb5Mb',
+            ],
+        ],
+        'filter191' => [
+            'rzn' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.31',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'qQXv5Nyvdw3D5ek',
+            ],
+        ],
+        'filter10' => [
+            'gdl' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.33',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '2fSRETmZR23jPXM',
+            ],
+        ],
+        'filter194' => [
+            'la4' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.35',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'xGZz4cvieFpkyEe',
+            ],
+        ],
+        'filter91' => [
+            'thi' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.38',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'gdSQBW5Cx3tjaw9',
+            ],
         ],
         'dbReference' => [
             'driver' => 'mysql',

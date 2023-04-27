@@ -17,60 +17,85 @@ use Illuminate\Support\Facades\Route;
 Route::group(['middleware' => 'auth'], function() {
     // 閲覧IPでのアクセス制限
     Route::group(['middleware' => 'ip_permission', 'namespace' => 'App\Http\Controllers'], function() {
+        // TOP・HOME画面の表示
+        Route::get('/', 'TopPage\TopPageController@index');
+        Route::get('/home', 'TopPage\TopPageController@index');
 
         // 以下、Check+利用中の顧客に表示する画面
-        // 「着弾メール確認」画面
-        Route::get('/', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
-        Route::get('/home', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
+        Route::middleware('check_use_checkmail_admin')->group(function () {
+            // 「着弾メール確認」画面
+            Route::get('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
+            Route::get('/receive_check/{client_code}', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
+            Route::post('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
+            Route::get('/receive_check/detail/{log_id}/{type}', 'ReceiveCheck\DetailController@index')->name('receive_check.detail');
 
-        Route::get('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
-        Route::post('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
-        Route::get('/receive_check/detail/{log_id}/{type}', 'ReceiveCheck\DetailController@index')->name('receive_check.detail');
+            // 「着弾集計」画面
+            Route::get('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
+            Route::get('/receive_total/{client_code}', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
+            Route::get('/receive_total/{client_code}/{search_type}/{search_date}', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
+            Route::post('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
 
-        // 「着弾集計」画面
-        Route::get('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
-        Route::get('/receive_total/{search_type}/{search_date}', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
-        Route::post('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
+            // 「顧客管理」画面
+            // アイコールIPのみアクセス可
+            Route::middleware('check_adminip')->group(function () {
+                Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+                Route::post('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+                Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+            });
 
-        // 「顧客管理」画面
-        // アイコールIPのみアクセス可
-        Route::middleware('check_adminip')->group(function () {
-            Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
-            Route::post('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
-            Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+            // 「Check+設定」画面
+            Route::get('/setting', 'Setting\SettingController@index')->name('setting.index');
+            Route::get('/setting/{client_code}', 'Setting\SettingController@index')->name('setting.index');
+            Route::post('/setting', 'Setting\SettingController@saveSetting')->name('setting.index');
+
+            // 「FROMドメイングループ管理」
+            Route::get('/from_domain_group_manage', 'FromDomainGroupManage\IndexController@index')->name('from_domain_group_manage.index');
+            Route::get('/from_domain_group_manage/edit', 'FromDomainGroupManage\IndexController@index')->name('from_domain_group_manage.edit');
+            Route::post('/from_domain_group_manage/regist', 'FromDomainGroupManage\IndexController@regist')->name('from_domain_group_manage.regist');
+            Route::post('/from_domain_group_manage/update', 'FromDomainGroupManage\IndexController@update')->name('from_domain_group_manage.update');
+            Route::post('/from_domain_group_manage/delete', 'FromDomainGroupManage\IndexController@delete')->name('from_domain_group_manage.delete');
         });
 
-        // 「Check+設定」画面
-        Route::get('/setting', 'Setting\SettingController@index')->name('setting.index');
-        Route::post('/setting', 'Setting\SettingController@saveSetting')->name('setting.index');
-
-        // 「FROMドメイングループ管理」
-        Route::get('/from_domain_group_manage', 'FromDomainGroupManage\IndexController@index')->name('from_domain_group_manage.index');
-        Route::get('/from_domain_group_manage/edit}', 'FromDomainGroupManage\IndexController@index')->name('from_domain_group_manage.edit');
-        Route::post('/from_domain_group_manage/regist', 'FromDomainGroupManage\IndexController@regist')->name('from_domain_group_manage.regist');
-        Route::post('/from_domain_group_manage/update', 'FromDomainGroupManage\IndexController@update')->name('from_domain_group_manage.update');
-        Route::post('/from_domain_group_manage/delete', 'FromDomainGroupManage\IndexController@delete')->name('from_domain_group_manage.delete');
 
         // 以下、Opt+利用中の顧客に表示する画面
-        // 「オプトデータ検索」
         Route::middleware('check_mongodb_setting')->group(function () {
+            // 「オプトデータ検索」
             Route::get('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
+            Route::get('/receive_opt/{client_code}', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
             Route::post('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
+
+            // 「配信集計」画面
+            Route::get('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
+            Route::get('/receive_total_opt/{client_code}', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
+            Route::get('/receive_total_opt/{client_code}/{search_type}/{search_date}', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
+            Route::post('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
+
+            // 「バウンスデータ検索」画面
+            Route::get('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+            Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+            Route::post('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+
+            // 「Opt+設定」画面
+            Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+            Route::get('/setting_opt/{client_code}', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+            Route::post('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
         });
 
-        // 「配信集計」画面
-        Route::get('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
-        Route::get('/receive_total_opt/{search_type}/{search_date}', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
-        Route::post('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
 
-        // 「Opt+設定」画面
-        Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+        // 以下、大項目「その他」
+        // 「共通設定」画面
+        Route::get('/common_setting', 'CommonSetting\CommonSettingController@index')->name('common_setting.index');
+        Route::post('/common_setting', 'CommonSetting\CommonSettingController@update')->name('common_setting.index');
 
-        // 「CSVクリーニング」画面
-        Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
-        Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
-        Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
-        Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
+
+        // 以下、CLEAN+利用中の顧客に表示する画面
+        Route::middleware('check_use_cleanplus_admin')->group(function () {
+             // 「CSVクリーニング」画面
+            Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+            Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+            Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
+            Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
+        });
     });
 });
 

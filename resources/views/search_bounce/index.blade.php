@@ -1,0 +1,257 @@
+@extends('adminlte::page')
+
+@section('title', 'バウンスデータ検索')
+
+@section('content_header')
+<h1>バウンスデータ検索</h1>
+@stop
+@section('plugins.tempusdominus-bootstrap-4',true)
+@section('content')
+
+<div class="container ml-lg-0">
+    {{ Form::open(['route' => 'search_bounce.index']) }}
+    <div class="card card-primary">
+        <div class="card-header">
+            <div class="card-title col-form-label">
+                <i class="fas fa-lg fa-search mr-1">
+                </i>
+                検索フォーム
+            </div>
+            <div class="card-tools">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-la fa-minus">
+                    </i>
+                </button>
+            </div>
+            <div class="row pl-sm-1">
+                <div class="col-12">
+                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body" style="display: block;">
+            {{-- エラー --}}
+            @if (count($errors) > 0)
+                <div class="alert alert-danger" role="alert">
+                        @foreach($errors->all() as $error)
+                            <strong>{{ $error }}</strong><br>
+                        @endforeach
+                </div>
+            @endif
+
+            {{ Form::open(['route' => 'search_bounce.index']) }}
+            <div class="row row-cols-1 row-cols-sm-2">
+                <div class="col col-sm-12 col-md-6 form-group">
+                    <div class="row pr-sm-2">
+                        {{Form::label('mail_address','メールアドレス', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                        <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                            {{Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control'])}}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col col-sm-12 col-md-6 form-group">
+                    <div class="row pl-md-2">
+                        {{ Form::label('send_date','バウンス判定日時', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        <div class="col-12 col-xl-9">
+                            <div class="d-flex">
+                                <div class="input-group date" id="send_date_from" data-target-input="nearest">
+                                    {{ Form::text('send_date[from]', old('send_date[from]', !empty($send_date['from']) ? $send_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#send_date_from', 'autocomplete' => "off"]) }}
+                                    <div class="input-group-append">
+                                        <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                    </div>
+                                </div>
+                                <div class="align-self-center p-1">
+                                    &nbsp;～&nbsp;
+                                </div>
+                                <div class="input-group date" id="send_date_to" data-target-input="nearest">
+                                    {{ Form::text('send_date[to]', old('send_date[to]', !empty($send_date['to']) ? $send_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#send_date_to', 'autocomplete' => "off"]) }}
+                                    <div class="input-group-append">
+                                        <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col form-group">
+                    <div class="row pr-sm-2">
+                        {{Form::label('type','バウンスタイプ', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        <div class="col-6 col-md-7 col-xl-9">
+                            {{ Form::select('type', $type_list, $type, ['class' => 'form-control', 'id' => 'type']) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col form-group">
+                    <div class="row pl-sm-2">
+                        {{Form::label('sub_type','ステータス', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        <div class="col-6 col-md-7 col-xl-9">
+                            {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_PERMANENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_permanent']) }}
+                            {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_TRANSIENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_transient']) }}
+                            {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_UNDETERMINED_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_undetermined']) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
+                {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
+            </div>
+            {{ Form::close() }}
+        </div>
+    </div>
+</div>
+
+<p>
+    検索結果：{{$bounce_data_list->total()}}件
+</p>
+
+<div class="overflow-auto mw-100">
+    <table id="bounce_data_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+        <thead>
+            @foreach (config('const.search_bounce.BOUNCE_SEARCH_DATA_VIEW_ITEM') as $item)
+                <th>{{$item}}</th>
+            @endforeach
+        </thead>
+        <tbody>
+            @foreach($bounce_data_list as $data)
+            <tr>
+                <td>{{$data["mail_address"]}}</td>
+                <td>{{$data["send_date"]}}</td>
+                <td>
+                    @if (isset(config('const.search_bounce.TYPE_LIST')[$data["type"]]))
+                        {{config('const.search_bounce.TYPE_LIST')[$data["type"]]}}
+                    @endif
+                </td>
+                <td>
+                    @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$data["sub_type"]]))
+                        {{config('const.search_bounce.SUB_TYPE_LIST')[$data["sub_type"]]}}
+                    @endif
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+{{$bounce_data_list->links()}}
+@stop
+
+@section('js')
+<script>
+    $(function(){
+        window.addEventListener('load', function(){
+            // 「ステータス」項目の表示を変更
+            changeSubTypeSelDisplay("{{$type}}");
+        });
+
+        // 「バウンス判定日時」項目のカレンダー表示
+        $('#send_date_from').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $('#send_date_to').datetimepicker({
+            dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+            format: 'YYYY-MM-DD HH:mm',
+            locale: 'ja',
+            sideBySide: true,
+            stepping: 5,
+            useCurrent: false,
+        });
+        $("#send_date_from").on("change.datetimepicker", function (e) {
+            $('#send_date_to').datetimepicker('minDate', e.date);
+        });
+        $("#send_date_to").on("change.datetimepicker", function (e) {
+            $('#send_date_from').datetimepicker('maxDate', e.date);
+        });
+
+        // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+        var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+		oClientCodeSelectElement.addEventListener('change',function(){
+			var sClientCode = oClientCodeSelectElement.value;
+            var sUrl = "/search_bounce/"+sClientCode
+            window.location.href = sUrl;
+        });
+
+        // 「バウンスタイプ」項目選択変更時、「ステータス」項目の選択肢の内容を変更する
+        var oTypeSelectElement = document.querySelector("select[name=type]");
+        var sOldType = "";
+        oTypeSelectElement.addEventListener('change',function(){
+            var sType = oTypeSelectElement.value;
+            changeSubTypeSelDisplay(sType, sOldType);
+            sOldType = sType;
+        });
+    });
+
+    //----------------------------------------------------------
+    //#概要     「バウンスタイプ」項目の選択に応じて「ステータス」項目の選択肢を変更する処理
+    //#ＩＮ     p_sType     ：「バウンスタイプ」項目の選択肢
+    //#　　     p_sOldType  ：「バウンスタイプ」項目の前の選択肢
+    //#ＯＵＴ   なし
+    //#戻り値   なし
+    //----------------------------------------------------------
+    function changeSubTypeSelDisplay(p_sType, p_sOldType){
+        var sSubTypePermanentDisplay = "none";
+        var bSubTypePermanentDisabled = true;
+
+        var sSubTypeTransientDisplay = "none";
+        var bSubTypeTransientDisabled = true;
+
+        var sSubTypeUndeterminedDisplay = "none";
+        var bSubTypeUndeterminedDisabled = true;
+
+        var oSubTypePermanentElement = document.getElementById('sub_type_permanent');
+        var oSubTypeTransientElement = document.getElementById('sub_type_transient');
+        var oSubTypeUndeterminedElement = document.getElementById('sub_type_undetermined');
+
+        // 「バウンスタイプ」項目の選択肢に応じて、「ステータス」項目の選択肢を変更
+        switch (p_sType) {
+            case "Permanent":
+                // 「恒久的エラー」の場合
+                sSubTypePermanentDisplay = "";
+                bSubTypePermanentDisabled = false;
+                break;
+            case "Transient":
+                // 「一時的エラー」の場合
+                sSubTypeTransientDisplay = "";
+                bSubTypeTransientDisabled = false;
+                break;
+            case "Undetermined":
+                // 「不明」の場合
+                sSubTypeUndeterminedDisplay = "";
+                bSubTypeUndeterminedDisabled = false;
+                break;
+            default:
+                // 「全て」の場合
+                switch (p_sOldType) {
+                    case "Permanent":
+                        sSubTypePermanentDisplay = "";
+                        break;
+                    case "Transient":
+                        sSubTypeTransientDisplay = "";
+                        break;
+                    case "Undetermined":
+                        sSubTypeUndeterminedDisplay = "";
+                        break;
+                    default:
+                        sSubTypePermanentDisplay = "";
+                }
+        }
+
+        $("#sub_type_permanent").css("display", sSubTypePermanentDisplay);
+        oSubTypePermanentElement.disabled = bSubTypePermanentDisabled;
+
+        $("#sub_type_transient").css("display", sSubTypeTransientDisplay);
+        oSubTypeTransientElement.disabled = bSubTypeTransientDisabled;
+
+        $("#sub_type_undetermined").css("display", sSubTypeUndeterminedDisplay);
+        oSubTypeUndeterminedElement.disabled = bSubTypeUndeterminedDisabled;
+    }
+</script>
+@stop

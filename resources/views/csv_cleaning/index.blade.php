@@ -23,6 +23,11 @@
             <div class="card-title col-form-label">
                 CSVアップロード
             </div>
+            <div class="row pl-sm-1">
+                <div class="col-12">
+                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                </div>
+            </div>
         </div>
         <div class="card-body">
             <div>
@@ -30,12 +35,14 @@
             </div>
             <div class="row row-cols-1 row-cols-sm-1">
                 <div class="col col-sm-12 col-md-6 form-group">
+                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK'))
                     <div class="row pr-md-2">
                         {{Form::label('from_address','Fromアドレス', ['class'=> 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
                         <div class="col-12 col-xl-8">
                             {{Form::textarea('from_address', null, ['class' => 'form-control', 'id' => 'from_address', 'placeholder' => '', 'rows' => '3'])}}
                         </div>
                     </div>
+                    @endif
                     <div class="row pr-md-2">
                         {{Form::label('mailaddress_column','メールアドレス記載列', ['class'=> 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
                         <div class="col-12 col-xl-6">
@@ -120,12 +127,12 @@
                 </td>
                 <td>
                 <button class="btn btn-block btn-info btn-xs" type="button" onclick="csvDownload({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
-                        CSV DL
+                        精査前CSV DL
                     </button>
                 </td>
                 <td>
                     <button class="btn btn-block btn-info btn-xs" type="button" onclick="othercsvDownload({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
-                        その他CSV DL
+                        精査結果CSV DL
                     </button>
                     @foreach (config("const.csv_cleaning.OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST") as $key => $value)
                         @if (!($key === 3 && config("const.csv_cleaning.USE_CSVCLEANING_AWSCHECK") === false))
@@ -167,6 +174,17 @@
 
 @section('js')
 <script>
+    $(function(){
+        // 顧客コードのselect要素を取得
+		var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+		// 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+		oClientCodeSelectElement.addEventListener('change',function(){
+			var sClientCode = oClientCodeSelectElement.value;
+            var sUrl = "/csv_cleaning/"+sClientCode
+            window.location.href = sUrl;
+		});
+    });
+
     // 「DL key再配送」ボタン押下時の処理
     function dlkeyDelivery (log_id) {
         $.ajaxSetup( {

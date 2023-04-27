@@ -23,11 +23,11 @@ class TotalByTimeCommand extends Command
     protected $L_TotalMailByTime_repository;
     protected $M_ClientCode_repository;
 
-    private $client_id_from_code;   // 顧客コード指定で顧客IDを取得できる配列
-    const CARRIER_OTHER = "other";  // キャリア「その他」
-    const OPTION_SEND_MAIL_ON = 'on';       // メール通知を送る
-    const OPTION_SEND_MAIL_OFF = 'off';      // メール通知を送らない
-    const INSERT_CHUNK_SIZE = 200;          // バルクインサート時の分割件数
+    private $client_id_from_code;       // 顧客コード指定で顧客IDを取得できる配列
+    const CARRIER_OTHER = "other";      // キャリア「その他」
+    const OPTION_SEND_MAIL_ON = 'on';   // メール通知を送る
+    const OPTION_SEND_MAIL_OFF = 'off'; // メール通知を送らない
+    const INSERT_CHUNK_SIZE = 200;      // バルクインサート時の分割件数
 
     /**
      * 時間別着弾集計処理
@@ -58,7 +58,7 @@ class TotalByTimeCommand extends Command
 
             $this->totalByTime($search_date, $search_hour);
 
-            // 送信日が指定されていた場合は、オプションによって通知メールを送るかどうか決める（送信する：true, 送信しない：false）
+            // 送信日が指定されていた場合は、オプションによって通知メールを送るかどうか決める（送信する：on, 送信しない：off）
             $option_send_mail = self::OPTION_SEND_MAIL_OFF;
             if ($this->option('send_mail')) {
                 $option_send_mail = $this->option('send_mail');
@@ -108,14 +108,18 @@ class TotalByTimeCommand extends Command
         // 以下集計したデータを整理する
         $total_data = [];   // 顧客ごと、キャリアごと、FROMドメインごとに送信数と成功数を格納する配列
         foreach ($mail_data as $value) {
+            // 顧客コード取得
+            $serv_name = $value['serv_name'];
+            $client_code = mb_substr($serv_name, 0, mb_strpos($serv_name, "."));
+
             // 取得した顧客コードから顧客IDを求める
-            if (!empty($this->client_id_from_code[$value['client_code']])) {
-                $client_id = $this->client_id_from_code[$value['client_code']];
+            if (isset($this->client_id_from_code[$client_code])) {
+                $client_id = $this->client_id_from_code[$client_code];
             } else {
                 continue;
             }
 
-            // 顧客ID・キャリア・FROMドメイン別に合計値求める
+            // 顧客コード・キャリア・FROMドメイン別に合計値求める
             $key_carrier = self::CARRIER_OTHER;
             foreach (config('const.CARRIER_LIST') as $carrier) {
                 if ($value["carrier"] === $carrier) {
@@ -129,19 +133,19 @@ class TotalByTimeCommand extends Command
                 $key_from_domain = "NULL";
             }
 
-            if (empty($total_data[$client_id][$key_carrier][$key_from_domain])) {
-                $total_data[$client_id][$key_carrier][$key_from_domain]["total_receive"] = $value["count_receive"];
-                $total_data[$client_id][$key_carrier][$key_from_domain]["total_send"] = $value["count_send"];
+            if (empty($total_data[$client_code][$key_carrier][$key_from_domain])) {
+                $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive"] = $value["count_receive"];
+                $total_data[$client_code][$key_carrier][$key_from_domain]["total_send"] = $value["count_send"];
             } else {
-                $total_data[$client_id][$key_carrier][$key_from_domain]["total_receive"] += $value["count_receive"];
-                $total_data[$client_id][$key_carrier][$key_from_domain]["total_send"] += $value["count_send"];
+                $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive"] += $value["count_receive"];
+                $total_data[$client_code][$key_carrier][$key_from_domain]["total_send"] += $value["count_send"];
             }
         }
 
         // 送信成功数を求める
         $insert_data = [];
         $digit_under_decimal = 1;   // 送信成功成功率の小数点以下桁数
-        foreach ($total_data as $client_id => $value) {
+        foreach ($total_data as $client_code => $value) {
             foreach (config('const.CARRIER_LIST') as $carrier) {
                 if (!empty($value[$carrier])) {
                     foreach ($value[$carrier] as $from_domain => $val) {
@@ -163,10 +167,11 @@ class TotalByTimeCommand extends Command
                             $from_domain = NULL;
                         }
 
-                        // 顧客ID・キャリア別にインサートする集計データを格納
+                        // 顧客コード・キャリア別にインサートする集計データを格納
                         $insert_data[] = [
                             "carrier" => $carrier,                                  // キャリア
                             "client_id" => $client_id,                              // 顧客ID
+                            "client_code" => $client_code,                          // 顧客コード
                             "total_send" => $val["total_send"],                     // 合計送信数
                             "total_receive" => $val["total_receive"],               // 合計受信数
                             "send_success_rate" => $send_success_rate,              // 送信成功率
@@ -183,7 +188,7 @@ class TotalByTimeCommand extends Command
             // 再集計するため、前回集計したデータを削除する
             $this->L_TotalMailByTime_repository->deleteTotalMailByTime($search_date, $search_hour);
             // 時間別集計テーブルに、取得したデータを格納
-            foreach(array_chunk($insert_data, self::INSERT_CHUNK_SIZE) as $chunk_insert_data) {
+            foreach (array_chunk($insert_data, self::INSERT_CHUNK_SIZE) as $chunk_insert_data) {
                 L_TotalMailByTime::insert($chunk_insert_data);
             }
             DB::connection(config('database.ipax_select'))->commit();
