@@ -100,6 +100,14 @@ return [
                 'username' => 'worker',
                 'password' => 'xGZz4cvieFpkyEe',
             ],
+            'la6' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.39',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'B6xgpabxPX5VHtD',
+            ],
         ],
         'filter181' => [
             'liv' => [
@@ -159,6 +167,16 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'gdSQBW5Cx3tjaw9',
+            ],
+        ],
+        'filter199' => [
+            'ntk' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.40',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'GBaqMRDEqzGe5qC',
             ],
         ],
         'dbReference' => [
