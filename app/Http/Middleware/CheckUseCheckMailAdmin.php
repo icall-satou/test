@@ -16,6 +16,11 @@ class CheckUseCheckMailAdmin
         $user = Auth::user();
         $client_id = $user->client_id;
 
+        if ($this->checkIp($user)) {
+            // アイコールIPの場合はルーティングの続きへ
+            return $next($request);
+        }
+
         // CHECK+の契約状況を確認
         $usage_status = CommonCheckUseProductsClass::checkProductsUsage($client_id, config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME'));
 
@@ -26,5 +31,17 @@ class CheckUseCheckMailAdmin
             // 未契約の場合はエラー画面へリダイレクト
             return abort(403);
         }
+    }
+
+    /**
+     * ログイン中のアカウントがアイコールIPかどうか確認する処理
+     *
+     * @param   object $user    ログイン中のユーザー情報
+     * @return  bool            true：アイコールIP、 false：アイコールIP以外
+     */
+    private function checkIp($user)
+    {
+        $ip = $user->ipchk();
+        return $ip == config('const.SYSTEMADMIN_IP');
     }
 }

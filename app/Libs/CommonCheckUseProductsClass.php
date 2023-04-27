@@ -85,32 +85,39 @@ class CommonCheckUseProductsClass
             config('const.USE_CLEANPLUS_COLUMN_NAME') => false
         ];
 
-        // 顧客の商材契約状況データを取得
-        $query = M_Client::select();
-        $query->leftJoin('M_ClientCode', function ($join) {
-            $join->on('M_Client.client_id', '=', 'M_ClientCode.client_id');
-        });
-        $query->where('M_Client.client_id', '=', $client_id);
-        $result = $query->get();
-
-        // 各商材の契約状況を確認
-        foreach ($result as $value) {
-            foreach ($check_use_products as $product_column_name => $use_flag) {
-                if ($value[$product_column_name] == self::USE_PRODUCTS_FLAG) {
-                    // 契約中のフラグを立てる
-                    $check_use_products[$product_column_name] = true;
-                }
-            }
-        }
-
         $set_top_page_product = "";     // TOP画面に表示する商材名
         $set_top_page_name = "";        // TOP画面に表示する商材ページ
-        // 左メニューの表示順に商材の契約状況を確認
-        foreach ($check_use_products as $product_column_name => $use_flag) {
-            if ($use_flag === true) {
-                // 契約中の商材が見つかったら、その商材ページをTOP画面に表示する
-                $set_top_page_product = $product_column_name;
-                break;
+
+        $user = Auth::user();
+        if ($user->ipchk() == config('const.SYSTEMADMIN_IP')) {
+            // アイコールIPの場合、CHECK+の画面をTOPに表示
+            $set_top_page_product = config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME');
+        } else {
+            // 顧客の商材契約状況データを取得
+            $query = M_Client::select();
+            $query->leftJoin('M_ClientCode', function ($join) {
+                $join->on('M_Client.client_id', '=', 'M_ClientCode.client_id');
+            });
+            $query->where('M_Client.client_id', '=', $client_id);
+            $result = $query->get();
+
+            // 各商材の契約状況を確認
+            foreach ($result as $value) {
+                foreach ($check_use_products as $product_column_name => $use_flag) {
+                    if ($value[$product_column_name] == self::USE_PRODUCTS_FLAG) {
+                        // 契約中のフラグを立てる
+                        $check_use_products[$product_column_name] = true;
+                    }
+                }
+            }
+
+            // 左メニューの表示順に商材の契約状況を確認
+            foreach ($check_use_products as $product_column_name => $use_flag) {
+                if ($use_flag === true) {
+                    // 契約中の商材が見つかったら、その商材ページをTOP画面に表示する
+                    $set_top_page_product = $product_column_name;
+                    break;
+                }
             }
         }
 
