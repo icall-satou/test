@@ -141,12 +141,12 @@
 
 @section('js')
 <script>
-    $(function(){
-        window.addEventListener('load', function(){
-            // 「ステータス」項目の表示を変更
-            changeSubTypeSelDisplay("{{$type}}");
-        });
+    window.addEventListener('load', function(){
+        // 「ステータス」項目の表示を変更
+        changeSubTypeSelDisplay("{{$type}}");
+    });
 
+    $(function(){
         // 「バウンス判定日時」項目のカレンダー表示
         $('#send_date_from').datetimepicker({
             dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
