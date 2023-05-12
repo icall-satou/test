@@ -12,8 +12,8 @@ return [
 
     // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
     'OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST' => [
-        1 => '全データの結果CSV',
-        2 => 'RCPT550 CSV',
+        1 => '全データの精査結果CSV',
+        2 => '不明アドレスデータのみCSV',
         3 => 'DATA550 CSV'
     ],
 
