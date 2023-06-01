@@ -179,6 +179,16 @@ return [
                 'password' => 'GBaqMRDEqzGe5qC',
             ],
         ],
+        'filter140' => [
+            'tao' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.41',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'd3C7axGHwcwau9n',
+            ],
+        ],
         'dbReference' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST'),
