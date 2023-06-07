@@ -169,16 +169,6 @@ return [
                 'password' => 'gdSQBW5Cx3tjaw9',
             ],
         ],
-        'filter199' => [
-            'ntk' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.40',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'GBaqMRDEqzGe5qC',
-            ],
-        ],
         'filter171' => [
             'tao' => [
                 'driver' => 'mongodb',
