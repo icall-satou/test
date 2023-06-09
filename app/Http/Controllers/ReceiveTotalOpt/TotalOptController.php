@@ -20,6 +20,7 @@ class TotalOptController extends Controller
     const SEARCH_TYPE_DAILY = "daily";              // 日別指定検索
     const START_TIME = 0;                           // 時刻の始まりの値(時)
     const END_TIME = 23;                            // 時刻の終わりの値(時)
+    const REGEXP_LEFT_PADDING_ZERO = "/0[0-9]/";    // 2桁目が0埋めされている値をチェックする正規表現
 
     public function __construct(
         M_ClientCodeRepositoryInterface $M_ClientCode_repository,
@@ -51,8 +52,7 @@ class TotalOptController extends Controller
         // 集計取得処理で使用する値
         $exec_search_date = "";             // 集計データ取得で使用する検索日
         $substr_secondary_argument = -2;    // substrで末尾2文字を取得する際に使用する第二引数
-        $ltrim_secondary_argument = '0';    // ltrimで先頭の0を削除する際に使用する第二引数
-
+        $substr_delete_first_str = 1;       // substrで始めの1文字を削除する際に指定する値
 
         $user = Auth::user();
         $client_id = $user->client_id;              // 顧客id
@@ -101,7 +101,9 @@ class TotalOptController extends Controller
             foreach ($normal_send_data_result as $value) {
                 // 時刻を取得（$value->send_count_dateには2022110810など、年月日時の形で値が格納されている）
                 $time = substr($value->send_count_date, $substr_secondary_argument);
-                $time = ltrim($time, $ltrim_secondary_argument);
+                if (preg_match(self::REGEXP_LEFT_PADDING_ZERO, $time)) {
+                    $time = substr($time, $substr_delete_first_str);
+                }
                 $normal_send_count = 1;     // 送信数
 
                 if (!empty($normal_send_data[$time])) {
@@ -116,7 +118,9 @@ class TotalOptController extends Controller
             foreach ($ses_send_data_result as $value) {
                 // 時刻を取得
                 $time = substr($value->send_count_date, $substr_secondary_argument);
-                $time = ltrim($time, $ltrim_secondary_argument);
+                if (preg_match(self::REGEXP_LEFT_PADDING_ZERO, $time)) {
+                    $time = substr($time, $substr_delete_first_str);
+                }
                 $ses_send_count = 1;   // 送信数
 
                 if (!empty($ses_send_data[$time])) {
@@ -140,7 +144,9 @@ class TotalOptController extends Controller
             foreach ($normal_send_data_result as $value) {
                 foreach ($value as $detail) {
                     $day = substr($detail->send_count_date, $substr_secondary_argument);
-                    $day = ltrim($day, $ltrim_secondary_argument);
+                    if (preg_match(self::REGEXP_LEFT_PADDING_ZERO, $day)) {
+                        $day = substr($day, $substr_delete_first_str);
+                    }
                     $normal_send_count = 1;
 
                     if (!empty($normal_send_data[$day])) {
@@ -154,7 +160,9 @@ class TotalOptController extends Controller
             $ses_send_data_result = $this->SesSendCount_repository->getDailySesSendCount($exec_search_date, $client_id, $client_code);
             foreach ($ses_send_data_result as $value) {
                 $day = substr($value->ses_id, $substr_secondary_argument);
-                $day = ltrim($day, $ltrim_secondary_argument);
+                if (preg_match(self::REGEXP_LEFT_PADDING_ZERO, $day)) {
+                    $day = substr($day, $substr_delete_first_str);
+                }
                 $ses_send_count = $value->send_count;
 
                 if (!empty($ses_send_data[$day])) {
