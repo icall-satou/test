@@ -58,10 +58,10 @@ return [
 
         'cleaning_sftp1' => [
             'driver' => 'sftp',
-            'host' => '163.43.192.71',
+            'host' => '27.133.152.201',
             'port' => 22,
             'username' => 'worker',
-            'password' => 'lp#j0!1q#CBWD',
+            'password' => 'i9Rxg6#WuTU!X!',
             'root' => '../../var/icall/csv',
             'timeout' => 120,
         ],
