@@ -169,24 +169,24 @@ return [
                 'password' => 'gdSQBW5Cx3tjaw9',
             ],
         ],
-        'filter199' => [
-            'ntk' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.40',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'GBaqMRDEqzGe5qC',
-            ],
-        ],
-        'filter140' => [
+        'filter171' => [
             'tao' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.41',
+                'host' => '172.17.4.52',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'd3C7axGHwcwau9n',
+            ],
+        ],
+        'filter112' => [
+            'acs' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.42',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'dxCiXJzk5Xccqa3',
             ],
         ],
         'dbReference' => [
