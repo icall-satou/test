@@ -172,7 +172,7 @@ return [
         'filter171' => [
             'tao' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.41',
+                'host' => '172.17.4.52',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
