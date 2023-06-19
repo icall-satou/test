@@ -52,7 +52,25 @@ class SesSendCountRepository implements SesSendCountRepositoryInterface
 
         $select_query = new \MongoDB\Driver\Query([], []);
         $result = $this->mongodbManager->executeQuery($this->mongodbName.'.'.self::CONNECTION_BASE.$search_date, $select_query);
+        return $result;
+    }
 
+    /**
+     * 直近24時間前までの送信数データを取得する
+     *
+     * @param   string      $search_date    集計月(年月01)
+     * @param   int         $client_id      顧客ID
+     * @param   string      $client_code    顧客コード
+     * @return  array       $result         指定した日の送信数データ
+     */
+    public function getLastDaySendNumCount($search_date, $client_id, $client_code)
+    {
+        $this->setMongodbSetting($client_id, $client_code);   // MongoDB接続
+
+        $filters = array('ins_date' => [ '$gt' => date("Y-m-d H:i:s",strtotime("-1 day"))]);
+
+        $select_query = new \MongoDB\Driver\Query($filters, []);
+        $result = $this->mongodbManager->executeQuery($this->mongodbName.'.'.self::CONNECTION_BASE.$search_date, $select_query);
         return $result;
     }
 

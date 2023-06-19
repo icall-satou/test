@@ -60,6 +60,11 @@ class TotalOptController extends Controller
         $search_date = "";                          // 検索日
         $client_code = $request->client_code;       // 顧客コード
 
+        // 直近24時間前までの送信数取得処理で使用する値
+        $ses_last_day_send_num = 0;
+        $exec_date = date("Ymd");
+        $exec_before_date = date("Ymd",strtotime("-1 day"));
+
         // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
         if (!$client_code) {
@@ -171,6 +176,25 @@ class TotalOptController extends Controller
                 $ses_send_data[$day] = $ses_send_count;
             }
         }
+        
+        // 直近24時間前までの送信数を取得
+        $ses_send_last_before_day_data = $this->SesSendCount_repository->getLastDaySendNumCount($exec_before_date, $client_id, $client_code);
+        foreach ($ses_send_last_before_day_data as $value) {
+            if (isset($value->last_day_send_num)) {
+                $ses_last_day_send_num += $value->last_day_send_num;   // 送信数
+            }
+        }
+        $ses_send_last_day_data = $this->SesSendCount_repository->getLastDaySendNumCount($exec_date, $client_id, $client_code);
+        foreach ($ses_send_last_day_data as $value) {
+            if (isset($value->last_day_send_num)) {
+                $ses_last_day_send_num += $value->last_day_send_num;   // 送信数
+            }
+        }
+        
+        // 管理画面表示用の日付情報を取得
+        $before_date_label =date("Y-m-d H:i:s",strtotime("-1 day"));
+        $now_date_label =date("Y-m-d H:i:s");
+        
 
         // 各項目ごとの合計値を格納する配列（検索結果テーブルの1番下の合計の行に表示するデータ）
         $total_ses_send_count = 0;      // 専用回線の送信数合計
@@ -222,7 +246,10 @@ class TotalOptController extends Controller
             'previous_result_date',
             'now_date',
             'client_code_data_sel',
-            'client_code'
+            'client_code',
+            'ses_last_day_send_num',
+            'before_date_label',
+            'now_date_label'
         ));
     }
 }
