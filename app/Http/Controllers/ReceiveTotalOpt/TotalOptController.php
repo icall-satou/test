@@ -179,17 +179,10 @@ class TotalOptController extends Controller
         
         // 直近24時間前までの送信数を取得
         $ses_send_last_before_day_data = $this->SesSendCount_repository->getLastDaySendNumCount($exec_before_date, $client_id, $client_code);
-        foreach ($ses_send_last_before_day_data as $value) {
-            if (isset($value->last_day_send_num)) {
-                $ses_last_day_send_num += $value->last_day_send_num;   // 送信数
-            }
-        }
+        $ses_last_day_send_num += count($ses_send_last_before_day_data->toArray());   // 送信数
+
         $ses_send_last_day_data = $this->SesSendCount_repository->getLastDaySendNumCount($exec_date, $client_id, $client_code);
-        foreach ($ses_send_last_day_data as $value) {
-            if (isset($value->last_day_send_num)) {
-                $ses_last_day_send_num += $value->last_day_send_num;   // 送信数
-            }
-        }
+        $ses_last_day_send_num += count($ses_send_last_day_data->toArray());   // 送信数
         
         // 管理画面表示用の日付情報を取得
         $before_date_label =date("Y-m-d H:i:s",strtotime("-1 day"));
