@@ -3,13 +3,14 @@
 @section('title', '配信集計')
 
 @section('content_header')
+<link rel="stylesheet" href="{{ asset('/css/receive_total_opt/receive_total_opt.css') }}">
 <h1>配信集計</h1>
 @stop
 @section('plugins.tempusdominus-bootstrap-4',true)
 @section('content')
 
 <div class="container ml-lg-0">
-    <div class="card">
+    <div class="card card-search">
         {{ Form::open(['route' => 'receive_total_opt.index']) }}
         <div class="card-header bg-primary">
             <div class="card-title">
@@ -62,7 +63,32 @@
         </div>
         {{ Form::close() }}
     </div>
+    <div class="card card-sum">
+        <div class="card-header bg-primary">
+            <div class="card-title">
+              直近24時間 送信集計
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <table id="mail_log_list" class="table table-bordered">
+                    <tr>
+                        <th>時刻
+                            <td>{{$before_date_label}} ～ {{$now_date_label}}</td>
+                        </th>
+                    </tr>
+                    <tr>
+                        <th>件数
+                            <td>{{$ses_last_day_send_num}}件</td>
+                        </th>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
+
 
 <p>
     {{$display_date}}の配信
@@ -82,7 +108,7 @@
 <br>
 
 <div class="overflow-auto mw-100">
-    <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+    <table id="mail_log_list" class="table table-bordered table-striped mail_log">
         <thead>
             @if($search_type === "by_time")
                 <th>時間(時)</th>
