@@ -101,16 +101,19 @@ class TotalByTimeCommand extends Command
      */
     public function totalByTime($search_date, $search_hour)
     {
-        // キャリア・FROMドメイン・顧客別にデータを集計する
+        // キャリア・FROMドメイン・顧客コード別にデータを集計する
         // 着弾データを取得
         $mail_data = $this->L_ReplaceDomain_repository->getReceiveDataByTime($search_date.' '.$search_hour);
 
         // 以下集計したデータを整理する
-        $total_data = [];   // 顧客ごと、キャリアごと、FROMドメインごとに送信数と成功数を格納する配列
+        $total_data = [];   // 顧客コード・キャリア・FROMドメイン別に送信数と成功数を格納する配列
         foreach ($mail_data as $value) {
             // 顧客コード取得
             $serv_name = $value['serv_name'];
             $client_code = mb_substr($serv_name, 0, mb_strpos($serv_name, "."));
+
+            // spam判定取得
+            $spam = $value['spam'];
 
             // 取得した顧客コードから顧客IDを求める
             if (isset($this->client_id_from_code[$client_code])) {
@@ -133,12 +136,20 @@ class TotalByTimeCommand extends Command
                 $key_from_domain = "NULL";
             }
 
+            // 集計データの初期値をセット
             if (empty($total_data[$client_code][$key_carrier][$key_from_domain])) {
-                $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive"] = $value["count_receive"];
-                $total_data[$client_code][$key_carrier][$key_from_domain]["total_send"] = $value["count_send"];
-            } else {
-                $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive"] += $value["count_receive"];
-                $total_data[$client_code][$key_carrier][$key_from_domain]["total_send"] += $value["count_send"];
+                $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive"] = 0;                 // 着弾数（迷惑メールも含む）
+                $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive_without_spam"] = 0;    // 着弾数（迷惑メールを含まない）
+                $total_data[$client_code][$key_carrier][$key_from_domain]["total_send"] = 0;                    // 送信数合計
+            }
+
+            // 着弾数、送信数をカウント
+            $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive"] += $value["count_receive"];
+            $total_data[$client_code][$key_carrier][$key_from_domain]["total_send"] += $value["count_send"];
+
+            // spam判定されていない場合、spam判定を含まないデータの着弾数をカウント
+            if ((int)$spam === config('const.SPAM_FLAG_LIST.without')) {
+                $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive_without_spam"] += $value["count_send"];
             }
         }
 
@@ -147,39 +158,53 @@ class TotalByTimeCommand extends Command
         $digit_under_decimal = 1;   // 送信成功成功率の小数点以下桁数
         foreach ($total_data as $client_code => $value) {
             foreach (config('const.CARRIER_LIST') as $carrier) {
-                if (!empty($value[$carrier])) {
-                    foreach ($value[$carrier] as $from_domain => $val) {
-                        $send_success_rate = 0.0;
-                        // 0が送信成功率の計算で使われないように、送信数と着弾数をチェック
-                        if (empty($val["total_receive"])) {
-                            $val["total_receive"] = 0;
-                        }
-                        if (empty($val["total_send"])) {
-                            $val["total_send"] = 0;
-                        }
-                        if ($val["total_receive"] && $val["total_send"]) {
-                            $send_success_rate = ($val["total_receive"] / $val["total_send"]) * 100;
-                            // 送信成功率を求める
-                            $send_success_rate = round($send_success_rate, $digit_under_decimal);
-                        }
-                        // 一時的に文字列nullにしていたものをデータのnullに戻す
-                        if ($from_domain == "NULL") {
-                            $from_domain = NULL;
-                        }
+                if (empty($value[$carrier])) {
+                    continue;
+                }
+                foreach ($value[$carrier] as $from_domain => $val) {
+                    $send_success_rate = 0.0;               // 送信成功率（迷惑メールを着弾数にカウントする場合）
+                    $send_success_rate_without_spam = 0.0;  // 送信成功率（迷惑メールを着弾数にカウントしない場合）
 
-                        // 顧客コード・キャリア別にインサートする集計データを格納
-                        $insert_data[] = [
-                            "carrier" => $carrier,                                  // キャリア
-                            "client_id" => $client_id,                              // 顧客ID
-                            "client_code" => $client_code,                          // 顧客コード
-                            "total_send" => $val["total_send"],                     // 合計送信数
-                            "total_receive" => $val["total_receive"],               // 合計受信数
-                            "send_success_rate" => $send_success_rate,              // 送信成功率
-                            "tally_date" => $search_date,                           // 集計日（年・月・日）
-                            "time_period" => $search_hour,                          // 集計時間帯（時）
-                            "from_domain" => $from_domain                           // FROMドメイン
-                        ];
+                    // 0が送信成功率の計算で使われないように、送信数と着弾数をチェック
+                    if (empty($val["total_receive"])) {
+                        $val["total_receive"] = 0;
                     }
+                    if (empty($val["total_receive_without_spam"])) {
+                        $val["total_receive_without_spam"] = 0;
+                    }
+                    if (empty($val["total_send"])) {
+                        $val["total_send"] = 0;
+                    }
+
+                    // 送信成功率を求める
+                    if ($val["total_receive"] && $val["total_send"]) {
+                        $send_success_rate = ($val["total_receive"] / $val["total_send"]) * 100;
+                        $send_success_rate = round($send_success_rate, $digit_under_decimal);
+                    }
+                    if ($val["total_receive_without_spam"] && $val["total_send"]) {
+                        $send_success_rate_without_spam = ($val["total_receive_without_spam"] / $val["total_send"]) * 100;
+                        $send_success_rate_without_spam = round($send_success_rate, $digit_under_decimal);
+                    }
+
+                    // 一時的に文字列nullにしていたものをデータのnullに戻す
+                    if ($from_domain == "NULL") {
+                        $from_domain = NULL;
+                    }
+
+                    // 顧客コード・キャリア別にインサートする集計データを格納
+                    $insert_data[] = [
+                        "carrier" => $carrier,                                                      // キャリア
+                        "client_id" => $client_id,                                                  // 顧客ID
+                        "client_code" => $client_code,                                              // 顧客コード
+                        "total_send" => $val["total_send"],                                         // 合計送信数
+                        "total_receive" => $val["total_receive"],                                   // 合計受信数（迷惑メールを含む）
+                        "send_success_rate" => $send_success_rate,                                  // 送信成功率（迷惑メールを含む）
+                        "tally_date" => $search_date,                                               // 集計日（年・月・日）
+                        "time_period" => $search_hour,                                              // 集計時間帯（時）
+                        "from_domain" => $from_domain,                                              // FROMドメイン
+                        "total_receive_without_spam" => $val["total_receive_without_spam"],         // 合計受信数（迷惑メールを着弾数に含めない）
+                        "send_success_rate_without_spam" => $send_success_rate_without_spam         // 送信成功率（迷惑メールを着弾数に含めない）
+                    ];
                 }
             }
         }
