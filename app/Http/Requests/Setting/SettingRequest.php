@@ -29,6 +29,7 @@ class SettingRequest extends FormRequest
             'email_notification_threshold' => ['integer', 'gte:0'],
             'rate.*' => ['nullable', 'numeric', 'between:0,99.9'],
             'mail_address.*' => ['email', 'distinct'],
+            'without_spam_flag.*' => [Rule::in(array_keys(config("const.setting.SPAM_DECISION_TEXT")))]
         ];
     }
 
@@ -42,7 +43,8 @@ class SettingRequest extends FormRequest
             'email_notification' => 'メール通知',
             'email_notification_threshold' => '通知対象送信数',
             'rate.*' => '通知成功率の閾値',
-            'mail_address.*' => '通知先メールアドレス'
+            'mail_address.*' => '通知先メールアドレス',
+            'without_spam_flag.*' => '迷惑メール設定'
         ];
     }
 
@@ -58,7 +60,8 @@ class SettingRequest extends FormRequest
             "rate.*.numeric" => "各キャリアの送信成功率の閾値：数値を入力してください。",
             "rate.*.between" => "各キャリアの送信成功率の閾値：0～99.9までの数値を入力してください。",
             "mail_address.*.email" => "メールアドレス：不正な入力です。",
-            "mail_address.*.distinct" => "メールアドレス：入力が重複しています"
+            "mail_address.*.distinct" => "メールアドレス：入力が重複しています",
+            "without_spam_flag.*" => "迷惑メール設定：不正な入力です。",
         ];
 
         return $messages;
