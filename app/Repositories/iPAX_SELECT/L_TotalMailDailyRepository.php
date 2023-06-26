@@ -16,9 +16,20 @@ class L_TotalMailDailyRepository implements L_TotalMailDailyRepositoryInterface
      * @param array     $from_domain_list       ユーザーが入力したFROMドメインリスト
      * @return array
      */
-    public function getTotalMailDaily($search_date, $client_code, $from_domain_group=null, $from_domain_list=null)
+    public function getTotalMailDaily($search_date, $client_code, $from_domain_group = null, $from_domain_list = null)
     {
-        $query = L_TotalMailDaily::select('carrier', 'client_id', 'total_send', 'total_receive', 'tally_date', 'day_period', 'from_domain', 'client_code');
+        $query = L_TotalMailDaily::select(
+            'carrier',
+            'client_id',
+            'total_send',
+            'total_receive',
+            'tally_date',
+            'day_period',
+            'from_domain',
+            'client_code',
+            'total_receive_without_spam'
+        );
+
         $query->where('client_code', '=', $client_code);
 
         // FROMドメイングループ
