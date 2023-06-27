@@ -32,4 +32,11 @@ interface M_ClientRepositoryInterface
      */
     public function getClientManage();
 
+    /**
+     * 指定された顧客IDの商材利用状況を取得する
+     * @param  int      $client_id     顧客ID
+     * @return int                  M_Clientのuse_checkmail_admin
+     */
+    public function getClientUsage($client_id);
+
 }

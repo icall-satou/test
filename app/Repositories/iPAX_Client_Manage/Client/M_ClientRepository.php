@@ -2,7 +2,9 @@
 
 namespace App\Repositories\iPAX_Client_Manage\Client;
 
+use App\Models\iPAX_Client_Manage\D_ClientAccount;
 use App\Models\iPAX_Client_Manage\M_Client;
+use App\Models\iPAX_Client_Manage\M_ClientCode;
 
 class M_ClientRepository implements M_ClientRepositoryInterface
 {
@@ -35,7 +37,6 @@ class M_ClientRepository implements M_ClientRepositoryInterface
 
     /**
      * 有効な顧客データを全て取得する
-     * 
      * @return object                       M_Client, D_ClientAccountのCollection
      */
     public function getClientManage() {
@@ -50,5 +51,14 @@ class M_ClientRepository implements M_ClientRepositoryInterface
         $query->orderBy('D_ClientAccount.id', 'asc');
 
         return $query->get();
+    }
+
+    /**
+     * 指定された顧客IDの商材利用状況を取得する
+     * @param  int      $client_id     顧客ID
+     * @return int                     M_Clientのuse_checkmail_admin
+     */
+    public function getClientUsage($client_id){
+        return M_Client::select('use_checkmail_admin')->where('client_id','=',$client_id)->first()->use_checkmail_admin;
     }
 }

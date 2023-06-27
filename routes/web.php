@@ -87,10 +87,17 @@ Route::group(['middleware' => 'auth'], function() {
         Route::get('/common_setting', 'CommonSetting\CommonSettingController@index')->name('common_setting.index');
         Route::post('/common_setting', 'CommonSetting\CommonSettingController@update')->name('common_setting.index');
 
+        // 以下、管理者の権限IDを持っている顧客に表示する画面
+        Route::middleware('check_role_manage')->group(function () {
+            // 「ロール管理」画面
+            Route::get('/role_manage','RoleManage\RoleManageController@index')->name('role_manage.index');
+            Route::post('/role_manage','RoleManage\RoleManageController@update')->name('role_manage.index');
+        });
+
 
         // 以下、CLEAN+利用中の顧客に表示する画面
         Route::middleware('check_use_cleanplus_admin')->group(function () {
-             // 「CSVクリーニング」画面
+            // 「CSVクリーニング」画面
             Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
             Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
             Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');

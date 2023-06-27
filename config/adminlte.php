@@ -321,6 +321,12 @@ return [
             'url'  => 'common_setting',
             'icon' => 'fas fa-fw fa-user',
         ],
+        [
+            'text' => 'ロール管理',
+            'url' => 'role_manage',
+            'icon' => 'fas fa-fw fa-user',
+            'can' => 'role_auth',//認可の設定
+        ],
 /*
         ['header' => 'labels'],
         [

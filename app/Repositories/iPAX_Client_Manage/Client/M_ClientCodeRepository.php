@@ -96,4 +96,14 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
             $query->update(['client_code_name' => $value["client_code_name"]]);
         }
     }
+
+    /**
+     * 指定した顧客コードのCHECK+利用状況を取得する
+     * @param   string   $client_code    顧客コード
+     * @param   string   $product_column M_ClientCodeの商材利用状況データを格納しているカラム名
+     * @return int                       M_ClientCodeの商材利用状況
+     */
+    public function getClientUsage($client_code,$product_column){
+        return M_ClientCode::select($product_column)->where('client_code','=',$client_code)->first()->$product_column;
+    }
 }

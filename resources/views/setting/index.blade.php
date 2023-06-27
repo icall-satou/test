@@ -1,5 +1,6 @@
 @php
 use App\Libs\CommonStringClass;
+$PRODUCT_NAME = 'CHECK';
 @endphp
 
 @extends('adminlte::page')
@@ -108,7 +109,15 @@ use App\Libs\CommonStringClass;
                     <div class="form-group m-0 mb-2">
                         <div class="row">
                             {{Form::label('rate_list','FROMドメイングループ', ['class'=> 'col-form-label col-md-4']) }}
-                            <a href={{route('from_domain_group_manage.index', ['client_code'=>$client_code])}} class="btn btn-primary">編集</a>
+                            @if(!$client_data)
+                                {{ Form::button('編集', ['class' => 'btn btn-primary','disabled'])}}
+                            @else
+                                @can('auth_additional_update',$client_data){{-- 顧客の権限が追加/更新権限以上の時 --}}
+                                    <a href={{route('from_domain_group_manage.index', ['client_code'=>$client_code])}} class="btn btn-primary">編集</a>
+                                @else
+                                    {{ Form::button('編集', ['class' => 'btn btn-primary','disabled'])}}
+                                @endcan
+                            @endif
                         </div>
                     </div>
 
@@ -135,7 +144,15 @@ use App\Libs\CommonStringClass;
 
             </div>
         <div class="row">
-            {{ Form::submit('設定', ['class' => 'btn btn-primary col-6 mx-auto']) }}
+            @if(!$client_data) {{-- 顧客情報がないならdisabled化 --}}
+                {{ Form::button('設定', ['class' => 'btn btn-primary col-6 mx-auto','disabled'])}}
+            @else
+                @can('auth_additional_update',$client_data) {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                    {{ Form::submit('設定', ['class' => 'btn btn-primary col-6 mx-auto'])}}
+                @else
+                    {{ Form::button('設定', ['class' => 'btn btn-primary col-6 mx-auto','disabled'])}}
+                @endcan
+            @endif
         </div>
         {{ Form::close() }}
     </div>
@@ -187,13 +204,13 @@ use App\Libs\CommonStringClass;
         });
 
         // 顧客コードのselect要素を取得
-		var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-		// 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-		oClientCodeSelectElement.addEventListener('change',function(){
-			var sClientCode = oClientCodeSelectElement.value;
+        var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+        // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+        oClientCodeSelectElement.addEventListener('change',function(){
+            var sClientCode = oClientCodeSelectElement.value;
             var sUrl = "/setting/"+sClientCode;
             window.location.href = sUrl;
-		});
+        });
     });
 </script>
 @stop

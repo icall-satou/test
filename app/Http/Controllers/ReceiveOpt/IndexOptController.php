@@ -8,6 +8,7 @@ use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\UsersRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use App\Models\iPAX_Client_Manage\D_ClientRole;
 
 class IndexOptController extends Controller
 {
@@ -164,6 +165,14 @@ class IndexOptController extends Controller
         // 検索フォームの条件でオプトデータを取得
         $opt_data_list = $this->users_repository->getOptDataBySearchForm(config('const.receive_opt.GET_LIST_LIMIT_CNT'), $where_param);
 
+        // 各顧客別権限データを取得
+        $client_name = $user->name;
+        $client_data = D_ClientRole::where([
+            ['client_name','=',$client_name],
+            ['client_code','=',$client_code],
+            ['product_name','=','OPT']
+        ])->first();
+
         return view('receive_opt.index', compact(
             'opt_data_list',
             'mail_address',
@@ -173,7 +182,8 @@ class IndexOptController extends Controller
             'opt_in_date',
             'opt_out_date',
             'client_code_data_sel',
-            'client_code'
+            'client_code',
+            'client_data'
         ));
     }
 

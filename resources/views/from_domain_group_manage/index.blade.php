@@ -46,7 +46,15 @@
             </div>
         </div>
         <div class="text-center">
-            {{ Form::submit($op_name, ['class' => 'btn btn-primary mx-auto']) }}
+            @if(!$client_data) {{-- 顧客情報がないならdisabled化 --}}
+                {{ Form::button($op_name, ['class' => 'btn btn-primary mx-auto','disabled']) }}
+            @else
+                @can('auth_additional_update',$client_data) {{--削除権限がある顧客に表示--}}
+                    {{ Form::submit($op_name, ['class' => 'btn btn-primary mx-auto']) }}
+                @else {{--権限がなければdisabled化--}}
+                    {{ Form::button($op_name, ['class' => 'btn btn-primary mx-auto','disabled']) }}
+                @endcan
+            @endif
             <a href={{route('from_domain_group_manage.index', ['client_code'=>$client_code])}} class="btn btn-secondary mx-auto">クリア</a>
         </div>
         {{ Form::close() }}
@@ -79,8 +87,18 @@
                         @endif
                     </td>
                     <td>
-                       <a href={{route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code])}} class="btn btn-info">編集</a>
-                        {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
+                        @if(!$client_data) {{-- 顧客情報がないならdisabled化 --}}
+                            {{ Form::button('編集', ['class' => 'btn btn-info', 'id' => $data->id,'disabled']) }}
+                            {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'disabled']) }}
+                        @else
+                            @can('auth_additional_update',$client_data) {{--削除権限がある顧客に表示--}}
+                                <a href={{route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code])}} class="btn btn-info">編集</a>
+                                {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
+                            @else
+                                {{ Form::button('編集', ['class' => 'btn btn-info', 'id' => $data->id,'disabled']) }}
+                                {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'disabled']) }}
+                            @endcan
+                        @endif
                     </td>
                 </tr>
                     @endforeach
@@ -111,12 +129,12 @@
 
 @section('js')
 <script>
-	//FROMドメインの「もっと見る」のトグル処理
-	$('.hidden_item').toggle();
-	$('.accordion').click(function(){
+    //FROMドメインの「もっと見る」のトグル処理
+    $('.hidden_item').toggle();
+    $('.accordion').click(function(){
         $(this).toggleClass("on-click");
-		$(this).prevAll('ul').children('.hidden_item').slideToggle();
-	});
+        $(this).prevAll('ul').children('.hidden_item').slideToggle();
+    });
 
     // 削除ボタン押下時の確認ポップアップ
     function actionDelete(elem) {
