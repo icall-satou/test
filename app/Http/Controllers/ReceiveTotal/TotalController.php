@@ -232,10 +232,14 @@ class TotalController extends Controller
                         "total_send" => 0,
                         "send_success_rate" => 0.0,
                     ];
-                // 送信成功率の計算
                 } else {
-                    $send_success_rate = $result_total_data[$period][$carrier]['total_receive']/$result_total_data[$period][$carrier]['total_send']*100;
-                    $result_total_data[$period][$carrier]['send_success_rate'] = round($send_success_rate, $digit_under_decimal);
+                    // 送信率の計算で分母が0にならないように確認
+                    if ($result_total_data[$period][$carrier]['total_send']) {
+                        $send_success_rate = $result_total_data[$period][$carrier]['total_receive']/$result_total_data[$period][$carrier]['total_send']*100;
+                        $result_total_data[$period][$carrier]['send_success_rate'] = round($send_success_rate, $digit_under_decimal);
+                    } else {
+                        $result_total_data[$period][$carrier]['send_success_rate'] = 0.0;
+                    }
                 }
             }
         }

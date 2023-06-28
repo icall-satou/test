@@ -135,7 +135,7 @@ class TotalByTimeCommand extends Command
             if (is_null($key_from_domain)) {
                 $key_from_domain = "NULL";
             }
-
+            
             // 集計データの初期値をセット
             if (empty($total_data[$client_code][$key_carrier][$key_from_domain])) {
                 $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive"] = 0;                 // 着弾数（迷惑メールも含む）
@@ -148,8 +148,8 @@ class TotalByTimeCommand extends Command
             $total_data[$client_code][$key_carrier][$key_from_domain]["total_send"] += $value["count_send"];
 
             // spam判定されていない場合、spam判定を含まないデータの着弾数をカウント
-            if ((int)$spam === config('const.SPAM_FLAG_LIST.without')) {
-                $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive_without_spam"] += $value["count_send"];
+            if ((int)$spam === config('const.SPAM_WITHOUT_ID')) {
+                $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive_without_spam"] += $value["count_receive"];
             }
         }
 
