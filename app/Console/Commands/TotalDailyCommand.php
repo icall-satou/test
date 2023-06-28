@@ -21,7 +21,7 @@ class TotalDailyCommand extends Command
 
     const FROM_HOUR = 0;            // 0時
     const TO_HOUR = 23;             // 23時
-    const INSERT_CHUNK_SIZE = 200;  // バルクインサート時の分割件数
+    const INSERT_CHUNK_SIZE = 150;  // バルクインサート時の分割件数
 
     /**
      * 日別着弾集計処理
@@ -171,6 +171,7 @@ class TotalDailyCommand extends Command
             DB::connection(config('database.ipax_select'))->commit();
         } catch (\Exception $e) {
             DB::connection(config('database.ipax_select'))->rollback();
+            echo $e->getMessage();
         }
     }
 }
