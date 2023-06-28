@@ -108,6 +108,14 @@ return [
                 'username' => 'worker',
                 'password' => 'B6xgpabxPX5VHtD',
             ],
+            'la8' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.58',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '6YsTWpTDMjDRGVR',
+            ],
         ],
         'filter181' => [
             'liv' => [
