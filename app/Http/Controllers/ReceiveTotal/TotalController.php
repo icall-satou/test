@@ -195,7 +195,7 @@ class TotalController extends Controller
             foreach (config('const.CARRIER_LIST') as $carrier) {
                 if ($value['carrier'] === $carrier) {
                     $total_receive = $value['total_receive']; // 着弾数
-                    if ((int)$spam_flag === config("const.SPAM_FLAG_DEFAULT_VALUE.without")) {
+                    if ((int)$spam_flag === config("const.receive_total.SPAM_FLAG_WITHOUT_ID")) {
                         // 「迷惑メール判定」項目で「含まない」を選択した場合、迷惑メール判定を含んでいない着弾数を使用
                         $total_receive = $value['total_receive_without_spam'];
                     }

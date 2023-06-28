@@ -27,7 +27,7 @@ class TotalByTimeCommand extends Command
     const CARRIER_OTHER = "other";      // キャリア「その他」
     const OPTION_SEND_MAIL_ON = 'on';   // メール通知を送る
     const OPTION_SEND_MAIL_OFF = 'off'; // メール通知を送らない
-    const INSERT_CHUNK_SIZE = 200;      // バルクインサート時の分割件数
+    const INSERT_CHUNK_SIZE = 150;      // バルクインサート時の分割件数
 
     /**
      * 時間別着弾集計処理

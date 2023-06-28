@@ -61,7 +61,7 @@ class SettingRequest extends FormRequest
             "rate.*.between" => "各キャリアの送信成功率の閾値：0～99.9までの数値を入力してください。",
             "mail_address.*.email" => "メールアドレス：不正な入力です。",
             "mail_address.*.distinct" => "メールアドレス：入力が重複しています",
-            "without_spam_flag.*" => "迷惑メール設定：不正な入力です。",
+            "without_spam_flag.*.*" => "迷惑メール設定：不正な入力です。",
         ];
 
         return $messages;
