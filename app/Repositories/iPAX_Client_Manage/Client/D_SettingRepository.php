@@ -14,7 +14,23 @@ class D_SettingRepository implements D_SettingRepositoryInterface
      */
     public function getSetting($client_code)
     {
-        $query = D_Setting::select('client_id', 'client_code', 'email_notification', 'docomo_rate', 'au_rate', 'softbank_rate', 'i_softbank_rate', 'gmail_rate', 'yahoo_rate', 'other_rate', 'email_notification_threshold');
+        $query = D_Setting::select(
+            'client_id',
+            'client_code',
+            'email_notification',
+            'docomo_rate',
+            'au_rate',
+            'softbank_rate',
+            'i_softbank_rate',
+            'gmail_rate',
+            'yahoo_rate',
+            'other_rate',
+            'email_notification_threshold',
+            'docomo_without_spam_flag',
+            'gmail_without_spam_flag',
+            'yahoo_without_spam_flag',
+            'other_without_spam_flag'
+        );
         // 顧客コードの指定がある場合は、条件を付けて取得
         if ($client_code) {
             $query->where('client_code', '=', $client_code);

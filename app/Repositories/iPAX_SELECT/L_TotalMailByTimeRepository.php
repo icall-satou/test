@@ -18,7 +18,18 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
      */
     public function getTotalMailByTime($search_date, $client_code, $from_domain_group = null, $from_domain_list = null)
     {
-        $query = L_TotalMailByTime::select('carrier', 'client_id', 'client_code', 'total_send', 'total_receive', 'tally_date', 'time_period', 'from_domain');
+        $query = L_TotalMailByTime::select(
+            'carrier',
+            'client_id',
+            'client_code',
+            'total_send',
+            'total_receive',
+            'tally_date',
+            'time_period',
+            'from_domain',
+            'total_receive_without_spam'
+        );
+
         // 顧客コード
         if ($client_code) {
             $query->where('client_code', '=', $client_code);
@@ -52,8 +63,12 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
         $query = L_TotalMailByTime::select('carrier', 'client_code');
         $query->selectRaw('SUM(total_send) as total_send');
         $query->selectRaw('SUM(total_receive) as total_receive');
+        $query->selectRaw('SUM(total_receive_without_spam) as total_receive_without_spam');
         $query->selectRaw('CASE WHEN SUM(total_send) < 1 OR SUM(total_receive) < 1 THEN 0.0 '
             .'ELSE CAST(ROUND((1.0*SUM(total_receive) / SUM(total_send))*100,1) as DECIMAL(4,1)) END as send_success_rate'
+        );
+        $query->selectRaw('CASE WHEN SUM(total_send) < 1 OR SUM(total_receive_without_spam) < 1 THEN 0.0 '
+            .'ELSE CAST(ROUND((1.0*SUM(total_receive_without_spam) / SUM(total_send))*100,1) as DECIMAL(4,1)) END as send_success_rate_without_spam'
         );
 
         // 取得しない顧客のデータを除外して検索する

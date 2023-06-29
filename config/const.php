@@ -78,6 +78,10 @@ return [
         1 => '迷惑'
     ],
 
+    // SPAM判定ID
+    'SPAM_WITHOUT_ID' => 0, // 受信
+    'SPAM_CONTAIN_ID' => 1, // 迷惑
+
     // 「ソースを表示する」の中のメールヘッダーのToヘッダーを検索する正規表現
     'REGEXP_MAIL_KEYWORD_TO' => '/To: .*\n/u',
 
