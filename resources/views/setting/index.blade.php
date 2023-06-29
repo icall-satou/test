@@ -117,22 +117,35 @@ use App\Libs\CommonStringClass;
                 <div class="col-md-5">
                     <div class="col form-group">
                         <div class="row pr-sm-2">
-                            {{Form::label('rate_list','着弾成功率', ['class'=> 'col-form-label col-md-3']) }}
+                            <div class="col-form-label col-md-3">
+                                {{Form::label('carrier_list','キャリア') }}
+                            </div>
+                            <div class="col-form-label col-4 col-sm-4 col-md-3 col-xl-5">
+                                {{Form::label('rate_list','着弾成功率') }}
+                            </div>
+                            <div class="col-form-label col-1 col-sm-3 col-md-2 col-xl-4">
+                                {{Form::label('spam','迷惑メール') }}
+                            </div>
                         </div>
                     </div>
                     @foreach (config('const.CARRIER_LIST') as $key => $value)
                         <div class="col form-group">
                             <div class="row pr-sm-2">
                                 {{Form::label('rate', $value, ['class'=> 'col-form-label col-md-3']) }}
-                                <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                                <div class="col-4 col-sm-4 col-md-3 col-xl-5">
                                     @php $value = CommonStringClass::replacePeriodToUnderscore($value); @endphp
                                     {{Form::text("rate[$value]", old("rate[$value]", !empty($rate[$value]) ? number_format($rate[$value], 1) : ""), ['class' => 'form-control'])}}
+                                </div>
+                                <div class="col-1 col-sm-3 col-md-2 col-xl-4">
+                                    @if (in_array($value, config('const.setting.SPAM_DECISION_CARRIER_LIST')))
+                                    {{Form::button(config('const.setting.SPAM_DECISION_TEXT.'.old("without_spam_flag.$value", $without_spam_flag[$value])), ['id' => 'btn_CheckContainSpam_'.$value, 'class' => 'btn btn-info btn_CheckContainSpam', 'data-carrier' => $value]) }}
+                                    {{Form::hidden("without_spam_flag[$value]", old("without_spam_flag.$value", $without_spam_flag[$value]), ['id' => 'hdn_CheckContainSpam_'.$value])}}
+                                    @endif
                                 </div>
                             </div>
                         </div>
                     @endforeach
                 </div>
-
             </div>
         <div class="row">
             {{ Form::submit('設定', ['class' => 'btn btn-primary col-6 mx-auto']) }}
@@ -194,6 +207,30 @@ use App\Libs\CommonStringClass;
             var sUrl = "/setting/"+sClientCode;
             window.location.href = sUrl;
 		});
+
+        // 迷惑メール判定設定変更時
+        $(document).on("click", ".btn_CheckContainSpam", function() {
+            var sButtonId = $(this).attr('id');                             // 迷惑メール判定ボタンID
+            var oElement = document.getElementById(sButtonId);
+            var sCarrier = oElement.dataset.carrier;                        // 編集中のキャリア名
+            var nValue = {{config('const.setting.CONTAIN_SPAM_FLAG_ID')}};  // hdden要素に設定する値
+
+            // ボタン内の表示文言変更
+            if (oElement.textContent === "{{config('const.setting.SPAM_DECISION_TEXT.'.config('const.setting.CONTAIN_SPAM_FLAG_ID'))}}") {
+                // 含む ⇒ 含まない
+                oElement.textContent = "{{config('const.setting.SPAM_DECISION_TEXT.'.config('const.setting.WITHOUT_SPAM_FLAG_ID'))}}";
+                nValue = {{config('const.setting.WITHOUT_SPAM_FLAG_ID')}};
+            } else {
+                // 含まない ⇒ 含む
+                oElement.textContent = "{{config('const.setting.SPAM_DECISION_TEXT.'.config('const.setting.CONTAIN_SPAM_FLAG_ID'))}}";
+            }
+
+            // 送信値変更
+            var sHdnValueId = "hdn_CheckContainSpam_"+sCarrier;
+            var oHdnValueElement = document.getElementById(sHdnValueId);
+            oHdnValueElement.value = nValue;
+
+        });
     });
 </script>
 @stop
