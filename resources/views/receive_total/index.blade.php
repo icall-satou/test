@@ -59,7 +59,7 @@
                 </div>
                 <div class="col col-sm-12 col-md-6 form-group">
                     <div class="row pr-md-2">
-                        {{ Form::label('search_type','検索日', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        {{ Form::label('search_date','検索日', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
                         <div class="col-12 col-xl-9">
                             <div class="input-group date" id="search_date" data-target-input="nearest">
                                 {{ Form::text('search_date', old('search_date', !empty($search_date) ? $search_date : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#search_date', 'autocomplete' => "off"]) }}
@@ -72,6 +72,19 @@
                 </div>
                 <div class="col col-sm-12 col-md-6 form-group">
                     <div class="row pl-md-2">
+                        {{ Form::label('spam_flag','迷惑メール判定', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        <div class="col-12 col-xl-9">
+                            @foreach ($spam_flag_list as $key => $value)
+                            <label class="radio-button">
+                                {{ Form::radio('spam_flag', $key, old('spam_flag', (int)$spam_flag === $key ? true : false)) }}
+                                <span>{{$value}}</span>
+                            </label>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+                <div class="col col-sm-12 col-md-6 form-group">
+                    <div class="row pr-md-2">
                         {{ Form::label('search_type','検索結果種別', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
                         <div class="col-12 col-xl-9">
                             @foreach (config("const.receive_total.SEARCH_TYPE_RADIO_LIST") as $key => $value)

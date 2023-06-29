@@ -45,11 +45,12 @@ class TotalController extends Controller
         $client_id = $user->client_id;  // 顧客id
 
         //検索フォームで入力した条件
-        $search_type = self::SEARCH_TYPE_BY_TIME;   // 検索タイプ(デフォルトで時間別を指定する)
-        $search_date = "";                          // 検索日
-        $from_domain_group = [];                    // FROMドメイングループ
-        $from_domain = "";                          // FROMドメイン
-        $client_code = $request->client_code;       // 顧客コード
+        $search_type = self::SEARCH_TYPE_BY_TIME;                           // 検索タイプ(デフォルトで時間別を指定する)
+        $search_date = "";                                                  // 検索日
+        $from_domain_group = [];                                            // FROMドメイングループ
+        $from_domain = "";                                                  // FROMドメイン
+        $spam_flag = config("const.receive_total.SPAM_FLAG_DEFAULT_VALUE"); // 迷惑メール判定
+        $client_code = $request->client_code;                               // 顧客コード
 
         // 顧客ID別の顧客コード一覧プルダウンデータを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
@@ -57,7 +58,7 @@ class TotalController extends Controller
             // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
             abort(403);
         }
-        //dump($client_code);
+
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == "GET") {
@@ -68,6 +69,7 @@ class TotalController extends Controller
                 if (!empty($session)) {
                     $from_domain_group = $session['from_domain_group'];
                     $from_domain = $session['from_domain'];
+                    $spam_flag = $session['spam_flag'];
                 }
                 if (!empty($request->search_type)) {
                     $search_type = $request->search_type;
@@ -94,6 +96,7 @@ class TotalController extends Controller
                     'from_domain' => $from_domain,
                     'search_type' => $search_type,
                     'search_date' => $search_date,
+                    'spam_flag' => $spam_flag,
                     'client_code' => $client_code,
                 ]);
             }
@@ -103,9 +106,9 @@ class TotalController extends Controller
             $from_domain_group = $request->from_domain_group;   // FROMドメイングループ
             $from_domain = $request->from_domain;               // FROMドメイン
             $client_code = $request->client_code;               // 顧客コード
-
             $search_type = $request->search_type;               // 検索タイプ
             $search_date = $request->search_date;               // 検索日
+            $spam_flag = $request->spam_flag;                   // 迷惑メール判定
 
             if (!empty($search_date)) {
                 // 検索時間データを整形
@@ -122,6 +125,7 @@ class TotalController extends Controller
                 'from_domain' => $from_domain,
                 'search_type' => $search_type,
                 'search_date' => $search_date,
+                'spam_flag' => $spam_flag,
                 'client_code' => $client_code,
             ]);
         }
@@ -190,22 +194,28 @@ class TotalController extends Controller
         foreach ($total_data as $value) {
             foreach (config('const.CARRIER_LIST') as $carrier) {
                 if ($value['carrier'] === $carrier) {
+                    $total_receive = $value['total_receive']; // 着弾数
+                    if ((int)$spam_flag === config("const.receive_total.SPAM_FLAG_WITHOUT_ID")) {
+                        // 「迷惑メール判定」項目で「含まない」を選択した場合、迷惑メール判定を含んでいない着弾数を使用
+                        $total_receive = $value['total_receive_without_spam'];
+                    }
+
                     // 時間帯ごとにキャリアの集計データを格納
                     if (empty($result_total_data[$value[$header_key]][$carrier])) {
                         $result_total_data[$value[$header_key]][$carrier]['total_send'] = $value['total_send'];
-                        $result_total_data[$value[$header_key]][$carrier]['total_receive'] = $value['total_receive'];
+                        $result_total_data[$value[$header_key]][$carrier]['total_receive'] = $total_receive;
                     } else {
                         $result_total_data[$value[$header_key]][$carrier]['total_send'] += $value['total_send'];
-                        $result_total_data[$value[$header_key]][$carrier]['total_receive'] += $value['total_receive'];
+                        $result_total_data[$value[$header_key]][$carrier]['total_receive'] += $total_receive;
                     }
 
                     // キャリア別に送信数と着弾数の合計を取得
                     if (empty($result_carrier_total_data[$carrier])) {
                         $result_carrier_total_data[$carrier]["total_send"] = $value['total_send'];
-                        $result_carrier_total_data[$carrier]["total_receive"] = $value['total_receive'];
+                        $result_carrier_total_data[$carrier]["total_receive"] = $total_receive;
                     } else {
                         $result_carrier_total_data[$carrier]["total_send"] += $value['total_send'];
-                        $result_carrier_total_data[$carrier]["total_receive"] += $value['total_receive'];
+                        $result_carrier_total_data[$carrier]["total_receive"] += $total_receive;
                     }
                 }
             }
@@ -222,10 +232,14 @@ class TotalController extends Controller
                         "total_send" => 0,
                         "send_success_rate" => 0.0,
                     ];
-                // 送信成功率の計算
                 } else {
-                    $send_success_rate = $result_total_data[$period][$carrier]['total_receive']/$result_total_data[$period][$carrier]['total_send']*100;
-                    $result_total_data[$period][$carrier]['send_success_rate'] = round($send_success_rate, $digit_under_decimal);
+                    // 送信率の計算で分母が0にならないように確認
+                    if ($result_total_data[$period][$carrier]['total_send']) {
+                        $send_success_rate = $result_total_data[$period][$carrier]['total_receive']/$result_total_data[$period][$carrier]['total_send']*100;
+                        $result_total_data[$period][$carrier]['send_success_rate'] = round($send_success_rate, $digit_under_decimal);
+                    } else {
+                        $result_total_data[$period][$carrier]['send_success_rate'] = 0.0;
+                    }
                 }
             }
         }
@@ -261,6 +275,13 @@ class TotalController extends Controller
         // 登録済みのFROMドメイングループリスト取得
         $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_code)->pluck('group_name', 'id');
 
+        // 「迷惑メール判定」項目の選択肢データを取得
+        $spam_flag_list = config("const.receive_total.SPAM_FLAG_RADIO_LIST");
+        if (config("const.receive_total.SPAM_FLAG_DEFAULT_VALUE") === config("const.receive_total.SPAM_FLAG_WITHOUT_ID")) {
+            // 「迷惑メール判定」項目の初期値を「含まない」に設定している場合、ラジオボタンの並び順を変更
+            $spam_flag_list = array_reverse($spam_flag_list);
+        }
+
         return view('receive_total.index', compact(
             'carrier_list',
             'search_type',
@@ -278,7 +299,9 @@ class TotalController extends Controller
             'from_domain_group',
             'from_domain',
             'client_code_data_sel',
-            'client_code'
+            'client_code',
+            'spam_flag',
+            'spam_flag_list'
         ));
     }
 }

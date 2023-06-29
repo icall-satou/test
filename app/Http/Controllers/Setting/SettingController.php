@@ -50,6 +50,7 @@ class SettingController extends Controller
         $mail_address = [];                     // 通知先メールアドレス
         $rate = [];                             // 各キャリアの通知成功率
         $mail_address_count = 1;                // 表示するメールアドレス入力欄数
+        $without_spam_flag = [];                // 各キャリアの迷惑メール判定設定
         $client_code = $request->client_code;   // 顧客コード
 
         // 各種データ格納配列
@@ -68,16 +69,27 @@ class SettingController extends Controller
             abort(403);
         }
 
+        // 迷惑メール判定設定初期値設定
+        foreach (config('const.setting.SPAM_DECISION_CARRIER_LIST') as $carrier) {
+            $without_spam_flag[$carrier] = config('const.setting.CONTAIN_SPAM_FLAG_ID');
+        }
+
         // 保存済の設定値を取得
         $saved_data = $this->D_Setting_repository->getSetting($client_code);
         // 保存済の設定がある場合は、「各種設定」画面の各項目に表示
         if (!empty($saved_data)) {
             $email_notification = $saved_data['email_notification'];
             $email_notification_threshold = $saved_data['email_notification_threshold'];
+
             foreach (config('const.CARRIER_LIST') as $value) {
                 // 各キャリア名の「.」を「_」に変更して通知成功率取得（カラム名に「.」の使用ができず「_」で代用しているため変更。例：i.softbankなど）
                 $carrier = CommonStringClass::replacePeriodToUnderscore($value);
                 $rate[$carrier] = $saved_data[$carrier."_rate"];
+            }
+
+            // 迷惑メール判定設定を取得
+            foreach (config('const.setting.SPAM_DECISION_CARRIER_LIST') as $carrier) {
+                $without_spam_flag[$carrier] = $saved_data[$carrier.'_without_spam_flag'];
             }
         }
 
@@ -97,6 +109,7 @@ class SettingController extends Controller
             'mail_address',
             'mail_address_count',
             'rate',
+            'without_spam_flag',
             'client_code_data_sel',
             'client_code'
         ));
@@ -120,6 +133,7 @@ class SettingController extends Controller
         $mail_address = $request->mail_address;                                     // メールアドレス
         $mail_address_count = count($mail_address);                                 // 登録するメールアドレス数
         $rate = $request->rate;                                                     // 各キャリアの通知成功率の設定
+        $without_spam_flag = $request->without_spam_flag;                           // 各キャリアの迷惑メール判定設定
         $client_code = $request->client_code;                                       // 顧客コード
         $message = "設定が完了しました。";                                           // 更新時メッセージ
         $upd_date = Carbon::now();
@@ -145,6 +159,11 @@ class SettingController extends Controller
         foreach ($rate as $carrier => $value) {
             $carrier = CommonStringClass::replacePeriodToUnderscore($carrier);
             $save_data[$carrier."_rate"] = $value;
+        }
+
+        // 迷惑メール判定設定データを整理
+        foreach ($without_spam_flag as $carrier => $value) {
+            $save_data[$carrier."_without_spam_flag"] = $value;
         }
 
         // メールアドレスを入力した分保存するためにデータ整理
@@ -174,6 +193,7 @@ class SettingController extends Controller
             'mail_address',
             'mail_address_count',
             'rate',
+            'without_spam_flag',
             'client_code',
             'client_code_data_sel'
         ))->with('message', $message);
