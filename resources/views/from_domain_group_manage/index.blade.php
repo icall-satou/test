@@ -46,15 +46,11 @@
             </div>
         </div>
         <div class="text-center">
-            @if(!$client_data) {{-- 顧客情報がないならdisabled化 --}}
+            @can('auth_additional_update','CHECK') {{--削除権限がある顧客に表示--}}
+                {{ Form::submit($op_name, ['class' => 'btn btn-primary mx-auto']) }}
+            @else {{--権限がなければdisabled化--}}
                 {{ Form::button($op_name, ['class' => 'btn btn-primary mx-auto','disabled']) }}
-            @else
-                @can('auth_additional_update',$client_data) {{--削除権限がある顧客に表示--}}
-                    {{ Form::submit($op_name, ['class' => 'btn btn-primary mx-auto']) }}
-                @else {{--権限がなければdisabled化--}}
-                    {{ Form::button($op_name, ['class' => 'btn btn-primary mx-auto','disabled']) }}
-                @endcan
-            @endif
+            @endcan
             <a href={{route('from_domain_group_manage.index', ['client_code'=>$client_code])}} class="btn btn-secondary mx-auto">クリア</a>
         </div>
         {{ Form::close() }}
@@ -87,18 +83,13 @@
                         @endif
                     </td>
                     <td>
-                        @if(!$client_data) {{-- 顧客情報がないならdisabled化 --}}
+                        @can('auth_additional_update','CHECK') {{--削除権限がある顧客に表示--}}
+                            <a href={{route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code])}} class="btn btn-info">編集</a>
+                            {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
+                        @else
                             {{ Form::button('編集', ['class' => 'btn btn-info', 'id' => $data->id,'disabled']) }}
                             {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'disabled']) }}
-                        @else
-                            @can('auth_additional_update',$client_data) {{--削除権限がある顧客に表示--}}
-                                <a href={{route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code])}} class="btn btn-info">編集</a>
-                                {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
-                            @else
-                                {{ Form::button('編集', ['class' => 'btn btn-info', 'id' => $data->id,'disabled']) }}
-                                {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'disabled']) }}
-                            @endcan
-                        @endif
+                        @endcan
                     </td>
                 </tr>
                     @endforeach

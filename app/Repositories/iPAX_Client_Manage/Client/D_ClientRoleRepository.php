@@ -7,12 +7,12 @@ use App\Models\iPAX_Client_Manage\D_ClientRole;
 class D_ClientRoleRepository implements D_ClientRoleRepositoryInterface
 {
     /**
-     * 指定された商材名からテーブル情報を商材名ごとに取得する
-     * @param  string  $product          各商材名
-     * @return array                     D_ClientRoleテーブル全情報
+     * 指定されたIDからテーブル情報をIDごとに取得する
+     * @param  int   $id                 ID
+     * @return array                     D_ClientRoleテーブル1情報
      */
-    public static function getClientRole($product) {
-        $query = D_ClientRole::where('product_name','=',$product)->get();
+    public static function getClientRole($id) {
+        $query = D_ClientRole::where('client_account_id','=',$id)->first();
         return $query;
     }
 

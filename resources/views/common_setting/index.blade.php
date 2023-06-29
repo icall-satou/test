@@ -31,15 +31,11 @@
         </thead>
         <tfoot>
             <th colspan="2" style="text-align:center;">
-                @if(!$client_data) {{-- 顧客情報がないならdisabled化 --}}
-                    {{ Form::button('設定', ['class' => 'btn btn-primary col-4 mx-auto','disabled']) }}
+                @can('auth_additional_update','OTHER')
+                    {{ Form::submit('設定', ['class' => 'btn btn-primary col-4 mx-auto']) }}
                 @else
-                    @can('auth_additional_update',$client_data)
-                        {{ Form::submit('設定', ['class' => 'btn btn-primary col-4 mx-auto']) }}
-                    @else
-                        {{ Form::button('設定', ['class' => 'btn btn-primary col-4 mx-auto','disabled']) }}
-                    @endcan
-                @endif
+                    {{ Form::button('設定', ['class' => 'btn btn-primary col-4 mx-auto','disabled']) }}
+                @endcan
             </th>
         </tfoot>
         <tbody>

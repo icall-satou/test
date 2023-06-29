@@ -93,14 +93,6 @@ class SettingController extends Controller
             $mail_address[] = null;
         }
 
-        // 各顧客別権限データを取得
-        $client_name = $user->name;
-        $client_data = D_ClientRole::where([
-            ['client_name','=',$client_name],
-            ['client_code','=',$client_code],
-            ['product_name','=','CHECK']
-        ])->first();
-
         return view('setting.index', compact(
             'email_notification',
             'email_notification_threshold',
@@ -108,8 +100,7 @@ class SettingController extends Controller
             'mail_address_count',
             'rate',
             'client_code_data_sel',
-            'client_code',
-            'client_data'
+            'client_code'
         ));
     }
 
@@ -179,14 +170,6 @@ class SettingController extends Controller
             DB::connection(config('database.ipax_client_manage'))->rollback();
         }
 
-        // 各顧客別権限データを取得
-        $client_name = $user->name;
-        $client_data = D_ClientRole::where([
-            ['client_name','=',$client_name],
-            ['client_code','=',$client_code],
-            ['product_name','=','CHECK']
-        ])->first();
-
         return redirect()->route('setting.index', compact(
             'email_notification',
             'email_notification_threshold',
@@ -194,8 +177,7 @@ class SettingController extends Controller
             'mail_address_count',
             'rate',
             'client_code',
-            'client_code_data_sel',
-            'client_data'
+            'client_code_data_sel'
         ))->with('message', $message);
     }
 }

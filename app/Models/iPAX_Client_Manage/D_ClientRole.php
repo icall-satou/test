@@ -17,10 +17,14 @@ class D_ClientRole extends Authenticatable
     const CREATED_AT = 'ins_date';
     const UPDATED_AT = 'upd_date';
 
+	protected $primarykey = 'id';
     protected $fillable = [
-        'client_code',
-        'product_name',
-        'client_role',
+        'id',
+		'client_account_id',
+		'client_role_check',
+		'client_role_opt',
+		'client_role_clean',
+		'client_role_other',
     ];
     public $ip;     //アクセスIP
 
@@ -38,6 +42,7 @@ class D_ClientRole extends Authenticatable
     {
         parent::__construct($attributes);
         $this->table      = 'D_ClientRole';
+		$this->primarykey = 'id';
         $this->connection = config('database.ipax_client_manage');
     }
 

@@ -136,14 +136,6 @@ class SearchBounceController extends Controller
         // バウンスタイプ一覧リストに「全て」を追加してテンプレートにアサイン
         $type_list = collect(config('const.search_bounce.TYPE_LIST'))->prepend('全て', '');
 
-        // 各顧客別権限データを取得
-        $client_name = $user->name;
-        $client_data = D_ClientRole::where([
-            ['client_name','=',$client_name],
-            ['client_code','=',$client_code],
-            ['product_name','=','OPT']
-        ])->first();
-
         return view('search_bounce.index', compact(
             'bounce_data_list',
             'mail_address',
@@ -152,8 +144,7 @@ class SearchBounceController extends Controller
             'sub_type',
             'type_list',
             'client_code',
-            'client_code_data_sel',
-            'client_data'
+            'client_code_data_sel'
         ));
     }
 

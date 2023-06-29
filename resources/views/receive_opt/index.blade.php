@@ -140,15 +140,11 @@
             </div>
             <div class="row">
                 {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
-                @if(!$client_data)
-                    {{Form::button('CSV出力',['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto','disabled'])}}
+                @can('auth_view','OPT')
+                    {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
                 @else
-                    @can('auth_view',$client_data)
-                        {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
-                    @else
-                        {{Form::button('CSV出力',['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto','disabled'])}}
-                    @endcan
-                @endif
+                    {{Form::button('CSV出力',['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto','disabled'])}}
+                @endcan
             </div>
             {{ Form::close() }}
         </div>
@@ -169,19 +165,13 @@
         <tbody>
             @foreach($opt_data_list as $mail_log)
             <tr>
-                @if(!$client_data)
+                @can('auth_view','OPT')
+                    <td>{{$mail_log["mail_address"]}}</td>
+                @else
                     <td>
                         @for($i = 0,$length = strlen($mail_log["mail_address"]); $i < $length; $i++)*@endfor
                     </td>
-                @else
-                    @can('auth_view',$client_data)
-                        <td>{{$mail_log["mail_address"]}}</td>
-                    @else
-                        <td>
-                            @for($i = 0,$length = strlen($mail_log["mail_address"]); $i < $length; $i++)*@endfor
-                        </td>
-                    @endcan
-                @endif
+                @endcan
                 <td>{{$mail_log["from_domain"]}}</td>
                 <td>
                     @if ($mail_log["opt_in_flag"] && !$mail_log["opt_out_flag"])

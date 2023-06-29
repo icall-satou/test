@@ -42,18 +42,12 @@ class RoleManageController extends Controller
 
         // アカウントデータを取得
         $client_manage_name_data = [];
-        $client_manage_data = $this->D_ClientAccount_repository->getClientName($client_id);
+        $client_manage_data = $this->D_ClientAccount_repository->getClientData($client_id);
         foreach($client_manage_data as $value){
-            $client_manage_name_data[] = $value->name;
+            $client_manage_name_data[] = $this->D_ClientRole_repository->getClientRole($value->id);;
         }
 
-        //商材ごとにD_ClientRoleテーブルを取得する
-        $check_role = $this->D_ClientRole_repository->getClientRole('CHECK');
-        $opt_role = $this->D_ClientRole_repository->getClientRole('OPT');
-        $clean_role = $this->D_ClientRole_repository->getClientRole('CLEAN');
-        $other_role = $this->D_ClientRole_repository->getClientRole('OTHER');
-
-        return view('role_manage.index', compact('client_manage_name_data','check_role','opt_role','clean_role','other_role','request'));
+        return view('role_manage.index', compact('client_manage_data','client_manage_name_data','request'));
     }
 
     /**
@@ -64,17 +58,11 @@ class RoleManageController extends Controller
         $client_id = $user->client_id;
 
         // アカウントデータを取得
-        $client_manage_name_data = [];
-        $client_manage_data = $this->D_ClientAccount_repository->getClientName($client_id);
+        $client_manage_data = $this->D_ClientAccount_repository->getClientData($client_id);
         foreach($client_manage_data as $value){
-            $client_manage_name_data[] = $value->name;
+            $this->productRoleCheck($request,$value);
         }
 
-        // 各商材ごとに顧客の権限を更新する
-        $this->productRoleCheck($request,$client_manage_name_data,$client_id,'CHECK');
-        $this->productRoleCheck($request,$client_manage_name_data,$client_id,'OPT');
-        $this->productRoleCheck($request,$client_manage_name_data,$client_id,'CLEAN');
-        $this->productRoleCheck($request,$client_manage_name_data,$client_id,'OTHER');
         // 設定完了メッセージ
         $request->merge(['result' => '設定が完了しました。']);
         // index関数に飛ぶ
@@ -82,68 +70,72 @@ class RoleManageController extends Controller
     }
 
     /**
-     * D_ClientRoleのclient_roleを各商材ごとに設定された権限に変更する
+     * D_ClientRoleの権限をアカウントごとに設定する
      * @param object   $request                       設定された権限
-     * @param array    $client_manage_name_data       アカウントの配列
-     * @param int      $client_id                     顧客ID
-     * @param string   $product                       商材名
+     * @param object   $client_manage_data            D_ClientAccountのデータ
      */
-    public function productRoleCheck($request,$client_manage_name_data,$client_id,$product){
-        $m_client_code = $this->M_ClientCode_repository->getClientCodeData($client_id);
-        foreach($client_manage_name_data as $client){
-            foreach($m_client_code as $client_data){
-                // 商材名とアカウントから設定された権限を取得
-                $name = $product.$client;
-                $CHECK_list = $request->input($name);
-                if($product == 'CHECK'){
-                    $usage_status = $this->M_Client_repository->getClientUsage($client_id);
-                }elseif($product == 'OPT'){
-                    $usage_status = $this->M_ClientCode_repository->getClientUsage($client_data->client_code,'use_optplus_admin');
-                }elseif($product == 'CLEAN'){
-                    $usage_status = $this->M_ClientCode_repository->getClientUsage($client_data->client_code,'use_cleanplus_admin');
-                }elseif($product == 'OTHER'){
-                    $usage_status = self::USE_PRODUCTS_FLAG;
-                }
-                if($CHECK_list && ($usage_status == self::USE_PRODUCTS_FLAG)){
-                    if($CHECK_list == '削除'){
-                        // 削除権限に設定する
-                        \DB::table('D_ClientRole')->where([
-                            ['client_name','=',$client],
-                            ['client_code','=',$client_data->client_code],
-                            ['product_name','=',$product]
-                        ])->update([
-                            'client_role' => self::ROLE_DELETE_FLAG
-                        ]);
-                    }elseif($CHECK_list == '追加/更新'){
-                        // 追加/更新権限に設定する
-                        \DB::table('D_ClientRole')->where([
-                            ['client_name','=',$client],
-                            ['client_code','=',$client_data->client_code],
-                            ['product_name','=',$product]
-                        ])->update([
-                            'client_role' => self::ROLE_ADD_UPDATE_FLAG
-                        ]);
-                    }elseif($CHECK_list == '情報表示'){
-                        // 情報表示権限に設定する
-                        \DB::table('D_ClientRole')->where([
-                            ['client_name','=',$client],
-                            ['client_code','=',$client_data->client_code],
-                            ['product_name','=',$product]
-                        ])->update([
-                            'client_role' => self::ROLE_VIEW_FLAG
-                        ]);
-                    }
-                }elseif(!$CHECK_list){
-                    // 権限なしに設定する
-                    \DB::table('D_ClientRole')->where([
-                        ['client_name','=',$client],
-                        ['client_code','=',$client_data->client_code],
-                        ['product_name','=',$product]
-                    ])->update([
-                        'client_role' => self::NOT_ROLE
-                    ]);
-                }
-            }
-        }
+    public function productRoleCheck($request,$client_manage_data){
+		$name = 'CHECK'.$client_manage_data->name;
+        $CHECK_list = $request->input($name);
+		if($CHECK_list){
+			if($CHECK_list == '削除'){
+				$client_role_check = self::ROLE_DELETE_FLAG;
+			}elseif($CHECK_list == '追加/更新'){
+				$client_role_check = self::ROLE_ADD_UPDATE_FLAG;
+			}elseif($CHECK_list == '情報表示'){
+				$client_role_check = self::ROLE_VIEW_FLAG;
+			}
+		}else{
+			$client_role_check = self::NOT_ROLE;
+		}
+		$name = 'OPT'.$client_manage_data->name;
+        $CHECK_list = $request->input($name);
+		if($CHECK_list){
+			if($CHECK_list == '削除'){
+				$client_role_opt = self::ROLE_DELETE_FLAG;
+			}elseif($CHECK_list == '追加/更新'){
+				$client_role_opt = self::ROLE_ADD_UPDATE_FLAG;
+			}elseif($CHECK_list == '情報表示'){
+				$client_role_opt = self::ROLE_VIEW_FLAG;
+			}
+		}else{
+			$client_role_opt = self::NOT_ROLE;
+		}
+		$name = 'CLEAN'.$client_manage_data->name;
+        $CHECK_list = $request->input($name);
+		if($CHECK_list){
+			if($CHECK_list == '削除'){
+				$client_role_clean = self::ROLE_DELETE_FLAG;
+			}elseif($CHECK_list == '追加/更新'){
+				$client_role_clean = self::ROLE_ADD_UPDATE_FLAG;
+			}elseif($CHECK_list == '情報表示'){
+				$client_role_clean = self::ROLE_VIEW_FLAG;
+			}
+		}else{
+			$client_role_clean = self::NOT_ROLE;
+		}
+		$name = 'OTHER'.$client_manage_data->name;
+        $CHECK_list = $request->input($name);
+		if($CHECK_list){
+			if($CHECK_list == '削除'){
+				$client_role_other = self::ROLE_DELETE_FLAG;
+			}elseif($CHECK_list == '追加/更新'){
+				$client_role_other = self::ROLE_ADD_UPDATE_FLAG;
+			}elseif($CHECK_list == '情報表示'){
+				$client_role_other = self::ROLE_VIEW_FLAG;
+			}
+		}else{
+			$client_role_other = self::NOT_ROLE;
+		}
+		$table = new \App\Models\iPAX_Client_Manage\D_ClientRole();
+		$table->where(
+			'client_account_id','=',$client_manage_data->id
+		)->update([
+			'client_role_check' => $client_role_check,
+			'client_role_opt' => $client_role_opt,
+			'client_role_clean' => $client_role_clean,
+			'client_role_other' => $client_role_other,
+		]);
+		$table->update();
     }
 }

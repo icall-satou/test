@@ -65,16 +65,7 @@ class IndexController extends Controller
         // 登録済み一覧データを取得
         $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_code);
 
-        // 各顧客別権限データを取得
-        $user = Auth::User();
-        $client_name = $user->name;
-        $client_data = D_ClientRole::where([
-            ['client_name','=',$client_name],
-            ['client_code','=',$client_code],
-            ['product_name','=','CHECK']
-        ])->first();
-
-        return view('from_domain_group_manage.index', compact('group_name', 'from_domain_list_text', 'from_domain_group_list', 'id', 'op', 'op_name', 'route_name', 'client_code','client_data'));
+        return view('from_domain_group_manage.index', compact('group_name', 'from_domain_list_text', 'from_domain_group_list', 'id', 'op', 'op_name', 'route_name', 'client_code'));
     }
 
     /**

@@ -25,13 +25,13 @@ $role_delete = config('const.ROLE_FLAG_LIST.ROLE_DELETE_FLAG');
             <thead>
                 <th>&nbsp;</th>
                 <th>&nbsp;</th>
-                @foreach($client_manage_name_data as $client)
-                    <th style="width:150px">{{$client}}</th>
+                @foreach($client_manage_data as $client)
+                    <th style="width:150px">{{$client->name}}</th>
                 @endforeach
             </thead>
             <tfoot>
                 <th colspan="{{count($client_manage_name_data)+2}}" style="text-align:center;">
-                    <input type="button" class='btn btn-primary col-4 mx-auto' id = 'editSet' value = '編集'>
+                    <input type="submit" class='btn btn-primary col-4 mx-auto' id = 'editSet' value = '設定'>
                 </th>
             </tfoot>
             <tbody>
@@ -39,47 +39,47 @@ $role_delete = config('const.ROLE_FLAG_LIST.ROLE_DELETE_FLAG');
                     <tr>
                         <td rowspan="3" style="vertical-align:middle;width:150px">CHECK+</td>
                         <td>情報表示</td>
-                        @foreach($client_manage_name_data as $client)
-                            @foreach($check_role as $role)
-                                @if($role->client_name == $client && $role->product_name == 'CHECK' && $role->client_role >= $role_view)
+                        @foreach($client_manage_data as $client)
+                            @foreach($client_manage_name_data as $role)
+                                @if($client->id == $role->client_account_id && $role->client_role_check >= $role_view)
                                     {{-- もし該当商材、該当顧客で情報表示権限以上を有しているなら --}}
-                                    <td><input class="CHECK {{$client}}" type="checkbox" id="{{$client}}" name="CHECK{{$client}}" onclick="CheckBoxSelect(this,{{$role_view}})" disabled = "disabled" value="情報表示" checked></td>
+                                    <td><input class="CHECK {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CHECK{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_view}})" value="情報表示" checked></td>
                                     @php
                                         continue 2;
                                     @endphp
                                 @endif
                             @endforeach
-                            <td><input class="CHECK {{$client}}" type="checkbox" id="{{$client}}" name="CHECK{{$client}}" onclick="CheckBoxSelect(this,{{$role_view}})" disabled = "disabled" value="情報表示"></td>
+                            <td><input class="CHECK {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CHECK{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_view}})" value="情報表示"></td>
                         @endforeach
                     </tr>
                     <tr>
                         <td>追加/更新</td>
-                        @foreach($client_manage_name_data as $client)
-                            @foreach($check_role as $role)
-                                @if($role->client_name == $client && $role->product_name == 'CHECK' && $role->client_role >= $role_add_update)
+						@foreach($client_manage_data as $client)
+                            @foreach($client_manage_name_data as $role)
+                                @if($client->id == $role->client_account_id && $role->client_role_check >= $role_add_update)
                                     {{-- もし該当商材、該当顧客で追加/更新権限以上を有しているなら --}}
-                                    <td><input class="CHECK {{$client}}" type="checkbox" id="{{$client}}" name="CHECK{{$client}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" disabled = "disabled" value="追加/更新" checked></td>
+                                    <td><input class="CHECK {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CHECK{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" value="追加/更新" checked></td>
                                     @php
                                         continue 2;
                                     @endphp
                                 @endif
                             @endforeach
-                            <td><input class="CHECK {{$client}}" type="checkbox" id="{{$client}}" name="CHECK{{$client}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" disabled = "disabled" value="追加/更新"></td>
+                            <td><input class="CHECK {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CHECK{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" value="追加/更新"></td>
                         @endforeach
                     </tr>
                     <tr>
                         <td>削除</td>
-                        @foreach($client_manage_name_data as $client)
-                            @foreach($check_role as $role)
-                                @if($role->client_name == $client && $role->product_name == 'CHECK' && $role->client_role >= $role_delete)
+						@foreach($client_manage_data as $client)
+                            @foreach($client_manage_name_data as $role)
+                                @if($client->id == $role->client_account_id && $role->client_role_check >= $role_delete)
                                     {{-- もし該当商材、該当顧客で削除権限を有しているなら --}}
-                                    <td><input class="CHECK {{$client}}" type="checkbox" id="{{$client}}" name="CHECK{{$client}}" onclick='CheckBoxSelect(this,{{$role_delete}})' disabled = "disabled" value="削除" checked></td>
+                                    <td><input class="CHECK {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CHECK{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_delete}})" value="削除" checked></td>
                                     @php
                                         continue 2;
                                     @endphp
                                 @endif
                             @endforeach
-                            <td><input class="CHECK {{$client}}" type="checkbox" id="{{$client}}" name="CHECK{{$client}}" onclick="CheckBoxSelect(this,{{$role_delete}})" disabled = "disabled" value="削除"></td>
+                            <td><input class="CHECK {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CHECK{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_delete}})" value="削除"></td>
                         @endforeach
                     </tr>
                 @endcan
@@ -87,47 +87,47 @@ $role_delete = config('const.ROLE_FLAG_LIST.ROLE_DELETE_FLAG');
                     <tr>
                         <td rowspan="3" style="vertical-align:middle;width:150px">OPT+</td>
                         <td>情報表示</td>
-                        @foreach($client_manage_name_data as $client)
-                            @foreach($opt_role as $role)
-                                @if($role->client_name == $client && $role->product_name == 'OPT' && $role->client_role >= $role_view)
+						@foreach($client_manage_data as $client)
+                            @foreach($client_manage_name_data as $role)
+                                @if($client->id == $role->client_account_id && $role->client_role_opt >= $role_view)
                                     {{-- もし該当商材、該当顧客で情報表示権限以上を有しているなら --}}
-                                    <td><input class="OPT {{$client}}" type="checkbox" id="{{$client}}" name="OPT{{$client}}" onclick="CheckBoxSelect(this,{{$role_view}})" disabled = "disabled" value="情報表示" checked></td>
+                                    <td><input class="OPT {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OPT{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_view}})" value="情報表示" checked></td>
                                     @php
                                         continue 2;
                                     @endphp
                                 @endif
                             @endforeach
-                            <td><input class="OPT {{$client}}" type="checkbox" id="{{$client}}" name="OPT{{$client}}" onclick="CheckBoxSelect(this,{{$role_view}})" disabled = "disabled" value="情報表示"></td>
+                            <td><input class="OPT {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OPT{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_view}})" value="情報表示"></td>
                         @endforeach
                     </tr>
                     <tr>
                         <td>追加/更新</td>
-                        @foreach($client_manage_name_data as $client)
-                            @foreach($opt_role as $role)
-                                @if($role->client_name == $client && $role->product_name == 'OPT' && $role->client_role >= $role_add_update)
+						@foreach($client_manage_data as $client)
+                            @foreach($client_manage_name_data as $role)
+                                @if($client->id == $role->client_account_id && $role->client_role_opt >= $role_add_update)
                                     {{-- もし該当商材、該当顧客で追加/更新権限以上を有しているなら --}}
-                                    <td><input class="OPT {{$client}}" type="checkbox" id="{{$client}}" name="OPT{{$client}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" disabled = "disabled" value="追加/更新" checked></td>
+                                    <td><input class="OPT {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OPT{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" value="追加/更新" checked></td>
                                     @php
                                         continue 2;
                                     @endphp
                                 @endif
                             @endforeach
-                            <td><input class="OPT {{$client}}" type="checkbox" id="{{$client}}" name="OPT{{$client}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" disabled = "disabled" value="追加/更新"></td>
+                            <td><input class="OPT {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OPT{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" value="追加/更新"></td>
                         @endforeach
                     </tr>
                     <tr>
                         <td>削除</td>
-                        @foreach($client_manage_name_data as $client)
-                            @foreach($opt_role as $role)
-                                @if($role->client_name == $client && $role->product_name == 'OPT' && $role->client_role >= $role_delete)
+						@foreach($client_manage_data as $client)
+                            @foreach($client_manage_name_data as $role)
+                                @if($client->id == $role->client_account_id && $role->client_role_opt >= $role_delete)
                                     {{-- もし該当商材、該当顧客で削除権限を有しているなら --}}
-                                    <td><input class="OPT {{$client}}" type="checkbox" id="{{$client}}" name="OPT{{$client}}" onclick="CheckBoxSelect(this,{{$role_delete}})" disabled = "disabled" value="削除" checked></td>
+                                    <td><input class="OPT {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OPT{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_delete}})" value="削除" checked></td>
                                     @php
                                         continue 2;
                                     @endphp
                                 @endif
                             @endforeach
-                            <td><input class="OPT {{$client}}" type="checkbox" id="{{$client}}" name="OPT{{$client}}" onclick="CheckBoxSelect(this,{{$role_delete}})" disabled = "disabled" value="削除"></td>
+                            <td><input class="OPT {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OPT{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_delete}})" value="削除"></td>
                         @endforeach
                     </tr>
                 @endcan
@@ -135,47 +135,47 @@ $role_delete = config('const.ROLE_FLAG_LIST.ROLE_DELETE_FLAG');
                     <tr>
                         <td rowspan="3" style="vertical-align:middle;width:150px">CLEAN+</td>
                         <td>情報表示</td>
-                        @foreach($client_manage_name_data as $client)
-                            @foreach($clean_role as $role)
-                                @if($role->client_name == $client && $role->product_name == 'CLEAN' && $role->client_role >= $role_view)
+						@foreach($client_manage_data as $client)
+                            @foreach($client_manage_name_data as $role)
+                                @if($client->id == $role->client_account_id && $role->client_role_clean >= $role_view)
                                     {{-- もし該当商材、該当顧客で情報表示権限以上を有しているなら --}}
-                                    <td><input class="CLEAN {{$client}}" type="checkbox" id="{{$client}}" name="CLEAN{{$client}}" onclick="CheckBoxSelect(this,{{$role_view}})" disabled = "disabled" value="情報表示" checked></td>
+                                    <td><input class="CLEAN {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CLEAN{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_view}})" value="情報表示" checked></td>
                                     @php
                                         continue 2;
                                     @endphp
                                 @endif
                             @endforeach
-                            <td><input class="CLEAN {{$client}}" type="checkbox" id="{{$client}}" name="CLEAN{{$client}}" onclick="CheckBoxSelect(this,{{$role_view}})" disabled = "disabled" value="情報表示"></td>
+                            <td><input class="CLEAN {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CLEAN{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_view}})" value="情報表示"></td>
                         @endforeach
                     </tr>
                     <tr>
                         <td>追加/更新</td>
-                        @foreach($client_manage_name_data as $client)
-                            @foreach($clean_role as $role)
-                                @if($role->client_name == $client && $role->product_name == 'CLEAN' && $role->client_role >= $role_add_update)
+						@foreach($client_manage_data as $client)
+                            @foreach($client_manage_name_data as $role)
+                                @if($client->id == $role->client_account_id && $role->client_role_clean >= $role_add_update)
                                     {{-- もし該当商材、該当顧客で追加/更新権限以上を有しているなら --}}
-                                    <td><input class="CLEAN {{$client}}" type="checkbox" id="{{$client}}" name="CLEAN{{$client}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" disabled = "disabled" value="追加/更新" checked></td>
+                                    <td><input class="CLEAN {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CLEAN{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" value="追加/更新" checked></td>
                                     @php
                                         continue 2;
                                     @endphp
                                 @endif
                             @endforeach
-                            <td><input class="CLEAN {{$client}}" type="checkbox" id="{{$client}}" name="CLEAN{{$client}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" disabled = "disabled" value="追加/更新"></td>
+                            <td><input class="CLEAN {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CLEAN{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" value="追加/更新"></td>
                         @endforeach
                     </tr>
                     <tr>
                         <td>削除</td>
-                        @foreach($client_manage_name_data as $client)
-                            @foreach($clean_role as $role)
-                                @if($role->client_name == $client && $role->product_name == 'CLEAN' && $role->client_role >= $role_delete)
+						@foreach($client_manage_data as $client)
+                            @foreach($client_manage_name_data as $role)
+                                @if($client->id == $role->client_account_id && $role->client_role_clean >= $role_delete)
                                     {{-- もし該当商材、該当顧客で削除権限を有しているなら --}}
-                                    <td><input class="CLEAN {{$client}}" type="checkbox" id="{{$client}}" name="CLEAN{{$client}}" onclick="CheckBoxSelect(this,{{$role_delete}})" disabled = "disabled" value="削除" checked></td>
+                                    <td><input class="CLEAN {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CLEAN{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_delete}})" value="削除" checked></td>
                                     @php
                                         continue 2;
                                     @endphp
                                 @endif
                             @endforeach
-                            <td><input class="CLEAN {{$client}}" type="checkbox" id="{{$client}}" name="CLEAN{{$client}}" onclick="CheckBoxSelect(this,{{$role_delete}})" disabled = "disabled" value="削除"></td>
+                            <td><input class="CLEAN {{$client->name}}" type="checkbox" id="{{$client->name}}" name="CLEAN{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_delete}})" value="削除"></td>
                         @endforeach
                     </tr>
                 @endcan
@@ -183,47 +183,47 @@ $role_delete = config('const.ROLE_FLAG_LIST.ROLE_DELETE_FLAG');
                     {{-- その他項目の権限 --}}
                     <td rowspan="3" style="vertical-align:middle;width:150px">その他</td>
                     <td>情報表示</td>
-                    @foreach($client_manage_name_data as $client)
-                        @foreach($other_role as $role)
-                            @if($role->client_name == $client && $role->product_name == 'OTHER' && $role->client_role >= $role_view)
-                                {{-- もし該当商材、該当顧客で削除権限を有しているなら --}}
-                                <td><input class="OTHER {{$client}}" type="checkbox" id="{{$client}}" name="OTHER{{$client}}" onclick="CheckBoxSelect(this,{{$role_view}})" disabled = "disabled" value="情報表示" checked></td>
+					@foreach($client_manage_data as $client)
+                        @foreach($client_manage_name_data as $role)
+                            @if($client->id == $role->client_account_id && $role->client_role_other >= $role_view)
+                                {{-- もし該当商材、該当顧客で情報表示権限以上を有しているなら --}}
+                                <td><input class="OTHER {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OTHER{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_view}})" value="情報表示" checked></td>
                                 @php
                                     continue 2;
                                 @endphp
                             @endif
                         @endforeach
-                        <td><input class="OTHER {{$client}}" type="checkbox" id="{{$client}}" name="OTHER{{$client}}" onclick="CheckBoxSelect(this,{{$role_view}})" disabled = "disabled" value="情報表示"></td>
+                        <td><input class="OTHER {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OTHER{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_view}})" value="情報表示"></td>
                     @endforeach
                 </tr>
                 <tr>
                     <td>追加/更新</td>
-                    @foreach($client_manage_name_data as $client)
-                        @foreach($other_role as $role)
-                            @if($role->client_name == $client && $role->product_name == 'OTHER' && $role->client_role >= $role_add_update)
-                                {{-- もし該当商材、該当顧客で削除権限を有しているなら --}}
-                                <td><input class="OTHER {{$client}}" type="checkbox" id="{{$client}}" name="OTHER{{$client}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" disabled = "disabled" value="追加/更新" checked></td>
+					@foreach($client_manage_data as $client)
+                        @foreach($client_manage_name_data as $role)
+                            @if($client->id == $role->client_account_id && $role->client_role_other >= $role_add_update)
+                                {{-- もし該当商材、該当顧客で追加/更新権限以上を有しているなら --}}
+                                <td><input class="OTHER {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OTHER{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" value="追加/更新" checked></td>
                                 @php
                                     continue 2;
                                 @endphp
                             @endif
                         @endforeach
-                        <td><input class="OTHER {{$client}}" type="checkbox" id="{{$client}}" name="OTHER{{$client}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" disabled = "disabled" value="追加/更新"></td>
+                        <td><input class="OTHER {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OTHER{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_add_update}})" value="追加/更新"></td>
                     @endforeach
                 </tr>
                 <tr>
                     <td>削除</td>
-                    @foreach($client_manage_name_data as $client)
-                        @foreach($other_role as $role)
-                            @if($role->client_name == $client && $role->product_name == 'OTHER' && $role->client_role >= $role_delete)
+					@foreach($client_manage_data as $client)
+                        @foreach($client_manage_name_data as $role)
+                            @if($client->id == $role->client_account_id && $role->client_role_other >= $role_delete)
                                 {{-- もし該当商材、該当顧客で削除権限を有しているなら --}}
-                                <td><input class="OTHER {{$client}}" type="checkbox" id="{{$client}}" name="OTHER{{$client}}" onclick="CheckBoxSelect(this,{{$role_delete}})" disabled = "disabled" value="削除" checked></td>
+                                <td><input class="OTHER {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OTHER{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_delete}})" value="削除" checked></td>
                                 @php
                                     continue 2;
                                 @endphp
                             @endif
                         @endforeach
-                        <td><input class="OTHER {{$client}}" type="checkbox" id="{{$client}}" name="OTHER{{$client}}" onclick="CheckBoxSelect(this,{{$role_delete}})" disabled = "disabled" value="削除"></td>
+                        <td><input class="OTHER {{$client->name}}" type="checkbox" id="{{$client->name}}" name="OTHER{{$client->name}}" onclick="CheckBoxSelect(this,{{$role_delete}})" value="削除"></td>
                     @endforeach
                 </tr>
             </tbody>
@@ -234,21 +234,6 @@ $role_delete = config('const.ROLE_FLAG_LIST.ROLE_DELETE_FLAG');
 @stop
 @section("js")
 <script>
-    // 編集ボタンクリック時
-    $('#editSet').click(function() {
-        if($(this).val() == '編集'){
-            // disabledを全て取り除き、編集ボタンを設定ボタンに変更する
-            $('input').prop('disabled',false);
-            $(':button').val('設定');
-
-            // 設定ボタンをsubmitにする
-            document.getElementById('editSet').type = "submit";
-            document.getElementById('result').innerHTML = '';
-            return false;
-        }
-        return true; // そのまま通す
-    });
-
     // 押したチェックボックスの権限によって、他のチェックボックスを連動させる関数
     function CheckBoxSelect(thisCheck,auth){
         const ROLE_VIEW_FLAG = 1;              //情報表示権限に対するフラグ

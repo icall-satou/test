@@ -5,11 +5,11 @@ namespace App\Repositories\iPAX_Client_Manage\Client;
 interface D_ClientRoleRepositoryInterface
 {
     /**
-     * 指定された顧客IDと顧客コードから権限を取得する
-     * @param  string $product          各商材名
-     * @return int                      D_ClientRoleのclient_role
+     * 指定されたIDからテーブル情報をIDごとに取得する
+     * @param  int   $id                 ID
+     * @return array                     D_ClientRoleテーブル1情報
      */
-    public static function getClientRole($product);
+    public static function getClientRole($id);
 
     /**
      * 指定された顧客コード、商材名から特定の顧客権限を取得する

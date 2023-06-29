@@ -32,14 +32,7 @@ class CommonSettingController extends Controller
         // client_idに紐づく顧客コードデータを取得
         $client_code_data = $this->M_ClientCode_repository->getClientCodeData($client_id);
 
-        // 各顧客別権限データを取得
-        $client_name = $user->name;
-        $client_data = D_ClientRole::where([
-            ['client_name','=',$client_name],
-            ['product_name','=','OTHER']
-        ])->first();
-
-        return view('common_setting.index', compact('client_code_data','client_data'));
+        return view('common_setting.index', compact('client_code_data'));
     }
 
     /**

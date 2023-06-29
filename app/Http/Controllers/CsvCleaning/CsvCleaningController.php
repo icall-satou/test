@@ -81,22 +81,13 @@ class CsvCleaningController extends Controller
         // 表示データを取得
         $upload_csv_show_data = $this->getUploadCsvShowData($client_code);
 
-        // 各顧客別権限データを取得
-        $client_name = $user->name;
-        $client_data = D_ClientRole::where([
-            ['client_name','=',$client_name],
-            ['client_code','=',$client_code],
-            ['product_name','=','CLEAN']
-        ])->first();
-
         return view('csv_cleaning.index', compact(
             'upload_csv_show_data',
             'mailaddress_column',
             'outputdata_item_type_value',
             'othercsv_download_type_value',
             'client_code',
-            'client_code_data_sel',
-            'client_data'
+            'client_code_data_sel'
         ));
     }
 
