@@ -19,6 +19,8 @@ class L_TotalMailByTime extends Base
         , "time_period"
         , "from_domain"
         , "client_code"
+        , "total_receive_without_spam"
+        , "send_success_rate_without_spam"
     ];
 
     public function __construct(array $attributes = [])

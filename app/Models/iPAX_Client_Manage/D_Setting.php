@@ -25,6 +25,10 @@ class D_Setting extends Base
         , "upd_date"
         , "email_notification_threshold"
         , "client_code"
+        , "docomo_without_spam_flag"
+        , "gmail_without_spam_flag"
+        , "yahoo_without_spam_flag"
+        , "other_without_spam_flag"
     ];
 
     public function __construct(array $attributes = [])

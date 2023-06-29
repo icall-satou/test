@@ -91,8 +91,15 @@ class SendNotificationMail extends Command
                     // 名前に「.」が付くキャリアは、D_Settingテーブルのカラム名では「_」に置き換えているので、変換して取得する。
                     $column_name = CommonStringClass::replacePeriodToUnderscore($carrier);
                     $this->threshold_array[$value['client_code']][$carrier] = $value[$column_name.'_rate'];
+
                     // 通知対象送信数
                     $this->threshold_array[$value['client_code']]['email_notification_threshold'] = $value['email_notification_threshold'];
+
+                    // 迷惑メール判定を着弾数に「含める/含めない」設定
+                    $this->threshold_array[$value['client_code']][$carrier."_without_spam_flag"] = config('const.setting.CONTAIN_SPAM_FLAG_ID');
+                    if (in_array($column_name, config('const.setting.SPAM_DECISION_CARRIER_LIST'))) {
+                        $this->threshold_array[$value['client_code']][$column_name.'_without_spam_flag'] = intval($value[$column_name.'_without_spam_flag']);
+                    }
                 }
             }
         }
@@ -136,10 +143,19 @@ class SendNotificationMail extends Command
                         $email_notification_threshold = $this->threshold_array[$client_code]['email_notification_threshold'];
                         if ($email_notification_threshold <= $value['total_send']) {
                             // 閾値と送信成功率を比較して通知するかしないか判定する
-                            $threshold = $this->threshold_array[$client_code][$carrier];
-                            if ($threshold !== null && $value['send_success_rate'] <= $threshold) {
+                            $threshold = $this->threshold_array[$client_code][$carrier];    // 閾値
+                            $send_success_rate = $value['send_success_rate'];               // 送信成功率
+                            $total_receive = $value['total_receive'];                       // 着弾数
+
+                            if ($this->threshold_array[$client_code][$carrier.'_without_spam_flag'] === config('const.setting.WITHOUT_SPAM_FLAG_ID')) {
+                                // 迷惑メール判定を着弾扱いしない場合
+                                $send_success_rate = $value['send_success_rate_without_spam'];
+                                $total_receive = $value["total_receive_without_spam"];
+                            }
+
+                            if ($threshold !== null && $send_success_rate <= $threshold) {
                                 //閾値の設定がnullでない、かつ送信成功率が閾値以下の場合、メールを送るようにデータを格納
-                                $add_text = $carrier." ".$value['total_receive']."/".$value['total_send']."(".number_format($value['send_success_rate'], $digit_under_decimal)."%)\n";
+                                $add_text = $carrier." ".$total_receive."/".$value['total_send']."(".number_format($send_success_rate, $digit_under_decimal)."%)\n";
                                 if (empty($this->send_mail_list[$client_code])) {
                                     $this->send_mail_list[$client_code] = $add_text;
                                 } else {
