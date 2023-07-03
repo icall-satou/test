@@ -52,13 +52,4 @@ class M_ClientRepository implements M_ClientRepositoryInterface
 
         return $query->get();
     }
-
-    /**
-     * 指定された顧客IDの商材利用状況を取得する
-     * @param  int      $client_id     顧客ID
-     * @return int                     M_Clientのuse_checkmail_admin
-     */
-    public function getClientUsage($client_id){
-        return M_Client::select('use_checkmail_admin')->where('client_id','=',$client_id)->first()->use_checkmail_admin;
-    }
 }

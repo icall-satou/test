@@ -15,15 +15,4 @@ class D_ClientRoleRepository implements D_ClientRoleRepositoryInterface
         $query = D_ClientRole::where('client_account_id','=',$id)->first();
         return $query;
     }
-
-    /**
-     * 指定された顧客コード、商材名から特定の顧客権限を取得する
-     * @param  string   $client_code           顧客コード
-     * @param  string   $product               各商材名
-     * @return int                             特定の顧客権限
-     */
-    public static function getRoleSpeciCode($client_code,$product){
-        $query = D_ClientRole::select('client_role')->where([['client_code','=',$client_code],['product_name','=',$product]])->first();
-        return $query;
-    }
 }

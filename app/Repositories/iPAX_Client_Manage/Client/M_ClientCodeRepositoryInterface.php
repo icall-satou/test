@@ -45,12 +45,4 @@ interface M_ClientCodeRepositoryInterface
      * @return  void
      */
     public function updateClientCodeName($data);
-
-	/**
-     * 指定した顧客コードのCHECK+利用状況を取得する
-     * @param   string   $client_code    顧客コード
-     * @param   string   $product_column M_ClientCodeの商材利用状況データを格納しているカラム名
-     * @return int                       M_ClientCodeの商材利用状況
-     */
-    public function getClientUsage($client_code,$product_column);
 }
