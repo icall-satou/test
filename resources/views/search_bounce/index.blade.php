@@ -98,7 +98,11 @@
             </div>
             <div class="row">
                 {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
-                {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
+                @can('auth_view','OPT') {{--情報表示権限のある顧客に表示--}}
+                    {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
+                @else
+                    {{Form::button('CSV出力',['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto','disabled'])}}
+                @endcan
             </div>
             {{ Form::close() }}
         </div>
@@ -119,7 +123,13 @@
         <tbody>
             @foreach($bounce_data_list as $data)
             <tr>
-                <td>{{$data["mail_address"]}}</td>
+                @can('auth_view','OPT') {{--情報表示権限のある顧客に表示--}}
+                    <td>{{$data["mail_address"]}}</td>
+                @else
+                    <td>
+                        @for($i = 0,$length = strlen($data["mail_address"]); $i < $length; $i++)*@endfor
+                    </td>
+                @endcan
                 <td>{{$data["send_date"]}}</td>
                 <td>
                     @if (isset(config('const.search_bounce.TYPE_LIST')[$data["type"]]))
@@ -173,8 +183,8 @@
 
         // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
         var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-		oClientCodeSelectElement.addEventListener('change',function(){
-			var sClientCode = oClientCodeSelectElement.value;
+        oClientCodeSelectElement.addEventListener('change',function(){
+            var sClientCode = oClientCodeSelectElement.value;
             var sUrl = "/search_bounce/"+sClientCode
             window.location.href = sUrl;
         });

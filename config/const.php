@@ -208,4 +208,13 @@ return [
 
     // メールアドレスの正規表現
     'REGEXP_MAIL_ADDRESS' => '/^[0-9a-z_.\/?-]+@([0-9a-z-]+\.)+[0-9a-z-]+$/',
+
+    // ロール種別
+    'ROLE_FLAG_LIST' => [
+        'ROLE_OFF_FLAG' => 0,
+        'ROLE_ON_FLAG' => 1,
+        'ROLE_VIEW_FLAG' => 1,
+        'ROLE_ADD_UPDATE_FLAG' => 2,
+        'ROLE_DELETE_FLAG' => 3,
+    ],
 ];

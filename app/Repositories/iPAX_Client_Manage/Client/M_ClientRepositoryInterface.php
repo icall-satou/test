@@ -31,5 +31,4 @@ interface M_ClientRepositoryInterface
      * @return object                 M_Client, D_ClientAccountのCollection
      */
     public function getClientManage();
-
 }

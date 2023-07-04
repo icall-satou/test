@@ -302,16 +302,6 @@ return [
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_cleanplus',
         ],
-        // アイコールIPのみ閲覧可能な項目
-        [   'header' => 'アイコール管理',
-            'can' => 'manage_auth',
-        ],
-        [
-            'text' => '顧客管理',
-            'url'  => 'client_manage',
-            'icon' => 'fas fa-fw fa-user',
-            'can'  => 'manage_auth',//認可の設定
-        ],
         // 「その他」項目
         [
             'header' => 'その他',
@@ -320,6 +310,22 @@ return [
             'text' => '共通設定',
             'url'  => 'common_setting',
             'icon' => 'fas fa-fw fa-user',
+        ],
+        [
+            'text' => 'ロール管理',
+            'url' => 'role_manage',
+            'icon' => 'fas fa-fw fa-user',
+            'can' => 'role_auth',//認可の設定
+        ],
+		// アイコールIPのみ閲覧可能な項目
+        [   'header' => 'アイコール管理',
+            'can' => 'manage_auth',
+        ],
+        [
+            'text' => '顧客管理',
+            'url'  => 'client_manage',
+            'icon' => 'fas fa-fw fa-user',
+            'can'  => 'manage_auth',//認可の設定
         ],
 /*
         ['header' => 'labels'],
