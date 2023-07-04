@@ -178,7 +178,7 @@ return [
             ],
         ],
         'filter171' => [
-            'ta2' => [
+            'ct3' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.52',
                 'port' => '27017',
