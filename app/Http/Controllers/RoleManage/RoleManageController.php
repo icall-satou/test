@@ -39,9 +39,8 @@ class RoleManageController extends Controller
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-        $client_manage_data = \DB::table('D_ClientRole')->join('D_ClientAccount','D_ClientAccount.id','=','D_ClientRole.client_account_id')->where('D_ClientAccount.client_id','=',$client_id)->get();
-        $message = $request->input('result');
-
+        $client_manage_data = $this->D_ClientRole_repository->getBondClientData($client_id);
+		$message = $request->input('result');
         return view('role_manage.index', compact('client_manage_data','request','message'));
     }
 
