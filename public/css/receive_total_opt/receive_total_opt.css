@@ -1,0 +1,18 @@
+.container {
+  display: table;
+  clear: both;
+}
+
+.card-search {
+  float: left;
+  width: 50%;
+}
+
+.card-sum {
+  float: left;
+  margin-left: 50px;
+}
+
+.mail_log {
+  word-break: keep-all;
+}
