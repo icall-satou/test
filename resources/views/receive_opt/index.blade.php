@@ -9,7 +9,6 @@
 @section('content')
 
 <div class="container ml-lg-0">
-
     {{ Form::open(['route' => 'receive_opt.index']) }}
     <div class="card card-primary">
         <div class="card-header">
@@ -141,7 +140,11 @@
             </div>
             <div class="row">
                 {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
-                {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
+                @can('auth_view','OPT')
+                    {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto']) }}
+                @else
+                    {{Form::button('CSV出力',['name' => 'btn_csv', 'class' => 'btn btn-primary col-5 mr-3 mx-auto','disabled'])}}
+                @endcan
             </div>
             {{ Form::close() }}
         </div>
@@ -162,7 +165,13 @@
         <tbody>
             @foreach($opt_data_list as $mail_log)
             <tr>
-                <td>{{$mail_log["mail_address"]}}</td>
+                @can('auth_view','OPT')
+                    <td>{{$mail_log["mail_address"]}}</td>
+                @else
+                    <td>
+                        @for($i = 0,$length = strlen($mail_log["mail_address"]); $i < $length; $i++)*@endfor
+                    </td>
+                @endcan
                 <td>{{$mail_log["from_domain"]}}</td>
                 <td>
                     @if ($mail_log["opt_in_flag"] && !$mail_log["opt_out_flag"])
@@ -269,13 +278,13 @@
         });
 
         // 顧客コードのselect要素を取得
-		var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-		// 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-		oClientCodeSelectElement.addEventListener('change',function(){
-			var sClientCode = oClientCodeSelectElement.value;
+        var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+        // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+        oClientCodeSelectElement.addEventListener('change',function(){
+            var sClientCode = oClientCodeSelectElement.value;
             var sUrl = "/receive_opt/"+sClientCode;
             window.location.href = sUrl;
-		});
+        });
     });
 </script>
 @stop

@@ -78,7 +78,11 @@
                         </div>
                     </div>
                     <div class="row">
-                        {{ Form::submit('アップロード', ['class' => 'btn btn-primary col-6 mx-auto']) }}
+                        @can('auth_additional_update','CLEAN') {{--追加/更新権限のある顧客に表示--}}
+                            {{ Form::submit('アップロード', ['class' => 'btn btn-primary col-6 mx-auto']) }}
+                        @else
+                            {{ Form::button('アップロード', ['class' => 'btn btn-primary col-6 mx-auto','disabled']) }}
+                        @endcan
                     </div>
                 </div>
             </div>
@@ -120,47 +124,97 @@
                 <td>
                     {{$data['complate_date']}}
                 </td>
-                <td>
-                    <button class="btn btn-block btn-info btn-xs" type="button" onclick="dlkeyDelivery({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                @can('auth_additional_update','CLEAN') {{--追加/更新権限のある顧客に表示--}}
+                    <td>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="dlkeyDelivery({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                            DL key再配送
+                        </button>
+                    </td>
+                @else {{--権限がなければdisabled化--}}
+                    <td>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="dlkeyDelivery({{$data['log_id']}})" disabled>
                         DL key再配送
-                    </button>
-                </td>
-                <td>
-                <button class="btn btn-block btn-info btn-xs" type="button" onclick="csvDownload({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                        </button>
+                    </td>
+                @endcan
+                @can('auth_view','CLEAN') {{--情報表示権限のある顧客に表示--}}
+                    <td>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="csvDownload({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
                         精査前CSV DL
-                    </button>
-                </td>
-                <td>
-                    <button class="btn btn-block btn-info btn-xs" type="button" onclick="othercsvDownload({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
-                        精査結果CSV DL
-                    </button>
-                    @foreach (config("const.csv_cleaning.OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST") as $key => $value)
-                        @if (!($key === 3 && config("const.csv_cleaning.USE_CSVCLEANING_AWSCHECK") === false))
-                            <label class="radio-button" style='font-size:10px;'>
-                            @if ($key === 1)
-                                {{ Form::radio('othercsv_download_type'.$data['log_id'], $key, old('othercsv_download_type', $othercsv_download_type_value === "" ? true : old('search_type', $othercsv_download_type_value === $key ? true:false)), ['class' => 'radio-button__input', 'id' => 'othercsv_download_type'.$data['log_id']]) }}
-                            @else
-                                {{ Form::radio('othercsv_download_type'.$data['log_id'], $key, old('othercsv_download_type', $othercsv_download_type_value === $key ? true : false), ['class' => 'radio-button__input', 'id' => 'othercsv_download_type'.$data['log_id']]) }}
+                        </button>
+                    </td>
+                    <td>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="othercsvDownload({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                            精査結果CSV DL
+                        </button>
+                        @foreach (config("const.csv_cleaning.OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST") as $key => $value)
+                            @if (!($key === 3 && config("const.csv_cleaning.USE_CSVCLEANING_AWSCHECK") === false))
+                                <label class="radio-button" style='font-size:10px;'>
+                                @if ($key === 1)
+                                    {{ Form::radio('othercsv_download_type'.$data['log_id'], $key, old('othercsv_download_type', $othercsv_download_type_value === "" ? true : old('search_type', $othercsv_download_type_value === $key ? true:false)), ['class' => 'radio-button__input', 'id' => 'othercsv_download_type'.$data['log_id']]) }}
+                                @else
+                                    {{ Form::radio('othercsv_download_type'.$data['log_id'], $key, old('othercsv_download_type', $othercsv_download_type_value === $key ? true : false), ['class' => 'radio-button__input', 'id' => 'othercsv_download_type'.$data['log_id']]) }}
+                                @endif
+                                {{$value}}
+                                </label>
+                                <br>
                             @endif
-                            {{$value}}
-                            </label>
-                            <br>
+                        @endforeach
+                    </td>
+                @else {{--権限がなければdisabled化--}}
+                    <td>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="csvDownload({{$data['log_id']}})" disabled>
+                        CSV DL
+                        </button>
+                    </td>
+                    <td>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="othercsvDownload({{$data['log_id']}})" disabled>
+                            その他CSV DL
+                        </button>
+                        @foreach (config("const.csv_cleaning.OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST") as $key => $value)
+                            @if (!($key === 3 && config("const.csv_cleaning.USE_CSVCLEANING_AWSCHECK") === false))
+                                <label class="radio-button" style='font-size:10px;'>
+                                @if ($key === 1)
+                                    {{ Form::radio('othercsv_download_type'.$data['log_id'], $key, old('othercsv_download_type', $othercsv_download_type_value === "" ? true : old('search_type', $othercsv_download_type_value === $key ? true:false)), ['class' => 'radio-button__input', 'id' => 'othercsv_download_type'.$data['log_id'],'disabled']) }}
+                                @else
+                                    {{ Form::radio('othercsv_download_type'.$data['log_id'], $key, old('othercsv_download_type', $othercsv_download_type_value === $key ? true : false), ['class' => 'radio-button__input', 'id' => 'othercsv_download_type'.$data['log_id'],'disabled']) }}
+                                @endif
+                                {{$value}}
+                                </label>
+                                <br>
+                            @endif
+                        @endforeach
+                    </td>
+                @endcan
+                @can('auth_additional_update','CLEAN') {{--追加/更新権限のある顧客に表示--}}
+                    <td>
+                        @if ($data['cancel'] === config("const.csv_cleaning.CANCEL_NO"))
+                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" @disabled($data['status_value'] === config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                            キャンセル
+                            </button>
+                            {{Form::hidden('cancel_type', 0, ['id' => 'cancel_type'.$data['log_id']])}}
+                        @else
+                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" @disabled($data['status_value'] === config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                            再開
+                            </button>
+                            {{Form::hidden('cancel_type', 1, ['id' => 'cancel_type'.$data['log_id']])}}
                         @endif
-                    @endforeach
-                </td>
-                <td>
-                    @if ($data['cancel'] === config("const.csv_cleaning.CANCEL_NO"))
-                        <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" @disabled($data['status_value'] === config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
-                        キャンセル
-                        </button>
-                        {{Form::hidden('cancel_type', 0, ['id' => 'cancel_type'.$data['log_id']])}}
-                    @else
-                        <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" @disabled($data['status_value'] === config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
-                        再開
-                        </button>
-                        {{Form::hidden('cancel_type', 1, ['id' => 'cancel_type'.$data['log_id']])}}
-                    @endif
-                </td>
+                    </td>
+                @else {{--権限がなければdisabled化--}}
+                    <td>
+                        @if ($data['cancel'] === config("const.csv_cleaning.CANCEL_NO"))
+                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" disabled>
+                            キャンセル
+                            </button>
+                            {{Form::hidden('cancel_type', 0, ['id' => 'cancel_type'.$data['log_id']])}}
+                        @else
+                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" disabled>
+                            再開
+                            </button>
+                            {{Form::hidden('cancel_type', 1, ['id' => 'cancel_type'.$data['log_id']])}}
+                        @endif
+                    </td>
+                @endcan
             </tr>
             @endforeach
         </tbody>
@@ -176,13 +230,13 @@
 <script>
     $(function(){
         // 顧客コードのselect要素を取得
-		var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-		// 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-		oClientCodeSelectElement.addEventListener('change',function(){
-			var sClientCode = oClientCodeSelectElement.value;
+        var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+        // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+        oClientCodeSelectElement.addEventListener('change',function(){
+            var sClientCode = oClientCodeSelectElement.value;
             var sUrl = "/csv_cleaning/"+sClientCode
             window.location.href = sUrl;
-		});
+        });
     });
 
     // 「DL key再配送」ボタン押下時の処理
@@ -196,7 +250,7 @@
             type: "post", //形式
             url: "/csv_cleaning_control", //リクエストURL
             dataType: 'json',
-            data: { "action_no": 1, "log_id": log_id, "input_dlkey": "" } 
+            data: { "action_no": 1, "log_id": log_id, "input_dlkey": "" }
         } )
         //成功時の処理
         .done((res) =>{

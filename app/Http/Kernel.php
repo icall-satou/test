@@ -69,5 +69,6 @@ class Kernel extends HttpKernel
         'check_mongodb_setting' => \App\Http\Middleware\CheckMongoDbSetting::class,
         'check_use_checkmail_admin' => \App\Http\Middleware\CheckUseCheckMailAdmin::class,
         'check_use_cleanplus_admin' => \App\Http\Middleware\CheckUseCleanplusAdmin::class,
+        'check_role_manage' => \App\Http\Middleware\CheckRoleManage::class,
     ];
 }

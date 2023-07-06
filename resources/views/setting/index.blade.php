@@ -108,7 +108,11 @@ use App\Libs\CommonStringClass;
                     <div class="form-group m-0 mb-2">
                         <div class="row">
                             {{Form::label('rate_list','FROMドメイングループ', ['class'=> 'col-form-label col-md-4']) }}
-                            <a href={{route('from_domain_group_manage.index', ['client_code'=>$client_code])}} class="btn btn-primary">編集</a>
+                            @can('auth_additional_update','CHECK'){{-- 顧客の権限が追加/更新権限以上の時 --}}
+                                <a href={{route('from_domain_group_manage.index', ['client_code'=>$client_code])}} class="btn btn-primary">編集</a>
+                            @else
+                                {{ Form::button('編集', ['class' => 'btn btn-primary','disabled'])}}
+                            @endcan
                         </div>
                     </div>
 
@@ -148,7 +152,11 @@ use App\Libs\CommonStringClass;
                 </div>
             </div>
         <div class="row">
-            {{ Form::submit('設定', ['class' => 'btn btn-primary col-6 mx-auto']) }}
+            @can('auth_additional_update','CHECK') {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                {{ Form::submit('設定', ['class' => 'btn btn-primary col-6 mx-auto'])}}
+            @else
+                {{ Form::button('設定', ['class' => 'btn btn-primary col-6 mx-auto','disabled'])}}
+            @endcan
         </div>
         {{ Form::close() }}
     </div>
