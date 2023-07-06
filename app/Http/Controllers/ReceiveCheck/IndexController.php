@@ -59,7 +59,7 @@ class IndexController extends Controller
         // 初回アクセス・ページ移動
         if ($method == "GET") {
             // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || $client_code) {
+            if (!empty($request->page) || !empty($request->client_code)) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_check_search');
                 if (!empty($session)) {
@@ -71,8 +71,7 @@ class IndexController extends Controller
                     $mail_status = $session['mail_status'];
                     $spam = $session['spam'];
                     $from_domain_group = $session['from_domain_group'];
-                    // ページ遷移の場合、顧客コードをセッションから取得
-                    if (!empty($request->page)) {
+                    if (empty($request->client_code)) {
                         $client_code = $session['client_code'];
                     }
                 }
