@@ -1,11 +1,12 @@
 .container {
   display: table;
+  max-width:100%;
   clear: both;
 }
 
 .card-search {
   float: left;
-  width: 50%;
+  width: 70%;
 }
 
 .card-sum {
