@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\iPAX_Client_Manage\D_ClientAccount;
+use App\Models\iPAX_Client_Manage\D_ClientRole;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
@@ -51,6 +52,16 @@ class RegisteredUserController extends Controller
         ]);
 
         event(new Registered($user));
+
+        $role = D_ClientRole::insert([
+            'client_account_id' => $user->id,
+            'client_role_check' => 3,
+            'client_role_opt' => 3,
+            'client_role_clean' => 3,
+            'client_role_other' => 3,
+        ]);
+
+        event(new Registered($role));
 
         // アカウント登録後の自動ログイン無効化
         // Auth::login($user);
