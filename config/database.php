@@ -205,6 +205,16 @@ return [
                 'password' => 'dxCiXJzk5Xccqa3',
             ],
         ],
+        'filter212' => [
+            'nrz' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.60',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'QLrz2YmnJBhpY8Y',
+            ],
+        ],
         'dbReference' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST'),
