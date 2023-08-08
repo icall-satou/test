@@ -97,11 +97,6 @@ return [
             'zjk360hvcdhmf1y1xrye@docomo.ne.jp',
         ],
         'au' => [
-            '0at699282v34z8h@au.com',
-            '0fv3261-38d489x@au.com',
-            '0jr0t258726582a@au.com',
-            '0kr69c482w0377b@au.com',
-            '0ks2mb1y2jx2j7r@au.com',
             '0pf32907055552a@au.com',
             '0uy699282w3107j@au.com',
             '0zj455073294x4x@au.com',
