@@ -11,8 +11,8 @@ class CheckRoleManage
     public function handle($request, Closure $next)
     {
         $user = Auth::user();
-        $client_id = $user->client_id;
-        $role = D_ClientAccountRepository::getClientRole($client_id);
+        $id = $user->id;
+        $role = D_ClientAccountRepository::getClientRole($id);
 
         // ログイン中の顧客の権限があるか確認
         if($role != config('const.ROLE_LIST.ROLE_ADMIN')){
