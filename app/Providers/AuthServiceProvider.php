@@ -67,15 +67,15 @@ class AuthServiceProvider extends ServiceProvider
 
         //「ロール管理」メニューの表示制御,管理者に許可
         Gate::define("role_auth", function ($user) {
-            $client_id = $user->client_id;
-            $role = D_ClientAccountRepository::getClientRole($client_id);
+            $id = $user->id;
+            $role = D_ClientAccountRepository::getClientRole($id);
             return $role == config('const.ROLE_LIST.ROLE_ADMIN');
         });
 
         //一般ユーザー以上に許可
         Gate::define('user_higher',function ($user){
-            $client_id = $user->client_id;
-            $role = D_ClientRoleRepository::getClientRole($client_id);
+            $id = $user->id;
+            $role = D_ClientRoleRepository::getClientRole($id);
             return $role == config('const.ROLE_LIST.ROLE_USER');
         });
 
@@ -93,8 +93,8 @@ class AuthServiceProvider extends ServiceProvider
 
         //情報表示、追加/更新、削除権限のある顧客に許可
         Gate::define('auth_view', function ($user,$product){
-            $client_id = $user->id;
-            $role = D_ClientRoleRepository::getClientRole($client_id);
+            $id = $user->id;
+            $role = D_ClientRoleRepository::getClientRole($id);
             if(!$role){
                 // データが存在しなければfalseを返す
                 return false;
@@ -117,8 +117,8 @@ class AuthServiceProvider extends ServiceProvider
 
         //追加/更新権限と削除権限のある顧客に許可
         Gate::define('auth_additional_update', function ($user,$product){
-            $client_id = $user->id;
-            $role = D_ClientRoleRepository::getClientRole($client_id);
+            $id = $user->id;
+            $role = D_ClientRoleRepository::getClientRole($id);
             if(!$role){
                 // データが存在しなければfalseを返す
                 return false;
@@ -141,8 +141,8 @@ class AuthServiceProvider extends ServiceProvider
 
         //削除権限のある顧客に許可
         Gate::define('auth_delete', function ($user,$product){
-            $client_id = $user->id;
-            $role = D_ClientRoleRepository::getClientRole($client_id);
+            $id = $user->id;
+            $role = D_ClientRoleRepository::getClientRole($id);
             if(!$role){
                 // データが存在しなければfalseを返す
                 return false;
