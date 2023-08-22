@@ -44,9 +44,6 @@ class TotalByTimeCommand extends Command
         $this->L_TotalMailByTime_repository = $L_TotalMailByTime_repository;
         $this->M_ClientCode_repository = $M_ClientCode_repository;
 
-        // 顧客コードを指定することで、顧客IDを取得できるようなデータを生成する
-        $this->client_id_from_code = $this->M_ClientCode_repository->getClientIdFromCode();
-
         // 指定された集計日を取得
         $option_search_date = '';
         $option_search_date = $this->option('date');
@@ -115,13 +112,6 @@ class TotalByTimeCommand extends Command
             // spam判定取得
             $spam = $value['spam'];
 
-            // 取得した顧客コードから顧客IDを求める
-            if (isset($this->client_id_from_code[$client_code])) {
-                $client_id = $this->client_id_from_code[$client_code];
-            } else {
-                continue;
-            }
-
             // 顧客コード・キャリア・FROMドメイン別に合計値求める
             $key_carrier = self::CARRIER_OTHER;
             foreach (config('const.CARRIER_LIST') as $carrier) {
@@ -135,7 +125,7 @@ class TotalByTimeCommand extends Command
             if (is_null($key_from_domain)) {
                 $key_from_domain = "NULL";
             }
-            
+
             // 集計データの初期値をセット
             if (empty($total_data[$client_code][$key_carrier][$key_from_domain])) {
                 $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive"] = 0;                 // 着弾数（迷惑メールも含む）
@@ -194,7 +184,6 @@ class TotalByTimeCommand extends Command
                     // 顧客コード・キャリア別にインサートする集計データを格納
                     $insert_data[] = [
                         "carrier" => $carrier,                                                      // キャリア
-                        "client_id" => $client_id,                                                  // 顧客ID
                         "client_code" => $client_code,                                              // 顧客コード
                         "total_send" => $val["total_send"],                                         // 合計送信数
                         "total_receive" => $val["total_receive"],                                   // 合計受信数（迷惑メールを含む）
