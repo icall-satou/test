@@ -23,7 +23,6 @@ class TotalByTimeCommand extends Command
     protected $L_TotalMailByTime_repository;
     protected $M_ClientCode_repository;
 
-    private $client_id_from_code;       // 顧客コード指定で顧客IDを取得できる配列
     const CARRIER_OTHER = "other";      // キャリア「その他」
     const OPTION_SEND_MAIL_ON = 'on';   // メール通知を送る
     const OPTION_SEND_MAIL_OFF = 'off'; // メール通知を送らない
