@@ -20,7 +20,6 @@ class L_TotalMailDailyRepository implements L_TotalMailDailyRepositoryInterface
     {
         $query = L_TotalMailDaily::select(
             'carrier',
-            'client_id',
             'total_send',
             'total_receive',
             'tally_date',
