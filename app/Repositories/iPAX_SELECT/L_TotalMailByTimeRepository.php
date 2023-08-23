@@ -20,7 +20,6 @@ class L_TotalMailByTimeRepository implements L_TotalMailByTimeRepositoryInterfac
     {
         $query = L_TotalMailByTime::select(
             'carrier',
-            'client_id',
             'client_code',
             'total_send',
             'total_receive',
