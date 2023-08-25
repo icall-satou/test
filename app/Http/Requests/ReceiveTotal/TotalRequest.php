@@ -29,6 +29,7 @@ class TotalRequest extends FormRequest
             'from_domain' => ['nullable', 'string'],
             'search_type' => ['nullable', 'string', Rule::in(array_keys(config("const.receive_total.SEARCH_TYPE_RADIO_LIST")))],
             'search_date' => ['nullable', 'date'],
+            'spam_flag' => [Rule::in(array_keys(config("const.receive_total.SPAM_FLAG_RADIO_LIST")))],
         ];
     }
 
@@ -44,9 +45,9 @@ class TotalRequest extends FormRequest
             "from_domain.*" => "FROMドメイン：不正な入力です。",
             "search_type.*" => "検索タイプ：不正な入力です。",
             "search_date.*" => "検索日：不正な入力です。",
+            "spam_flag.*" => "迷惑メール判定：不正な入力です"
         ];
 
         return $messages;
     }
-
 }
