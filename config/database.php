@@ -108,6 +108,14 @@ return [
                 'username' => 'worker',
                 'password' => 'B6xgpabxPX5VHtD',
             ],
+            'la8' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.58',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '6YsTWpTDMjDRGVR',
+            ],
         ],
         'filter181' => [
             'liv' => [
@@ -148,6 +156,14 @@ return [
                 'username' => 'worker',
                 'password' => '2fSRETmZR23jPXM',
             ],
+            'gd2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.59',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'VcACQd2MefbuFvT',
+            ],
         ],
         'filter194' => [
             'la4' => [
@@ -170,7 +186,7 @@ return [
             ],
         ],
         'filter171' => [
-            'tao' => [
+            'ct3' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.52',
                 'port' => '27017',
@@ -187,6 +203,16 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'dxCiXJzk5Xccqa3',
+            ],
+        ],
+        'filter212' => [
+            'nrz' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.60',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'QLrz2YmnJBhpY8Y',
             ],
         ],
         'dbReference' => [
