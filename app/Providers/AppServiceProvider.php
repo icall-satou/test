@@ -74,6 +74,14 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepository::class
         );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepository::class,
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepository::class,
+        );
     }
 
     /**

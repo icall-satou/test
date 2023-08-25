@@ -10,6 +10,7 @@ use App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\iPAX_Client_Manage\D_ClientRole;
 
 class IndexController extends Controller
 {

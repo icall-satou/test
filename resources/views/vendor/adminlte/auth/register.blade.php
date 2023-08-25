@@ -111,7 +111,7 @@
         {{-- Role field --}}
         <div class="input-group mb-3">
             <input type="text" name="role" class="form-control @error('role') is-invalid @enderror"
-                   value="{{ old('role') }}" placeholder="権限 ※アイコール:1、顧客:10" autofocus>
+                value="{{ old('role') }}" placeholder="権限 ※管理者:1、ユーザー:10" autofocus>
 
             <div class="input-group-append">
                 <div class="input-group-text">

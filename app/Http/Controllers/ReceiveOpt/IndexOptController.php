@@ -8,6 +8,7 @@ use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\UsersRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use App\Models\iPAX_Client_Manage\D_ClientRole;
 
 class IndexOptController extends Controller
 {

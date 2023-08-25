@@ -31,7 +31,11 @@
         </thead>
         <tfoot>
             <th colspan="2" style="text-align:center;">
-                {{ Form::submit('設定', ['class' => 'btn btn-primary col-4 mx-auto']) }}
+                @can('auth_additional_update','OTHER')
+                    {{ Form::submit('設定', ['class' => 'btn btn-primary col-4 mx-auto']) }}
+                @else
+                    {{ Form::button('設定', ['class' => 'btn btn-primary col-4 mx-auto','disabled']) }}
+                @endcan
             </th>
         </tfoot>
         <tbody>

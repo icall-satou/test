@@ -2,7 +2,9 @@
 
 namespace App\Repositories\iPAX_Client_Manage\Client;
 
+use App\Models\iPAX_Client_Manage\D_ClientAccount;
 use App\Models\iPAX_Client_Manage\M_Client;
+use App\Models\iPAX_Client_Manage\M_ClientCode;
 
 class M_ClientRepository implements M_ClientRepositoryInterface
 {
@@ -35,7 +37,6 @@ class M_ClientRepository implements M_ClientRepositoryInterface
 
     /**
      * 有効な顧客データを全て取得する
-     * 
      * @return object                       M_Client, D_ClientAccountのCollection
      */
     public function getClientManage() {
