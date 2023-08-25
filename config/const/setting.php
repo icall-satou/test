@@ -6,5 +6,23 @@ return [
     'MAIL_NOTIFICATION' => [
         1 => 'ON',
         0 => 'OFF'
+    ],
+
+    // 迷惑メール判定があるキャリア
+    'SPAM_DECISION_CARRIER_LIST' => [
+        'docomo',
+        'gmail',
+        'yahoo',
+        'other'
+    ],
+
+    // 迷惑メール判定の各選択ID
+    'CONTAIN_SPAM_FLAG_ID' => 0,    // 含む
+    'WITHOUT_SPAM_FLAG_ID' => 1,    // 含まない
+
+    // 迷惑メール判定設定文言
+    'SPAM_DECISION_TEXT' => [
+        0 => '含む',
+        1 => '含まない',
     ]
 ];
