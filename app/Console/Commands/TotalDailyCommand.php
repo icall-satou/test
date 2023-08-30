@@ -76,7 +76,6 @@ class TotalDailyCommand extends Command
         foreach ($total_by_time_data as $value) {
             // 顧客コード・キャリア・FROMドメイン別に送信数、着弾数の合計値求める
             foreach (config('const.CARRIER_LIST') as $carrier) {
-                $client_id = $value['client_id'];
                 $client_code = $value['client_code'];
                 $from_domain = $value['from_domain'];
 
@@ -145,7 +144,6 @@ class TotalDailyCommand extends Command
                     // 顧客ID・キャリア別にインサートする集計データを格納
                     $insert_data[] = [
                         "carrier" => $carrier,                                              // キャリア
-                        "client_id" => $client_id,                                          // 顧客ID
                         "client_code" => $client_code,                                      // 顧客コード
                         "total_send" => $val["total_send"],                                 // 合計送信数
                         "total_receive" => $val["total_receive"],                           // 合計受信数（迷惑メールを着弾数に含める）

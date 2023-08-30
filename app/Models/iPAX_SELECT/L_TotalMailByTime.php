@@ -11,7 +11,6 @@ class L_TotalMailByTime extends Base
     protected $fillable = [
         "ID"
         , "carrier"
-        , "client_id"
         , "total_send"
         , "total_receive"
         , "send_success_rate"
