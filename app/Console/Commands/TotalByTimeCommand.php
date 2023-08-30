@@ -124,7 +124,6 @@ class TotalByTimeCommand extends Command
             if (is_null($key_from_domain)) {
                 $key_from_domain = "NULL";
             }
-
             // 集計データの初期値をセット
             if (empty($total_data[$client_code][$key_carrier][$key_from_domain])) {
                 $total_data[$client_code][$key_carrier][$key_from_domain]["total_receive"] = 0;                 // 着弾数（迷惑メールも含む）
