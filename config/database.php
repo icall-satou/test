@@ -215,6 +215,34 @@ return [
                 'password' => 'QLrz2YmnJBhpY8Y',
             ],
         ],
+        'filter100' => [
+            'wi1' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.62',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'GMxuzRA8JXikhnB',
+            ],
+            'wi2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.63',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'K5pSYfdei2Y6Hubs',
+            ],
+        ],
+        'filter21' => [
+            'uno' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.64',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'gWTAk4ZbhW4Mid2f',
+            ],
+        ],
         'dbReference' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST'),
