@@ -25,6 +25,9 @@ class D_UploadCsvFile extends Base
         , "complate_date"
         , "updated_at"
         , "created_at"
+        , "csvdetailinsert_flg"
+        , "csvdata_duplication_allowtype"
+        , "use_awscleaning"
     ];
 
     public function __construct(array $attributes = [])

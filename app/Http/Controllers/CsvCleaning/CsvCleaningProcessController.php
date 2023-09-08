@@ -68,6 +68,7 @@ class CsvCleaningProcessController extends Controller
             $returnArr = [
                 'check_flg' => $check_flg
                 ,'log_id' => $request->log_id
+                ,'client_code' => $request->client_code
             ];
         // 【キャンセル】ボタンを押下された場合
         } elseif (intval($request->action_no) === config('const.csv_cleaning.ACTION_TYPE_CANCEL')) {
@@ -115,7 +116,8 @@ class CsvCleaningProcessController extends Controller
         if (!empty($upload_csv_data)) {
             // 本文と再配送先を設定
             $dl_key = $upload_csv_data['dl_key'];
-            $body = config('const.csv_cleaning.RESEND_DELIVERY_KEY_BODY').$dl_key;
+            $body = "処理ID:".$upload_csv_data['log_id']."の";
+            $body .= config('const.csv_cleaning.RESEND_DELIVERY_KEY_BODY').$dl_key;
             $result_send_address = explode(',', $upload_csv_data['resultnotice_address']);
         } else {
             return;

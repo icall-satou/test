@@ -31,11 +31,12 @@
         </div>
         <div class="card-body">
             <div>
-                「メールアドレス記載列」項目には、 数値を入力してください。<br>
+                ※「メールアドレス記載列」項目には、 数値を入力してください。<br>
+                ※「CSV重複データ削除」項目で「許可しない」を選択すると処理が遅くなります。
             </div>
             <div class="row row-cols-1 row-cols-sm-1">
                 <div class="col col-sm-12 col-md-6 form-group">
-                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK'))
+                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === 1)
                     <div class="row pr-md-2">
                         {{Form::label('from_address','Fromアドレス', ['class'=> 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
                         <div class="col-12 col-xl-8">
@@ -51,9 +52,9 @@
                         列目
                     </div>
                     <div class="row pr-md-2">
-                        {{Form::label('csvfile_upload','ファイルアップロード', ['class'=> 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
+                        {{Form::label('csvfile_upload[]','ファイルアップロード', ['class'=> 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
                         <div class="col-12 col-xl-8">
-                            {{Form::file('csvfile_upload', ['id'=>'csvfile_upload', 'class'=>'form-control'])}}
+                            {{Form::file('csvfile_upload[]', ['id'=>'csvfile_upload', 'class'=>'form-control','multiple'=>'multiple'])}}
                         </div>
                     </div>
                     <div class="row pr-md-2">
@@ -71,6 +72,21 @@
                                     {{ Form::radio('outputdata_item_type', $key, old('outputdata_item_type', $outputdata_item_type_value === "" ? true : old('search_type', $outputdata_item_type_value === $key ? true:false)), ['class' => 'radio-button__input']) }}
                                 @else
                                     {{ Form::radio('outputdata_item_type', $key, old('outputdata_item_type', $outputdata_item_type_value === $key ? true : false), ['class' => 'radio-button__input']) }}
+                                @endif
+                                    <span class="radio-button__icon">{{$value}}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="row pr-md-2">
+                        {{Form::label('csvdata_duplication_allowtype','CSV重複データ削除', ['class'=> 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
+                        <div class="col-12 col-xl-8">
+                            @foreach (config("const.csv_cleaning.CSVDATA_DUPLICATION_ALLOWTYPE_RADIO_LIST") as $key => $value)
+                                <label class="radio-button">
+                                @if ($key === 1)
+                                    {{ Form::radio('csvdata_duplication_allowtype', $key, old('csvdata_duplication_allowtype', $csvdata_duplication_allow_value === "" ? true : old('search_type', $csvdata_duplication_allow_value === $key ? true:false)), ['class' => 'radio-button__input']) }}
+                                @else
+                                    {{ Form::radio('csvdata_duplication_allowtype', $key, old('csvdata_duplication_allowtype', $csvdata_duplication_allow_value === $key ? true : false), ['class' => 'radio-button__input']) }}
                                 @endif
                                     <span class="radio-button__icon">{{$value}}</span>
                                 </label>
@@ -97,6 +113,7 @@
     <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
         <tbody>
             <tr>
+                <th>処理ID</th>
                 <th>CSV登録日時</th>
                 <th>ファイル名</th>
                 <th>完了件数</th>
@@ -109,6 +126,9 @@
             </tr>
             @foreach($upload_csv_show_data as $data)
             </tr>
+            <td>
+                    {{$data['log_id']}}
+                </td>
                 <td>
                     {{$data['created_at']}}
                 </td>
@@ -139,13 +159,13 @@
                 @endcan
                 @can('auth_view','CLEAN') {{--情報表示権限のある顧客に表示--}}
                     <td>
-                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="csvDownload({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
-                        精査前CSV DL
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="csvDownload({{$data['log_id']}}, '{{$client_code}}')" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                        CSV DL
                         </button>
                     </td>
                     <td>
-                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="othercsvDownload({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
-                            精査結果CSV DL
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="othercsvDownload({{$data['log_id']}}, '{{$client_code}}')" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                            その他CSV DL
                         </button>
                         @foreach (config("const.csv_cleaning.OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST") as $key => $value)
                             @if (!($key === 3 && config("const.csv_cleaning.USE_CSVCLEANING_AWSCHECK") === false))
@@ -163,12 +183,12 @@
                     </td>
                 @else {{--権限がなければdisabled化--}}
                     <td>
-                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="csvDownload({{$data['log_id']}})" disabled>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="csvDownload({{$data['log_id']}}, '{{$client_code}}')" disabled>
                         CSV DL
                         </button>
                     </td>
                     <td>
-                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="othercsvDownload({{$data['log_id']}})" disabled>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="othercsvDownload({{$data['log_id']}}, '{{$client_code}}')" disabled>
                             その他CSV DL
                         </button>
                         @foreach (config("const.csv_cleaning.OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST") as $key => $value)
@@ -222,6 +242,7 @@
 </div>
 {{Form::hidden('action_no', 0, ['id' => 'action_no'])}}
 {{Form::hidden('log_id', 0, ['id' => 'log_id'])}}
+{{Form::hidden('hdn_client_code', '', ['id' => 'hdn_client_code'])}}
 {{Form::hidden('set_othercsv_download_type', 1, ['id' => 'set_othercsv_download_type'])}}
 {{ Form::close() }}
 @stop
@@ -267,7 +288,7 @@
         } );
     }
     // 「CSV DL」ボタン押下時の処理
-    function csvDownload (log_id) {
+    function csvDownload (log_id, client_code) {
         nInputDlkey = window.prompt("DLKeyを入力してください", "");
         $.ajaxSetup( {
             headers: {
@@ -278,13 +299,14 @@
             type: "post", //形式
             url: `/csv_cleaning_control`, //リクエストURL
             dataType: 'json',
-            data: { "action_no": 2, "log_id": log_id, "input_dlkey": nInputDlkey } 
+            data: { "action_no": 2, "log_id": log_id, "client_code": client_code, "input_dlkey": nInputDlkey } 
         } )
         //成功時の処理
         .done((res) =>{
             if (res["check_flg"] == true) {
                 $('#action_no').val('2');
                 $('#log_id').val(res["log_id"]);
+                $('#hdn_client_code').val(res["client_code"]);
                 $('#list').submit();
             } else {
                 alert("入力したDLkeyが間違っています。");
@@ -296,7 +318,7 @@
         } );
     }
     // 「その他CSV DL」ボタン押下時の処理
-    function othercsvDownload (log_id) {
+    function othercsvDownload (log_id, client_code) {
         nInputDlkey = window.prompt("DLKeyを入力してください", "");
         $.ajaxSetup( {
             headers: {
@@ -307,13 +329,14 @@
             type: "post", //形式
             url: `/csv_cleaning_control`, //リクエストURL
             dataType: 'json',
-            data: { "action_no": 3, "log_id": log_id, "input_dlkey": nInputDlkey } 
+            data: { "action_no": 3, "log_id": log_id, "client_code": client_code, "input_dlkey": nInputDlkey } 
         } )
         //成功時の処理
         .done((res) =>{
             if (res["check_flg"] == true) {
                 $('#action_no').val('3');
                 $('#log_id').val(res["log_id"]);
+                $('#hdn_client_code').val(res["client_code"]);
                 target_name = "input[name="+'othercsv_download_type'+res["log_id"]+"]:checked";
                 download_type = $(target_name).val();
                 $('#set_othercsv_download_type').val(download_type);
