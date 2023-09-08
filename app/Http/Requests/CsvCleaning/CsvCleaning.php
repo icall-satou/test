@@ -28,7 +28,7 @@ class CsvCleaning extends FormRequest
         return [
             'from_address' => [new MultipleEmailAddressRule("Fromアドレス："), 'max:'.config("const.csv_cleaning.CLEANING_CSV_MAILADDRESS_SIZE")],
             'mailaddress_column' => ['integer', 'min:1', 'max:999'],
-            'csvfile_upload' => ['file', 'mimes:csv,txt'],
+            'csvfile_upload[]' => ['file', 'mimes:csv,txt'],
             'resultnotice_address' => [new MultipleEmailAddressRule("結果通知先アドレス："), 'max:500'],
         ];
     }

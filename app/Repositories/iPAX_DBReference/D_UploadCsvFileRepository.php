@@ -36,7 +36,7 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
         }
 
         // 登録日時の新しい順でソート
-        $query->orderBy('D_UploadCsvFile.created_at', 'desc');
+        $query->orderBy('D_UploadCsvFile.log_id', 'desc');
 
         return $query->paginate($limit_cnt);
     }
@@ -82,7 +82,9 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
             'fromaddress' => $data['fromaddress'],
             'mailaddress_column' => $data['mailaddress_column'],
             'resultnotice_address' => $data['resultnotice_address'],
-            'outputdata_item_type' => $data['outputdata_item_type']
+            'outputdata_item_type' => $data['outputdata_item_type'],
+            'csvdata_duplication_allowtype' => $data['csvdata_duplication_allowtype'],
+            'use_awscleaning' => $data['use_awscleaning']
         ]);
     }
 
