@@ -243,6 +243,16 @@ return [
                 'password' => 'gWTAk4ZbhW4Mid2f',
             ],
         ],
+        'filter54' => [
+            'han' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.65',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '2aHqmAUU6ZJVDHwb',
+            ],
+        ],
         'dbReference' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST'),
