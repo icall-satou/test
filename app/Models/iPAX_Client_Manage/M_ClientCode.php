@@ -11,6 +11,7 @@ class M_ClientCode extends Base
     protected $fillable = [
         "client_id"
         , "client_code"
+        , "use_awscleaning"
     ];
 
     // 自動設定されるタイムスタンプカラムの有無
