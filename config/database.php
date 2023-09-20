@@ -20,7 +20,10 @@ return [
     'ipax_select' => env('DB_CONNECTION_iPAX_SELECT', 'ipax_select'),
     'ipax_client_manage' => env('DB_CONNECTION', 'ipax_client_manage'),
     'filter' => env('OPTPLUS_CONNECTION', 'filter'),
-    'dbReference' => env('DB_CONNECTION_DBREFERENCE', 'dbReference'),
+    //'dbReference' => env('DB_CONNECTION_DBREFERENCE', 'dbReference'),
+    // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
+    // DBクリーニングサーバー2台目の場合は'dbReference2' => env('DB_CONNECTION_DBREFERENCE', 'dbReference2'),
+    'dbReference1' => env('DB_CONNECTION_DBREFERENCE', 'dbReference1'),
 
     /*
     |--------------------------------------------------------------------------
@@ -191,6 +194,16 @@ return [
         ],
         'dbReference' => [
             'driver' => 'mysql',
+            'host' => env('DBREFERENCE_HOST'),
+            'port' => env('DBREFERENCE_PORT'),
+            'database' => env('DBREFERENCE_DATABASE'),
+            'username' => env('DBREFERENCE_USERNAME'),
+            'password' => env('DBREFERENCE_PASSWORD'),
+        ],
+        // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
+        // [.env]ファイルに「dbReference2」を追加して設定するか、もしくは直接「'host' => '172.17.4.42',」のようにこのファイルでDB情報を設定してください。
+        'dbReference1' => [
+            'driver' => 'mongodb',
             'host' => env('DBREFERENCE_HOST'),
             'port' => env('DBREFERENCE_PORT'),
             'database' => env('DBREFERENCE_DATABASE'),
