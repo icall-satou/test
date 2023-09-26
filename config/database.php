@@ -245,6 +245,26 @@ return [
                 'password' => '2aHqmAUU6ZJVDHwb',
             ],
         ],
+        'filter4' => [
+            'alr' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.67',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'NTFJQQr4WxSBRvxS',
+            ],
+        ],
+        'filter8' => [
+            'nyn' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.68',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'LtFdwkv7Sht7rjuS',
+            ],
+        ],
         'dbReference' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST'),
