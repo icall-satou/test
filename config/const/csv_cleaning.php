@@ -102,4 +102,7 @@ return [
     // CSVクリーニングサーバーにてAWSクリーニングを行うかどうかのフラグ(CSVクリーニング側とあわせてください)
     'USE_CSVCLEANING_AWSCHECK' => true,
 
+    // [クリーニングサーバー側] のサーバー台数(config/database.php及びconfig/filesystems.phpの設定と併せること)
+    'CLEANING_SERVER_SETTING_COUNT' => 1,
+
 ];

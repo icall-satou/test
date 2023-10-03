@@ -28,7 +28,6 @@ class M_Client extends Base
         , 'use_boost'
         , 'use_optout'
         , 'admin_ip_limit'
-        , 'cleaning_server_id'
         , 'use_cleanplus'
     ];
 
