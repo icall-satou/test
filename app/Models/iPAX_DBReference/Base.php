@@ -13,10 +13,12 @@ class Base extends Model
      * @param array $attributes 
      * @return void
      */
-    public function __construct(array $attributes = [])
+    public function __construct(array $attributes = [], $server_id = 1)
     {
         parent::__construct($attributes);
-        $this->connection = config('database.dbReference');
+        $server_name = 'database.dbReference'.$server_id;
+
+        $this->connection = config($server_name);
     }
 
 }
