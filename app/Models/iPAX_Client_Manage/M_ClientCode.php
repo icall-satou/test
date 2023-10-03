@@ -12,6 +12,8 @@ class M_ClientCode extends Base
         "client_id"
         , "client_code"
         , "use_awscleaning"
+        , 'cleaning_server_id'
+        , 'sendmail_domain_list'
     ];
 
     // 自動設定されるタイムスタンプカラムの有無

@@ -146,13 +146,13 @@
                 </td>
                 @can('auth_additional_update','CLEAN') {{--追加/更新権限のある顧客に表示--}}
                     <td>
-                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="dlkeyDelivery({{$data['log_id']}})" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="dlkeyDelivery({{$data['log_id']}}, '{{$client_code}}')" @disabled($data['status_value'] !== config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
                             DL key再配送
                         </button>
                     </td>
                 @else {{--権限がなければdisabled化--}}
                     <td>
-                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="dlkeyDelivery({{$data['log_id']}})" disabled>
+                        <button class="btn btn-block btn-info btn-xs" type="button" onclick="dlkeyDelivery({{$data['log_id']}}, '{{$client_code}}')" disabled>
                         DL key再配送
                         </button>
                     </td>
@@ -209,12 +209,12 @@
                 @can('auth_additional_update','CLEAN') {{--追加/更新権限のある顧客に表示--}}
                     <td>
                         @if ($data['cancel'] === config("const.csv_cleaning.CANCEL_NO"))
-                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" @disabled($data['status_value'] === config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}}, '{{$client_code}}')" @disabled($data['status_value'] === config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
                             キャンセル
                             </button>
                             {{Form::hidden('cancel_type', 0, ['id' => 'cancel_type'.$data['log_id']])}}
                         @else
-                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" @disabled($data['status_value'] === config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
+                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}}, '{{$client_code}}')" @disabled($data['status_value'] === config("const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE"))>
                             再開
                             </button>
                             {{Form::hidden('cancel_type', 1, ['id' => 'cancel_type'.$data['log_id']])}}
@@ -223,12 +223,12 @@
                 @else {{--権限がなければdisabled化--}}
                     <td>
                         @if ($data['cancel'] === config("const.csv_cleaning.CANCEL_NO"))
-                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" disabled>
+                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}}, '{{$client_code}}')" disabled>
                             キャンセル
                             </button>
                             {{Form::hidden('cancel_type', 0, ['id' => 'cancel_type'.$data['log_id']])}}
                         @else
-                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}})" disabled>
+                            <button class="btn btn-block btn-info btn-xs" id="btn_cancel{{$data['log_id']}}" type="button" onclick="cleaningCancel({{$data['log_id']}}, '{{$client_code}}')" disabled>
                             再開
                             </button>
                             {{Form::hidden('cancel_type', 1, ['id' => 'cancel_type'.$data['log_id']])}}
@@ -261,7 +261,7 @@
     });
 
     // 「DL key再配送」ボタン押下時の処理
-    function dlkeyDelivery (log_id) {
+    function dlkeyDelivery (log_id, client_code) {
         $.ajaxSetup( {
             headers: {
                 'X-CSRF-TOKEN': $( 'meta[name="csrf-token"]' ).attr( 'content' )
@@ -271,7 +271,7 @@
             type: "post", //形式
             url: "/csv_cleaning_control", //リクエストURL
             dataType: 'json',
-            data: { "action_no": 1, "log_id": log_id, "input_dlkey": "" }
+            data: { "action_no": 1, "log_id": log_id, "client_code": client_code, "input_dlkey": "" }
         } )
         //成功時の処理
         .done((res) =>{
@@ -351,7 +351,7 @@
         } );
     }
     // 「キャンセル」ボタン押下時の処理
-    function cleaningCancel (log_id) {
+    function cleaningCancel (log_id, client_code) {
         btn_name = '#cancel_type'+log_id;
         cancel_str = "キャンセル";
         if ($(btn_name).val() == 1) {
@@ -372,7 +372,7 @@
                 type: "post", //形式
                 url: `/csv_cleaning_control`, //リクエストURL
                 dataType: 'json',
-                data: { "action_no": 4, "log_id": log_id, "input_dlkey": "", "cancel_type": cancel_type } 
+                data: { "action_no": 4, "log_id": log_id, "client_code": client_code, "input_dlkey": "", "cancel_type": cancel_type } 
             } )
             //成功時の処理
             .done((res) =>{

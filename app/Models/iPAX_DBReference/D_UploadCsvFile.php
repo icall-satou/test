@@ -28,11 +28,14 @@ class D_UploadCsvFile extends Base
         , "csvdetailinsert_flg"
         , "csvdata_duplication_allowtype"
         , "use_awscleaning"
+        , "sendmail_domain_list"
     ];
+    private $cleaning_server_id;
 
-    public function __construct(array $attributes = [])
+    public function __construct($cleaning_server_id=1, array $attributes = [])
     {
-        parent::__construct($attributes);
+        $this->cleaning_server_id = $cleaning_server_id;
+        parent::__construct($attributes, $this->cleaning_server_id);
         
         $this->table      = 'D_UploadCsvFile';
         $this->primaryKey = 'log_id';
