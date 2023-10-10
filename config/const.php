@@ -54,8 +54,8 @@ return [
     'SEND_TYPE_LIST' => [
         'name' => [
             'all' => '全て',
-            'ipax_next' => 'iPAX-NEXT',
-            'ipax_select' => 'iPAX-SELECT',
+            'ipax_next' => 'iPAX-Next',
+            'ipax_select' => 'iPAX-Select',
             'check+' => 'CHECK+',
         ],
         'condition' => [

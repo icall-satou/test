@@ -9,7 +9,7 @@
 @section('plugins.tempusdominus-bootstrap-4',true)
 @section('content')
 
-<div class="container ml-lg-0">
+<div class="container">
     <div class="card card-search">
         {{ Form::open(['route' => 'receive_total_opt.index']) }}
         <div class="card-header bg-primary">
