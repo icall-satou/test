@@ -72,7 +72,7 @@
                 </div>
                 <div class="col col-sm-12 col-md-6 form-group">
                     <div class="row pl-md-2">
-                        {{ Form::label('spam_flag','迷惑メール判定', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                        {{ Form::label('spam_flag','検索形式', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
                         <div class="col-12 col-xl-9">
                             @foreach ($spam_flag_list as $key => $value)
                             <label class="radio-button">

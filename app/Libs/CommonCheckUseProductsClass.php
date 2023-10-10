@@ -77,7 +77,7 @@ class CommonCheckUseProductsClass
     public static function setTopPageProduct($client_id)
     {
         // 各商材の契約状況（true：契約中, false：未契約（デフォルト値））
-        // iPAX管理画面で扱う商材が増えた場合、configに設定した商材契約管理カラムを追加してください
+        // プラス管理画面で扱う商材が増えた場合、configに設定した商材契約管理カラムを追加してください
         // 左メニューの並び順通りに、商材契約カラムを下記配列にセットしてください
         $check_use_products = [
             config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME') => false,
