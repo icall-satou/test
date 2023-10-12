@@ -244,6 +244,14 @@ return [
                 'username' => 'worker',
                 'password' => 'NTFJQQr4WxSBRvxS',
             ],
+            'al2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.69',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'sgjT8eg9HwhAxdC',
+            ],
         ],
         'filter8' => [
             'nyn' => [
