@@ -263,6 +263,16 @@ return [
                 'password' => 'LtFdwkv7Sht7rjuS',
             ],
         ],
+        'filter214' => [
+            'glo' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.59',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'ezLWAqTKCpX8mJP',
+            ],
+        ],
         'dbReference' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST'),
