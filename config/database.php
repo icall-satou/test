@@ -273,6 +273,16 @@ return [
                 'password' => 'ezLWAqTKCpX8mJP',
             ],
         ],
+        'filter147' => [
+            'van' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.66',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'burkXi3TpTLfyi8',
+            ],
+        ],
         'dbReference' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST'),
