@@ -146,6 +146,14 @@ return [
                 'username' => 'worker',
                 'password' => 'qQXv5Nyvdw3D5ek',
             ],
+            'isu' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.70',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'UzpkKSJwr2Gx7df',
+            ],
         ],
         'filter10' => [
             'gdl' => [
