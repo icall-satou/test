@@ -102,7 +102,7 @@ class D_ClientAllowIPRepository implements D_ClientAllowIPRepositoryInterface
         $query->where('client_id', '=', $client_id);
         $query->where('ip_address', '=', $ip_address);
         if ($setting_id) {
-            $query->where('id', '=', $setting_id);
+            $query->where('id', '!=', $setting_id);
         }
 
         if ($query->get()->count() === 0) {

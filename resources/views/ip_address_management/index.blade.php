@@ -99,7 +99,6 @@
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fas fa-laptop"></i></span>
                                 </div>
-                                {{old('txt_AllowIpAddress'.$data->id)}}<br>
                                 {{ Form::text('txt_AllowIpAddress'.$data->id, old('txt_AllowIpAddress'.$data->id, $data->ip_address), ['class' => 'form-control', 'id' => 'txt_AllowIpAddress'.$data->id, "data-inputmask"=>"'alias': 'ip'" ,"data-mask"=>"", "inputmode"=>"decimal", 'autocomplete' => "off"]) }}
                             </div>
                         </td>
