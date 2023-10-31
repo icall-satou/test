@@ -317,8 +317,14 @@ return [
             'icon' => 'fas fa-fw fa-user',
             'can' => 'role_auth',//認可の設定
         ],
+        [
+            'text' => 'IPアドレス管理',
+            'url'  => 'ip_address_management',
+            'icon' => 'fas fa-fw fa-user',
+        ],
 		// アイコールIPのみ閲覧可能な項目
-        [   'header' => 'アイコール管理',
+        [
+            'header' => 'アイコール管理',
             'can' => 'manage_auth',
         ],
         [

@@ -82,6 +82,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepository::class,
         );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientAllowIPRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientAllowIPRepository::class,
+        );
     }
 
     /**
