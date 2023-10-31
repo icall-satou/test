@@ -20,6 +20,7 @@ class D_ClientAllowIPRepository implements D_ClientAllowIPRepositoryInterface
             'comment'
         );
         $query->where('client_id', '=', $client_id);
+        $query->orderBy('id', 'asc');
 
         return $query->get();
     }
