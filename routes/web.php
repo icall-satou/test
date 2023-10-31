@@ -94,6 +94,12 @@ Route::group(['middleware' => 'auth'], function() {
             Route::post('/role_manage','RoleManage\RoleManageController@update')->name('role_manage.index');
         });
 
+        // 「IPアドレス管理」画面
+        Route::get('/ip_address_management', 'IpAddressManagement\IpAddressManagementController@index')->name('ip_address_management.index');
+        Route::post('/ip_address_management', 'IpAddressManagement\IpAddressManagementController@index')->name('ip_address_management.index');
+        Route::post('/ip_address_management/insert', 'IpAddressManagement\IpAddressManagementController@insert')->name('ip_address_management.insert'); // 登録
+        Route::post('/ip_address_management/update', 'IpAddressManagement\IpAddressManagementController@update')->name('ip_address_management.update'); // 更新
+        Route::post('/ip_address_management/delete', 'IpAddressManagement\IpAddressManagementController@delete')->name('ip_address_management.delete'); // 削除
 
         // 以下、CLEAN+利用中の顧客に表示する画面
         Route::middleware('check_use_cleanplus_admin')->group(function () {
