@@ -4,6 +4,7 @@ namespace App\Http\Controllers\IpAddressManagement;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IpAddressManagement\IpAddressManagementRequest;
+use App\Http\Requests\IpAddressManagement\IpAddressManagementUpdateRequest;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientAllowIPRepositoryInterface;
 
 use Illuminate\Http\Request;
@@ -89,7 +90,7 @@ class IpAddressManagementController extends Controller
      *
      * @return void
      */
-    public function update(IpAddressManagementRequest $request)
+    public function update(IpAddressManagementUpdateRequest $request)
     {
         $message = "設定を更新しました。";  // 処理メッセージ
         $message_type = self::MESSAGE_TYPE_SUCCESS; // メッセージの表示タイプ
@@ -106,8 +107,8 @@ class IpAddressManagementController extends Controller
 
         // フォームに入力した値を取得
         $form_edit_setting_id = $request->hdn_EditSettingId;    // 更新予定の設定ID
-        $form_allow_ip_address = $request->txt_AllowIpAddress;  // 更新するIPアドレスの値
-        $form_comment = $request->txt_Comment;                  // 更新するメモの値
+        $form_allow_ip_address = $request->hdn_AllowIpAddress;  // 更新するIPアドレスの値
+        $form_comment = $request->hdn_Comment;                  // 更新するメモの値
 
         // 閲覧中の顧客IDのデータかどうか判定
         if ($this->D_ClientAllowIP_repository->checkInvalid($client_id, $form_edit_setting_id)) {

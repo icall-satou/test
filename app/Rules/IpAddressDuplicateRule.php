@@ -16,7 +16,7 @@ class IpAddressDuplicateRule implements Rule
     private $clientId;          // 顧客ID
     private $editSettingId;     // 設定ID
 
-    public function __construct($edit_setting_id)
+    public function __construct($edit_setting_id = 0)
     {
         $this->D_ClientAllowIP_repository = new D_ClientAllowIPRepository;
 
