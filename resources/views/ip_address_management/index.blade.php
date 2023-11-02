@@ -47,7 +47,7 @@
                     <div class="input-group-prepend">
                         <span class="input-group-text"><i class="fas fa-laptop"></i></span>
                     </div>
-                    {{ Form::text('txt_AllowIpAddress', old('txt_AllowIpAddress', ''), ['class' => 'form-control', 'autocomplete' => "off"]) }}
+                    {{ Form::text('txt_AllowIpAddress', old('txt_AllowIpAddress', ''), ['class' => 'form-control ipAddress', 'autocomplete' => "off"]) }}
 
                 </div>
             </div>
@@ -66,7 +66,6 @@
             @else
                 {{ Form::submit('登録', ['class' => 'btn btn-success mx-auto', 'disabled']) }}
             @endcan
-            {{ Form::hidden('hdn_EditSettingId', '0')}}
         </div>
     </div>
     {{ Form::close() }}
@@ -90,8 +89,8 @@
             @can('auth_view', 'OTHER')
                 {{ Form::open(['route' => 'ip_address_management.update', 'id' => 'form_edit']) }}
                 {{ Form::hidden('hdn_EditSettingId', '0', ['id' => 'hdn_EditSettingId'])}}
-                {{ Form::hidden('txt_AllowIpAddress', '', ['id' => 'hdn_AllowIpAddress'])}}
-                {{ Form::hidden('txt_Comment', '', ['id' => 'hdn_Comment'])}}
+                {{ Form::hidden('hdn_AllowIpAddress', '', ['id' => 'hdn_AllowIpAddress'])}}
+                {{ Form::hidden('hdn_Comment', '', ['id' => 'hdn_Comment'])}}
                 @foreach ($ip_address_management_data as $data)
                     <tr>
                         <td>
@@ -99,7 +98,7 @@
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fas fa-laptop"></i></span>
                                 </div>
-                                {{ Form::text('txt_AllowIpAddress'.$data->id, old('txt_AllowIpAddress'.$data->id, $data->ip_address), ['class' => 'form-control', 'id' => 'txt_AllowIpAddress'.$data->id, "data-inputmask"=>"'alias': 'ip'" ,"data-mask"=>"", "inputmode"=>"decimal", 'autocomplete' => "off"]) }}
+                                {{ Form::text('txt_AllowIpAddress'.$data->id, old('txt_AllowIpAddress'.$data->id, $data->ip_address), ['class' => 'form-control ipAddress', 'id' => 'txt_AllowIpAddress'.$data->id, 'autocomplete' => "off"]) }}
                             </div>
                         </td>
                         <td>
@@ -133,7 +132,13 @@
 @stop
 
 @section('js')
-<script>
+<script src="{{ asset('/js/jquery.inputmask.js') }}" type="text/javascript"></script>
+<script type='text/javascript'>
+    $(function() {
+        // 入力欄補助機能
+        $(".ipAddress").inputmask("9[9][9].9[9][9].9[9][9].9[9][9]");   // IPアドレスの形式
+    });
+
     // 設定ボタン押下時
     function actionUpdate(p_oElem) {
         // 更新する設定IDをセット

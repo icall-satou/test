@@ -26,7 +26,7 @@ class IpAddressManagementRequest extends FormRequest
     public function rules(Request $request)
     {
         return [
-            'txt_AllowIpAddress' => ['required', 'string', 'ip', new IpAddressDuplicateRule($request->hdn_EditSettingId)],
+            'txt_AllowIpAddress' => ['required', 'string', 'ip', new IpAddressDuplicateRule()],
             'txt_Comment' => ['string', 'max:40', 'nullable']
         ];
     }
