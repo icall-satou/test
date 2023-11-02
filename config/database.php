@@ -223,16 +223,6 @@ return [
                 'password' => 'K5pSYfdei2Y6Hubs',
             ],
         ],
-        'filter21' => [
-            'uno' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.64',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'gWTAk4ZbhW4Mid2f',
-            ],
-        ],
         'filter54' => [
             'han' => [
                 'driver' => 'mongodb',
