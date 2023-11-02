@@ -132,8 +132,7 @@
 @stop
 
 @section('js')
-<script src="{{ asset('/js/jquery.inputmask.js') }}" type="text/javascript"></script>
-<script src="{{ asset('/js/jquery.inputmask.extensions.js') }}" type="text/javascript"></script>
+<script src="{{ asset('/js/jquery.inputmask.min.js') }}" type="text/javascript"></script>
 <script type='text/javascript'>
     $(function() {
         // 入力欄補助機能
