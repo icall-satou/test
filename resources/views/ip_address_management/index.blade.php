@@ -47,7 +47,7 @@
                     <div class="input-group-prepend">
                         <span class="input-group-text"><i class="fas fa-laptop"></i></span>
                     </div>
-                    {{ Form::text('txt_AllowIpAddress', old('txt_AllowIpAddress', ''), ['class' => 'form-control ipAddress', 'autocomplete' => "off"]) }}
+                    {{ Form::text('txt_AllowIpAddress', old('txt_AllowIpAddress', ''), ['class' => 'form-control', 'autocomplete' => "off", 'data-inputmask'=>"'alias': 'ip'"]) }}
 
                 </div>
             </div>
@@ -98,7 +98,7 @@
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fas fa-laptop"></i></span>
                                 </div>
-                                {{ Form::text('txt_AllowIpAddress'.$data->id, old('txt_AllowIpAddress'.$data->id, $data->ip_address), ['class' => 'form-control ipAddress', 'id' => 'txt_AllowIpAddress'.$data->id, 'autocomplete' => "off"]) }}
+                                {{ Form::text('txt_AllowIpAddress'.$data->id, old('txt_AllowIpAddress'.$data->id, $data->ip_address), ['class' => 'form-control', 'id' => 'txt_AllowIpAddress'.$data->id, 'autocomplete' => "off", 'data-inputmask'=>"'alias': 'ip'"]) }}
                             </div>
                         </td>
                         <td>
@@ -133,10 +133,11 @@
 
 @section('js')
 <script src="{{ asset('/js/jquery.inputmask.js') }}" type="text/javascript"></script>
+<script src="{{ asset('/js/jquery.inputmask.extensions.js') }}" type="text/javascript"></script>
 <script type='text/javascript'>
     $(function() {
         // 入力欄補助機能
-        $(".ipAddress").inputmask("9[9][9].9[9][9].9[9][9].9[9][9]");   // IPアドレスの形式
+        $(":input").inputmask();
     });
 
     // 設定ボタン押下時
