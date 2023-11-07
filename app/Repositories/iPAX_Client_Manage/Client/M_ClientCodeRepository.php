@@ -96,4 +96,26 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
             $query->update(['client_code_name' => $value["client_code_name"]]);
         }
     }
+
+    /**
+     * 顧客コードを指定してAWSクリーニングを使用するかどうかのフラグを取得する
+     *
+     * @param   string     $cclient_code      顧客コード
+     * @return  string     AWSクリーニングを使用するかどうかのフラグ
+     */
+    public function getClientCodeUseAwsCleaning($client_code)
+    {
+        return M_ClientCode::select('use_awscleaning')->where('client_code','=',$client_code)->first()->use_awscleaning;
+    }
+
+    /**
+     * 指定された顧客コードの顧客情報を取得する
+     * @param  string     $client_code      顧客コード
+     * @return object     M_ClientCodeのCollection
+     */
+    public function getClientCode($client_code) {
+        $query = M_ClientCode::select('use_awscleaning', 'cleaning_server_id', 'sendmail_domain_list')->where('client_code', '=', $client_code);
+
+        return $query->first();
+    }
 }

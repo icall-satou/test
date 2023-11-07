@@ -10,10 +10,16 @@ return [
         2 => 'メールアドレスのみ'
     ],
 
+    // CSVクリーニング画面で[CSV重複データ削除]項目を指定させるラジオボタンの選択肢
+    'CSVDATA_DUPLICATION_ALLOWTYPE_RADIO_LIST' => [
+        1 => '許可する',
+        2 => '許可しない'
+    ],
+
     // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
     'OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST' => [
-        1 => '全データの精査結果CSV',
-        2 => '不明アドレスデータのみCSV',
+        1 => '全データの結果CSV',
+        2 => 'RCPT550 CSV',
         3 => 'DATA550 CSV'
     ],
 
@@ -32,6 +38,7 @@ return [
         4 => '実行中',
         5 => '実行中',
         6 => '実行中',
+        8 => '実行中',
         10 => '完了',
         99 => 'エラー'
     ],
@@ -94,6 +101,9 @@ return [
     'RESEND_DELIVERY_KEY_BODY' =>   "対象ファイルのクリーニング処理が完了致しました。\n以下のkey情報を利用して結果ファイルの確認をお願い致します。\n\nkey情報\n～～～～～～～～～～～～～～～～～～～～～\n",
 
     // CSVクリーニングサーバーにてAWSクリーニングを行うかどうかのフラグ(CSVクリーニング側とあわせてください)
-    'USE_CSVCLEANING_AWSCHECK' => false,
+    'USE_CSVCLEANING_AWSCHECK' => true,
+
+    // [クリーニングサーバー側] のサーバー台数(config/database.php及びconfig/filesystems.phpの設定と併せること)
+    'CLEANING_SERVER_SETTING_COUNT' => 1,
 
 ];

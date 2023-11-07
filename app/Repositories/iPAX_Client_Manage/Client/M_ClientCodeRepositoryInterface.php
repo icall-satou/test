@@ -45,4 +45,19 @@ interface M_ClientCodeRepositoryInterface
      * @return  void
      */
     public function updateClientCodeName($data);
+    
+    /**
+     * 顧客コードを指定してAWSクリーニングを使用するかどうかのフラグを取得する
+     *
+     * @param   string     $cclient_code      顧客コード
+     * @return  string     AWSクリーニングを使用するかどうかのフラグ
+     */
+    public function getClientCodeUseAwsCleaning($client_code);
+
+    /**
+     * 指定された顧客コードの顧客情報を取得する
+     * @param  string     $client_code      顧客コード
+     * @return object     M_ClientCodeのCollection
+     */
+    public function getClientCode($client_code);
 }

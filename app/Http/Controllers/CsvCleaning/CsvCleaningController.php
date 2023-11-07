@@ -22,6 +22,9 @@ class CsvCleaningController extends Controller
     // 出力データ項目
     const OUTPUTDATA_TYPE_ALL_DATA = 1;             // 出力データ項目(インポート時データあり)
     const OUTPUTDATA_TYPE_ONLY_MAILADDRESS = 2;     // 出力データ項目(メールアドレスのみ)
+    // CSV重複データ削除
+    const CSVDATA_DUPLICATION_ALLOW = 1;            // CSV重複データ削除(許可する)
+    const CSVDATA_DUPLICATION_NOTALLOW = 2;         // CSV重複データ削除(許可しない)
 
     // [CSV一覧]ボタン押下動作
     const ACTION_TYPE_DLKEYRESEND = 1;              // ボタン押下動作(DL key再配送)
@@ -59,9 +62,13 @@ class CsvCleaningController extends Controller
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-        // [CSVインポート時]出力データ項目
+        // [CSVインポート時]出力データ項目(デフォルト値)
         $outputdata_item_type_value = self::OUTPUTDATA_TYPE_ALL_DATA;
+        // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $othercsv_download_type_value = self::OTHERCSV_DOWNLOAD_TYPE_ALLDATA;
+        // CSV重複データ削除項目の値(デフォルト値)
+        $csvdata_duplication_allow_value = self::CSVDATA_DUPLICATION_ALLOW;
+
         $client_code = $request->client_code;   // 顧客コード
 
         //var_dump(readlink(storage_path().config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY').config('const.csv_cleaning.CLEANING_CSV_SYMBOLICLINK_DIRECTRY')."/20230111201848_20221207_test2.csv"));
@@ -78,16 +85,26 @@ class CsvCleaningController extends Controller
             abort(403);
         }
 
+        // 顧客コードからM_CinentCodeの情報を取得
+        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_code);
+        // AWSクリーニングを使用するかどうかのフラグを取得する
+        $use_awscleaning = intval($clientcode_info->use_awscleaning);
+        // 利用するクリーニングサーバーIDを取得する
+        $cleaning_server_id = $clientcode_info->cleaning_server_id;
         // 表示データを取得
-        $upload_csv_show_data = $this->getUploadCsvShowData($client_code);
+        $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
 
+        $request->session()->forget('csv_cleaning');
+    
         return view('csv_cleaning.index', compact(
             'upload_csv_show_data',
             'mailaddress_column',
             'outputdata_item_type_value',
             'othercsv_download_type_value',
+            'csvdata_duplication_allow_value',
             'client_code',
-            'client_code_data_sel'
+            'client_code_data_sel',
+            'use_awscleaning'
         ));
     }
 
@@ -102,15 +119,22 @@ class CsvCleaningController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;
         $mailaddress_column = $request->mailaddress_column;
-        // [CSVインポート時]出力データ項目
+        // [CSVインポート時]出力データ項目(デフォルト値)
         $outputdata_item_type_value = self::OUTPUTDATA_TYPE_ALL_DATA;
-        // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
+        // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $othercsv_download_type_value = self::OTHERCSV_DOWNLOAD_TYPE_ALLDATA;
+        // CSV重複データ削除項目の値(デフォルト値)
+        $csvdata_duplication_allow_value = self::CSVDATA_DUPLICATION_ALLOW;
+
         // [CSV一覧]ボタン押下動作
         $action_no = intval($request->action_no);
         $filepath = config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY');
         // 顧客コード
         $client_code = $request->client_code;
+        if (!$client_code) {
+            $client_code = $request->hdn_client_code;
+        }
+
         // 顧客コード一覧プルダウンを取得
         $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id);
         if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
@@ -118,11 +142,21 @@ class CsvCleaningController extends Controller
             abort(403);
         }
 
+        // 顧客コードからM_CinentCodeの情報を取得
+        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_code);
+        // AWSクリーニングを使用するかどうかのフラグを取得する
+        $use_awscleaning = intval($clientcode_info->use_awscleaning);
+        // 利用するクリーニングサーバーIDを取得する
+        $cleaning_server_id = $clientcode_info->cleaning_server_id;
+        // AWSクリーニングサーバーに送信する対象のドメインリストを取得する
+        $sendmail_domain_list = $clientcode_info->sendmail_domain_list;
+
         // 一覧CSVの何らかのボタンを押下された場合
         // [CSV DL]ボタンを押下された場合
         if ($action_no == config('const.csv_cleaning.ACTION_TYPE_CSVDOWNLOAD')) {
             // CSVファイル名を取得
-            $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id);
+            $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id, $cleaning_server_id);
+
             //$filename = "original_20230113163711_20221207_test2.csv";
             $filename = $upload_csv_data['csvfile_savename'];
             $filename = config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_ORIGINAL_DIRECTRY')."_".$filename;
@@ -133,7 +167,7 @@ class CsvCleaningController extends Controller
             return Storage::disk('public')->download($filepath."/".$filename, $filename, $headers);
         } elseif ($action_no == config('const.csv_cleaning.ACTION_TYPE_OTHERCSVDOWNLOAD')) {
             // CSVファイル名を取得
-            $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id);
+            $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id, $cleaning_server_id);
             $filename = $upload_csv_data['csvfile_savename'];
             // 選択された「その他CSV出力」のラジオボタンの値
             $othercsv_download_type_selvalue = intval($request->set_othercsv_download_type);
@@ -168,46 +202,76 @@ class CsvCleaningController extends Controller
             }
         } else {
             //$cleaning_csv_strage_path = config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY').'/'.config('const.csv_cleaning.CLEANING_CSV_UPLOAD_DIRECTRY');
+            $session = $request->session()->get('csv_cleaning');
+
             //ファイルチェック
             $request->validate([
                 'csvfile_upload' => 'required'
             ]);
-            // CSVをアップロードする顧客の利用するクリーニングサーバーIDを取得しサーバー情報をセット
-            $client_info = $this->M_ClientRepository->getClient($client_id);
-            $cleaning_server_name = 'cleaning_sftp'.$client_info->cleaning_server_id;
+            // CSVをアップロードする顧客の利用するクリーニングサーバーIDをセット
+            $cleaning_server_name = 'cleaning_sftp'.$cleaning_server_id;
 
-            $file = $request->file("csvfile_upload");
-            // アップロードされたファイル名を取得し、重複にならないように年月日を頭に付加
-            $file_name = $file->getClientOriginalName();
-            $file_savename = $client_code."_".Carbon::now()->format('YmdHis')."_".$file_name;
-            //$file->storeAs($cleaning_csv_strage_path, $file_name);
-            if (!is_null($file_savename)) {
-                //CSVクリーニングファイルのアップロード
-                $path = Storage::disk($cleaning_server_name)->putFileAs(config('const.csv_cleaning.CLEANING_CSV_UPLOAD_DIRECTRY')."/".$client_code, $file, $file_savename);
-
-                //CSVクリーニングファイルのデータ登録
-                $csv_insertdata['client_id'] = $client_id;
-                $csv_insertdata['client_code'] = $client_code;
-                $csv_insertdata['csvfile_name'] = $file_name;
-                $csv_insertdata['csvfile_savename'] = $file_savename;
-                $csv_insertdata['fromaddress'] = str_replace("\n", "," ,$request->from_address);
-                $csv_insertdata['mailaddress_column'] = $request->mailaddress_column;
-                $csv_insertdata['resultnotice_address'] = str_replace("\n", ",", $request->resultnotice_address);
-                $csv_insertdata['outputdata_item_type'] = $request->outputdata_item_type;
-
-                $this->D_UploadCsvFileRepository->insertUploadCsvCleaning($csv_insertdata);
+            $session_filename = "";
+            $session_filename_list = array();
+            if (!empty($session)) {
+                $session_filename = $session['csvfilename'];
+                $session_filename_list = explode("/", $session_filename);
             }
+            $session_insert_filename = "";
+            $upload_files = $request->file("csvfile_upload");
+            foreach ($upload_files as $file) {
+                // アップロードされたファイル名を取得し、重複にならないように年月日を頭に付加
+                $file_name = $file->getClientOriginalName();
+                $file_savename = $client_code."_".Carbon::now()->format('YmdHis')."_".$file_name;
+                
+                $filename_match_flg = false;
+                foreach ($session_filename_list as $chk_session_filename) {
+                    if ($chk_session_filename === $file_name) {
+                        $filename_match_flg = true;
+                        break;
+                    }
+                }
+                //$file->storeAs($cleaning_csv_strage_path, $file_name);
+                if (!is_null($file_name) && ($session_filename === "" || ($session_filename !== "" && $filename_match_flg === false))) {
+                    //CSVクリーニングファイルのアップロード
+                    $path = Storage::disk($cleaning_server_name)->putFileAs(config('const.csv_cleaning.CLEANING_CSV_UPLOAD_DIRECTRY')."/".$client_code, $file, $file_savename);
+
+                    //CSVクリーニングファイルのデータ登録
+                    $csv_insertdata['client_id'] = $client_id;
+                    $csv_insertdata['client_code'] = $client_code;
+                    $csv_insertdata['csvfile_name'] = $file_name;
+                    $csv_insertdata['csvfile_savename'] = $file_savename;
+                    $csv_insertdata['fromaddress'] = str_replace("\n", "," ,$request->from_address);
+                    $csv_insertdata['mailaddress_column'] = $request->mailaddress_column;
+                    $csv_insertdata['resultnotice_address'] = str_replace("\n", ",", $request->resultnotice_address);
+                    $csv_insertdata['outputdata_item_type'] = $request->outputdata_item_type;
+                    $csv_insertdata['csvdata_duplication_allowtype'] = $request->csvdata_duplication_allowtype;
+                    $csv_insertdata['use_awscleaning'] = $use_awscleaning;
+                    $csv_insertdata['sendmail_domain_list'] = $sendmail_domain_list;
+
+                    $this->D_UploadCsvFileRepository->insertUploadCsvCleaning($csv_insertdata, $cleaning_server_id);
+                }
+                if ($session_insert_filename !== "") {
+                    $session_insert_filename .= "/";
+                }
+                $session_insert_filename .= $file_name;
+            }
+            $request ->session()->put('csv_cleaning', [
+                'csvfilename' => $session_insert_filename
+            ]);
         }
         // 表示データを取得
-        $upload_csv_show_data = $this->getUploadCsvShowData($client_code);
+        $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
 
         return view('csv_cleaning.index', compact(
             'upload_csv_show_data',
             'mailaddress_column',
             'outputdata_item_type_value',
             'othercsv_download_type_value',
+            'csvdata_duplication_allow_value',
             'client_code',
-            'client_code_data_sel'
+            'client_code_data_sel',
+            'use_awscleaning'
         ));
     }
 
@@ -215,13 +279,13 @@ class CsvCleaningController extends Controller
      * CSVクリーニング一覧データの取得
      *
      * @param   string  $client_code            顧客コード
+     * @param   int     $cleaning_server_id     クリーニングサーバーID
      * @return          $upload_csv_show_data   CSVクリーニング一覧データ
      */
-    public function getUploadCsvShowData($client_code)
+    public function getUploadCsvShowData($client_code, $cleaning_server_id)
     {
         $where_param = [];
-
-        $upload_csv_data = $this->D_UploadCsvFileRepository->getLatestUploadCsvCleaningSearchForm($client_code, config('const.csv_cleaning.LIST_LIMIT_CNT'), $where_param);
+        $upload_csv_data = $this->D_UploadCsvFileRepository->getLatestUploadCsvCleaningSearchForm($client_code, config('const.csv_cleaning.LIST_LIMIT_CNT'), $where_param, $cleaning_server_id);
 
         $upload_csv_show_data = [];
         $cnt = 0;

@@ -17,6 +17,7 @@ class D_ClientAllowIP extends Base
         , "memo"
         , "ins_date"
         , "upd_date"
+        , "comment"
     ];
 
     public function __construct(array $attributes = [])

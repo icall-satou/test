@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CsvCleaning\CsvCleaning;
 use App\Providers\RouteServiceProvider;
 use App\Repositories\iPAX_DBReference\D_UploadCsvFileRepositoryInterface;
+use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 //use App\Providers\SftpServiceProvider;
 
 //use Illuminate\Http\File;
@@ -26,12 +27,15 @@ class CsvCleaningProcessController extends Controller
     const ACTION_TYPE_DLKEYRESEND = 1;              // ボタン押下動作(DL key再配送)
 
     protected $D_UploadCsvFileRepository;
+    protected $M_ClientCodeRepository;
 
     public function __construct(
         D_UploadCsvFileRepositoryInterface $D_UploadCsvFileRepository
+        , M_ClientCodeRepositoryInterface $M_ClientCodeRepository
     )
     {
         $this->D_UploadCsvFileRepository = $D_UploadCsvFileRepository;
+        $this->M_ClientCodeRepository = $M_ClientCodeRepository;
     }
 
     /**
@@ -47,11 +51,17 @@ class CsvCleaningProcessController extends Controller
         //Log::debug($request);
 
         $client_id = $user->client_id;
+
+        // 顧客コードからM_CinentCodeの情報を取得
+        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($request->client_code);
+        // 利用するクリーニングサーバーIDを取得する
+        $cleaning_server_id = $clientcode_info->cleaning_server_id;
+
         //var_dump($request);
         // 【DLKey再配送】ボタンを押下された場合
         if ($request->action_no == config('const.csv_cleaning.ACTION_TYPE_DLKEYRESEND')) {
             try{
-                $this->resendDeliveryKey($request);
+                $this->resendDeliveryKey($request, $cleaning_server_id);
                 $check_flg = true;
             } catch (\Exception $e) {
             }
@@ -60,7 +70,7 @@ class CsvCleaningProcessController extends Controller
             ];
         // 【CSV DL】ボタンもしくは【その他CSV DL】ボタンを押下された場合
         } elseif (intval($request->action_no) === config('const.csv_cleaning.ACTION_TYPE_CSVDOWNLOAD') || intval($request->action_no) === config('const.csv_cleaning.ACTION_TYPE_OTHERCSVDOWNLOAD')) {
-            $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id);
+            $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id, $cleaning_server_id);
             if ($request->input_dlkey === $upload_csv_data['dl_key']) {
                 $check_flg = true;
             }
@@ -68,13 +78,14 @@ class CsvCleaningProcessController extends Controller
             $returnArr = [
                 'check_flg' => $check_flg
                 ,'log_id' => $request->log_id
+                ,'client_code' => $request->client_code
             ];
         // 【キャンセル】ボタンを押下された場合
         } elseif (intval($request->action_no) === config('const.csv_cleaning.ACTION_TYPE_CANCEL')) {
             // キャンセルタイプを取得)0:キャンセルから再開 1:再開からキャンセル)
             $update_data['cancel'] = intval($request->cancel_type);
             try{
-                $this->D_UploadCsvFileRepository->updateUploadCsvCleaning($request->log_id, $update_data);
+                $this->D_UploadCsvFileRepository->updateUploadCsvCleaning($request->log_id, $update_data, $cleaning_server_id);
                 $check_flg = true;
             } catch (\Exception $e) {
             }
@@ -96,10 +107,11 @@ class CsvCleaningProcessController extends Controller
     /**
      * DLKeyの再送信
      *
-     * @param $request   リクエストデータ
+     * @param   object  $request                リクエストデータ
+     * @param   int     $cleaning_server_id     クリーニングサーバーID
      * @return
      */
-    public function resendDeliveryKey($request)
+    public function resendDeliveryKey($request, $cleaning_server_id)
     {
         $dl_key = '';                                                           // DLキー
         $result_send_address = [];                                              // 再配送先アドレス
@@ -111,11 +123,12 @@ class CsvCleaningProcessController extends Controller
         $envelope_from = "-f ".config('mail.from.address');                     // エンベローブFrom
 
         // CSVデータを取得
-        $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id);
+        $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id, $cleaning_server_id);
         if (!empty($upload_csv_data)) {
             // 本文と再配送先を設定
             $dl_key = $upload_csv_data['dl_key'];
-            $body = config('const.csv_cleaning.RESEND_DELIVERY_KEY_BODY').$dl_key;
+            $body = "処理ID:".$upload_csv_data['log_id']."の";
+            $body .= config('const.csv_cleaning.RESEND_DELIVERY_KEY_BODY').$dl_key;
             $result_send_address = explode(',', $upload_csv_data['resultnotice_address']);
         } else {
             return;

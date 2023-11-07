@@ -20,7 +20,11 @@ return [
     'ipax_select' => env('DB_CONNECTION_iPAX_SELECT', 'ipax_select'),
     'ipax_client_manage' => env('DB_CONNECTION', 'ipax_client_manage'),
     'filter' => env('OPTPLUS_CONNECTION', 'filter'),
-    'dbReference' => env('DB_CONNECTION_DBREFERENCE', 'dbReference'),
+    //'dbReference' => env('DB_CONNECTION_DBREFERENCE', 'dbReference'),
+    // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
+    // DBクリーニングサーバー2台目の場合は'dbReference2' => env('DB_CONNECTION_DBREFERENCE', 'dbReference2'),
+    //'dbReference' => env('DB_CONNECTION_DBREFERENCE1', 'dbReference'),
+    'dbReference1' => env('DB_CONNECTION_DBREFERENCE1', 'dbReference1'),
 
     /*
     |--------------------------------------------------------------------------
@@ -297,13 +301,15 @@ return [
                 'password' => 'burkXi3TpTLfyi8',
             ],
         ],
-        'dbReference' => [
+        // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
+        // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
+        'dbReference1' => [
             'driver' => 'mysql',
-            'host' => env('DBREFERENCE_HOST'),
-            'port' => env('DBREFERENCE_PORT'),
-            'database' => env('DBREFERENCE_DATABASE'),
-            'username' => env('DBREFERENCE_USERNAME'),
-            'password' => env('DBREFERENCE_PASSWORD'),
+            'host' => env('DBREFERENCE_HOST1'),
+            'port' => env('DBREFERENCE_PORT1'),
+            'database' => env('DBREFERENCE_DATABASE1'),
+            'username' => env('DBREFERENCE_USERNAME1'),
+            'password' => env('DBREFERENCE_PASSWORD1'),
         ],
     ],
 
