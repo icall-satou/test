@@ -238,7 +238,7 @@ return [
             ],
         ],
         'filter219' => [
-            'alr' => [
+            'al2' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.67',
                 'port' => '27017',
@@ -246,7 +246,7 @@ return [
                 'username' => 'worker',
                 'password' => 'NTFJQQr4WxSBRvxS',
             ],
-            'al2' => [
+            'alr' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.69',
                 'port' => '27017',
