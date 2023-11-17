@@ -142,14 +142,6 @@ return [
             ],
         ],
         'filter191' => [
-            'rzn' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.31',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'qQXv5Nyvdw3D5ek',
-            ],
             'isu' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.70',
