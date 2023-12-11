@@ -69,7 +69,7 @@ class CsvCleaningProcessController extends Controller
                 'check_flg' => $check_flg
             ];
         // 【CSV DL】ボタンもしくは【その他CSV DL】ボタンを押下された場合
-        } elseif (intval($request->action_no) === config('const.csv_cleaning.ACTION_TYPE_CSVDOWNLOAD') || intval($request->action_no) === config('const.csv_cleaning.ACTION_TYPE_OTHERCSVDOWNLOAD')) {
+        } elseif (intval($request->action_no) === config('const.csv_cleaning.ACTION_TYPE_CSVDOWNLOAD')) {
             $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id, $cleaning_server_id);
             if ($request->input_dlkey === $upload_csv_data['dl_key']) {
                 $check_flg = true;
