@@ -284,14 +284,6 @@ return [
             ],
         ],
         'filter89' => [
-            'dml' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.73',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'SUEbxJdrAgLW6Nv',
-            ],
             'dm2' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.74',
