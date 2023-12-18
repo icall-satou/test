@@ -58,7 +58,7 @@ return [
 
         'cleaning_sftp1' => [
             'driver' => 'sftp',
-            'host' => '27.133.152.201',
+            'host' => '163.43.195.159',
             'port' => 22,
             'username' => 'worker',
             'password' => 'i9Rxg6#WuTU!X!',
