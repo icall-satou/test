@@ -40,15 +40,23 @@
                     <div class="row pr-md-2">
                         <div class="col-3 col-md-3 col-xl-3 px-xl-0">
                             {{Form::label('from_address','Fromアドレス', ['class'=> 'col-form-label']) }}<br>
-                            SFP情報　{{Form::button('コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn btn-info']) }}
+                            SPF情報　{{Form::button('コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn btn-info']) }}
                             {{Form::hidden('set_sfp_copy_str', $set_sfp_copy_str, ['id' => 'set_sfp_copy_str'])}}
                         </div>
                         <div class="col-7 col-xl-4">
                             {{Form::textarea('from_address', null, ['class' => 'form-control', 'id' => 'from_address', 'placeholder' => '', 'rows' => '3'])}}
                         </div>
-                        <div class="text-danger">※SFPが正常に登録されていない場合、<br>正常に判定が行われませんのでご注意ください</div>
+                        <div class="text-danger">※SPFが正常に登録されていない場合、<br>正常に判定が行われませんのでご注意ください</div>
                     </div>
                     @endif
+                    <div class="row pr-md-2">
+                        <div class="col-3 col-md-3 col-xl-3 px-xl-0">
+                            {{Form::label('csvfile_upload[]','ファイルアップロード', ['class'=> 'col-form-label']) }}
+                        </div>
+                        <div class="col-7 col-xl-4">
+                            {{Form::file('csvfile_upload[]', ['id'=>'csvfile_upload', 'class'=>'form-control','multiple'=>'multiple'])}}
+                        </div>
+                    </div>
                     <div class="row pr-md-2">
                         <div class="col-3 col-md-3 col-xl-3 px-xl-0">
                             {{Form::label('mailaddress_column','メールアドレス記載列', ['class'=> 'col-form-label']) }}
@@ -57,14 +65,6 @@
                             {{Form::text('mailaddress_column', $mailaddress_column, ['id' => 'mailaddress_column', 'class' => 'form-control', 'size' => 7])}}
                         </div>
                         列目
-                    </div>
-                    <div class="row pr-md-2">
-                        <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                            {{Form::label('csvfile_upload[]','ファイルアップロード', ['class'=> 'col-form-label']) }}
-                        </div>
-                        <div class="col-7 col-xl-4">
-                            {{Form::file('csvfile_upload[]', ['id'=>'csvfile_upload', 'class'=>'form-control','multiple'=>'multiple'])}}
-                        </div>
                     </div>
                     <div class="row pr-md-2">
                         <div class="col-3 col-md-3 col-xl-3 px-xl-0">
@@ -93,7 +93,7 @@
                     </div>
                     <div class="row pr-md-2">
                         <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                            {{Form::label('csvdata_duplication_allowtype','CSV重複データ削除', ['class'=> 'col-form-label']) }}
+                            {{Form::label('csvdata_duplication_allowtype','CSV重複データ', ['class'=> 'col-form-label']) }}
                         </div>
                         <div class="col-7 col-xl-8">
                             @foreach (config("const.csv_cleaning.CSVDATA_DUPLICATION_ALLOWTYPE_RADIO_LIST") as $key => $value)
