@@ -286,11 +286,11 @@ return [
         'filter89' => [
             'dm2' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.74',
+                'host' => '172.17.4.77',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'a84nfCfh9Shs872',
+                'password' => 'sd4N2xiGGtSG9zQ',
             ],
         ],
         'filter236' => [
