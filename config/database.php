@@ -219,24 +219,6 @@ return [
                 'password' => '2aHqmAUU6ZJVDHwb',
             ],
         ],
-        'filter219' => [
-            'al2' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.67',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'NTFJQQr4WxSBRvxS',
-            ],
-            'alr' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.69',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'sgjT8eg9HwhAxdC',
-            ],
-        ],
         'filter8' => [
             'nyn' => [
                 'driver' => 'mongodb',
