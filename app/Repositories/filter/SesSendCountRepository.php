@@ -75,6 +75,54 @@ class SesSendCountRepository implements SesSendCountRepositoryInterface
     }
 
     /**
+     * 配信タイプを取得する処理
+     *
+     * @param   int       $client_id      顧客ID
+     * @param   string    $client_code    顧客コード
+     * @param   string    $mail_address   対象ユーザーのメールアドレス
+     * @param   string    $from_domain    対象ユーザーのFROMドメイン
+     * @return  int       $send_type      配信タイプ
+     */
+    public function getSendType($client_id, $client_code, $mail_address, $from_domain)
+    {
+        // MongoDB接続
+        $this->setMongodbSetting($client_id, $client_code);
+
+        // 検索条件
+        $filters = array(
+            'mail_address' => $mail_address
+            , 'from_domain' => $from_domain
+        );
+        $options = array(
+            'sort' => ['ins_date' => -1]    // 直近の配信状況を取得するため、追加日時順
+        );
+
+        //データ取得
+        $select_query = new \MongoDB\Driver\Query($filters, $options);
+        $now_date = Carbon::now()->format('Ymd');
+        $opt_out_mail_keep_day = config('const.OPT_OUT_MAIL_KEEP_DAY_DEFAULT');
+        if (isset(config('const.OPT_OUT_MAIL_KEEP_DAY')[$client_code])) {
+            $opt_out_mail_keep_day = config('const.OPT_OUT_MAIL_KEEP_DAY')[$client_code];
+        }
+
+        $send_type = config('const.OPT_MAIL_SEND_TYPE')['NONE'];    // 配信タイプ
+        for ($i = 0; $i < $opt_out_mail_keep_day; $i++) {
+            $now_date -= $i;
+            $result = $this->mongodbManager->executeQuery($this->mongodbName.'.'.self::CONNECTION_BASE.$now_date, $select_query);
+
+            // 一番直近のデータから配信タイプを取得する
+            $ses_send_count_list = $result->toArray();
+            if (count($ses_send_count_list) > 0) {
+                $send_type = intval($ses_send_count_list[0]->send_type);
+                break;
+            }
+        }
+
+        return $send_type;
+    }
+
+
+    /**
      * 顧客ごとの設定を使用して、Opt+のMongoDBに接続する
      *
      * @param   int         $client_id      顧客ID

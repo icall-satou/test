@@ -59,10 +59,15 @@ Route::group(['middleware' => 'auth'], function() {
 
         // 以下、Opt+利用中の顧客に表示する画面
         Route::middleware('check_mongodb_setting')->group(function () {
-            // 「オプトデータ検索」
+            // 「オプトデータ管理」画面
             Route::get('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
             Route::get('/receive_opt/{client_code}', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
             Route::post('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
+
+            // 「ステータス変更」画面
+            Route::get('/receive_opt/opt_status/{client_code}/{user_id}', 'ReceiveOpt\OptStatusController@index')->name('receive_opt.opt_status');
+            Route::post('/receive_opt/opt_status/{client_code}/{user_id}', 'ReceiveOpt\OptStatusController@index')->name('receive_opt.opt_status');
+            Route::post('/receive_opt/opt_status/update/{client_code}/{user_id}', 'ReceiveOpt\OptStatusController@update')->name('receive_opt.opt_status.update');
 
             // 「配信集計」画面
             Route::get('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
@@ -78,7 +83,7 @@ Route::group(['middleware' => 'auth'], function() {
             // 「Opt+設定」画面
             Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
             Route::get('/setting_opt/{client_code}', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
-            Route::post('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+            Route::post('/setting_opt', 'SettingOpt\SettingOptController@update')->name('setting_opt.index');
         });
 
 

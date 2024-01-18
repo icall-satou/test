@@ -212,4 +212,18 @@ return [
         'ROLE_ADD_UPDATE_FLAG' => 2,
         'ROLE_DELETE_FLAG' => 3,
     ],
+
+    // OPT+配信タイプ
+    'OPT_MAIL_SEND_TYPE' => [
+        'IN'  => 0      //オプトインURL付きメール送信
+        , 'OUT' => 1    //オプトアウトURL付きメール送信
+        , 'NONE'  => 2  //未送信
+        , 'VIP' => 10   //VIP配信
+    ],
+
+    // オプトアウトURLメール送信の管理日数
+    'OPT_OUT_MAIL_KEEP_DAY_DEFAULT' => 30,
+    'OPT_OUT_MAIL_KEEP_DAY' => [
+        'ic' => 30,
+    ],
 ];

@@ -268,7 +268,7 @@ return [
             'can' => 'usage_opt',
         ],
         [
-            'text' => 'オプトデータ検索',
+            'text' => 'オプトデータ管理',
             'url'  => 'receive_opt',
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
@@ -285,13 +285,13 @@ return [
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
         ],
-        // 「OPT+設定」画面が作成・使用されるようになった時に以下コメントアウトを外してください
-        /*[
+        // 「OPT+設定」画面
+        [
             'text' => 'OPT+設定',
             'url'  => 'setting_opt',
             'icon' => 'fas fa-fw fa-user',
             'can' => 'usage_opt',
-        ],*/
+        ],
         // 「CLEAN+」項目
         [   'header' => 'CLEAN+',
             'can' => 'usage_cleanplus',
