@@ -199,7 +199,7 @@
                 </td>
                 <td>
                     @can('auth_additional_update','OPT') {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                        <button class="btn btn-block btn-info btn-xs" onclick='getDetail("{{$client_code}}", "{{$mail_log["_id"]}}")'>
+                        <button class="btn btn-block btn-info btn-xs" onclick='getDetail("/receive_opt/opt_status/{{$client_code}}/{{$mail_log["_id"]}}")'>
                             変更
                         </button>
                     @else
@@ -214,34 +214,13 @@
     </table>
 </div>
 {{ $opt_data_list->links() }}
-
-{{-- modal --}}
-<div id="modalWrap" class="modal-wrap" style="display: none;">
-    <div class="modal-bg js-modal-close"></div>
-    <div class="modal-frame-wrap">
-        <div class="modal-frame">
-            <div id="modalTarget" class="modal-contents">
-                {{-- コンテンツ --}}
-            </div>
-        </div>
-        <div class="modal-close-button js-modal-close">
-            {{-- 閉じるボタン --}}
-        </div>
-    </div>
-</div>
 @stop
 
-@section('css')
-    {{-- modal用css  --}}
-    <link rel="stylesheet" href="{{ asset('css/modal.css') }}">
-    <style>
-        .pagination{
-            flex-wrap: wrap;
-        }
-    </style>
-@stop
+{{-- モーダルウィンドウ表示用HTML読込み --}}
+@include('util.modal')
 
 @section('js')
+<script src="{{ asset('js/modal.js') }}"></script>
 <script>
     $(function(){
         $('#opt_out_date_from').datetimepicker({
@@ -322,83 +301,9 @@
             window.location.href = sUrl;
         });
 
-        // modalを閉じる時の処理
-        $('.js-modal-close').on('click', function() {
-            closeModal();
-        });
-
-        // オプトステータスを更新した場合、該当ユーザーのモーダルウィンドウを開く
-        @if(session('message'))
-            getDetail("{{session('view_client_code')}}", "{{session('view_user_id')}}", "{{session('message')}}");
-        @endif
+        // 更新時のモーダル用イベント
+        var sDataUrl = "/receive_opt/opt_status/{{session('view_client_code')}}/{{session('view_user_id')}}";
+        readyModalEvent(sDataUrl, "{{session('message')}}");
     });
-
-    // モーダルウィンドウを開く
-    function openModal(){
-        $('#modalWrap').css('display', 'block');
-        // 背面を固定
-        const scrollbarWidth = window.innerWidth - document.body.clientWidth;
-        $('body').css({'overflow' : 'hidden', 'padding-right': scrollbarWidth + 'px'});
-    }
-
-    // モーダルウィンドウを閉じる
-    function closeModal(){
-        $('#modalWrap').css('display', 'none');
-        $('body').css({'overflow' : '', 'padding-right': ''});
-    }
-
-    // モーダルウィンドウに表示する内容を設定
-    function setModalContents(data, client_code, user_id, top_message){
-        $('#modalTarget').html('');
-
-        if (top_message !== "") {
-            // オプトステータス更新時、画面上部に表示するメッセージを追加
-            var sMessage = setModalTopMessage(top_message);
-            data = sMessage+data;
-        }
-
-        $('#modalTarget').append(data);
-    }
-
-    // モーダルウィンドウの画面上部に表示するメッセージを設定
-    function setModalTopMessage(p_sTopMessage){
-        var sMessageHtml = '<div class="alert alert-success">';
-            sMessageHtml += '<strong>'+p_sTopMessage+'</strong>';
-            sMessageHtml += '</div>';
-
-        return sMessageHtml;
-    }
-
-    //detailを取る通信
-    async function getDetail(client_code, user_id, top_message = ''){
-        console.log(top_message);
-        // modalを開く
-        $('#modalTarget').html('');
-        $('#modalTarget').append("取得中" + client_code + user_id);
-        openModal();
-
-        // データ取得
-        await fetch('/receive_opt/opt_status/' + client_code + '/' + user_id, {method: 'GET'})
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Network error');
-            }
-            return response.text();
-        })
-        .then(data => {
-            // データセット
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(data, "text/html");
-            if(doc.getElementById("mail_detail")){
-                const message = doc.getElementById("mail_detail").outerHTML;
-                setModalContents(message, client_code, user_id, top_message);
-            }else{
-                setModalContents($('<p>取得に失敗しました</p>'), client_code, user_id, top_message);
-            }
-        })
-        .catch(error => {
-            setModalContents($('<p>取得に失敗しました</p>'), client_code, user_id, top_message);
-        });
-    }
 </script>
 @stop

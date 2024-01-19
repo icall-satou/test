@@ -26,22 +26,22 @@ use App\Libs\CommonStringClass;
             </div>
         </div>
         <div class="card-body">
-            <div class="row">
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                <div class="alert alert-danger" role="alert">
-                    @foreach(array_unique($errors->all()) as $error)
-                        <strong>{{ $error }}</strong><br>
-                    @endforeach
+            {{-- エラー --}}
+            @if (count($errors) > 0)
+            <div class="alert alert-danger" role="alert">
+                @foreach(array_unique($errors->all()) as $error)
+                    <strong>{{ $error }}</strong><br>
+                @endforeach
+            </div>
+            @endif
+            {{-- 成功 --}}
+            @if (session('message'))
+                <div class="alert alert-success">
+                    <strong>{{ session('message') }}</strong>
                 </div>
-                @endif
-                {{-- 成功 --}}
-                @if (session('message'))
-                    <div class="alert alert-success">
-                        <strong>{{ session('message') }}</strong>
-                    </div>
-                @endif
+            @endif
 
+            <div class="row">
                 <div class="callout callout-info">
                     ワンクリック解除時、ユーザーがオプトアウトURLへアクセスした瞬間にオプトアウトユーザーになります。<br>
                     2段階アクセス時、ユーザーがオプトアウトURLへアクセスし、<br>

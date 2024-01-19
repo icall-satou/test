@@ -27,7 +27,7 @@ class OptStatusController extends Controller
         $this->SesSendCount_repository = $SesSendCount_repository;
         $this->users_repository = $users_repository;
 
-        $this->nowDate = Carbon::now()->format('Y-m-d H:m:s');
+        $this->nowDate = Carbon::now()->format('Y-m-d H:i:s');
     }
 
     // アクセス時、更新後の処理
