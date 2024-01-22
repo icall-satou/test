@@ -63,6 +63,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\BounceUsersRepository::class
         );
         $this->app->bind(
+            \App\Repositories\filter\OptSettingRepositoryInterface::class,
+            \App\Repositories\filter\OptSettingRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_DBReference\D_Rcpt550RepositoryInterface::class,
             \App\Repositories\iPAX_DBReference\D_Rcpt550Repository::class
         );

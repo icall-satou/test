@@ -28,7 +28,7 @@ class UsersRepository implements UsersRepositoryInterface
         }
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
-        $query->select('mail_address', 'from_domain', 'ins_date', 'opt_in_flag', 'opt_out_flag', 'opt_in_date', 'opt_out_date', 'opt_status_change_date');
+        $query->select('_id', 'mail_address', 'from_domain', 'ins_date', 'opt_in_flag', 'opt_out_flag', 'opt_in_date', 'opt_out_date', 'opt_status_change_date');
 
         // 検索条件：メールアドレス
         if (!empty($where_param['mail_address'])) {
@@ -93,5 +93,69 @@ class UsersRepository implements UsersRepositoryInterface
             // 取得するレコード数の指定が無い(0)の場合は全て取得
             return $query->get();
         }
+    }
+
+    /**
+     * ユーザーIDからオプトデータを取得する処理
+     *
+     * @param   string $user_id         オプトユーザーID
+     * @param   string $client_code     顧客コード
+     * @return  object
+     */
+    public function getOptDataByUserId($user_id, $client_code)
+    {
+        $user = Auth::user();
+        $client_id = $user->client_id;
+
+        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
+        if (empty(config('database.connections.'.$db_connection_name))) {
+            // 接続設定が無い場合はエラー画面にリダイレクト
+            abort(403);
+        }
+        // 顧客ID、顧客コードに合わせて新規DB接続
+        $query = DB::connection($db_connection_name)->table('users');
+        $query->select(
+            '_id',
+            'mail_address',
+            'from_domain',
+            'ins_date',
+            'opt_in_flag',
+            'opt_out_flag',
+            'opt_in_date',
+            'opt_out_date',
+            'opt_status_change_date'
+        );
+
+        // 検索条件を指定
+        $query->where('_id', '=', $user_id);
+
+        return $query->first();
+    }
+
+    /**
+     * オプトステータスを更新する処理
+     *
+     * @param   array     $update_data      更新するデータ
+     * @param   string    $user_id          オプトユーザーID
+     * @param   string    $client_code      顧客コード
+     * @return  void
+     */
+    public function updateOptStatus($update_data, $user_id, $client_code)
+    {
+        $user = Auth::user();
+        $client_id = $user->client_id;
+
+        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
+        if (empty(config('database.connections.'.$db_connection_name))) {
+            // 接続設定が無い場合はエラー画面にリダイレクト
+            abort(403);
+        }
+        // 顧客ID、顧客コードに合わせて新規DB接続
+        $query = DB::connection($db_connection_name)->table('users');
+
+        $query->where('_id', "=", $user_id);
+        $query->update($update_data);
     }
 }
