@@ -6,21 +6,29 @@ return [
 
     // CSVクリーニング画面で出力データ項目を指定させるラジオボタンの選択肢
     'OUTPUTDATA_TYPE_RADIO_LIST' => [
-        1 => 'インポート時データあり',
-        2 => 'メールアドレスのみ'
+        2 => 'メールアドレスのみ',
+        1 => 'すべての項目'
     ],
 
     // CSVクリーニング画面で[CSV重複データ削除]項目を指定させるラジオボタンの選択肢
     'CSVDATA_DUPLICATION_ALLOWTYPE_RADIO_LIST' => [
-        1 => '許可する',
-        2 => '許可しない'
+        1 => '削除する',
+        2 => '削除しない'
     ],
 
-    // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
-    'OTHERCSV_DOWNLOAD_TYPE_RADIO_LIST' => [
-        1 => '全データの結果CSV',
-        2 => 'RCPT550 CSV',
-        3 => 'DATA550 CSV'
+    // CSVクリーニング画面の一覧のAWSクリーニングありの顧客コードの「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
+    'CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST' => [
+        1 => 'RCPT250(DB照合時：エラーデータ登録なし)',
+        2 => '全データの結果CSV',
+        3 => 'RCPT550 CSV',
+        4 => 'DATA550 CSV'
+    ],
+
+    // CSVクリーニング画面の一覧のAWSクリーニングなしの顧客コードの「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
+    'CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST' => [
+        1 => 'RCPT250(DB照合時：エラーデータ登録なし)',
+        2 => '全データの結果CSV',
+        3 => 'RCPT550 CSV'
     ],
 
     // CSVクリーニング画面でのメールアドレスの入力サイズ(変更時はD_UploadCsvFileのメールアドレス系カラムのサイズも変更)
@@ -66,10 +74,8 @@ return [
     // 【定数】ボタン押下動作
     // ボタン押下動作(DL key再配送)
     'ACTION_TYPE_DLKEYRESEND' => 1,
-    // ボタン押下動作(CSV DL)
+    // ボタン押下動作(結果CSV DL)
     'ACTION_TYPE_CSVDOWNLOAD' => 2,
-    // ボタン押下動作(その他CSV DL)
-    'ACTION_TYPE_OTHERCSVDOWNLOAD' => 3,
     // ボタン押下動作(キャンセル)
     'ACTION_TYPE_CANCEL' => 4,
 
