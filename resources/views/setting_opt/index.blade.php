@@ -26,6 +26,46 @@ use App\Libs\CommonStringClass;
             </div>
         </div>
         <div class="card-body">
+            {{-- エラー --}}
+            @if (count($errors) > 0)
+            <div class="alert alert-danger" role="alert">
+                @foreach(array_unique($errors->all()) as $error)
+                    <strong>{{ $error }}</strong><br>
+                @endforeach
+            </div>
+            @endif
+            {{-- 成功 --}}
+            @if (session('message'))
+                <div class="alert alert-success">
+                    <strong>{{ session('message') }}</strong>
+                </div>
+            @endif
+
+            <div class="row">
+                <div class="callout callout-info">
+                    ワンクリック解除時、ユーザーがオプトアウトURLへアクセスした瞬間にオプトアウトユーザーになります。<br>
+                    2段階アクセス時、ユーザーがオプトアウトURLへアクセスし、<br>
+                    その画面内の配信停止ボタンを押下する事で、オプトアウトユーザーになります。
+                </div>
+
+                {{ Form::label('opt_out_method','オプトアウト形式', ['class'=> 'col-form-label col-md-4']) }}
+                <div class="col-auto p-0">
+                    @foreach (config('const.setting_opt.OPT_OUT_METHOD') as $key => $value)
+                        <label class="radio-button">
+                            {{ Form::radio('opt_out_method', $key, old('opt_out_method', $opt_out_method === "$key" ? true : false)) }}
+                            {{$value}}
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="row">
+                @can('auth_additional_update','OPT') {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                    {{ Form::submit('設定', ['class' => 'btn btn-primary col-6 mx-auto'])}}
+                @else
+                    {{ Form::button('設定', ['class' => 'btn btn-primary col-6 mx-auto','disabled'])}}
+                @endcan
+            </div>
             {{ Form::close() }}
         </div>
     </div>
