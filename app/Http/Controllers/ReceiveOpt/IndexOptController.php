@@ -156,6 +156,7 @@ class IndexOptController extends Controller
         $where_param['opt_in_date'] = $opt_in_date;
         $where_param['opt_out_date'] = $opt_out_date;
         $where_param['client_code'] = $client_code;
+        $where_param['sort'] = config('const.receive_opt.OPT_DATA_SORT_SETTING');
 
         if ($request->btn_csv) {
             // 「CSV出力」ボタン押下時は、現在表示中のデータをCSV出力する
