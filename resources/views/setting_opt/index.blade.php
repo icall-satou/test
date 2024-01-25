@@ -47,23 +47,25 @@ use App\Libs\CommonStringClass;
                     2段階アクセス時、ユーザーがオプトアウトURLへアクセスし、<br>
                     その画面内の配信停止ボタンを押下する事で、オプトアウトユーザーになります。
                 </div>
+            </div>
 
+            <div class="row">
                 {{ Form::label('opt_out_method','オプトアウト形式', ['class'=> 'col-form-label col-md-4']) }}
-                <div class="col-auto p-0">
                     @foreach (config('const.setting_opt.OPT_OUT_METHOD') as $key => $value)
-                        <label class="radio-button">
+                        <label class="radio-button col-md-2">
                             {{ Form::radio('opt_out_method', $key, old('opt_out_method', $opt_out_method === "$key" ? true : false)) }}
                             {{$value}}
                         </label>
                     @endforeach
-                </div>
             </div>
 
             <div class="row">
+                <div class="col-md-4">
+                </div>
                 @can('auth_additional_update','OPT') {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                    {{ Form::submit('設定', ['class' => 'btn btn-primary col-6 mx-auto'])}}
+                    {{ Form::submit('設定', ['class' => 'btn btn-primary col-md-4'])}}
                 @else
-                    {{ Form::button('設定', ['class' => 'btn btn-primary col-6 mx-auto','disabled'])}}
+                    {{ Form::button('設定', ['class' => 'btn btn-primary col-md-4','disabled'])}}
                 @endcan
             </div>
             {{ Form::close() }}

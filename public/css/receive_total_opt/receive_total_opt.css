@@ -4,14 +4,9 @@
   clear: both;
 }
 
-.card-search {
-  float: left;
-  width: 70%;
-}
-
 .card-sum {
   float: left;
-  margin-left: 50px;
+  margin-left: 60px;
 }
 
 .mail_log {
