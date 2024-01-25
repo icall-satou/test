@@ -10,80 +10,87 @@
 @section('content')
 
 <div class="container">
-    <div class="card card-search">
-        {{ Form::open(['route' => 'receive_total_opt.index']) }}
-        <div class="card-header bg-primary">
-            <div class="card-title">
-                {{ Form::label('search_type','検索日', ['class'=> 'col-form-label px-xl-0']) }}
-                @foreach (config("const.receive_total.SEARCH_TYPE_RADIO_LIST") as $key => $value)
-                    <label class="radio-button">
-                        @if ($key === "by_time")
-                            {{ Form::radio('search_type', $key, old('search_type', $search_type === "" ? true : old('search_type', $search_type === $key ? true:false)))}}
-                        @else
-                            {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false))}}
-                        @endif
-                        <span class="radio-button__icon">{{$value}}</span>
-                    </label>
-                @endforeach
-            </div>
-            <div class="row pl-sm-1">
-                <div class="col-12">
-                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                {{ Form::open(['route' => 'receive_total_opt.index']) }}
+                <div class="card-header bg-primary">
+                    <div class="card-title">
+                        {{ Form::label('search_type','検索日', ['class'=> 'col-form-label px-xl-0']) }}
+                        @foreach (config("const.receive_total.SEARCH_TYPE_RADIO_LIST") as $key => $value)
+                            <label class="radio-button">
+                                @if ($key === "by_time")
+                                    {{ Form::radio('search_type', $key, old('search_type', $search_type === "" ? true : old('search_type', $search_type === $key ? true:false)))}}
+                                @else
+                                    {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false))}}
+                                @endif
+                                <span class="radio-button__icon">{{$value}}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <div class="row pl-sm-1">
+                        <div class="col-12">
+                        {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="card-body">
-            {{-- エラー --}}
-            @if (count($errors) > 0)
-                <div class="alert alert-danger" role="alert">
-                    @foreach($errors->all() as $error)
-                        <strong>{{ $error }}</strong><br>
-                    @endforeach
-                </div>
-            @endif
-            <div class="row row-cols-1 row-cols-sm-1">
-                <div class="col col-sm-12 col-md-6 form-group">
-                    <div class="row pr-md-2">
-                        <div class="col-12 col-xl-9">
-                            <div class="input-group date" id="search_date" data-target-input="nearest">
-                                {{ Form::text('search_date', old('search_date', !empty($search_date) ? $search_date : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#search_date', 'autocomplete' => "off"]) }}
-                                <div class="input-group-append">
-                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                <div class="card-body">
+                    {{-- エラー --}}
+                    @if (count($errors) > 0)
+                        <div class="alert alert-danger" role="alert">
+                            @foreach($errors->all() as $error)
+                                <strong>{{ $error }}</strong><br>
+                            @endforeach
+                        </div>
+                    @endif
+                    <div class="row row-cols-1 row-cols-sm-1">
+                        <div class="col col-sm-12 col-md-6 form-group">
+                            <div class="row pr-md-2">
+                                <div class="col-12 col-xl-9">
+                                    <div class="input-group date" id="search_date" data-target-input="nearest">
+                                        {{ Form::text('search_date', old('search_date', !empty($search_date) ? $search_date : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#search_date', 'autocomplete' => "off"]) }}
+                                        <div class="input-group-append">
+                                            <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <div class="row">
+                        {{ Form::submit('検索する', ['class' => 'btn btn-primary col-3 mr-3']) }}
+                        {{ Form::button('クリア', ['class' => 'btn btn-primary clear-button col-3']) }}
+                    </div>
                 </div>
-            </div>
-            <div class="row">
-                {{ Form::submit('検索する', ['class' => 'btn btn-primary col-3 mr-3']) }}
-                {{ Form::button('クリア', ['class' => 'btn btn-primary clear-button col-3']) }}
-            </div>
-        </div>
-        {{ Form::close() }}
-    </div>
-    <div class="card card-sum">
-        <div class="card-header bg-primary">
-            <div class="card-title">
-              直近24時間 送信集計
+                {{ Form::close() }}
             </div>
         </div>
 
-        <div class="card-body">
-            <div class="row">
-                <table id="mail_log_list" class="table table-bordered">
-                    <tr>
-                        <th>時刻
-                            <td>{{$before_date_label}} ～ {{$now_date_label}}</td>
-                        </th>
-                    </tr>
-                    <tr>
-                        <th>件数
-                            <td>{{$ses_last_day_send_num}}件</td>
-                        </th>
-                    </tr>
-                </table>
+        <div class="col-md-6">
+            <div class="card card-sum">
+                <div class="card-header bg-primary">
+                    <div class="card-title">
+                    直近24時間 送信集計
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <table id="mail_log_list" class="table table-bordered">
+                            <tr>
+                                <th>時刻
+                                    <td>{{$before_date_label}} ～ {{$now_date_label}}</td>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th>件数
+                                    <td>{{$ses_last_day_send_num}}件</td>
+                                </th>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
