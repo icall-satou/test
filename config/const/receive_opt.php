@@ -40,4 +40,13 @@ return [
         "オプトアウト時間",
         "操作"
     ],
+
+    // オプトデータの表示順（複数指定可能）
+    // 1つ目の値にソートしたいカラム名、2つ目の値に「asc」（昇順）又は「desc」（降順）を設定してください。
+    'OPT_DATA_SORT_SETTING' => [
+        [
+            "sort_column_name" => 'ins_date'
+            , "sort_order" => 'asc'
+        ]
+    ],
 ];
