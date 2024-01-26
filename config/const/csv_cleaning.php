@@ -70,7 +70,7 @@ return [
     'STATUS_TYPE_CANCEL' => 90,
     // 処理状況(エラー)
     'STATUS_TYPE_ERROR' => 99,
-    
+
     // 【定数】ボタン押下動作
     // ボタン押下動作(DL key再配送)
     'ACTION_TYPE_DLKEYRESEND' => 1,
@@ -108,6 +108,16 @@ return [
 
     // CSVクリーニングサーバーにてAWSクリーニングを行うかどうかのフラグ(CSVクリーニング側とあわせてください)
     'USE_CSVCLEANING_AWSCHECK' => true,
+
+    // クリーニング種類
+    'CLEANING_TYPE_CLEAN' => 0,
+    'CLEANING_TYPE_CLEAN_PLUS' => 1,
+
+    // クリーニング種類の名称
+    'CLEANING_TYPE_NAME_LIST' => [
+        0 => 'CLEAN',
+        1 => 'CLEAN+',
+    ],
 
     // [クリーニングサーバー側] のサーバー台数(config/database.php及びconfig/filesystems.phpの設定と併せること)
     'CLEANING_SERVER_SETTING_COUNT' => 1,

@@ -37,13 +37,13 @@
                 <br>
                 <div class="row row-cols-1 row-cols-sm-1">
                     <div class="col col-sm-10 col-md-10 form-group">
-                        @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === 1)
+                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
                             <div class="row pr-md-2">
                                 <div class="col-3 col-md-3 col-xl-3 px-xl-0">
                                     {{ Form::label('cleaning_type', 'クリーニング種別') }}
                                 </div>
                                 <div class="col-7 col-xl-4">
-                                    <strong>CLEAN</strong>
+                                    <strong>{{ config('const.csv_cleaning.CLEANING_TYPE_NAME_LIST')[config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS')] }}</strong>
                                 </div>
                             </div>
 
@@ -64,7 +64,7 @@
                                     {{ Form::label('cleaning_type', 'クリーニング種別') }}
                                 </div>
                                 <div class="col-7 col-xl-4">
-                                    <strong>CLEAN+</strong>
+                                    <strong>{{ config('const.csv_cleaning.CLEANING_TYPE_NAME_LIST')[config('const.csv_cleaning.CLEANING_TYPE_CLEAN')] }}</strong>
                                 </div>
                             </div>
                         @endif
@@ -182,13 +182,13 @@
                     </td>
                     <td>
                         @foreach ($data['resultnotice_address'] as $address)
-                            {{ $address }}<br>
+                            {{ $address }}@if (!$loop->last)<br>@endif
                         @endforeach
                     </td>
                     @can('auth_view', 'CLEAN')
                         {{-- 情報表示権限のある顧客に表示 --}}
                         <td>
-                            @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true && $use_awscleaning === 1)
+                            @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
                                 {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}
                             @else
                                 {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}
@@ -202,8 +202,7 @@
                     @else
                         {{-- 権限がなければdisabled化 --}}
                         <td>
-                            @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true)
-                                && $use_awscleaning === 1)
+                            @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
                                 {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}
                             @else
                                 {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}

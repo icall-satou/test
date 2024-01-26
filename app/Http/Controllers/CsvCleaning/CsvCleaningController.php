@@ -143,7 +143,7 @@ class CsvCleaningController extends Controller
         }
 
         // 顧客コード一覧プルダウンを取得
-        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id);
+        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
         if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
             // 他顧客のデータを操作しようとしている場合は403ページにリダイレクト
             abort(403);
