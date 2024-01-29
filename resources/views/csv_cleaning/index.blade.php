@@ -296,28 +296,21 @@
 
 
             // アップロードが成功後ローカルストレージに保存
-            var upload_flag = @json($upload_flag);
-            if (upload_flag === true) {
+            @if(isset($upload_flag) && $upload_flag === true)
                 var input_data = {};
                 // メールアドレス記載列
-                input_data['mailaddress_column'] = document.getElementById('mailaddress_column')
-                    .value;
+                input_data['mailaddress_column'] = document.getElementById('mailaddress_column').value;
                 // 結果通知先アドレス
-                input_data['resultnotice_address'] = document.getElementById(
-                        'resultnotice_address')
-                    .value;
+                input_data['resultnotice_address'] = document.getElementById('resultnotice_address').value;
                 // 出力データ項目
-                input_data['outputdata_item_type'] = document.querySelector(
-                    'input[name="outputdata_item_type"]:checked').value;
+                input_data['outputdata_item_type'] = document.querySelector('input[name="outputdata_item_type"]:checked').value;
                 // CSV重複データ
-                input_data['csvdata_duplication_allowtype'] = document.querySelector(
-                    'input[name="csvdata_duplication_allowtype"]:checked').value;
+                input_data['csvdata_duplication_allowtype'] = document.querySelector('input[name="csvdata_duplication_allowtype"]:checked').value;
                 localStorage.setItem('input_data', JSON.stringify(input_data));
-            }
+            @endif
 
             // ローカルストレージから入力データを取得
-            var errors = {{ count($errors) }};
-            if (errors === 0) {
+            @if(count($errors) === 0)
                 var input_json = localStorage.getItem('input_data');
                 if (input_json) {
                     var input_data = JSON.parse(input_json);
@@ -331,25 +324,20 @@
                     }
                     // 出力データ項目
                     if (input_data['outputdata_item_type']) {
-                        var outputdata_item_type_select = document.querySelector(
-                            'input[name="outputdata_item_type"][value="' + input_data['outputdata_item_type'] +
-                            '"]'
-                        );
+                        var outputdata_item_type_select = document.querySelector('input[name="outputdata_item_type"][value="' + input_data['outputdata_item_type'] +'"]');
                         if (outputdata_item_type_select) {
                             outputdata_item_type_select.checked = true;
                         }
                     }
                     // CSV重複データ
                     if (input_data['csvdata_duplication_allowtype']) {
-                        var csvdata_duplication_allowtype_select = document.querySelector(
-                            'input[name="csvdata_duplication_allowtype"][value="' + input_data[
-                                'csvdata_duplication_allowtype'] + '"]');
+                        var csvdata_duplication_allowtype_select = document.querySelector('input[name="csvdata_duplication_allowtype"][value="' + input_data['csvdata_duplication_allowtype'] + '"]');
                         if (csvdata_duplication_allowtype_select) {
                             csvdata_duplication_allowtype_select.checked = true;
                         }
                     }
                 }
-            }
+            @endif
         });
 
         // コピーボタン押下時の処理

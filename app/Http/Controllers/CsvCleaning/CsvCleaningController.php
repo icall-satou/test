@@ -68,10 +68,10 @@ class CsvCleaningController extends Controller
         $client_id = $user->client_id;
         // 入力フォームのデフォルト値
         $input_data = [
-            'mailaddress_column' => $request->mailaddress_column ?? ''
-            , 'resultnotice_address' => $request->resultnotice_address ?? ''
-            , 'outputdata_item_type' => $request->outputdata_item_type ?? self::OUTPUTDATA_TYPE_ALL_DATA
-            , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW
+            'mailaddress_column' => $request->mailaddress_column ?? '' // メールアドレス記載列
+            , 'resultnotice_address' => $request->resultnotice_address ?? '' // 結果通知先アドレス
+            , 'outputdata_item_type' => $request->outputdata_item_type ?? self::OUTPUTDATA_TYPE_ALL_DATA // 出力データ項目
+            , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW // CSV重複データ削除
         ];
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $csv_download_type_value = self::CSV_DOWNLOAD_TYPE_NORMALDATA;
@@ -128,10 +128,10 @@ class CsvCleaningController extends Controller
         $client_id = $user->client_id;
         // 入力フォームのデフォルト値
         $input_data = [
-            'mailaddress_column' => $request->mailaddress_column ?? ''
-            , 'resultnotice_address' => $request->resultnotice_address ?? ''
-            , 'outputdata_item_type' => $request->outputdata_item_type ?? self::OUTPUTDATA_TYPE_ALL_DATA
-            , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW
+            'mailaddress_column' => $request->mailaddress_column ?? '' // メールアドレス記載列
+            , 'resultnotice_address' => $request->resultnotice_address ?? '' // 結果通知先アドレス
+            , 'outputdata_item_type' => $request->outputdata_item_type ?? self::OUTPUTDATA_TYPE_ALL_DATA // 出力データ項目
+            , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW // CSV重複データ削除
         ];
 
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
