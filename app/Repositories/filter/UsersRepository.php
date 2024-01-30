@@ -13,6 +13,7 @@ class UsersRepository implements UsersRepositoryInterface
      * 指定されたオプトデータを検索フォームの条件で取得する
      * @param  int      $limit_cnt          取得するレコード数（0を指定すると全て取得）
      * @param  array    $where_param        検索条件（顧客コードは必須）
+     *                                      ソート条件（キー：sort）は、ソートするカラムと昇順・降順の指定をセットにした配列を設定してください
      * @return object                       usersコレクションの検索結果
      */
     public function getOptDataBySearchForm($limit_cnt, $where_param)
@@ -28,7 +29,7 @@ class UsersRepository implements UsersRepositoryInterface
         }
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
-        $query->select('mail_address', 'from_domain', 'ins_date', 'opt_in_flag', 'opt_out_flag', 'opt_in_date', 'opt_out_date', 'opt_status_change_date');
+        $query->select('_id', 'mail_address', 'from_domain', 'ins_date', 'opt_in_flag', 'opt_out_flag', 'opt_in_date', 'opt_out_date', 'opt_status_change_date');
 
         // 検索条件：メールアドレス
         if (!empty($where_param['mail_address'])) {
@@ -83,8 +84,12 @@ class UsersRepository implements UsersRepositoryInterface
             $query->where('opt_out_date', '<=', $where_param['opt_out_date']['to']);
         }
 
-        // 登録日時の新しい順でソート
-        $query->orderBy('ins_date', 'desc');
+        // ソート
+        if (isset($where_param['sort']) && !empty($where_param['sort'])) {
+            foreach ($where_param['sort'] as $sort_setting) {
+                $query->orderBy($sort_setting["sort_column_name"], $sort_setting["sort_order"]);
+            }
+        }
 
         if ($limit_cnt) {
             // 取得するレコード数に指定がある場合
@@ -93,5 +98,69 @@ class UsersRepository implements UsersRepositoryInterface
             // 取得するレコード数の指定が無い(0)の場合は全て取得
             return $query->get();
         }
+    }
+
+    /**
+     * ユーザーIDからオプトデータを取得する処理
+     *
+     * @param   string $user_id         オプトユーザーID
+     * @param   string $client_code     顧客コード
+     * @return  object
+     */
+    public function getOptDataByUserId($user_id, $client_code)
+    {
+        $user = Auth::user();
+        $client_id = $user->client_id;
+
+        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
+        if (empty(config('database.connections.'.$db_connection_name))) {
+            // 接続設定が無い場合はエラー画面にリダイレクト
+            abort(403);
+        }
+        // 顧客ID、顧客コードに合わせて新規DB接続
+        $query = DB::connection($db_connection_name)->table('users');
+        $query->select(
+            '_id',
+            'mail_address',
+            'from_domain',
+            'ins_date',
+            'opt_in_flag',
+            'opt_out_flag',
+            'opt_in_date',
+            'opt_out_date',
+            'opt_status_change_date'
+        );
+
+        // 検索条件を指定
+        $query->where('_id', '=', $user_id);
+
+        return $query->first();
+    }
+
+    /**
+     * オプトステータスを更新する処理
+     *
+     * @param   array     $update_data      更新するデータ
+     * @param   string    $user_id          オプトユーザーID
+     * @param   string    $client_code      顧客コード
+     * @return  void
+     */
+    public function updateOptStatus($update_data, $user_id, $client_code)
+    {
+        $user = Auth::user();
+        $client_id = $user->client_id;
+
+        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
+        if (empty(config('database.connections.'.$db_connection_name))) {
+            // 接続設定が無い場合はエラー画面にリダイレクト
+            abort(403);
+        }
+        // 顧客ID、顧客コードに合わせて新規DB接続
+        $query = DB::connection($db_connection_name)->table('users');
+
+        $query->where('_id', "=", $user_id);
+        $query->update($update_data);
     }
 }

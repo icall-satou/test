@@ -25,6 +25,17 @@ interface SesSendCountRepositoryInterface
     public function getHourlySesSendCount($search_date, $client_id, $client_code);
 
     /**
+     * 配信タイプを取得する処理
+     *
+     * @param   int       $client_id      顧客ID
+     * @param   string    $client_code    顧客コード
+     * @param   string    $mail_address   対象ユーザーのメールアドレス
+     * @param   string    $from_domain    対象ユーザーのFROMドメイン
+     * @return  int       $send_type      配信タイプ
+     */
+    public function getSendType($client_id, $client_code, $mail_address, $from_domain);
+
+    /**
      * 顧客ごとの設定を使用して、Opt+のMongoDBに接続する
      *
      * @param   int         $client_id      顧客ID

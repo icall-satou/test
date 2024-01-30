@@ -1,9 +1,9 @@
 @extends('adminlte::page')
 
-@section('title', 'オプトデータ検索')
+@section('title', 'オプトデータ管理')
 
 @section('content_header')
-<h1>オプトデータ検索</h1>
+<h1>オプトデータ管理</h1>
 @stop
 @section('plugins.tempusdominus-bootstrap-4',true)
 @section('content')
@@ -197,6 +197,17 @@
                         {{$mail_log["opt_out_date"]}}
                     @endif
                 </td>
+                <td>
+                    @can('auth_additional_update','OPT') {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                        <button class="btn btn-block btn-info btn-xs" onclick='getDetail("/receive_opt/opt_status/{{$client_code}}/{{$mail_log["_id"]}}")'>
+                            変更
+                        </button>
+                    @else
+                        <button class="btn btn-block btn-info btn-xs" disabled>
+                            変更
+                        </button>
+                    @endcan
+                </td>
             </tr>
             @endforeach
         </tbody>
@@ -205,7 +216,11 @@
 {{ $opt_data_list->links() }}
 @stop
 
+{{-- モーダルウィンドウ表示用HTML読込み --}}
+@include('util.modal')
+
 @section('js')
+<script src="{{ asset('js/modal.js') }}"></script>
 <script>
     $(function(){
         $('#opt_out_date_from').datetimepicker({
@@ -285,6 +300,10 @@
             var sUrl = "/receive_opt/"+sClientCode;
             window.location.href = sUrl;
         });
+
+        // 更新時のモーダル用イベント
+        var sDataUrl = "/receive_opt/opt_status/{{session('view_client_code')}}/{{session('view_user_id')}}";
+        readyModalEvent(sDataUrl, "{{session('message')}}");
     });
 </script>
 @stop
