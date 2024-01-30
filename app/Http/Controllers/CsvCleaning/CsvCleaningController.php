@@ -147,7 +147,7 @@ class CsvCleaningController extends Controller
         }
 
         // 顧客コード一覧プルダウンを取得
-        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id);
+        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
         if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
             // 他顧客のデータを操作しようとしている場合は403ページにリダイレクト
             abort(403);
@@ -310,6 +310,7 @@ class CsvCleaningController extends Controller
             $upload_csv_show_data[$cnt]["status"] = config("const.csv_cleaning.STATUS_LIST." . $value['status']);
             $upload_csv_show_data[$cnt]["status_value"] = $value['status'];
             $upload_csv_show_data[$cnt]["cancel"] = $value['cancel'];
+            $upload_csv_show_data[$cnt]["resultnotice_address"] = explode(',', $value['resultnotice_address']);
             $upload_csv_show_data[$cnt]["created_at"] = $value['created_at'];
             $upload_csv_show_data[$cnt]["complate_date"] = $value['complate_date'];
             $cnt++;
