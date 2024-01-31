@@ -343,33 +343,36 @@
 
             // ローカルストレージから入力データを取得
             @if (count($errors) === 0)
-                var input_data = JSON.parse(localStorage.getItem('input_data'));
-                if (input_data[user_id][client_code]) {
-                    // メールアドレス記載列
-                    if (input_data[user_id][client_code]['mailaddress_column']) {
-                        document.getElementById('mailaddress_column').value = input_data[user_id][client_code]['mailaddress_column'];
+                var input_data = JSON.parse(localStorage.getItem('input_data')) || {};
+
+                if (!input_data[user_id] || !input_data[user_id][client_code]) {
+                    return;
+                }
+
+                // メールアドレス記載列
+                if (input_data[user_id][client_code]['mailaddress_column']) {
+                    document.getElementById('mailaddress_column').value = input_data[user_id][client_code]['mailaddress_column'];
+                }
+                // 結果通知先アドレス
+                if (input_data[user_id][client_code]['resultnotice_address']) {
+                    document.getElementById('resultnotice_address').value = input_data[user_id][client_code]['resultnotice_address'];
+                }
+                // 出力データ項目
+                if (input_data[user_id][client_code]['outputdata_item_type']) {
+                    var outputdata_item_type_select = document.querySelector(
+                        'input[name="outputdata_item_type"][value="' + input_data[user_id][client_code]['outputdata_item_type'] + '"]'
+                    );
+                    if (outputdata_item_type_select) {
+                        outputdata_item_type_select.checked = true;
                     }
-                    // 結果通知先アドレス
-                    if (input_data[user_id][client_code]['resultnotice_address']) {
-                        document.getElementById('resultnotice_address').value = input_data[user_id][client_code]['resultnotice_address'];
-                    }
-                    // 出力データ項目
-                    if (input_data[user_id][client_code]['outputdata_item_type']) {
-                        var outputdata_item_type_select = document.querySelector(
-                            'input[name="outputdata_item_type"][value="' + input_data[user_id][client_code]['outputdata_item_type'] +'"]'
-                            );
-                        if (outputdata_item_type_select) {
-                            outputdata_item_type_select.checked = true;
-                        }
-                    }
-                    // CSV重複データ
-                    if (input_data[user_id][client_code]['csvdata_duplication_allowtype']) {
-                        var csvdata_duplication_allowtype_select = document.querySelector(
-                            'input[name="csvdata_duplication_allowtype"][value="' + input_data[user_id][client_code]['csvdata_duplication_allowtype'] + '"]'
-                            );
-                        if (csvdata_duplication_allowtype_select) {
-                            csvdata_duplication_allowtype_select.checked = true;
-                        }
+                }
+                // CSV重複データ
+                if (input_data[user_id][client_code]['csvdata_duplication_allowtype']) {
+                    var csvdata_duplication_allowtype_select = document.querySelector(
+                        'input[name="csvdata_duplication_allowtype"][value="' + input_data[user_id][client_code]['csvdata_duplication_allowtype'] + '"]'
+                    );
+                    if (csvdata_duplication_allowtype_select) {
+                        csvdata_duplication_allowtype_select.checked = true;
                     }
                 }
             @endif
