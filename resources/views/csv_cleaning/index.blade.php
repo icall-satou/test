@@ -7,7 +7,7 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    {{ Form::open(['route' => ['csv_cleaning.index'], 'files' => true, 'name' => 'upload']) }}
+    {{ Form::open(['route' => ['csv_cleaning.index'], 'files' => true, 'name' => 'upload', 'id' => 'upload']) }}
     @csrf
     <div class="container ml-lg-0">
         <div class="card">
@@ -82,7 +82,7 @@
                                 {{ Form::label('mailaddress_column', 'メールアドレス記載列', ['class' => 'col-form-label']) }}
                             </div>
                             <div class="col-7 col-xl-4">
-                                {{ Form::text('mailaddress_column', $mailaddress_column, ['id' => 'mailaddress_column', 'class' => 'form-control', 'size' => 7]) }}
+                                {{ Form::text('mailaddress_column', $input_data['mailaddress_column'], ['id' => 'mailaddress_column', 'class' => 'form-control', 'size' => 7]) }}
                             </div>
                             列目
                         </div>
@@ -91,7 +91,7 @@
                                 {{ Form::label('resultnotice_address', '結果通知先アドレス', ['class' => 'col-form-label']) }}
                             </div>
                             <div class="col-7 col-xl-4">
-                                {{ Form::textarea('resultnotice_address', null, ['class' => 'form-control', 'id' => 'resultnotice_address', 'placeholder' => '', 'rows' => '3']) }}
+                                {{ Form::textarea('resultnotice_address', $input_data['resultnotice_address'], ['class' => 'form-control', 'id' => 'resultnotice_address', 'placeholder' => '', 'rows' => '3']) }}
                             </div>
                         </div>
                         <div class="row pr-md-2">
@@ -101,10 +101,10 @@
                             <div class="col-7 col-xl-6">
                                 @foreach (config('const.csv_cleaning.OUTPUTDATA_TYPE_RADIO_LIST') as $key => $value)
                                     <label class="radio-button">
-                                        @if ($key === 1)
-                                            {{ Form::radio('outputdata_item_type', $key, old('outputdata_item_type', $outputdata_item_type_value === '' ? true : old('search_type', $outputdata_item_type_value === $key ? true : false)), ['class' => 'radio-button__input']) }}
+                                        @if ((int) $input_data['outputdata_item_type'] === $key)
+                                            {{ Form::radio('outputdata_item_type', $key, true, ['class' => 'radio-button__input']) }}
                                         @else
-                                            {{ Form::radio('outputdata_item_type', $key, old('outputdata_item_type', $outputdata_item_type_value === $key ? true : false), ['class' => 'radio-button__input']) }}
+                                            {{ Form::radio('outputdata_item_type', $key, false, ['class' => 'radio-button__input']) }}
                                         @endif
                                         <span class="radio-button__icon">{{ $value }}</span>
                                     </label>
@@ -118,10 +118,10 @@
                             <div class="col-7 col-xl-8">
                                 @foreach (config('const.csv_cleaning.CSVDATA_DUPLICATION_ALLOWTYPE_RADIO_LIST') as $key => $value)
                                     <label class="radio-button">
-                                        @if ($key === 1)
-                                            {{ Form::radio('csvdata_duplication_allowtype', $key, old('csvdata_duplication_allowtype', $csvdata_duplication_allow_value === '' ? true : old('search_type', $csvdata_duplication_allow_value === $key ? true : false)), ['class' => 'radio-button__input']) }}
+                                        @if ((int) $input_data['csvdata_duplication_allowtype'] === $key)
+                                            {{ Form::radio('csvdata_duplication_allowtype', $key, true, ['class' => 'radio-button__input']) }}
                                         @else
-                                            {{ Form::radio('csvdata_duplication_allowtype', $key, old('csvdata_duplication_allowtype', $csvdata_duplication_allow_value === $key ? true : false), ['class' => 'radio-button__input']) }}
+                                            {{ Form::radio('csvdata_duplication_allowtype', $key, false, ['class' => 'radio-button__input']) }}
                                         @endif
                                         <span class="radio-button__icon">{{ $value }}</span>
                                     </label>
@@ -304,17 +304,82 @@
         $(function() {
             // 顧客コードのselect要素を取得
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+            var client_code = oClientCodeSelectElement.value;
+            // ログインユーザーid
+            var user_id = "{{ Auth::user()->id }}";
+
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
             oClientCodeSelectElement.addEventListener('change', function() {
                 var sClientCode = oClientCodeSelectElement.value;
                 var sUrl = "/csv_cleaning/" + sClientCode
                 window.location.href = sUrl;
             });
+
+            // アップロードが成功後ローカルストレージに保存
+            @if(isset($upload_flag) && $upload_flag === true)
+                // 入力データ
+                var input_data = JSON.parse(localStorage.getItem('input_data')) || {};
+
+                // 初期化
+                if (!input_data[user_id]) {
+                    input_data[user_id] = {};
+                }
+                if (!input_data[user_id][client_code]) {
+                    input_data[user_id][client_code] = {};
+                }
+
+                if(input_data[user_id][client_code]){
+                    // メールアドレス記載列
+                    input_data[user_id][client_code]['mailaddress_column'] = document.getElementById('mailaddress_column').value;
+                    // 結果通知先アドレス
+                    input_data[user_id][client_code]['resultnotice_address'] = document.getElementById('resultnotice_address').value;
+                    // 出力データ項目
+                    input_data[user_id][client_code]['outputdata_item_type'] = document.querySelector('input[name="outputdata_item_type"]:checked').value;
+                    // CSV重複データ
+                    input_data[user_id][client_code]['csvdata_duplication_allowtype'] = document.querySelector('input[name="csvdata_duplication_allowtype"]:checked').value;
+                    localStorage.setItem('input_data', JSON.stringify(input_data));
+                }
+            @endif
+
+            // ローカルストレージから入力データを取得
+            @if (count($errors) === 0)
+                var input_data = JSON.parse(localStorage.getItem('input_data')) || {};
+
+                if (!input_data[user_id] || !input_data[user_id][client_code]) {
+                    return;
+                }
+
+                // メールアドレス記載列
+                if (input_data[user_id][client_code]['mailaddress_column']) {
+                    document.getElementById('mailaddress_column').value = input_data[user_id][client_code]['mailaddress_column'];
+                }
+                // 結果通知先アドレス
+                if (input_data[user_id][client_code]['resultnotice_address']) {
+                    document.getElementById('resultnotice_address').value = input_data[user_id][client_code]['resultnotice_address'];
+                }
+                // 出力データ項目
+                if (input_data[user_id][client_code]['outputdata_item_type']) {
+                    var outputdata_item_type_select = document.querySelector(
+                        'input[name="outputdata_item_type"][value="' + input_data[user_id][client_code]['outputdata_item_type'] + '"]'
+                    );
+                    if (outputdata_item_type_select) {
+                        outputdata_item_type_select.checked = true;
+                    }
+                }
+                // CSV重複データ
+                if (input_data[user_id][client_code]['csvdata_duplication_allowtype']) {
+                    var csvdata_duplication_allowtype_select = document.querySelector(
+                        'input[name="csvdata_duplication_allowtype"][value="' + input_data[user_id][client_code]['csvdata_duplication_allowtype'] + '"]'
+                    );
+                    if (csvdata_duplication_allowtype_select) {
+                        csvdata_duplication_allowtype_select.checked = true;
+                    }
+                }
+            @endif
         });
 
         // コピーボタン押下時の処理
         $('#btn_sfpcopy').click(function() {
-
             // コピー文字を取得
             var sfp_copy_str = $('#set_sfp_copy_str').val();
             $textarea = $('<textarea></textarea>');
@@ -332,6 +397,7 @@
             // コピー完了メッセージの表示
             alert(show_alert);
         });
+
         // 「DL key再配送」ボタン押下時の処理
         function dlkeyDelivery(log_id, client_code) {
             $.ajaxSetup({
@@ -344,10 +410,10 @@
                     url: "/csv_cleaning_control", //リクエストURL
                     dataType: 'json',
                     data: {
-                        "action_no": 1
-                        ,"log_id": log_id
-                        ,"client_code": client_code
-                        ,"input_dlkey": ""
+                        "action_no": 1,
+                        "log_id": log_id,
+                        "client_code": client_code,
+                        "input_dlkey": ""
                     }
                 })
                 //成功時の処理
@@ -364,6 +430,7 @@
                     $('#action_no').val('1');
                 });
         }
+
         // 「結果CSV DL」ボタン押下時の処理
         function csvDownload(log_id, client_code) {
             nInputDlkey = window.prompt("DLKeyを入力してください", "");

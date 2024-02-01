@@ -66,17 +66,18 @@ class CsvCleaningController extends Controller
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-        // [CSVインポート時]出力データ項目(デフォルト値)
-        $outputdata_item_type_value = self::OUTPUTDATA_TYPE_ALL_DATA;
+        // 入力フォームのデフォルト値
+        $input_data = [
+            'mailaddress_column' => $request->mailaddress_column ?? '' // メールアドレス記載列
+            , 'resultnotice_address' => $request->resultnotice_address ?? '' // 結果通知先アドレス
+            , 'outputdata_item_type' => $request->outputdata_item_type ?? self::OUTPUTDATA_TYPE_ALL_DATA // 出力データ項目
+            , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW // CSV重複データ削除
+        ];
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $csv_download_type_value = self::CSV_DOWNLOAD_TYPE_NORMALDATA;
-        // CSV重複データ削除項目の値(デフォルト値)
-        $csvdata_duplication_allow_value = self::CSVDATA_DUPLICATION_ALLOW;
-
         $client_code = $request->client_code;   // 顧客コード
 
         //var_dump(readlink(storage_path().config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY').config('const.csv_cleaning.CLEANING_CSV_SYMBOLICLINK_DIRECTRY')."/20230111201848_20221207_test2.csv"));
-        $mailaddress_column = $request->mailaddress_column;
 
         // 顧客コードプルダウンを取得
         $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
@@ -101,17 +102,17 @@ class CsvCleaningController extends Controller
         $request->session()->forget('csv_cleaning');
 
         $set_sfp_copy_str = $this->sfp_copy_str;
+        $upload_flag = false;
 
         return view('csv_cleaning.index', compact(
             'upload_csv_show_data',
-            'mailaddress_column',
-            'outputdata_item_type_value',
+            'input_data',
             'csv_download_type_value',
-            'csvdata_duplication_allow_value',
             'client_code',
             'client_code_data_sel',
             'use_awscleaning',
-            'set_sfp_copy_str'
+            'set_sfp_copy_str',
+            'upload_flag'
         ));
     }
 
@@ -125,13 +126,16 @@ class CsvCleaningController extends Controller
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-        $mailaddress_column = $request->mailaddress_column;
-        // [CSVインポート時]出力データ項目(デフォルト値)
-        $outputdata_item_type_value = self::OUTPUTDATA_TYPE_ALL_DATA;
+        // 入力フォームのデフォルト値
+        $input_data = [
+            'mailaddress_column' => $request->mailaddress_column ?? '' // メールアドレス記載列
+            , 'resultnotice_address' => $request->resultnotice_address ?? '' // 結果通知先アドレス
+            , 'outputdata_item_type' => $request->outputdata_item_type ?? self::OUTPUTDATA_TYPE_ALL_DATA // 出力データ項目
+            , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW // CSV重複データ削除
+        ];
+
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $csv_download_type_value = self::CSV_DOWNLOAD_TYPE_NORMALDATA;
-        // CSV重複データ削除項目の値(デフォルト値)
-        $csvdata_duplication_allow_value = self::CSVDATA_DUPLICATION_ALLOW;
 
         // [CSV一覧]ボタン押下動作
         $action_no = intval($request->action_no);
@@ -262,6 +266,9 @@ class CsvCleaningController extends Controller
             $request->session()->put('csv_cleaning', [
                 'csvfilename' => $session_insert_filename
             ]);
+
+            // アップロード完了フラグ
+            $upload_flag = true;
         }
         // 表示データを取得
         $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
@@ -270,14 +277,13 @@ class CsvCleaningController extends Controller
 
         return view('csv_cleaning.index', compact(
             'upload_csv_show_data',
-            'mailaddress_column',
-            'outputdata_item_type_value',
+            'input_data',
             'csv_download_type_value',
-            'csvdata_duplication_allow_value',
             'client_code',
             'client_code_data_sel',
             'use_awscleaning',
-            'set_sfp_copy_str'
+            'set_sfp_copy_str',
+            'upload_flag'
         ));
     }
 
