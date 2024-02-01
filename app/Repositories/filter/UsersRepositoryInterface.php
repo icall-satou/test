@@ -31,4 +31,13 @@ interface UsersRepositoryInterface
      * @return  void
      */
     public function updateOptStatus($update_data, $user_id, $client_code);
+
+    /**
+     * オプトデータを削除する処理
+     *
+     * @param   string  $user_id        削除対象のオプトユーザーID
+     * @param   string  $client_code    顧客コード
+     * @return  void
+     */
+    public function deleteOptData($user_id, $client_code);
 }

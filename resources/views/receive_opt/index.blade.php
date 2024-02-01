@@ -9,6 +9,12 @@
 @section('content')
 
 <div class="container ml-lg-0">
+    {{-- 削除成功 --}}
+    @if (session('delete_message'))
+        <div class="alert alert-success">
+            <strong>{{ session('delete_message') }}</strong>
+        </div>
+    @endif
     {{ Form::open(['route' => 'receive_opt.index']) }}
     <div class="card card-primary">
         <div class="card-header">
@@ -57,64 +63,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="col col-sm-12 col-md-6 form-group">
+                <div class="col form-group">
                     <div class="row pr-sm-2">
-                        {{Form::label('opt_status','オプトステータス', ['class'=> 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
-                        <div class="col-6 col-sm-8 col-md-7 col-xl-9">
-                            {{ Form::select('opt_status', config('const.receive_opt.OPT_STATUS_LIST'), $opt_status, ['class' => 'form-control']) }}
-                        </div>
-                    </div>
-                </div>
-                <div class="col col-sm-12 col-md-6 form-group">
-                    <div class="row pl-md-2">
-                        {{ Form::label('opt_status_change_date','オプト変更日時', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                        <div class="col-12 col-xl-9">
-                            <div class="d-flex">
-                                <div class="input-group date" id="opt_status_change_date_from" data-target-input="nearest">
-                                    {{ Form::text('opt_status_change_date[from]', old('opt_status_change_date[from]', !empty($opt_status_change_date['from']) ? $opt_status_change_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_status_change_date_from', 'autocomplete' => "off"]) }}
-                                    <div class="input-group-append">
-                                        <div class="input-group-text"><i class="fa fa-calendar"></i></div>
-                                    </div>
-                                </div>
-                                <div class="align-self-center p-1">
-                                    &nbsp;～&nbsp;
-                                </div>
-                                <div class="input-group date" id="opt_status_change_date_to" data-target-input="nearest">
-                                    {{ Form::text('opt_status_change_date[to]', old('opt_status_change_date[to]', !empty($opt_status_change_date['to']) ? $opt_status_change_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_status_change_date_to', 'autocomplete' => "off"]) }}
-                                    <div class="input-group-append">
-                                        <div class="input-group-text"><i class="fa fa-calendar"></i></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col col-sm-12 col-md-6 form-group">
-                    <div class="row pr-md-2">
-                        {{ Form::label('opt_in_date','オプトイン時間', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                        <div class="col-12 col-xl-9">
-                            <div class="d-flex">
-                                <div class="input-group date" id="opt_in_date_from" data-target-input="nearest">
-                                    {{ Form::text('opt_in_date[from]', old('opt_in_date[from]', !empty($opt_in_date['from']) ? $opt_in_date['from'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_in_date_from', 'autocomplete' => "off"]) }}
-                                    <div class="input-group-append">
-                                        <div class="input-group-text"><i class="fa fa-calendar"></i></div>
-                                    </div>
-                                </div>
-                                <div class="align-self-center p-1">
-                                    &nbsp;～&nbsp;
-                                </div>
-                                <div class="input-group date" id="opt_in_date_to" data-target-input="nearest">
-                                    {{ Form::text('opt_in_date[to]', old('opt_in_date[to]', !empty($opt_in_date['to']) ? $opt_in_date['to'] : ''), ['class' => 'form-control datetimepicker-input', 'data-toggle' => 'datetimepicker', 'data-target' => '#opt_in_date_to', 'autocomplete' => "off"]) }}
-                                    <div class="input-group-append">
-                                        <div class="input-group-text"><i class="fa fa-calendar"></i></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col col-sm-12 col-md-6 form-group">
-                    <div class="row pl-md-2">
                         {{ Form::label('opt_out_date','オプトアウト時間', ['class'=> 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
                         <div class="col-12 col-xl-9">
                             <div class="d-flex">
@@ -183,30 +133,35 @@
                     @endif
                 </td>
                 <td>
-                    @if (isset($mail_log["opt_status_change_date"]))
-                        {{$mail_log["opt_status_change_date"]}}
-                    @endif
-                </td>
-                <td>
-                    @if (isset($mail_log["opt_in_date"]))
-                        {{$mail_log["opt_in_date"]}}
-                    @endif
-                </td>
-                <td>
                     @if (isset($mail_log["opt_out_date"]))
                         {{$mail_log["opt_out_date"]}}
                     @endif
                 </td>
                 <td>
-                    @can('auth_additional_update','OPT') {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                        <button class="btn btn-block btn-info btn-xs" onclick='getDetail("/receive_opt/opt_status/{{$client_code}}/{{$mail_log["_id"]}}")'>
-                            変更
-                        </button>
-                    @else
-                        <button class="btn btn-block btn-info btn-xs" disabled>
-                            変更
-                        </button>
-                    @endcan
+                    <div class="row">
+                        <div class="col">
+                            @can('auth_additional_update','OPT') {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                                <button class="btn btn-block btn-info btn-xs" onclick='getDetail("/receive_opt/opt_status/{{$client_code}}/{{$mail_log["_id"]}}")'>
+                                    変更
+                                </button>
+                            @else
+                                <button class="btn btn-block btn-info btn-xs" disabled>
+                                    変更
+                                </button>
+                            @endcan
+                        </div>
+                        <div class="col">
+                            @can('auth_delete','OPT') {{-- 顧客の権限が削除権限以上の時 --}}
+                                <button class="btn btn-block btn-info btn-xs" onclick='getDetail("/receive_opt/opt_delete/{{$client_code}}/{{$mail_log["_id"]}}")'>
+                                    削除
+                                </button>
+                            @else
+                                <button class="btn btn-block btn-info btn-xs" disabled>
+                                    削除
+                                </button>
+                            @endcan
+                        </div>
+                    </div>
                 </td>
             </tr>
             @endforeach
