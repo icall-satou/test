@@ -140,17 +140,6 @@
                 <td>
                     <div class="row">
                         <div class="col">
-                            @can('auth_additional_update','OPT') {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                                <button class="btn btn-block btn-info btn-xs" onclick='getDetail("/receive_opt/opt_status/{{$client_code}}/{{$mail_log["_id"]}}")'>
-                                    変更
-                                </button>
-                            @else
-                                <button class="btn btn-block btn-info btn-xs" disabled>
-                                    変更
-                                </button>
-                            @endcan
-                        </div>
-                        <div class="col">
                             @can('auth_delete','OPT') {{-- 顧客の権限が削除権限以上の時 --}}
                                 <button class="btn btn-block btn-info btn-xs" onclick='getDetail("/receive_opt/opt_delete/{{$client_code}}/{{$mail_log["_id"]}}")'>
                                     削除
