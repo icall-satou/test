@@ -26,9 +26,10 @@ class CsvCleaning extends FormRequest
     public function rules()
     {
         return [
-            'from_address' => [new MultipleEmailAddressRule("Fromアドレス："), 'max:'.config("const.csv_cleaning.CLEANING_CSV_MAILADDRESS_SIZE")],
+            'from_address' => [new MultipleEmailAddressRule("Fromアドレス："), 'max:' . config("const.csv_cleaning.CLEANING_CSV_MAILADDRESS_SIZE")],
             'mailaddress_column' => ['integer', 'min:1', 'max:999'],
-            'csvfile_upload[]' => ['file', 'mimes:csv,txt'],
+            'csvfile_upload' => ['array'],
+            'csvfile_upload.*' => ['file', 'mimes:csv,txt'],
             'resultnotice_address' => [new MultipleEmailAddressRule("結果通知先アドレス："), 'max:500'],
         ];
     }
@@ -40,13 +41,12 @@ class CsvCleaning extends FormRequest
     public function messages()
     {
         $messages = [
-            "from_address.max" => "Fromアドレス：".config("const.csv_cleaning.CLEANING_CSV_MAILADDRESS_SIZE")."文字以内で入力してください。",
+            "from_address.max" => "Fromアドレス：" . config("const.csv_cleaning.CLEANING_CSV_MAILADDRESS_SIZE") . "文字以内で入力してください。",
             "mailaddress_column.*" => "メールアドレス記載列：メールアドレス記載列を1～999数値で入力してください。",
-            "csvfile_upload.*" => "ファイルアップロード：CSVアップロードファイルを設定してください。",
+            "csvfile_upload.*.*" => "ファイルアップロード：CSVアップロードファイルを設定してください。",
             "resultnotice_address.max" => "結果通知先アドレス：500文字以内で入力してください。",
         ];
 
         return $messages;
     }
-
 }

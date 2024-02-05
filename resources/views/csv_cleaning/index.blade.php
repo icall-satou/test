@@ -75,6 +75,8 @@
                             </div>
                             <div class="col-7 col-xl-4">
                                 {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'class' => 'form-control', 'multiple' => 'multiple']) }}
+                                <div class="invalid-feedback" id="file_error" style="display: none;"></div>
+                                <div id="file_name"></div>
                             </div>
                         </div>
                         <div class="row pr-md-2">
@@ -313,6 +315,84 @@
                 var sClientCode = oClientCodeSelectElement.value;
                 var sUrl = "/csv_cleaning/" + sClientCode
                 window.location.href = sUrl;
+            });
+
+            // ファイルアップロード時、ファイルサイズチェック・ファイル名表示
+            document.getElementById('csvfile_upload').addEventListener('change', function() {
+                // ファイル情報
+                var files = this.files;
+                var length = files.length;
+                // ファイルサイズ
+                var max_size_MB = {{ config('const.MAX_FILE_SIZE_SINGLE') }} / 1024 / 1024;
+                var total_max_size_MB = {{ config('const.MAX_FILE_SIZE_TOTAL') }} / 1024 / 1024;
+                var total_size = 0;
+
+                // エラーメッセージ表示要素
+                var file_error_element = document.getElementById('file_error');
+                var file_error_name = [];
+                // ファイル名表示要素
+                var file_name_element = document.getElementById('file_name');
+                var file_name= [];
+                // アップロードボタン
+                var upload_button = document.querySelector('input[type="submit"]');
+                // エラーフラグ
+                var error_flag_single = false;
+                var error_flag_total = false;
+
+                file_name_element.innerHTML = '';
+
+                for (var i = 0; i < length; i++) {
+                    // ファイルサイズチェック
+                    if (files[i].size > {{ config('const.MAX_FILE_SIZE_SINGLE') }}) {
+                        error_flag_single = error_flag_single || true;
+                        file_error_name.push(files[i].name);
+                    }
+
+                    // ファイル名を保存
+                    file_name.push(files[i].name);
+                    // ファイルサイズ合計
+                    total_size += files[i].size;
+                }
+
+                // 全ファイルの合計サイズが大きすぎる場合
+                if (total_size > {{ config('const.MAX_FILE_SIZE_TOTAL') }}) {
+                    error_flag_total = error_flag_total || true;
+                }
+
+                // 単体のファイルサイズが大きすぎる場合
+                if (error_flag_single) {
+                    file_error_element.innerHTML = '<strong>以下のファイルサイズが大きすぎます（最大' + max_size_MB + 'MB）</strong>';
+                        file_error_element.style.display = 'block';
+                        this.classList.add('is-invalid');
+                        file_name_element.innerHTML = file_error_name.join('<br>');
+                        upload_button.disabled = true;
+                    // ファイルを空にする
+                    files.value = '';
+                    return;
+                }
+
+                // 全ファイルの合計サイズが大きすぎる場合
+                if (error_flag_total) {
+                    file_error_element.innerHTML = '<strong>ファイルの合計サイズが大きすぎます（最大' + total_max_size_MB + 'MB）</strong>';
+                    file_error_element.style.display = 'block';
+                    this.classList.add('is-invalid');
+                    file_name_element.innerHTML = file_name.join('<br>');
+                    upload_button.disabled = true;
+                    // ファイルを空にする
+                    files.value = '';
+                    return;
+                }
+
+                // エラーでない場合
+                if(!error_flag_single && !error_flag_total){
+                    // エラーメッセージ非表示
+                    file_error_element.style.display = 'none';
+                    this.classList.remove('is-invalid');
+                    // ファイル名表示
+                    file_name_element.innerHTML = file_name.join('<br>');
+                    // アップロードボタン有効化
+                    upload_button.disabled = false;
+                }
             });
 
             // アップロードが成功後ローカルストレージに保存
