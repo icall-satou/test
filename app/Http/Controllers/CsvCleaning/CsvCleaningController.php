@@ -211,10 +211,6 @@ class CsvCleaningController extends Controller
             //$cleaning_csv_strage_path = config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY').'/'.config('const.csv_cleaning.CLEANING_CSV_UPLOAD_DIRECTRY');
             $session = $request->session()->get('csv_cleaning');
 
-            //ファイルチェック
-            $request->validate([
-                'csvfile_upload' => 'required'
-            ]);
             // CSVをアップロードする顧客の利用するクリーニングサーバーIDをセット
             $cleaning_server_name = 'cleaning_sftp' . $cleaning_server_id;
 
