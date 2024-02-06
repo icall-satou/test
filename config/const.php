@@ -226,4 +226,9 @@ return [
     'OPT_OUT_MAIL_KEEP_DAY' => [
         'ic' => 30,
     ],
+
+    // アップロードするファイルの最大サイズ
+    'MAX_FILE_SIZE_SINGLE' => 200, // 200MB
+    'MAX_FILE_SIZE_TOTAL' => 500, // 500MB
+
 ];
