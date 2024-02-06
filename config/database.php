@@ -219,24 +219,6 @@ return [
                 'password' => '2aHqmAUU6ZJVDHwb',
             ],
         ],
-        'filter219' => [
-            'al2' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.67',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'NTFJQQr4WxSBRvxS',
-            ],
-            'alr' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.69',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'sgjT8eg9HwhAxdC',
-            ],
-        ],
         'filter8' => [
             'nyn' => [
                 'driver' => 'mongodb',
@@ -245,32 +227,6 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'LtFdwkv7Sht7rjuS',
-            ],
-        ],
-        'filter214' => [
-            'glo' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.59',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'ezLWAqTKCpX8mJP',
-            ],
-            'gl2' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.71',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'BVNSwBGJNMVkU5Q',
-            ],
-            'gl3' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.72',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'JWV9R38TLyvHBQD',
             ],
         ],
         'filter147' => [
@@ -286,11 +242,11 @@ return [
         'filter89' => [
             'dm2' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.74',
+                'host' => '172.17.4.77',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'a84nfCfh9Shs872',
+                'password' => 'sd4N2xiGGtSG9zQ',
             ],
         ],
         'filter236' => [
@@ -301,6 +257,36 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'WnJbCtaUEmm7afP',
+            ],
+        ],
+        'filter81' => [
+            'acl' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.78',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '57wLZ3hJVkudM57',
+            ],
+        ],
+        'filter19' => [
+            'tr3' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.79',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Uy4xGYHr',
+            ],
+        ],
+        'filter248' => [
+            'cab' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.80',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'PpqsH0iaWajJDDF',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。

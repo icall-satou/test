@@ -69,6 +69,11 @@ Route::group(['middleware' => 'auth'], function() {
             Route::post('/receive_opt/opt_status/{client_code}/{user_id}', 'ReceiveOpt\OptStatusController@index')->name('receive_opt.opt_status');
             Route::post('/receive_opt/opt_status/update/{client_code}/{user_id}', 'ReceiveOpt\OptStatusController@update')->name('receive_opt.opt_status.update');
 
+            // 「オプトデータ削除」画面
+            Route::get('/receive_opt/opt_delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@index')->name('receive_opt.opt_delete');
+            Route::post('/receive_opt/opt_delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@index')->name('receive_opt.opt_delete');
+            Route::post('/receive_opt/opt_delete/delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@delete')->name('receive_opt.opt_delete.delete');
+
             // 「配信集計」画面
             Route::get('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
             Route::get('/receive_total_opt/{client_code}', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');

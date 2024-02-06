@@ -44,43 +44,31 @@ class UsersRepository implements UsersRepositoryInterface
         }
 
         // 検索条件：オプトステータス
-        if (isset($where_param['opt_status'])) {
-            if ($where_param['opt_status'] === config('const.receive_opt.OPT_STATUS_IN')) {
-                // オプトインの場合
-                $query->where('opt_in_flag', '=', true);
-                $query->where('opt_out_flag', '=', false);
-            } elseif ($where_param['opt_status'] === config('const.receive_opt.OPT_STATUS_OUT')) {
-                // オプトアウトの場合
-                $query->where('opt_in_flag', '=', true);
-                $query->where('opt_out_flag', '=', true);
-            } elseif ($where_param['opt_status'] === config('const.receive_opt.OPT_STATUS_EITHER_NO')) {
-                // オプトイン、オプトアウトどちらでもない場合（初期値）
-                $query->where('opt_in_flag', '=', false);
-                $query->where('opt_out_flag', '=', false);
-            }
-        }
+        // デフォルトでオプトステータスがアウトのユーザーのみ表示
+        $query->where('opt_in_flag', '=', true);
+        $query->where('opt_out_flag', '=', true);
 
         // 検索条件：オプト変更日時
-        if (!empty($where_param['opt_status_change_date']['from'])) {
+        if (isset($where_param['opt_status_change_date']['from']) && !empty($where_param['opt_status_change_date']['from'])) {
             $query->where('opt_status_change_date', '>=', $where_param['opt_status_change_date']['from']);
         }
-        if (!empty($where_param['opt_status_change_date']['to'])) {
+        if (isset($where_param['opt_status_change_date']['to']) && !empty($where_param['opt_status_change_date']['to'])) {
             $query->where('opt_status_change_date', '<=', $where_param['opt_status_change_date']['to']);
         }
 
         // 検索条件：オプトイン時間
-        if (!empty($where_param['opt_in_date']['from'])) {
+        if (isset($where_param['opt_in_date']['from']) && !empty($where_param['opt_in_date']['from'])) {
             $query->where('opt_in_date ', '>=', $where_param['opt_in_date']['from']);
         }
-        if (!empty($where_param['opt_in_date']['to'])) {
+        if (isset($where_param['opt_in_date']['to']) && !empty($where_param['opt_in_date']['to'])) {
             $query->where('opt_in_date ', '<=', $where_param['opt_in_date']['to']);
         }
 
         // 検索条件：オプトアウト時間
-        if (!empty($where_param['opt_out_date']['from'])) {
+        if (isset($where_param['opt_out_date']['from']) && !empty($where_param['opt_out_date']['from'])) {
             $query->where('opt_out_date', '>=', $where_param['opt_out_date']['from']);
         }
-        if (!empty($where_param['opt_out_date']['to'])) {
+        if (isset($where_param['opt_out_date']['to']) && !empty($where_param['opt_out_date']['to'])) {
             $query->where('opt_out_date', '<=', $where_param['opt_out_date']['to']);
         }
 
@@ -162,5 +150,31 @@ class UsersRepository implements UsersRepositoryInterface
 
         $query->where('_id', "=", $user_id);
         $query->update($update_data);
+    }
+
+    /**
+     * オプトデータを削除する処理
+     *
+     * @param   string  $user_id        削除対象のオプトユーザーID
+     * @param   string  $client_code    顧客コード
+     * @return  void
+     */
+    public function deleteOptData($user_id, $client_code)
+    {
+        $user = Auth::user();
+        $client_id = $user->client_id;
+
+        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
+        if (empty(config('database.connections.'.$db_connection_name))) {
+            // 接続設定が無い場合はエラー画面にリダイレクト
+            abort(403);
+        }
+        // 顧客ID、顧客コードに合わせて新規DB接続
+        $query = DB::connection($db_connection_name)->table('users');
+
+        // 対象のオプトデータを削除
+        $query->where('_id', "=", $user_id);
+        $query->delete();
     }
 }
