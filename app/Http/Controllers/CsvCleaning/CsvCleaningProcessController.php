@@ -8,6 +8,7 @@ use App\Providers\RouteServiceProvider;
 use App\Repositories\iPAX_DBReference\D_UploadCsvFileRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 //use App\Providers\SftpServiceProvider;
+use Illuminate\Http\Request;
 
 //use Illuminate\Http\File;
 use Illuminate\Support\Facades\Auth;
@@ -44,7 +45,7 @@ class CsvCleaningProcessController extends Controller
      * @param CsvCleaning $request   CSVクリーニングフォームの入力値
      * @return void
      */
-    public function index(CsvCleaning $request)
+    public function index(Request $request)
     {
         $check_flg = false;
         $user = Auth::user();

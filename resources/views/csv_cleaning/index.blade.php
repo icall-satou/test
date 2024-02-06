@@ -323,8 +323,8 @@
                 var files = this.files;
                 var length = files.length;
                 // ファイルサイズ
-                var max_size_MB = {{ config('const.MAX_FILE_SIZE_SINGLE') }} / 1024 / 1024;
-                var total_max_size_MB = {{ config('const.MAX_FILE_SIZE_TOTAL') }} / 1024 / 1024;
+                var max_size_B = {{ config('const.MAX_FILE_SIZE_SINGLE') }} * 1024 * 1024;
+                var total_max_size_B = {{ config('const.MAX_FILE_SIZE_TOTAL') }} * 1024 * 1024;
                 var total_size = 0;
 
                 // エラーメッセージ表示要素
@@ -343,7 +343,7 @@
 
                 for (var i = 0; i < length; i++) {
                     // ファイルサイズチェック
-                    if (files[i].size > {{ config('const.MAX_FILE_SIZE_SINGLE') }}) {
+                    if (files[i].size > max_size_B) {
                         error_flag_single = error_flag_single || true;
                         file_error_name.push(files[i].name);
                     }
@@ -355,36 +355,28 @@
                 }
 
                 // 全ファイルの合計サイズが大きすぎる場合
-                if (total_size > {{ config('const.MAX_FILE_SIZE_TOTAL') }}) {
+                if (total_size > total_max_size_B) {
                     error_flag_total = error_flag_total || true;
                 }
 
                 // 単体のファイルサイズが大きすぎる場合
                 if (error_flag_single) {
-                    file_error_element.innerHTML = '<strong>以下のファイルサイズが大きすぎます（最大' + max_size_MB + 'MB）</strong>';
-                        file_error_element.style.display = 'block';
-                        this.classList.add('is-invalid');
-                        file_name_element.innerHTML = file_error_name.join('<br>');
-                        upload_button.disabled = true;
-                    // ファイルを空にする
-                    files.value = '';
-                    return;
+                    file_error_element.innerHTML = '<strong>以下のファイルサイズが大きすぎます（最大' + {{ config('const.MAX_FILE_SIZE_SINGLE') }} + 'MB）</strong>';
+                    file_error_element.style.display = 'block';
+                    this.classList.add('is-invalid');
+                    file_name_element.innerHTML = file_error_name.join('<br>');
+                    upload_button.disabled = true;
                 }
-
+                else if(error_flag_total) {
                 // 全ファイルの合計サイズが大きすぎる場合
-                if (error_flag_total) {
-                    file_error_element.innerHTML = '<strong>ファイルの合計サイズが大きすぎます（最大' + total_max_size_MB + 'MB）</strong>';
+                    file_error_element.innerHTML = '<strong>ファイルの合計サイズが大きすぎます（最大' + {{ config('const.MAX_FILE_SIZE_TOTAL') }} + 'MB）</strong>';
                     file_error_element.style.display = 'block';
                     this.classList.add('is-invalid');
                     file_name_element.innerHTML = file_name.join('<br>');
                     upload_button.disabled = true;
-                    // ファイルを空にする
-                    files.value = '';
-                    return;
                 }
-
+                else if(!error_flag_single && !error_flag_total) {
                 // エラーでない場合
-                if(!error_flag_single && !error_flag_total){
                     // エラーメッセージ非表示
                     file_error_element.style.display = 'none';
                     this.classList.remove('is-invalid');

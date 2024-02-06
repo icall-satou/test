@@ -228,7 +228,7 @@ return [
     ],
 
     // アップロードするファイルの最大サイズ
-    'MAX_FILE_SIZE_SINGLE' => 1024 * 1024 * 200,
-    'MAX_FILE_SIZE_TOTAL' => 1024 * 1024 * 500,
+    'MAX_FILE_SIZE_SINGLE' => 200, // 200MB
+    'MAX_FILE_SIZE_TOTAL' => 500, // 500MB
 
 ];
