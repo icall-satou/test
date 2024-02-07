@@ -18,17 +18,17 @@ return [
 
     // CSVクリーニング画面の一覧のAWSクリーニングありの顧客コードの「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
     'CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST' => [
-        1 => 'RCPT250(DB照合時：エラーデータ登録なし)',
-        2 => '全データの結果CSV',
-        3 => 'RCPT550 CSV',
-        4 => 'DATA550 CSV'
+        1 => 'クリーニングデータ',
+        2 => '全結果データ',
+        3 => '宛先不明データ',
+        4 => 'その他エラーデータ'
     ],
 
     // CSVクリーニング画面の一覧のAWSクリーニングなしの顧客コードの「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
     'CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST' => [
-        1 => 'RCPT250(DB照合時：エラーデータ登録なし)',
-        2 => '全データの結果CSV',
-        3 => 'RCPT550 CSV'
+        1 => 'クリーニングデータ',
+        2 => '全結果データ',
+        3 => '宛先不明データ'
     ],
 
     // CSVクリーニング画面でのメールアドレスの入力サイズ(変更時はD_UploadCsvFileのメールアドレス系カラムのサイズも変更)
@@ -70,7 +70,7 @@ return [
     'STATUS_TYPE_CANCEL' => 90,
     // 処理状況(エラー)
     'STATUS_TYPE_ERROR' => 99,
-    
+
     // 【定数】ボタン押下動作
     // ボタン押下動作(DL key再配送)
     'ACTION_TYPE_DLKEYRESEND' => 1,
@@ -108,6 +108,16 @@ return [
 
     // CSVクリーニングサーバーにてAWSクリーニングを行うかどうかのフラグ(CSVクリーニング側とあわせてください)
     'USE_CSVCLEANING_AWSCHECK' => true,
+
+    // クリーニング種類
+    'CLEANING_TYPE_CLEAN' => 0,
+    'CLEANING_TYPE_CLEAN_PLUS' => 1,
+
+    // クリーニング種類の名称
+    'CLEANING_TYPE_NAME_LIST' => [
+        0 => 'CLEAN',
+        1 => 'CLEAN+',
+    ],
 
     // [クリーニングサーバー側] のサーバー台数(config/database.php及びconfig/filesystems.phpの設定と併せること)
     'CLEANING_SERVER_SETTING_COUNT' => 1,
