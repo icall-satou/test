@@ -49,6 +49,24 @@
 
                             <div class="row pr-md-2">
                                 <div class="col-3 col-md-3 col-xl-3 px-xl-0">
+                                    {{ Form::label('cleaning_processtype', 'クリーニング方法', ['class' => 'col-form-label']) }}
+                                </div>
+                                <div class="col-7 col-xl-6">
+                                    @foreach (config('const.csv_cleaning.CLEANING_PROCESSTYPE_LIST') as $key => $value)
+                                        <label class="radio-button">
+                                            @if ((int) $input_data['cleaning_processtype'] === $key)
+                                                {{ Form::radio('cleaning_processtype', $key, true, ['class' => 'radio-button__input']) }}
+                                            @else
+                                                {{ Form::radio('cleaning_processtype', $key, false, ['class' => 'radio-button__input']) }}
+                                            @endif
+                                            <span class="radio-button__icon">{{ $value }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <div class="row pr-md-2">
+                                <div class="col-3 col-md-3 col-xl-3 px-xl-0">
                                     {{ Form::label('from_address', 'Fromアドレス', ['class' => 'col-form-label']) }}<br>
                                     SPF情報　{{ Form::button('コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn btn-info']) }}
                                     {{ Form::hidden('set_sfp_copy_str', $set_sfp_copy_str, ['id' => 'set_sfp_copy_str']) }}
@@ -409,6 +427,8 @@
                     input_data[user_id][client_code]['outputdata_item_type'] = document.querySelector('input[name="outputdata_item_type"]:checked').value;
                     // CSV重複データ
                     input_data[user_id][client_code]['csvdata_duplication_allowtype'] = document.querySelector('input[name="csvdata_duplication_allowtype"]:checked').value;
+                    // クリーニング方法
+                    input_data[user_id][client_code]['cleaning_processtype'] = document.querySelector('input[name="cleaning_processtype"]:checked').value;
                     localStorage.setItem('input_data', JSON.stringify(input_data));
                 }
             @endif
@@ -445,6 +465,15 @@
                     );
                     if (csvdata_duplication_allowtype_select) {
                         csvdata_duplication_allowtype_select.checked = true;
+                    }
+                }
+                // クリーニング方法
+                if (input_data[user_id][client_code]['cleaning_processtype']) {
+                    var cleaning_processtype_select = document.querySelector(
+                        'input[name="cleaning_processtype"][value="' + input_data[user_id][client_code]['cleaning_processtype'] + '"]'
+                    );
+                    if (cleaning_processtype_select) {
+                        cleaning_processtype_select.checked = true;
                     }
                 }
             @endif

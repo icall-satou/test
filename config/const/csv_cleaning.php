@@ -122,4 +122,22 @@ return [
     // [クリーニングサーバー側] のサーバー台数(config/database.php及びconfig/filesystems.phpの設定と併せること)
     'CLEANING_SERVER_SETTING_COUNT' => 1,
 
+    // CSVクリーニング画面でクリーニング方法を指定させるラジオボタンの選択肢
+    'CLEANING_PROCESSTYPE_LIST' => [
+        1 => 'DB照合のみ',
+        2 => 'ステルスのみ',
+        3 => '両方'
+    ],
+
+    // 【定数】DBクリーニング実行可否
+    // DBクリーニング実行しない
+    'CSVCLEANING_DBCHECK_NO' => 0,
+    // DBクリーニング実行する
+    'CSVCLEANING_DBCHECK_YES' => 1,
+    // 【定数】AWSステルスリーニング実行可否
+    // AWSステルスクリーニング実行しない
+    'CSVCLEANING_AWSCHECK_NO' => 0,
+    // AWSステルスクリーニング実行する
+    'CSVCLEANING_AWSCHECK_YES' => 1,
+
 ];
