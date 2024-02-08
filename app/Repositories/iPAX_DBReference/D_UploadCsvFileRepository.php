@@ -86,7 +86,8 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
             'outputdata_item_type' => $data['outputdata_item_type'],
             'csvdata_duplication_allowtype' => $data['csvdata_duplication_allowtype'],
             'use_awscleaning' => $data['use_awscleaning'],
-            'sendmail_domain_list' => $data['sendmail_domain_list']
+            'sendmail_domain_list' => $data['sendmail_domain_list'],
+            'use_dbcleaning' => $data['use_dbcleaning'],
         ]);
     }
 
