@@ -201,6 +201,9 @@ class IndexOptController extends Controller
 
         // CSVヘッダー書き込み
         $header = config('const.receive_opt.OPT_SEARCH_DATA_VIEW_ITEM');
+
+        // 項目「操作」は不要なので、除外
+        unset($header[array_search("操作", $header)]);
         fputcsv($fp, $header, ',', '"');
 
         // CSV中身
@@ -231,8 +234,6 @@ class IndexOptController extends Controller
                 $value["mail_address"],         // メールアドレス
                 $value["from_domain"],          // FROMドメイン
                 $opt_status,                    // オプトステータス
-                $opt_status_change_date,        // オプト変更日時
-                $opt_in_date,                   // オプトイン時間
                 $opt_out_date                   // オプトアウト時間
             );
 
