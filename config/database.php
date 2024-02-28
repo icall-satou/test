@@ -249,16 +249,6 @@ return [
                 'password' => 'sd4N2xiGGtSG9zQ',
             ],
         ],
-        'filter236' => [
-            'kim' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.75',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'WnJbCtaUEmm7afP',
-            ],
-        ],
         'filter81' => [
             'acl' => [
                 'driver' => 'mongodb',
