@@ -50,7 +50,7 @@
                 <div class="row">
                     <div class="col-md-7">
                         <div class="form-group m-0 mb-2">
-                            <div class="row">
+                            <div class="row d-flex align-items-center">
                                 {{ Form::label('email_notification', 'メール通知', ['class' => 'col-form-label col-md-4']) }}
                                 <div class="col-auto">
                                     @foreach (config('const.setting.MAIL_NOTIFICATION') as $key => $value)
