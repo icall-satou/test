@@ -231,4 +231,17 @@ return [
     'MAX_FILE_SIZE_SINGLE' => 200, // 200MB
     'MAX_FILE_SIZE_TOTAL' => 500, // 500MB
 
+    // カレンダーの種別
+    'CALENDAR_TYPE' => [
+        'MONTH' => 0,
+        'DAY' => 1,
+        'MINUTE' => 2,
+    ],
+
+    // 商材の種別
+    'PRODUCTS' => [
+        'usage_check' => 'CHECK+',
+        'usage_opt' => 'OPT+',
+        'usage_cleanplus' => 'CLEAN'
+    ],
 ];
