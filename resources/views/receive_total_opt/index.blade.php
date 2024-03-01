@@ -149,7 +149,7 @@
                     <tbody>
                         @for ($period = $start_of_heading; $period <= $end_of_heading; $period++)
                             <tr>
-                                <th>{{ $period }}</th>
+                                <th style="text-align: right;">{{ $period }}</th>
                                 <td style="text-align: right;">
                                     {{ $view_tbody_send_data[$period]['total_send_count'] }}
                                 </td>

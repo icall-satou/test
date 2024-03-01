@@ -42,77 +42,75 @@
                             @endforeach
                         </thead>
                         <tbody>
-                            @foreach (config('const.PRODUCTS') as $auth => $product)
-                                @can($auth)
-                                    {{-- 商材の権限がある場合 --}}
-                                    <tr>
-                                        <td rowspan="3"
-                                            style="vertical-align:middle;width:150px; @if ($loop->iteration % 2 != 0) background-color: rgba(0, 0, 0, .05); @endif">
-                                            {{ $product }}
+                            @foreach ($product_data as $product_name => $client_data)
+                                {{-- 商材の権限がある場合 --}}
+                                <tr>
+                                    <td rowspan="3"
+                                        style="vertical-align:middle;width:150px; @if ($loop->iteration % 2 != 0) background-color: rgba(0, 0, 0, .05); @endif">
+                                        {{ $product_name }}
+                                    </td>
+                                    <td @if ($loop->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                        情報表示
+                                    </td>
+
+                                    @foreach ($client_data as $client_name => $role_level)
+                                        {{-- もし該当商材、該当顧客で情報表示権限以上を有しているなら --}}
+                                        <td
+                                            @if ($loop->parent->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+
+                                            <input class="{{ $product_name . $client_name }}" type="checkbox"
+                                                id="{{ $client_name }}" name="{{ $product_name . $client_name }}"
+                                                onclick="CheckBoxSelect(this,{{ $role_view }})" value="情報表示"
+                                                {{ $role_level >= $role_view ? 'checked' : '' }}>
                                         </td>
-                                        <td @if ($loop->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
-                                            情報表示
+                                    @endforeach
+                                </tr>
+
+                                <tr>
+                                    <td @if ($loop->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                        追加/更新</td>
+                                    @foreach ($client_data as $client_name => $role_level)
+                                        {{-- もし該当商材、該当顧客で追加/更新権限以上を有しているなら --}}
+                                        <td
+                                            @if ($loop->parent->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                            <input class="{{ $product_name . $client_name }}" type="checkbox"
+                                                id="{{ $client_name }}" name="{{ $product_name . $client_name }}"
+                                                onclick="CheckBoxSelect(this,{{ $role_add_update }})" value="追加/更新"
+                                                {{ $role_level >= $role_add_update ? 'checked' : '' }}>
                                         </td>
+                                    @endforeach
+                                </tr>
 
-                                        @foreach ($client_manage_data as $client)
-                                            {{-- もし該当商材、該当顧客で情報表示権限以上を有しているなら --}}
-                                            <td
-                                                @if ($loop->parent->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                <tr>
+                                    <td @if ($loop->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                        削除</td>
+                                    @foreach ($client_data as $client_name => $role_level)
+                                        {{-- もし該当商材、該当顧客で削除権限を有しているなら --}}
+                                        <td
+                                            @if ($loop->parent->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
 
-                                                <input class="{{ $product . $client->name }}" type="checkbox"
-                                                    id="{{ $client->name }}" name="{{ $product . $client->name }}"
-                                                    onclick="CheckBoxSelect(this,{{ $role_view }})" value="情報表示"
-                                                    {{ $role_level[$client->name][$product] >= $role_view ? 'checked' : '' }}>
-                                            </td>
-                                        @endforeach
-                                    </tr>
-
-                                    <tr>
-                                        <td @if ($loop->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
-                                            追加/更新</td>
-                                        @foreach ($client_manage_data as $client)
-                                            {{-- もし該当商材、該当顧客で追加/更新権限以上を有しているなら --}}
-                                            <td
-                                                @if ($loop->parent->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
-                                                <input class="{{ $product . $client->name }}" type="checkbox"
-                                                    id="{{ $client->name }}" name="{{ $product . $client->name }}"
-                                                    onclick="CheckBoxSelect(this,{{ $role_add_update }})" value="追加/更新"
-                                                    {{ $role_level[$client->name][$product] >= $role_add_update ? 'checked' : '' }}>
-                                            </td>
-                                        @endforeach
-                                    </tr>
-
-                                    <tr>
-                                        <td @if ($loop->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
-                                            削除</td>
-                                        @foreach ($client_manage_data as $client)
-                                            {{-- もし該当商材、該当顧客で削除権限を有しているなら --}}
-                                            <td
-                                                @if ($loop->parent->iteration % 2 != 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
-
-                                                <input class="{{ $product . $client->name }}" type="checkbox"
-                                                    id="{{ $client->name }}" name="{{ $product . $client->name }}"
-                                                    onclick="CheckBoxSelect(this,{{ $role_delete }})" value="削除"
-                                                    {{ $role_level[$client->name][$product] >= $role_delete ? 'checked' : '' }}>
-                                            </td>
-                                        @endforeach
-                                    </tr>
-                                @endcan
+                                            <input class="{{ $product_name . $client_name }}" type="checkbox"
+                                                id="{{ $client_name }}" name="{{ $product_name . $client_name }}"
+                                                onclick="CheckBoxSelect(this,{{ $role_delete }})" value="削除"
+                                                {{ $role_level >= $role_delete ? 'checked' : '' }}>
+                                        </td>
+                                    @endforeach
+                                </tr>
                             @endforeach
 
                             <tr>
                                 {{-- その他項目の権限 --}}
                                 <td rowspan="3"
-                                    style="vertical-align:middle;width:150px; @if (count(config('const.PRODUCTS')) % 2 == 0) background-color: rgba(0, 0, 0, .05); @endif">
+                                    style="vertical-align:middle;width:150px; @if (count($product_data) % 2 == 0) background-color: rgba(0, 0, 0, .05); @endif">
                                     その他
                                 </td>
 
-                                <td @if (count(config('const.PRODUCTS')) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                <td @if (count($product_data) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
                                     情報表示
                                 </td>
                                 @foreach ($client_manage_data as $client)
                                     {{-- もし該当商材、該当顧客で情報表示権限以上を有しているなら --}}
-                                    <td @if (count(config('const.PRODUCTS')) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                    <td @if (count($product_data) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
                                         <input class="OTHER
                                     {{ $client->name }}"
                                             type="checkbox" id="{{ $client->name }}" name="OTHER{{ $client->name }}"
@@ -122,13 +120,13 @@
                                 @endforeach
                             </tr>
                             <tr>
-                                <td @if (count(config('const.PRODUCTS')) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                <td @if (count($product_data) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
                                     追加/更新
                                 </td>
                                 @foreach ($client_manage_data as $client)
                                     {{-- もし該当商材、該当顧客で追加/更新権限以上を有しているなら --}}
                                     <td
-                                        @if (count(config('const.PRODUCTS')) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                        @if (count($product_data) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
                                         <input class="OTHER {{ $client->name }}" type="checkbox" id="{{ $client->name }}"
                                             name="OTHER{{ $client->name }}"
                                             onclick="CheckBoxSelect(this,{{ $role_add_update }})" value="追加/更新"
@@ -137,13 +135,13 @@
                                 @endforeach
                             </tr>
                             <tr>
-                                <td @if (count(config('const.PRODUCTS')) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                <td @if (count($product_data) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
                                     削除
                                 </td>
                                 @foreach ($client_manage_data as $client)
                                     {{-- もし該当商材、該当顧客で削除権限を有しているなら --}}
                                     <td
-                                        @if (count(config('const.PRODUCTS')) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
+                                        @if (count($product_data) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
                                         <input class="OTHER {{ $client->name }}" type="checkbox" id="{{ $client->name }}"
                                             name="OTHER{{ $client->name }}" onclick="CheckBoxSelect(this,{{ $role_delete }})"
                                             value="削除" {{ $client->client_role_other >= $role_delete ? 'checked' : '' }}>
@@ -179,8 +177,7 @@
             const LIST_DELETE_FLAG = 2; // 削除権限に対する配列用フラグ
 
             // 情報表示権限をクリックかつ、情報表示権限にのみチェックがついている場合
-            if (auth == ROLE_VIEW_FLAG && !(el[LIST_VIEW_FLAG].checked || el[LIST_ADD_UPDATE_FLAG].checked || el[
-                    LIST_DELETE_FLAG].checked)) {
+            if (auth == ROLE_VIEW_FLAG && !(el[LIST_VIEW_FLAG].checked || el[LIST_ADD_UPDATE_FLAG].checked || el[LIST_DELETE_FLAG].checked)) {
                 // 情報表示権限のチェックを外す
                 el[LIST_VIEW_FLAG].checked = false;
             } else {

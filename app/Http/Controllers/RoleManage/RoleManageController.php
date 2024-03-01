@@ -11,6 +11,7 @@ use App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepositoryInterfac
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Libs\CommonCheckUseProductsClass;
+use Illuminate\Support\Facades\Gate;
 
 class RoleManageController extends Controller
 {
@@ -47,13 +48,29 @@ class RoleManageController extends Controller
         $client_manage_data = $this->D_ClientRole_repository->getBondClientData($client_id);
         $message = $request->input('result');
 
-        foreach ($client_manage_data as $client) {
-            $role_level[$client->name]['CHECK+'] = $client->client_role_check;
-            $role_level[$client->name]['OPT+'] = $client->client_role_opt;
-            $role_level[$client->name]['CLEAN'] = $client->client_role_clean;
+        // 商材ごとにデータを取得
+        if (Gate::allows('usage_check')) {
+            foreach ($client_manage_data as $client) {
+                $product_data['CHECK+'][$client->name] = $client->client_role_check;
+            }
+        }
+        if (Gate::allows('usage_opt')) {
+            foreach ($client_manage_data as $client) {
+                $product_data['OPT+'][$client->name] = $client->client_role_opt;
+            }
+        }
+        if (Gate::allows('usage_cleanplus')) {
+            foreach ($client_manage_data as $client) {
+                $product_data['CLEAN'][$client->name] = $client->client_role_clean;
+            }
         }
 
-        return view('role_manage.index', compact('client_manage_data', 'request', 'message', 'role_level'));
+        // 権限が設定されていない場合は空の配列を設定
+        if (!$product_data) {
+            $product_data = [];
+        }
+
+        return view('role_manage.index', compact('client_manage_data', 'request', 'message', 'product_data'));
     }
 
     /**

@@ -238,10 +238,4 @@ return [
         'MINUTE' => 2,
     ],
 
-    // 商材の種別
-    'PRODUCTS' => [
-        'usage_check' => 'CHECK+',
-        'usage_opt' => 'OPT+',
-        'usage_cleanplus' => 'CLEAN'
-    ],
 ];

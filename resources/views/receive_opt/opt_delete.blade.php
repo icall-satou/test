@@ -8,11 +8,10 @@
 
 @section('content')
     <div class="overflow-auto mw-100" id="mail_detail">
-        <div>
+        <div class="callout callout-danger">
             下記のデータを削除します。<br>
             よろしければ削除ボタンを押してください。
         </div>
-        <br>
         {{ Form::open(['route' => ['receive_opt.opt_delete.delete', 'client_code' => $client_code, 'user_id' => $user_id]]) }}
         <div class="card">
             <div class="card-body">

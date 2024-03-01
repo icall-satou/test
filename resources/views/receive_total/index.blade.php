@@ -179,7 +179,7 @@
                         @if ($search_type === 'by_time' || $search_type === '')
                             @for ($time = $start_of_heading; $time <= $end_of_heading; $time++)
                                 <tr>
-                                    <th>{{ $time }}</th>
+                                    <th style="text-align: right;">{{ $time }}</th>
                                     @foreach ($carrier_list as $carrier)
                                         <td style="text-align: right;">
                                             {{ $result_total_data[$time][$carrier]['total_receive'] }} /
@@ -192,7 +192,7 @@
                         @elseif($search_type === 'daily')
                             @for ($day = $start_of_heading; $day <= $end_of_heading; $day++)
                                 <tr>
-                                    <th>{{ $day }}</th>
+                                    <th style="text-align: right;">{{ $day }}</th>
                                     @foreach ($carrier_list as $carrier)
                                         <td style="text-align: right;">
                                             {{ $result_total_data[$day][$carrier]['total_receive'] }} /
