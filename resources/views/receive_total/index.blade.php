@@ -100,7 +100,7 @@
                 </div>
             </div>
             <div class="card-footer">
-                {{ Form::submit('検索する', ['class' => 'btn btn-primary']) }}
+                {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
                 {{ Form::button('クリア', ['class' => 'btn btn-secondary clear-button float-right']) }}
             </div>
         </div>

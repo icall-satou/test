@@ -50,7 +50,7 @@
                                 <div class="row pr-md-2">
                                     <div class="col-12 col-xl-9">
                                         {{-- コンポーネントのカレンダーを表示する --}}
-                                        <x-calendar name="search_date" id="search_date" :calendar_type="$search_date === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')"
+                                        <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')"
                                             :post_data="$search_date" />
                                     </div>
                                 </div>
@@ -58,7 +58,7 @@
                         </div>
                     </div>
                     <div class="card-footer">
-                        {{ Form::submit('検索する', ['class' => 'btn btn-primary']) }}
+                        {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
                         {{ Form::button('クリア', ['class' => 'btn btn-secondary clear-button float-right']) }}
                     </div>
                     {{ Form::close() }}
