@@ -131,16 +131,6 @@ return [
                 'password' => 'gNfr5wPEpikRfGD',
             ],
         ],
-        'filter187' => [
-            'gra' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.37',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'yp79FmPVcqyb5Mb',
-            ],
-        ],
         'filter191' => [
             'isu' => [
                 'driver' => 'mongodb',
