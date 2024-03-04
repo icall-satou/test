@@ -48,19 +48,26 @@ class RoleManageController extends Controller
         $client_manage_data = $this->D_ClientRole_repository->getBondClientData($client_id);
         $message = $request->input('result');
 
-        // 商材ごとにデータを取得
+        // 権限を持っているかどうかをチェック
         if (Gate::allows('usage_check')) {
-            foreach ($client_manage_data as $client) {
-                $product_data['CHECK+'][$client->name] = $client->client_role_check;
-            }
+            $auth_check['CHECK+'] = true;
         }
         if (Gate::allows('usage_opt')) {
-            foreach ($client_manage_data as $client) {
-                $product_data['OPT+'][$client->name] = $client->client_role_opt;
-            }
+            $auth_check['OPT+'] = true;
         }
         if (Gate::allows('usage_cleanplus')) {
-            foreach ($client_manage_data as $client) {
+            $auth_check['CLEAN'] = true;
+        }
+
+        foreach ($client_manage_data as $client) {
+            // 権限が設定されている場合はロールレベルを取得
+            if (isset($auth_check['CHECK+'])) {
+                $product_data['CHECK+'][$client->name] = $client->client_role_check;
+            }
+            if (isset($auth_check['OPT+'])) {
+                $product_data['OPT+'][$client->name] = $client->client_role_opt;
+            }
+            if (isset($auth_check['CLEAN'])) {
                 $product_data['CLEAN'][$client->name] = $client->client_role_clean;
             }
         }
