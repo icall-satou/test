@@ -85,9 +85,9 @@ return [
 
     'layout_topnav' => null,
     'layout_boxed' => null,
-    'layout_fixed_sidebar' => null,
-    'layout_fixed_navbar' => null,
-    'layout_fixed_footer' => null,
+    'layout_fixed_sidebar' => true,
+    'layout_fixed_navbar' => true,
+    'layout_fixed_footer' => true,
     'layout_dark_mode' => null,
 
     /*
@@ -226,114 +226,126 @@ return [
 
     'menu' => [
         // Navbar items:
-        [
-            'type'         => 'navbar-search',
-            'text'         => 'search',
-            'topnav_right' => true,
-        ],
+        // [
+        //     'type'         => 'navbar-search',
+        //     'text'         => 'search',
+        //     'topnav_right' => true,
+        // ],
         [
             'type'         => 'fullscreen-widget',
             'topnav_right' => true,
         ],
 
         // Sidebar items:
-        [
-            'type' => 'sidebar-menu-search',
-            'text' => 'search',
-        ],
+        // [
+        //     'type' => 'sidebar-menu-search',
+        //     'text' => 'search',
+        // ],
+
         // 「CHECK+」項目
-        [   'header' => 'CHECK+',
-            'can' => 'usage_check',
-        ],
         [
-            'text' => '着弾メール確認',
-            'url'  => 'receive_check',
-            'icon' => 'fas fa-fw fa-user',
+            'text'    => 'CHECK+',
+            'icon'    => 'fas fa-check-circle',
             'can' => 'usage_check',
+            'submenu' => [
+                [
+                    'text' => '着弾メール確認',
+                    'url'  => 'receive_check',
+                    'can' => 'usage_check',
+                ],
+                [
+                    'text' => '着弾集計',
+                    'url'  => 'receive_total',
+                    'can' => 'usage_check',
+                ],
+                [
+                    'text' => 'CHECK+設定',
+                    'url'  => 'setting',
+                    'can' => 'usage_check',
+                ]
+            ]
         ],
-        [
-            'text' => '着弾集計',
-            'url'  => 'receive_total',
-            'icon' => 'fas fa-fw fa-user',
-            'can' => 'usage_check',
-        ],
-        [
-            'text' => 'CHECK+設定',
-            'url'  => 'setting',
-            'icon' => 'fas fa-fw fa-user',
-            'can' => 'usage_check',
-        ],
+
         // 「OPT+」項目
-        [   'header' => 'OPT+',
-            'can' => 'usage_opt',
-        ],
         [
-            'text' => 'オプトデータ管理',
-            'url'  => 'receive_opt',
-            'icon' => 'fas fa-fw fa-user',
+            'text'    => 'OPT+',
+            'icon'    => 'fas fa-envelope-open-text',
             'can' => 'usage_opt',
+            'submenu' => [
+                [
+                    'text' => 'オプトデータ管理',
+                    'url'  => 'receive_opt',
+                    'can' => 'usage_opt',
+                ],
+                [
+                    'text' => '配信集計',
+                    'url'  => 'receive_total_opt',
+                    'can' => 'usage_opt',
+                ],
+                [
+                    'text' => 'バウンスデータ検索',
+                    'url'  => 'search_bounce',
+                    'can' => 'usage_opt',
+                ],
+                // 「OPT+設定」画面
+                [
+                    'text' => 'OPT+設定',
+                    'url'  => 'setting_opt',
+                    'can' => 'usage_opt',
+                ]
+            ]
         ],
-        [
-            'text' => '配信集計',
-            'url'  => 'receive_total_opt',
-            'icon' => 'fas fa-fw fa-user',
-            'can' => 'usage_opt',
-        ],
-        [
-            'text' => 'バウンスデータ検索',
-            'url'  => 'search_bounce',
-            'icon' => 'fas fa-fw fa-user',
-            'can' => 'usage_opt',
-        ],
-        // 「OPT+設定」画面
-        [
-            'text' => 'OPT+設定',
-            'url'  => 'setting_opt',
-            'icon' => 'fas fa-fw fa-user',
-            'can' => 'usage_opt',
-        ],
+
         // 「CLEAN+」項目
-        [   'header' => 'CLEAN+',
-            'can' => 'usage_cleanplus',
-        ],
         [
-            'text' => 'CSVクリーニング',
-            'url'  => 'csv_cleaning',
-            'icon' => 'fas fa-fw fa-user',
+            'text'    => 'CLEAN+',
+            'icon'    => 'fas fa-notes-medical',
             'can' => 'usage_cleanplus',
+            'submenu' => [
+                [
+                    'text' => 'CSVクリーニング',
+                    'url'  => 'csv_cleaning',
+                    'can' => 'usage_cleanplus',
+                ]
+            ]
         ],
+
         // 「その他」項目
         [
-            'header' => 'その他',
+            'text'    => 'その他',
+            'icon'    => 'fas fa-cog',
+            'submenu' => [
+                [
+                    'text' => '共通設定',
+                    'url'  => 'common_setting',
+                ],
+                [
+                    'text' => 'ロール管理',
+                    'url' => 'role_manage',
+                    'can' => 'role_auth', //認可の設定
+                ],
+                [
+                    'text' => 'IPアドレス管理',
+                    'url'  => 'ip_address_management',
+                ],
+            ]
         ],
+
+        // アイコールIPのみ閲覧可能な項目
         [
-            'text' => '共通設定',
-            'url'  => 'common_setting',
-            'icon' => 'fas fa-fw fa-user',
-        ],
-        [
-            'text' => 'ロール管理',
-            'url' => 'role_manage',
-            'icon' => 'fas fa-fw fa-user',
-            'can' => 'role_auth',//認可の設定
-        ],
-        [
-            'text' => 'IPアドレス管理',
-            'url'  => 'ip_address_management',
-            'icon' => 'fas fa-fw fa-user',
-        ],
-		// アイコールIPのみ閲覧可能な項目
-        [
-            'header' => 'アイコール管理',
+            'text'    => 'アイコール管理',
+            'icon'    => 'fas fa-info',
             'can' => 'manage_auth',
+            'submenu' => [
+                [
+                    'text' => '顧客管理',
+                    'url'  => 'client_manage',
+                    'can'  => 'manage_auth', //認可の設定
+                ],
+            ]
         ],
-        [
-            'text' => '顧客管理',
-            'url'  => 'client_manage',
-            'icon' => 'fas fa-fw fa-user',
-            'can'  => 'manage_auth',//認可の設定
-        ],
-/*
+
+        /*
         ['header' => 'labels'],
         [
             'text'       => 'important',
