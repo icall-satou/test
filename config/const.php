@@ -152,7 +152,6 @@ return [
             'oioosa21@yahoo.co.jp',
             'pasdh21@yahoo.co.jp',
             'rspki82199@yahoo.co.jp',
-            'sbsbchk@yahoo.co.jp',
             'xapi_paxi@yahoo.co.jp',
         ],
         'biglobe' => [
