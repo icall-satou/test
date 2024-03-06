@@ -125,9 +125,9 @@
             <div class="card-body">
                 <div class="form-group">
                     @foreach ($carrier_list as $name)
-                        <div class="form-check form-check-inline">
-                            {{ Form::checkbox('carrier[]', $name, false, ['id' => $name]) }}
-                            {{ Form::label($name, $name, ['class' => 'form-check-label']) }}
+                        <div class="form-check-inline custom-switch">
+                            {{ Form::checkbox('carrier[]', $name, false, ['id' => $name ,'class'=>'custom-control-input']) }}
+                            {{ Form::label($name, $name, ['class' => 'custom-control-label']) }}
                         </div>
                     @endforeach
                 </div>
