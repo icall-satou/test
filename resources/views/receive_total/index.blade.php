@@ -503,13 +503,7 @@
                 xaxis: {
                     show: true,
                     min: 0,
-                    @if ($search_type === 'by_time' || $search_type === '')
-                        // 検索条件が「時間別」の場合
-                        max: 23,
-                    @elseif ($search_type === 'daily')
-                        // 検索条件が「日別」の場合
-                        max: 31,
-                    @endif
+                    max: {{ $end_of_heading }},
                 }
             });
         }
