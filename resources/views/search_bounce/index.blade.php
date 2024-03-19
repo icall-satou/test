@@ -137,9 +137,16 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']]))
-                                        {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']] }}
-                                    @endif
+                                    @can('manage_auth')
+                                        {{-- アイコールIPかどうか --}}
+                                        @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']]))
+                                            {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']] . '(' . $data['sub_type'] . ')' }}
+                                        @endif
+                                    @else
+                                        @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']]))
+                                            {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']] }}
+                                        @endif
+                                    @endcan
                                 </td>
                             </tr>
                         @endforeach
