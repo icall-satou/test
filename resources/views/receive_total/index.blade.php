@@ -123,6 +123,14 @@
                 </div>
             </div>
             <div class="card-body">
+                <div class="form-group">
+                    @foreach ($carrier_list as $name)
+                        <div class="form-check-inline custom-switch">
+                            {{ Form::checkbox('carrier[]', $name, false, ['id' => $name, 'class' => 'custom-control-input']) }}
+                            {{ Form::label($name, $name, ['class' => 'custom-control-label']) }}
+                        </div>
+                    @endforeach
+                </div>
                 <div id="line-chart" style="height: 300px;"></div>
             </div>
         </div>
@@ -218,7 +226,7 @@
 
             // 検索日の指定方法の変更によって、検索日選択の表示を切り替える
             $('input[name="search_type"]:radio').on('change', function() {
-                var search_type = $(this).val();
+                let search_type = $(this).val();
                 switchSearchDateDisplay(search_type);
             });
 
@@ -230,9 +238,53 @@
                 clearForm(this.form);
             });
 
+            $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
+                position: 'absolute',
+                display: 'none',
+                opacity: 0.8
+            }).appendTo('body');
+
+            // 時間（日）毎の小さい〇にマウスオーバーした際の処理
+            $('#line-chart').bind('plothover', function(event, pos, item) {
+                if (item) {
+                    let x = item.datapoint[0]
+                    y = item.datapoint[1]
+                    carrier = item.series.lavel
+                    sXAxisUnit = ""
+
+                    @if ($search_type === 'by_time' || $search_type === '')
+                        sXAxisUnit = "時";
+                    @elseif ($search_type === 'daily')
+                        sXAxisUnit = "日";
+                    @endif
+
+                    // 小数点第一位が0の数値は整数になっているので、小数点が表示されるように変換
+                    if (Number.isInteger(y)) {
+                        y = y + ".0";
+                    }
+                    $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '%')
+                        .css({
+                            top: item.pageY,
+                            left: item.pageX
+                        })
+                        .fadeIn(200)
+                } else {
+                    $('#line-chart-tooltip').hide()
+                }
+            });
+
+            // 顧客コードのselect要素を取得
+            let oClientCodeSelectElement = document.querySelector("select[name=client_code]");
+            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
+            oClientCodeSelectElement.addEventListener('change', function() {
+                let sClientCode = oClientCodeSelectElement.value;
+                let sUrl = "/receive_total/" + sClientCode
+                window.location.href = sUrl;
+            });
+
             // 各キャリアの着弾成功率のグラフを表示する処理（LineChart）
             // 各キャリアのグラフデータ格納配列を定義
-            var docomo = [],
+            let docomo = [],
                 au = [],
                 softbank = [],
                 i_softbank = [],
@@ -294,116 +346,85 @@
             @endif
 
             // 各キャリアの表示するグラフデータを格納
-            var docomo_data = {
+            let docomo_data = {
                 data: docomo,
                 color: '{{ config('const.CARRIER_COLOR_LIST.docomo') }}',
                 lavel: "docomo"
             }
-            var au_data = {
+            let au_data = {
                 data: au,
                 color: '{{ config('const.CARRIER_COLOR_LIST.au') }}',
                 lavel: "au"
             }
-            var softbank_data = {
+            let softbank_data = {
                 data: softbank,
                 color: '{{ config('const.CARRIER_COLOR_LIST.softbank') }}',
                 lavel: "softbank"
             }
-            var i_softbank_data = {
+            let i_softbank_data = {
                 data: i_softbank,
                 color: '{{ config('const.CARRIER_COLOR_LIST.i_softbank') }}',
                 lavel: "i.softbank"
             }
-            var gmail_data = {
+            let gmail_data = {
                 data: gmail,
                 color: '{{ config('const.CARRIER_COLOR_LIST.gmail') }}',
                 lavel: "gmail"
             }
-            var yahoo_data = {
+            let yahoo_data = {
                 data: yahoo,
                 color: '{{ config('const.CARRIER_COLOR_LIST.yahoo') }}',
                 lavel: "yahoo"
             }
-            var other_data = {
+            let other_data = {
                 data: other,
                 color: '{{ config('const.CARRIER_COLOR_LIST.other') }}',
                 lavel: "other"
             }
 
-            // グラフ生成
-            $.plot('#line-chart', [docomo_data, au_data, softbank_data, i_softbank_data, gmail_data, yahoo_data,
-                other_data
-            ], {
-                grid: {
-                    hoverable: true,
-                    borderColor: '#f3f3f3',
-                    borderWidth: 1,
-                    tickColor: '#f3f3f3'
-                },
-                series: {
-                    shadowSize: 0,
-                    lines: {
-                        show: true
-                    },
-                    points: {
-                        show: true
+            // グラフデータをオブジェクトに格納 関数内で使用
+            let datasets = {
+                "docomo": docomo_data,
+                "au": au_data,
+                "softbank": softbank_data,
+                "i.softbank": i_softbank_data,
+                "gmail": gmail_data,
+                "yahoo": yahoo_data,
+                "other": other_data
+            };
+
+            // キャリアのリストを取得
+            let carrier_list = @json($carrier_list);
+            // 顧客コード
+            const client_code = oClientCodeSelectElement.value;
+            // ログインユーザーid
+            const user_id = "{{ Auth::user()->id }}";
+
+            // ローカルストレージから選択したキャリアを取得
+            let receive_total_carrier = JSON.parse(localStorage.getItem('receive_total_carrier')) || {};
+
+            // ローカルストレージにチェック状態があるかどうか
+            if (!receive_total_carrier[user_id] || !receive_total_carrier[user_id][client_code]) {
+                // ローカルストレージに保存されていない場合、全キャリア表示
+                $('input[type="checkbox"]').prop('checked', true);
+            } else {
+                // ローカルストレージに保存されているチェックボックス復元
+                $.each(receive_total_carrier[user_id][client_code], function(index) {
+                    // i.softbankの場合、ドットをエスケープする
+                    if (index === 'i.softbank') {
+                        index = 'i\\.softbank';
                     }
-                },
-                lines: {
-                    fill: false,
-                    color: ['#3c8dbc', '#f56954']
-                },
-                yaxis: {
-                    show: true,
-                },
-                xaxis: {
-                    show: true,
-                }
+                    $(`#${index}`).prop('checked', true);
+                });
+            }
+            // チェック状態のグラフ表示
+            redrawGraph(datasets);
+
+            // チェックボックスの変更時にグラフを再生成 & ローカルストレージに選択したキャリアを保存
+            $("input[type='checkbox']").change(function() {
+                updateGraphAndStorage(receive_total_carrier, datasets, user_id, client_code);
             });
 
-            $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
-                position: 'absolute',
-                display: 'none',
-                opacity: 0.8
-            }).appendTo('body');
-
-            // 時間（日）毎の小さい〇にマウスオーバーした際の処理
-            $('#line-chart').bind('plothover', function(event, pos, item) {
-                if (item) {
-                    var x = item.datapoint[0]
-                    y = item.datapoint[1]
-                    carrier = item.series.lavel
-                    sXAxisUnit = ""
-
-                    @if ($search_type === 'by_time' || $search_type === '')
-                        sXAxisUnit = "時";
-                    @elseif ($search_type === 'daily')
-                        sXAxisUnit = "日";
-                    @endif
-
-                    // 小数点第一位が0の数値は整数になっているので、小数点が表示されるように変換
-                    if (Number.isInteger(y)) {
-                        y = y + ".0";
-                    }
-                    $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '%')
-                        .css({
-                            top: item.pageY,
-                            left: item.pageX
-                        })
-                        .fadeIn(200)
-                } else {
-                    $('#line-chart-tooltip').hide()
-                }
-            });
-
-            // 顧客コードのselect要素を取得
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = "/receive_total/" + sClientCode
-                window.location.href = sUrl;
-            });
         });
 
         // 時間別・日別によって検索日選択の表示を切り替える
@@ -450,6 +471,74 @@
                 .find("input")
                 .not(":button, :submit, :hidden, :radio")
                 .val("");
+        }
+
+        // グラフ生成関数
+        function createLineChart(data) {
+            $.plot('#line-chart', data, {
+                grid: {
+                    hoverable: true,
+                    borderColor: '#f3f3f3',
+                    borderWidth: 1,
+                    tickColor: '#f3f3f3'
+                },
+                series: {
+                    shadowSize: 0,
+                    lines: {
+                        show: true
+                    },
+                    points: {
+                        show: true
+                    }
+                },
+                lines: {
+                    fill: false,
+                    color: ['#3c8dbc', '#f56954']
+                },
+                yaxis: {
+                    show: true,
+                    min: 0,
+                    max: 120,
+                },
+                xaxis: {
+                    show: true,
+                    min: 0,
+                    max: {{ $end_of_heading }},
+                }
+            });
+        }
+
+        // チェック状態のグラフ表示 & ローカルストレージに選択したキャリアを保存
+        function updateGraphAndStorage(storage_data, datasets, user_id, client_code) {
+            let select_data = [];
+            // 初期化
+            storage_data[user_id] = storage_data[user_id] || {};
+            storage_data[user_id][client_code] = {};
+
+            // チェック済みのキャリア分ループ
+            $('input[type="checkbox"]:checked').each(function() {
+                // チェック済みのキャリアをグラフ表示する配列に追加
+                select_data.push(datasets[$(this).attr('id')]);
+                // チェックボックスのIDをキーにして、選択したキャリアを保存
+                storage_data[user_id][client_code][$(this).attr('id')] = true;
+            });
+
+            // ローカルストレージに保存
+            localStorage.setItem('receive_total_carrier', JSON.stringify(storage_data));
+            // グラフ生成
+            createLineChart(select_data);
+        }
+
+        // チェック状態のグラフ表示
+        function redrawGraph(datasets) {
+            let select_data = [];
+            // チェック済みのキャリア分ループ
+            $('input[type="checkbox"]:checked').each(function() {
+                // チェック済みのキャリアをグラフ表示する配列に追加
+                select_data.push(datasets[$(this).attr('id')]);
+            });
+            // グラフ生成
+            createLineChart(select_data);
         }
     </script>
 @stop
