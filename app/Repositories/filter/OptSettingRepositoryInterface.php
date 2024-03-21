@@ -19,12 +19,4 @@ interface OptSettingRepositoryInterface
      * @return  void
      */
     public function updateOptSetting($client_code, $update_data);
-
-    /**
-     * DBの接続チェック処理
-     *
-     * @param   string $db_connection_name  接続するDB接続設定
-     * @return  void
-     */
-    public function checkDbConnectionSetting($db_connection_name);
 }

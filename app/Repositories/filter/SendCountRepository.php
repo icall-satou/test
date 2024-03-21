@@ -2,9 +2,9 @@
 
 namespace App\Repositories\filter;
 
+use App\Libs\MongoDBProductsClass;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
-use App\Repositories\filter\OptSettingRepository;
 
 class SendCountRepository implements SendCountRepositoryInterface
 {
@@ -29,10 +29,11 @@ class SendCountRepository implements SendCountRepositoryInterface
         $collection_name = "";
         $month_beginning = (int)Carbon::parse($search_date)->startOfMonth()->format('Ymd');  // 月始め
         $month_end = (int)Carbon::parse($search_date)->endOfMonth()->format('Ymd');          // 月終わり
+        $carrier_collection = collect(config('const.CARRIER_LIST')); // キャリア一覧のコレクション
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        (new OptSettingRepository())->checkDbConnectionSetting($db_connection_name);
+        MongoDBProductsClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせてDB接続
         $mongo_db = DB::connection($db_connection_name);
@@ -46,6 +47,8 @@ class SendCountRepository implements SendCountRepositoryInterface
 
         // 日ごとの集計データを取得する
         for ($date = $month_beginning; $date <= $month_end; $date++) {
+            $day = (int)substr($date, -self::STRING_COUNT);
+
             // 集約クエリを実行
             $cursor = $mongo_db->collection($collection_name . $date)->raw(function ($collection) {
                 return $collection->aggregate([
@@ -55,9 +58,18 @@ class SendCountRepository implements SendCountRepositoryInterface
                     ]]
                 ]);
             });
+
             // 集計結果を配列に格納
             foreach ($cursor as $object) {
-                $result_array[(int)substr($date, -self::STRING_COUNT)][$object->_id] = $object->count;
+                if ($object->_id !== 'other' && $carrier_collection->contains($object->_id)) {
+                    $result_array[$day][$object->_id] = $object->count;
+                } else {
+                    // 表示しないキャリアは「other」にまとめる
+                    if (!isset($result_array[$day]['other'])) {
+                        $result_array[$day]['other'] = 0;
+                    }
+                    $result_array[$day]['other'] += $object->count;
+                }
             }
         }
         return $result_array;
@@ -77,10 +89,11 @@ class SendCountRepository implements SendCountRepositoryInterface
     {
         $result_array = [];     // 日ごとでキャリアごとの集計データ取得結果を格納する配列
         $collection_name = "";
+        $carrier_collection = collect(config('const.CARRIER_LIST')); // キャリア一覧のコレクション
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        (new OptSettingRepository())->checkDbConnectionSetting($db_connection_name);
+        MongoDBProductsClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせてDB接続
         $mongo_db = DB::connection($db_connection_name);
@@ -112,7 +125,17 @@ class SendCountRepository implements SendCountRepositoryInterface
 
         // 集計結果を配列に格納
         foreach ($cursor as $object) {
-            $result_array[(int)$object->_id->hour][$object->_id->carrier] = $object->count;
+            $hour = (int)$object->_id->hour;
+
+            if ($object->_id->carrier !== 'other' && $carrier_collection->contains($object->_id->carrier)) {
+                $result_array[$hour][$object->_id->carrier] = $object->count;
+            } else {
+                // 表示しないキャリアは「other」にまとめる
+                if (!isset($result_array[$hour]['other'])) {
+                    $result_array[$hour]['other'] = 0;
+                }
+                $result_array[$hour]['other'] += $object->count;
+            }
         }
 
         return $result_array;
@@ -135,7 +158,7 @@ class SendCountRepository implements SendCountRepositoryInterface
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        (new OptSettingRepository())->checkDbConnectionSetting($db_connection_name);
+        MongoDBProductsClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせてDB接続
         $mongo_db = DB::connection($db_connection_name);

@@ -13,6 +13,11 @@ return [
         'VIP' => 1,
     ],
 
+    // 配信タイプの定数
+    'SEND_TYPE_ALL' => 0,
+    'SEND_TYPE_NORMAL' => 1,
+    'SEND_TYPE_VIP' => 2,
+
     // 配信種別のプルダウンメニューの選択肢
     'SEND_TYPE_SELECT_LIST' => [
         0 => '全て',

@@ -32,8 +32,6 @@ class TotalOptController extends Controller
     public function index(TotalOptRequest $request)
     {
         // 集計取得処理で各送信数や表示データを格納する配列
-        $normal_send_data = [];             // 通常回線送信数
-        $ses_send_data = [];                // 専用回線送信数
         $carrier_collection = collect(config('const.CARRIER_LIST'));  // キャリアリストのコレクション
         $aggregate_data = [];               // 時間帯/キャリアごとの集計データ
         $total_daily = 0;                   // 直近24時間前までの送信数の合計データ
@@ -56,7 +54,7 @@ class TotalOptController extends Controller
         $search_type = self::SEARCH_TYPE_BY_TIME;   // 検索タイプ(デフォルトで時間別を指定する)
         $search_date = "";                          // 検索日
         $client_code = $request->client_code;       // 顧客コード
-        $send_type = $request->send_type ?? 0;      // 配信種別
+        $send_type = (int)$request->send_type ?? 0;      // 配信種別
 
         // 直近24時間前までの送信数取得処理で使用する値
         $exec_date = date("Ymd");
@@ -100,15 +98,13 @@ class TotalOptController extends Controller
             $end_of_heading = self::END_TIME;
 
             // 時間別の通常回線の送信数を取得
-            if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '全て' || config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '通常回線') {
-                $normal_send_data = $this->SendCount_repository->getHourlyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
-                $normal_send_data_result = $this->formatCarrierData($normal_send_data);
+            if ($send_type === config('const.receive_total_opt.SEND_TYPE_ALL') || $send_type === config('const.receive_total_opt.SEND_TYPE_NORMAL')) {
+                $normal_send_data_result = $this->SendCount_repository->getHourlyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
             }
 
             // 時間別の専用回線の送信数を取得
-            if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '全て' || config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '専用回線') {
-                $ses_send_data = $this->SendCount_repository->getHourlyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
-                $ses_send_data_result = $this->formatCarrierData($ses_send_data);
+            if ($send_type === config('const.receive_total_opt.SEND_TYPE_ALL') || $send_type === config('const.receive_total_opt.SEND_TYPE_VIP')) {
+                $ses_send_data_result = $this->SendCount_repository->getHourlyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
             }
         } elseif ($search_type === self::SEARCH_TYPE_DAILY) {
             // 日別の場合
@@ -121,15 +117,13 @@ class TotalOptController extends Controller
             $end_of_heading = Carbon::parse($search_date)->endOfMonth()->format('d');
 
             // 日別の通常回線の送信数を取得
-            if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '全て' || config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '通常回線') {
-                $normal_send_data = $this->SendCount_repository->getDailyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
-                $normal_send_data_result = $this->formatCarrierData($normal_send_data);
+            if ($send_type === config('const.receive_total_opt.SEND_TYPE_ALL') || $send_type === config('const.receive_total_opt.SEND_TYPE_NORMAL')) {
+                $normal_send_data_result = $this->SendCount_repository->getDailyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
             }
 
             // 日別の専用回線の送信数を取得
-            if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '全て' || config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '専用回線') {
-                $ses_send_data = $this->SendCount_repository->getDailyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
-                $ses_send_data_result = $this->formatCarrierData($ses_send_data);
+            if ($send_type === config('const.receive_total_opt.SEND_TYPE_ALL') || $send_type === config('const.receive_total_opt.SEND_TYPE_VIP')) {
+                $ses_send_data_result = $this->SendCount_repository->getDailyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
             }
         }
 
@@ -138,7 +132,7 @@ class TotalOptController extends Controller
         $before_date_label = date("Y-m-d H:i:s", strtotime("-1 day"));
         $now_date_label = date("Y-m-d H:i:s");
 
-        if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '通常回線') {
+        if ($send_type === config('const.receive_total_opt.SEND_TYPE_NORMAL')) {
             // 各時間ごと、キャリアごとの送信数
             $aggregate_data = $normal_send_data_result;
 
@@ -150,7 +144,7 @@ class TotalOptController extends Controller
 
             // 全送信数の合計データを格納
             $all_total_data = array_sum($carrier_total_data);
-        } elseif (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '専用回線') {
+        } elseif ($send_type === config('const.receive_total_opt.SEND_TYPE_VIP')) {
             // 各時間ごと、キャリアごとの送信数
             $aggregate_data = $ses_send_data_result;
 
@@ -213,38 +207,6 @@ class TotalOptController extends Controller
             'before_date_label',
             'now_date_label'
         ));
-    }
-
-
-    /**
-     * プラス管理画面で表示しないキャリアのデータを「other」にまとめる
-     * @param array $carrier_data
-     * @return array
-     */
-    public function formatCarrierData($carrier_data)
-    {
-        $carrier_collection = collect(config('const.CARRIER_LIST'));  // キャリアのリスト
-        $formatted_data = [];
-
-        // 表示キャリアに合わせてデータを整形
-        if (is_array($carrier_data)) {
-            foreach ($carrier_data as $day => $array) {
-                foreach ($array as $carrier => $count) {
-                    // キャリアリストに含まれるキャリアの場合
-                    if ($carrier !== 'other' && $carrier_collection->contains($carrier)) {
-                        $formatted_data[$day][$carrier] = $count;
-                    } else {
-                        // 表示しないキャリアは「other」にまとめる
-                        if (!isset($formatted_data[$day]['other'])) {
-                            $formatted_data[$day]['other'] = 0;
-                        }
-                        $formatted_data[$day]['other'] += $count;
-                    }
-                }
-            }
-        }
-
-        return $formatted_data;
     }
 
     /**
