@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Repositories\filter;
+
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use App\Repositories\filter\OptSettingRepository;
+
+class SendCountRepository implements SendCountRepositoryInterface
+{
+    const CONNECTION_BASE_NORMAL = "normal_send_count"; //接続するコレクション名ベース
+    const CONNECTION_BASE_SES = "ses_send_count";
+    const START_POSITION = 8;                     // MongoDBのsubstrの第一引数（開始位置）
+    const STRING_COUNT = 2;                       // MongoDBのsubstrの第二引数（取得文字数）
+
+
+    /**
+     *  年月を指定して日別集計データを取得する
+     *
+     * @param   string      $search_date    集計月(年月01)
+     * @param   int         $client_id      顧客ID
+     * @param   string      $client_code    顧客コード
+     * @param   int         $send_type      送信種別
+     * @return  array       $result_array   指定した月の日別集計データ
+     */
+    public function getDailyCarrierCount($search_date, $client_id, $client_code, $send_type)
+    {
+        $result_array = [];     // 日ごとでキャリアごとの集計データ取得結果を格納する配列
+        $collection_name = "";
+        $month_beginning = (int)Carbon::parse($search_date)->startOfMonth()->format('Ymd');  // 月始め
+        $month_end = (int)Carbon::parse($search_date)->endOfMonth()->format('Ymd');          // 月終わり
+
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
+        (new OptSettingRepository())->checkDbConnectionSetting($db_connection_name);
+
+        // 顧客ID、顧客コードに合わせてDB接続
+        $mongo_db = DB::connection($db_connection_name);
+
+        // 配信タイプによって接続するコレクションを変更する
+        if ($send_type === config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL')) {
+            $collection_name = self::CONNECTION_BASE_NORMAL;
+        } elseif ($send_type === config('const.receive_total_opt.VIP_SEND_TYPE.VIP')) {
+            $collection_name = self::CONNECTION_BASE_SES;
+        }
+
+        // 日ごとの集計データを取得する
+        for ($date = $month_beginning; $date <= $month_end; $date++) {
+            // 集約クエリを実行
+            $cursor = $mongo_db->collection($collection_name . $date)->raw(function ($collection) {
+                return $collection->aggregate([
+                    ['$group' => [
+                        '_id' => '$carrier',     // $carrier フィールドの値によってグループ化
+                        'count' => ['$sum' => 1] // 各グループのドキュメント数をカウント
+                    ]]
+                ]);
+            });
+            // 集計結果を配列に格納
+            foreach ($cursor as $object) {
+                $result_array[(int)substr($date, -self::STRING_COUNT)][$object->_id] = $object->count;
+            }
+        }
+        return $result_array;
+    }
+
+
+    /**
+     * 年月日を指定して時間別集計データを取得する
+     *
+     * @param   string      $search_date    集計月(年月)
+     * @param   int         $client_id      顧客ID
+     * @param   string      $client_code    顧客コード
+     * @param   int         $send_type      送信種別
+     * @return  array       $result_array   指定した日の集計データ
+     */
+    public function getHourlyCarrierCount($search_date, $client_id, $client_code, $send_type)
+    {
+        $result_array = [];     // 日ごとでキャリアごとの集計データ取得結果を格納する配列
+        $collection_name = "";
+
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
+        (new OptSettingRepository())->checkDbConnectionSetting($db_connection_name);
+
+        // 顧客ID、顧客コードに合わせてDB接続
+        $mongo_db = DB::connection($db_connection_name);
+
+        // 配信タイプによって接続するコレクションを変更する
+        if ($send_type === config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL')) {
+            $collection_name = self::CONNECTION_BASE_NORMAL;
+        } elseif ($send_type === config('const.receive_total_opt.VIP_SEND_TYPE.VIP')) {
+            $collection_name = self::CONNECTION_BASE_SES;
+        }
+
+        // 集約クエリを実行
+        // 時間別にキャリア名で集計する
+        $cursor = $mongo_db->collection($collection_name . $search_date)->raw(function ($collection) {
+            return $collection->aggregate([
+                [
+                    '$group' => [
+                        '_id' => [
+                            'hour' => [
+                                '$substr' => ['$send_count_date', self::START_POSITION, self::STRING_COUNT]  // 日付フィールドの最後の2文字を抽出
+                            ],
+                            'carrier' => '$carrier'
+                        ],
+                        'count' => ['$sum' => 1]
+                    ]
+                ]
+            ]);
+        });
+
+        // 集計結果を配列に格納
+        foreach ($cursor as $object) {
+            $result_array[(int)$object->_id->hour][$object->_id->carrier] = $object->count;
+        }
+
+        return $result_array;
+    }
+
+
+    /**
+     * 24時間分の集計データを取得する
+     * @param   int         $client_id      顧客ID
+     * @param   string      $client_code    顧客コード
+     * @param   int         $send_type      送信種別
+     * @return int         $result_total   24時間分の集計データ
+     */
+    public function aggregateDailyData($client_id, $client_code, $send_type)
+    {
+        $collection_name = "";                          // 接続するコレクション名
+        $yesterday = date('YmdH', strtotime('-1 day')); // 昨日の日付
+        $today = date('YmdH');                          // 今日の日付
+        $result_total = 0;                              // 昨日と今日のデータの合計
+
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
+        (new OptSettingRepository())->checkDbConnectionSetting($db_connection_name);
+
+        // 顧客ID、顧客コードに合わせてDB接続
+        $mongo_db = DB::connection($db_connection_name);
+
+        // 配信タイプによって接続するコレクションを変更する
+        if ($send_type === config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL')) {
+            $collection_name = self::CONNECTION_BASE_NORMAL;
+        } elseif ($send_type === config('const.receive_total_opt.VIP_SEND_TYPE.VIP')) {
+            $collection_name = self::CONNECTION_BASE_SES;
+        }
+
+        // 昨日と今日のデータを集計
+        $yesterday_data = $mongo_db->collection($collection_name . substr($yesterday, 0, -self::STRING_COUNT))
+            ->where('send_count_date', '>=', $yesterday)
+            ->count();
+        $today_data = $mongo_db->collection($collection_name . substr($today, 0, -self::STRING_COUNT))
+            ->where('send_count_date', '<=', $today)
+            ->count();
+
+        // 昨日と今日のデータを合計
+        $result_total = $yesterday_data + $today_data;
+
+        return $result_total;
+    }
+}

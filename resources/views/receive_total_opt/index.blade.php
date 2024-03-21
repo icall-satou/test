@@ -8,12 +8,19 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-
-    <div class="container">
+    <div class="container ml-lg-0" style= "display: table; max-width:100%; clear: both;">
         <div class="row">
             <div class="col-md-6">
                 <div class="card">
                     {{ Form::open(['route' => 'receive_total_opt.index']) }}
+                    {{-- エラー --}}
+                    @if (count($errors) > 0)
+                        <div class="alert alert-danger" role="alert">
+                            @foreach ($errors->all() as $error)
+                                <strong>{{ $error }}</strong><br>
+                            @endforeach
+                        </div>
+                    @endif
                     <div class="card-header bg-primary">
                         <div class="card-title">
                             <i class="fas fa-lg fa-search mr-1"></i>
@@ -36,24 +43,28 @@
                         </div>
                     </div>
 
-                    <div class="card-body">
-                        {{-- エラー --}}
-                        @if (count($errors) > 0)
-                            <div class="alert alert-danger" role="alert">
-                                @foreach ($errors->all() as $error)
-                                    <strong>{{ $error }}</strong><br>
-                                @endforeach
-                            </div>
-                        @endif
-                        <div class="row row-cols-1 row-cols-sm-1">
+                    <div class="card-body" style="display: block;">
+                        <div class="row row-cols-1 row-cols-sm-2">
                             <div class="col col-sm-12 col-md-6 form-group">
                                 <div class="row pr-md-2">
+                                    <label for="search_date"
+                                        class="col-form-label col-6 col-md-5 col-xl-3 px-xl-0">集計日時</label>
                                     <div class="col-12 col-xl-9">
                                         {{-- コンポーネントのカレンダーを表示する --}}
                                         <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')"
                                             :post_data="$search_date" />
                                     </div>
                                 </div>
+                            </div>
+                            <div class="col col-sm-12 col-md-6 form-group">
+                                <div class="row pr-md-2">
+                                    <label for="search_date"
+                                        class="col-form-label col-6 col-md-5 col-xl-3 px-xl-0">送信種別</label>
+                                    <div class="col-12 col-xl-9">
+                                        {{ Form::select('send_type', config('const.receive_total_opt.SEND_TYPE_SELECT_LIST'), $send_type ?? 0, ['class' => 'form-control ', 'id' => 'send_type']) }}
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
                     </div>
@@ -87,11 +98,47 @@
                                 <strong>件数</strong>
                             </div>
                             <div class="col-10">
-                                {{ $ses_last_day_send_num }}件
+                                {{ number_format($total_daily ?? 0) }}件
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="container ml-lg-0">
+        <div class="card card-primary">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="far fa-chart-bar mr-1">
+                    </i>
+                    各キャリアの送信数
+                </div>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-la fa-minus">
+                        </i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    @foreach (config('const.CARRIER_LIST') as $name)
+                        <div class="form-check-inline custom-switch">
+                            {{ Form::checkbox('carrier[]', $name, false, ['id' => $name, 'class' => 'custom-control-input']) }}
+                            {{ Form::label($name, $name, [
+                                'class' => 'custom-control-label',
+                                'style' =>
+                                    'text-decoration:underline; text-decoration-color:' .
+                                    config('const.CARRIER_COLOR_LIST')[$name === 'i.softbank' ? 'i_softbank' : $name] .
+                                    '; text-decoration-thickness: 3px',
+                            ]) }}
+                        </div>
+                    @endforeach
+                </div>
+                <div id="line-chart" style="height: 300px;"></div>
             </div>
         </div>
     </div>
@@ -123,41 +170,42 @@
     <div class="overflow-auto mw-100">
         <div class="card">
             <div class="card-body">
-                <table id="mail_log_list" class="table table-bordered table-striped mail_log">
+                <table id="mail_log_list" class="table table-bordered table-striped mail_log"
+                    style="table-layout: fixed; width: 100%;">
                     <thead>
                         @if ($search_type === 'by_time')
                             <th>時間(時)</th>
                         @elseif($search_type === 'daily')
                             <th>日付(日)</th>
                         @endif
+                        @foreach (config('const.CARRIER_LIST') as $value)
+                            <th>{{ $value }}</th>
+                        @endforeach
                         <th>総送信数</th>
-                        <th>通常回線送信数</th>
-                        <th>専用回線送信数</th>
                     </thead>
                     <tfoot>
                         <th>合計</th>
+                        @foreach (config('const.CARRIER_LIST') as $carrier)
+                            <td style="text-align: right;">
+                                {{ number_format($carrier_total_data[$carrier] ?? 0) }}
+                            </td>
+                        @endforeach
                         <td style="text-align: right;">
-                            {{ $view_tfoot_send_total_data['total_send_count'] }}
-                        </td>
-                        <td style="text-align: right;">
-                            {{ $view_tfoot_send_total_data['normal_send_count'] }}
-                        </td>
-                        <td style="text-align: right;">
-                            {{ $view_tfoot_send_total_data['ses_send_count'] }}
+                            {{ number_format($all_total_data ?? 0) }}
                         </td>
                     </tfoot>
                     <tbody>
                         @for ($period = $start_of_heading; $period <= $end_of_heading; $period++)
                             <tr>
                                 <th style="text-align: right;">{{ $period }}</th>
+
+                                @foreach (config('const.CARRIER_LIST') as $carrier)
+                                    <td style="text-align: right;">
+                                        {{ number_format($aggregate_data[$period][$carrier] ?? 0) }}
+                                    </td>
+                                @endforeach
                                 <td style="text-align: right;">
-                                    {{ $view_tbody_send_data[$period]['total_send_count'] }}
-                                </td>
-                                <td style="text-align: right;">
-                                    {{ $view_tbody_send_data[$period]['normal_send_count'] }}
-                                </td>
-                                <td style="text-align: right;">
-                                    {{ $view_tbody_send_data[$period]['ses_send_count'] }}
+                                    {{ number_format($time_total_data[$period] ?? 0) }}
                                 </td>
                             </tr>
                         @endfor
@@ -169,6 +217,8 @@
 
 @stop
 @section('js')
+    <script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
+    <script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
     <script>
         $(function() {
             // 検索日の指定方法の変更によって、検索日選択の表示を切り替える
@@ -195,6 +245,149 @@
                 }
                 window.location.href = sUrl;
             });
+
+            // 各キャリアの着弾成功率のグラフを表示する処理（LineChart）
+            // 各キャリアのグラフデータ格納配列を定義
+            let carrier_data = {
+                docomo: [],
+                au: [],
+                softbank: [],
+                'i.softbank': [],
+                gmail: [],
+                yahoo: [],
+                other: []
+            };
+
+            // 各キャリアのグラフデータを取得
+            @if ($search_type === 'by_time' || $search_type === '')
+                // 検索条件が「時間別」の場合
+                @for ($time = $start_of_heading; $time <= $end_of_heading; $time++)
+                    @foreach (config('const.CARRIER_LIST') as $carrier)
+                        carrier_data['{{ $carrier }}'].push([{{ $time }},
+                            {{ $aggregate_data[$time][$carrier] ?? 0 }}
+                        ]);
+                    @endforeach
+                @endfor
+            @elseif ($search_type === 'daily')
+                // 検索条件が「日別」の場合
+                @for ($day = $start_of_heading; $day <= $end_of_heading; $day++)
+                    @foreach (config('const.CARRIER_LIST') as $carrier)
+                        carrier_data['{{ $carrier }}'].push([{{ $day }},
+                            {{ $aggregate_data[$day][$carrier] ?? 0 }}
+                        ]);
+                    @endforeach
+                @endfor
+            @endif
+
+            // 各キャリアの表示するグラフデータを格納
+            let docomo_data = {
+                data: carrier_data['docomo'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.docomo') }}',
+                lavel: "docomo"
+            }
+            let au_data = {
+                data: carrier_data['au'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.au') }}',
+                lavel: "au"
+            }
+            let softbank_data = {
+                data: carrier_data['softbank'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.softbank') }}',
+                lavel: "softbank"
+            }
+            let i_softbank_data = {
+                data: carrier_data['i.softbank'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.i_softbank') }}',
+                lavel: "i.softbank"
+            }
+            let gmail_data = {
+                data: carrier_data['gmail'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.gmail') }}',
+                lavel: "gmail"
+            }
+            let yahoo_data = {
+                data: carrier_data['yahoo'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.yahoo') }}',
+                lavel: "yahoo"
+            }
+            let other_data = {
+                data: carrier_data['other'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.other') }}',
+                lavel: "other"
+            }
+
+            // グラフデータをオブジェクトに格納 関数内で使用
+            let datasets = {
+                "docomo": docomo_data,
+                "au": au_data,
+                "softbank": softbank_data,
+                "i.softbank": i_softbank_data,
+                "gmail": gmail_data,
+                "yahoo": yahoo_data,
+                "other": other_data
+            };
+
+            // 顧客コード
+            const client_code = oClientCodeSelectElement.value;
+            // ログインユーザーid
+            const user_id = "{{ Auth::user()->id }}";
+
+            // ローカルストレージから選択したキャリアを取得
+            let receive_total_carrier = JSON.parse(localStorage.getItem('receive_total_opt')) || {};
+
+            // ローカルストレージにチェック状態があるかどうか
+            if (!receive_total_carrier[user_id] || !receive_total_carrier[user_id][client_code]) {
+                // ローカルストレージに保存されていない場合、全キャリア表示
+                $('input[type="checkbox"]').prop('checked', true);
+            } else {
+                // ローカルストレージに保存されているチェックボックス復元
+                $.each(receive_total_carrier[user_id][client_code], function(index) {
+                    // i.softbankの場合、ドットをエスケープする
+                    if (index === 'i.softbank') {
+                        index = 'i\\.softbank';
+                    }
+                    $(`#${index}`).prop('checked', true);
+                });
+            }
+            // チェック状態のグラフ表示
+            redrawGraph(datasets);
+
+            // チェックボックスの変更時にグラフを再生成 & ローカルストレージに選択したキャリアを保存
+            $("input[type='checkbox']").change(function() {
+                updateGraphAndStorage(receive_total_carrier, datasets, user_id, client_code);
+            });
+
+        });
+
+        $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
+            position: 'absolute',
+            display: 'none',
+            opacity: 0.8
+        }).appendTo('body');
+
+        // 時間（日）毎の小さい〇にマウスオーバーした際の処理
+        $('#line-chart').bind('plothover', function(event, pos, item) {
+            if (item) {
+                let x = item.datapoint[0]
+                y = item.datapoint[1].toLocaleString()
+                carrier = item.series.lavel
+                sXAxisUnit = ""
+
+                @if ($search_type === 'by_time' || $search_type === '')
+                    sXAxisUnit = "時";
+                @elseif ($search_type === 'daily')
+                    sXAxisUnit = "日";
+                @endif
+
+                $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '件')
+                    .css({
+                        top: item.pageY,
+                        left: item.pageX
+                    })
+                    .fadeIn(200)
+            } else {
+                $('#line-chart-tooltip').hide()
+            }
         });
 
         // 時間別・日別によって検索日選択の表示を切り替える
@@ -234,6 +427,77 @@
                 .find("input")
                 .not(":button, :submit, :hidden, :radio")
                 .val("");
+        }
+
+        // グラフ生成関数
+        function createLineChart(data) {
+            $.plot('#line-chart', data, {
+                grid: {
+                    hoverable: true,
+                    borderColor: '#f3f3f3',
+                    borderWidth: 1,
+                    tickColor: '#f3f3f3'
+                },
+                series: {
+                    shadowSize: 0,
+                    lines: {
+                        show: true
+                    },
+                    points: {
+                        show: true
+                    }
+                },
+                lines: {
+                    fill: false,
+                    color: ['#3c8dbc', '#f56954']
+                },
+                yaxis: {
+                    show: true,
+                    min: 0,
+                    max: 120,
+                    tickFormatter: function(val, axis) {
+                        return val.toLocaleString(); // 数値をカンマ区切りの文字列に変換
+                    }
+                },
+                xaxis: {
+                    show: true,
+                    min: 0,
+                    max: {{ $end_of_heading }},
+                }
+            });
+        }
+
+        // チェック状態のグラフ表示 & ローカルストレージに選択したキャリアを保存
+        function updateGraphAndStorage(storage_data, datasets, user_id, client_code) {
+            let select_data = [];
+            // 初期化
+            storage_data[user_id] = storage_data[user_id] || {};
+            storage_data[user_id][client_code] = {};
+
+            // チェック済みのキャリア分ループ
+            $('input[type="checkbox"]:checked').each(function() {
+                // チェック済みのキャリアをグラフ表示する配列に追加
+                select_data.push(datasets[$(this).attr('id')]);
+                // チェックボックスのIDをキーにして、選択したキャリアを保存
+                storage_data[user_id][client_code][$(this).attr('id')] = true;
+            });
+
+            // ローカルストレージに保存
+            localStorage.setItem('receive_total_opt', JSON.stringify(storage_data));
+            // グラフ生成
+            createLineChart(select_data);
+        }
+
+        // チェック状態のグラフ表示
+        function redrawGraph(datasets) {
+            let select_data = [];
+            // チェック済みのキャリア分ループ
+            $('input[type="checkbox"]:checked').each(function() {
+                // チェック済みのキャリアをグラフ表示する配列に追加
+                select_data.push(datasets[$(this).attr('id')]);
+            });
+            // グラフ生成
+            createLineChart(select_data);
         }
     </script>
 @stop

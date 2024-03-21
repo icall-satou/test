@@ -5,16 +5,14 @@ namespace App\Http\Controllers\ReceiveTotalOpt;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveTotalOpt\TotalOptRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
-use App\Repositories\filter\SesSendCountRepositoryInterface;
-use App\Repositories\filter\NormalSendCountRepositoryInterface;
+use App\Repositories\filter\SendCountRepository;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 class TotalOptController extends Controller
 {
     protected $M_ClientCode_repository;
-    protected $SesSendCount_repository;
-    protected $NormalSendCount_repository;
+    protected $SendCount_repository;
 
     const SEARCH_TYPE_BY_TIME = "by_time";          // 時間別指定検索
     const SEARCH_TYPE_DAILY = "daily";              // 日別指定検索
@@ -24,13 +22,10 @@ class TotalOptController extends Controller
 
     public function __construct(
         M_ClientCodeRepositoryInterface $M_ClientCode_repository,
-        NormalSendCountRepositoryInterface $NormalSendCount_repository,
-        SesSendCountRepositoryInterface $SesSendCount_repository
-    )
-    {
+        SendCountRepository $SendCountRepository
+    ) {
         $this->M_ClientCode_repository = $M_ClientCode_repository;
-        $this->SesSendCount_repository = $SesSendCount_repository;
-        $this->NormalSendCount_repository = $NormalSendCount_repository;
+        $this->SendCount_repository = $SendCountRepository;
     }
 
     // 「配信集計」画面アクセス、検索時処理
@@ -39,8 +34,12 @@ class TotalOptController extends Controller
         // 集計取得処理で各送信数や表示データを格納する配列
         $normal_send_data = [];             // 通常回線送信数
         $ses_send_data = [];                // 専用回線送信数
-        $view_tbody_send_data = [];         // 配信集計画面に表示するデータ
-        $view_tfoot_send_total_data = [];   // 各項目の合計データ
+        $carrier_collection = collect(config('const.CARRIER_LIST'));  // キャリアリストのコレクション
+        $aggregate_data = [];               // 時間帯/キャリアごとの集計データ
+        $total_daily = 0;                   // 直近24時間前までの送信数の合計データ
+        $time_total_data = [];              // 時間や日別の送信数の合計データ
+        $carrier_total_data = [];           // キャリアごとの送信数の合計データ
+        $all_total_data = 0;               // 全送信数の合計データ
 
         // 配信集計画面で使用する値
         $display_date = "";                 // 着弾集計画面の、検索フォーム下に表示する検索日
@@ -51,19 +50,18 @@ class TotalOptController extends Controller
 
         // 集計取得処理で使用する値
         $exec_search_date = "";             // 集計データ取得で使用する検索日
-        $substr_secondary_argument = -2;    // substrで末尾2文字を取得する際に使用する第二引数
-        $substr_delete_first_str = 1;       // substrで始めの1文字を削除する際に指定する値
 
         $user = Auth::user();
         $client_id = $user->client_id;              // 顧客id
         $search_type = self::SEARCH_TYPE_BY_TIME;   // 検索タイプ(デフォルトで時間別を指定する)
         $search_date = "";                          // 検索日
         $client_code = $request->client_code;       // 顧客コード
+        $send_type = $request->send_type ?? 0;      // 配信種別
 
         // 直近24時間前までの送信数取得処理で使用する値
-        $ses_last_day_send_num = 0;
         $exec_date = date("Ymd");
-        $exec_before_date = date("Ymd",strtotime("-1 day"));
+        $exec_before_date = date("Ymd", strtotime("-1 day"));
+
 
         // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
@@ -93,7 +91,7 @@ class TotalOptController extends Controller
         // 以下、検索タイプ（時間別 or 日別）に応じて表示データを取得
         if ($search_type === self::SEARCH_TYPE_BY_TIME) {
             // 時間別の場合
-            $display_date = Carbon::parse($search_date)->format('Y年m日j日');
+            $display_date = Carbon::parse($search_date)->format('Y年m月j日');
             $now_date = Carbon::parse($now_date)->format('Y-m-d');
             $next_result_date = Carbon::parse($search_date)->addDay()->format('Y-m-d');
             $previous_result_date = Carbon::parse($search_date)->subDay()->format('Y-m-d');
@@ -101,38 +99,16 @@ class TotalOptController extends Controller
             $start_of_heading = self::START_TIME;
             $end_of_heading = self::END_TIME;
 
-            // 1時間ごとの通常リレー送信数を求める
-            $normal_send_data_result = $this->NormalSendCount_repository->getHourlyNormalSendCount($exec_search_date, $client_id, $client_code);
-            foreach ($normal_send_data_result as $value) {
-                // 時刻を取得（$value->send_count_dateには2022110810など、年月日時の形で値が格納されている）
-                $time = substr($value->send_count_date, $substr_secondary_argument);
-                if (preg_match(self::REGEXP_LEFT_PADDING_ZERO, $time)) {
-                    $time = substr($time, $substr_delete_first_str);
-                }
-                $normal_send_count = 1;     // 送信数
-
-                if (!empty($normal_send_data[$time])) {
-                    // 時間ごとに送信数を加算
-                    $normal_send_count += $normal_send_data[$time];
-                }
-                $normal_send_data[$time] = $normal_send_count;
+            // 時間別の通常回線の送信数を取得
+            if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '全て' || config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '通常回線') {
+                $normal_send_data = $this->SendCount_repository->getHourlyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
+                $normal_send_data_result = $this->formatCarrierData($normal_send_data);
             }
 
-            // 1時間ごとの専用回線送信数を求める
-            $ses_send_data_result = $this->SesSendCount_repository->getHourlySesSendCount($exec_search_date, $client_id, $client_code);
-            foreach ($ses_send_data_result as $value) {
-                // 時刻を取得
-                $time = substr($value->send_count_date, $substr_secondary_argument);
-                if (preg_match(self::REGEXP_LEFT_PADDING_ZERO, $time)) {
-                    $time = substr($time, $substr_delete_first_str);
-                }
-                $ses_send_count = 1;   // 送信数
-
-                if (!empty($ses_send_data[$time])) {
-                    // 時間ごとに送信数を加算
-                    $ses_send_count += $ses_send_data[$time];
-                }
-                $ses_send_data[$time] = $ses_send_count;
+            // 時間別の専用回線の送信数を取得
+            if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '全て' || config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '専用回線') {
+                $ses_send_data = $this->SendCount_repository->getHourlyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
+                $ses_send_data_result = $this->formatCarrierData($ses_send_data);
             }
         } elseif ($search_type === self::SEARCH_TYPE_DAILY) {
             // 日別の場合
@@ -144,95 +120,89 @@ class TotalOptController extends Controller
             $start_of_heading = 1;
             $end_of_heading = Carbon::parse($search_date)->endOfMonth()->format('d');
 
-            // 1日ごとの通常回線送信数を求める
-            $normal_send_data_result = $this->NormalSendCount_repository->getDailyNormalSendCount($exec_search_date, $client_id, $client_code);
-            foreach ($normal_send_data_result as $value) {
-                foreach ($value as $detail) {
-                    $day = substr($detail->send_count_date, $substr_secondary_argument);
-                    if (preg_match(self::REGEXP_LEFT_PADDING_ZERO, $day)) {
-                        $day = substr($day, $substr_delete_first_str);
-                    }
-                    $normal_send_count = 1;
-
-                    if (!empty($normal_send_data[$day])) {
-                        $normal_send_count += $normal_send_data[$day];
-                    }
-                    $normal_send_data[$day] = $normal_send_count;
-                }
+            // 日別の通常回線の送信数を取得
+            if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '全て' || config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '通常回線') {
+                $normal_send_data = $this->SendCount_repository->getDailyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
+                $normal_send_data_result = $this->formatCarrierData($normal_send_data);
             }
 
-            // 1日ごとの専用回線送信数を求める
-            $ses_send_data_result = $this->SesSendCount_repository->getDailySesSendCount($exec_search_date, $client_id, $client_code);
-            foreach ($ses_send_data_result as $value) {
-                $day = substr($value->ses_id, $substr_secondary_argument);
-                if (preg_match(self::REGEXP_LEFT_PADDING_ZERO, $day)) {
-                    $day = substr($day, $substr_delete_first_str);
-                }
-                $ses_send_count = $value->send_count;
-
-                if (!empty($ses_send_data[$day])) {
-                    $ses_send_count += $ses_send_data[$day];
-                }
-                $ses_send_data[$day] = $ses_send_count;
+            // 日別の専用回線の送信数を取得
+            if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '全て' || config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '専用回線') {
+                $ses_send_data = $this->SendCount_repository->getDailyCarrierCount($exec_search_date, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
+                $ses_send_data_result = $this->formatCarrierData($ses_send_data);
             }
         }
-        
-        // 直近24時間前までの送信数を取得
-        $ses_send_last_before_day_data = $this->SesSendCount_repository->getLastDaySendNumCount($exec_before_date, $client_id, $client_code);
-        $ses_last_day_send_num += count($ses_send_last_before_day_data->toArray());   // 送信数
 
-        $ses_send_last_day_data = $this->SesSendCount_repository->getLastDaySendNumCount($exec_date, $client_id, $client_code);
-        $ses_last_day_send_num += count($ses_send_last_day_data->toArray());   // 送信数
-        
+
         // 管理画面表示用の日付情報を取得
-        $before_date_label =date("Y-m-d H:i:s",strtotime("-1 day"));
-        $now_date_label =date("Y-m-d H:i:s");
-        
+        $before_date_label = date("Y-m-d H:i:s", strtotime("-1 day"));
+        $now_date_label = date("Y-m-d H:i:s");
 
-        // 各項目ごとの合計値を格納する配列（検索結果テーブルの1番下の合計の行に表示するデータ）
-        $total_ses_send_count = 0;      // 専用回線の送信数合計
-        $total_normal_send_count = 0;   // 通常リレーの送信数合計
-        $total_all_send_count = 0;      // 全送信数合計
+        if (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '通常回線') {
+            // 各時間ごと、キャリアごとの送信数
+            $aggregate_data = $normal_send_data_result;
 
-        // 集計結果から総送信数と各項目ごとの合計値を求め、配信集計画面に表示するデータに整形する
-        for ($period = $start_of_heading; $period <= $end_of_heading; $period++) {
-            // データが無い時間帯（日）には0が表示されるように設定
-            $ses_send_count = 0;        // $period時(日)の専用回線送信数
-            $normal_send_count = 0;     // $period時(日)の通常リレー送信数
-            $total_send_count = 0;      // $period時(日)の総送信数
+            // 合計の位置に表示するキャリアのデータ
+            [$time_total_data, $carrier_total_data] = $this->formatTotalData($normal_send_data_result, $start_of_heading, $end_of_heading);
 
-            if (!empty($ses_send_data[$period])) {
-                $ses_send_count = $ses_send_data[$period];
-                $total_ses_send_count += $ses_send_count;
+            // 直近24時間前までの送信数を取得
+            $total_daily = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
+
+            // 全送信数の合計データを格納
+            $all_total_data = array_sum($carrier_total_data);
+        } elseif (config('const.receive_total_opt.SEND_TYPE_SELECT_LIST')[$send_type] === '専用回線') {
+            // 各時間ごと、キャリアごとの送信数
+            $aggregate_data = $ses_send_data_result;
+
+            // 合計の位置に表示するキャリアのデータ
+            [$time_total_data, $carrier_total_data] = $this->formatTotalData($ses_send_data_result, $start_of_heading, $end_of_heading);
+
+            // 直近24時間前までの送信数を取得
+            $total_daily = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
+
+            // 全送信数の合計データを格納
+            $all_total_data = array_sum($carrier_total_data);
+        } else {
+            // 「全て」の場合
+            // 合計で表示するデータの整形
+            [$normal_time, $normal_carrier] = $this->formatTotalData($normal_send_data_result, $start_of_heading, $end_of_heading);
+            [$ses_time, $ses_carrier] = $this->formatTotalData($ses_send_data_result, $start_of_heading, $end_of_heading);
+
+            for ($time = $start_of_heading; $time <= $end_of_heading; $time++) {
+                // 各時間帯の送信数の合計データを格納
+                $time_total_data[$time] = $normal_time[$time] + $ses_time[$time];
+
+                // 各時間帯のキャリアごとの送信数データ
+                foreach ($carrier_collection as $carrier) {
+                    $aggregate_data[$time][$carrier] = ($normal_send_data_result[$time][$carrier] ?? 0) + ($ses_send_data_result[$time][$carrier] ?? 0);
+                }
             }
-            if (!empty($normal_send_data[$period])) {
-                $normal_send_count = $normal_send_data[$period];
-                $total_normal_send_count += $normal_send_count;
-            }
-            $total_send_count = $ses_send_count + $normal_send_count;
-            $total_all_send_count += $total_send_count;
 
-            // 時間(日)ごとに表示データを格納
-            $view_tbody_send_data[$period] = array(
-                'ses_send_count' => $ses_send_count
-                , 'normal_send_count' => $normal_send_count
-                , 'total_send_count' => $total_send_count
-            );
+            // 各キャリアの送信数の合計データを格納
+            foreach ($carrier_collection as $carrier) {
+                $carrier_total_data[$carrier] = $normal_carrier[$carrier] + ($ses_carrier[$carrier] ?? 0);
+            }
+
+            // 直近24時間前までの送信数を取得
+            $normal_daily_data = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
+            $ses_daily_data = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
+
+            $total_daily = $normal_daily_data + $ses_daily_data;
+
+            // 全送信数の合計データを格納
+            $all_total_data = array_sum($carrier_total_data);
         }
-
-        // 各項目の送信数の合計データを格納
-        $view_tfoot_send_total_data = array(
-            'ses_send_count' => $total_ses_send_count
-            , 'normal_send_count' => $total_normal_send_count
-            , 'total_send_count' => $total_all_send_count
-        );
 
         return view('receive_total_opt.index', compact(
             'search_type',
+            'send_type',
             'search_date',
             'display_date',
-            'view_tbody_send_data',
-            'view_tfoot_send_total_data',
+            'aggregate_data',
+            'total_daily',
+            'time_total_data',
+            'carrier_total_data',
+            'all_total_data',
             'start_of_heading',
             'end_of_heading',
             'next_result_date',
@@ -240,9 +210,71 @@ class TotalOptController extends Controller
             'now_date',
             'client_code_data_sel',
             'client_code',
-            'ses_last_day_send_num',
             'before_date_label',
             'now_date_label'
         ));
+    }
+
+
+    /**
+     * プラス管理画面で表示しないキャリアのデータを「other」にまとめる
+     * @param array $carrier_data
+     * @return array
+     */
+    public function formatCarrierData($carrier_data)
+    {
+        $carrier_collection = collect(config('const.CARRIER_LIST'));  // キャリアのリスト
+        $formatted_data = [];
+
+        // 表示キャリアに合わせてデータを整形
+        if (is_array($carrier_data)) {
+            foreach ($carrier_data as $day => $array) {
+                foreach ($array as $carrier => $count) {
+                    // キャリアリストに含まれるキャリアの場合
+                    if ($carrier !== 'other' && $carrier_collection->contains($carrier)) {
+                        $formatted_data[$day][$carrier] = $count;
+                    } else {
+                        // 表示しないキャリアは「other」にまとめる
+                        if (!isset($formatted_data[$day]['other'])) {
+                            $formatted_data[$day]['other'] = 0;
+                        }
+                        $formatted_data[$day]['other'] += $count;
+                    }
+                }
+            }
+        }
+
+        return $formatted_data;
+    }
+
+    /**
+     * 時間帯ごとの合計、キャリアごとの合計データに整形
+     * @param array $aggregate_data
+     * @param int $start_time
+     * @param int $end_time
+     * @return array
+     */
+    public function formatTotalData($aggregate_data, $start_time, $end_time)
+    {
+        $carrier_collection = collect(config('const.CARRIER_LIST'));  // キャリアのリスト
+        $time_total_data = [];              // 時間ごとの送信数の合計データ
+        $carrier_total_data = [];           // キャリアごとの送信数の合計データ
+
+        for ($time = $start_time; $time <= $end_time; $time++) {
+            $count = 0;
+            foreach ($carrier_collection as $carrier) {
+                // 時間帯ごとの送信数の合計データを格納
+                $count += $aggregate_data[$time][$carrier] ?? 0;
+
+                // キャリアごとの送信数の合計データを格納
+                if (!isset($carrier_total_data[$carrier])) {
+                    $carrier_total_data[$carrier] = 0;
+                }
+                $carrier_total_data[$carrier] += $aggregate_data[$time][$carrier] ?? 0;
+            }
+            $time_total_data[$time] = $count;
+        }
+
+        return [$time_total_data, $carrier_total_data];
     }
 }
