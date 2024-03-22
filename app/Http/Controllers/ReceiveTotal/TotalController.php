@@ -173,7 +173,7 @@ class TotalController extends Controller
             // 時間別の場合、時間別着弾集計データを取得
             $total_data = $this->L_TotalMailByTime_repository->getTotalMailByTime($exec_search_date, $client_code, $from_domain_group_ary, $from_domain_list);
             $header_key = self::HEADER_KEY_BY_TIME;
-            $display_date = Carbon::parse($exec_search_date)->format('Y年n日j日');
+            $display_date = Carbon::parse($exec_search_date)->format('Y年n月j日');
             $next_result_date = Carbon::parse($exec_search_date)->addDay()->format('Y-n-j');
             $previous_result_date = Carbon::parse($exec_search_date)->subDay()->format('Y-n-j');
             $start_of_heading = 0;

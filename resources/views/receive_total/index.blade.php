@@ -127,7 +127,13 @@
                     @foreach ($carrier_list as $name)
                         <div class="form-check-inline custom-switch">
                             {{ Form::checkbox('carrier[]', $name, false, ['id' => $name, 'class' => 'custom-control-input']) }}
-                            {{ Form::label($name, $name, ['class' => 'custom-control-label']) }}
+                            {{ Form::label($name, $name, [
+                                'class' => 'custom-control-label',
+                                'style' =>
+                                    'text-decoration:underline; text-decoration-color:' .
+                                    config('const.CARRIER_COLOR_LIST')[$name === 'i.softbank' ? 'i_softbank' : $name] .
+                                    '; text-decoration-thickness: 3px'
+                            ]) }}
                         </div>
                     @endforeach
                 </div>
