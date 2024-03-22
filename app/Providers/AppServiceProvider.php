@@ -59,6 +59,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\SesSendCountRepository::class
         );
         $this->app->bind(
+            \App\Repositories\filter\SendCountRepositoryInterface::class,
+            \App\Repositories\filter\SendCountRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\filter\BounceUsersRepositoryInterface::class,
             \App\Repositories\filter\BounceUsersRepository::class
         );
