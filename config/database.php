@@ -80,7 +80,7 @@ return [
         'filter3' => [
             'ic' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.30',
+                'host' => '172.17.4.83',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
@@ -287,6 +287,16 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'h4E4GSQ98cnyYui',
+            ],
+        ],
+        'filter157' => [
+            'es5' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.30',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'L4MMj3JP9HEkg5X',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
