@@ -290,7 +290,7 @@ return [
             ],
         ],
         'filter157' => [
-            'es5' => [
+            'phb' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.30',
                 'port' => '27017',
