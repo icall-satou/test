@@ -289,8 +289,8 @@ return [
                 'password' => 'h4E4GSQ98cnyYui',
             ],
         ],
-        'filter157' => [
-            'phb' => [
+        'filter207' => [
+            'hob' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.30',
                 'port' => '27017',
