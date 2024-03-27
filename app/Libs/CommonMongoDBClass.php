@@ -5,11 +5,7 @@
 
 namespace App\Libs;
 
-use Illuminate\Support\Facades\Auth;
-use App\Models\iPAX_Client_Manage\M_Client;
-use App\Models\iPAX_Client_Manage\M_ClientCode;
-
-class MongoDBProductsClass
+class CommonMongoDBClass
 {
 
     /**
