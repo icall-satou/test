@@ -8,9 +8,9 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0" style= "display: table; max-width:100%; clear: both;">
+    <div class="container ml-lg-0" style= "max-width:100%; clear: both; width:80%">
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-7">
                 <div class="card">
                     {{ Form::open(['route' => 'receive_total_opt.index']) }}
                     {{-- エラー --}}
@@ -76,8 +76,8 @@
                 </div>
             </div>
 
-            <div class="col-md-6">
-                <div class="card card-sum">
+            <div class="col-md-5">
+                <div class="card card-sum" style="width:90%">
                     <div class="card-header bg-primary">
                         <div class="card-title">
                             直近24時間 送信集計
@@ -108,7 +108,7 @@
     </div>
 
 
-    <div class="container ml-lg-0">
+    <div class="container ml-lg-0" style="max-width:100%; width:80%">
         <div class="card card-primary">
             <div class="card-header">
                 <div class="card-title">
