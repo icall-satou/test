@@ -49,12 +49,13 @@ class CsvCleaningController extends Controller
 
     public $sfp_copy_str = "";                       // SFPコピー文字列
 
+    public $paginate = [];                            // ページネーション
+
     public function __construct(
-        D_UploadCsvFileRepositoryInterface $D_UploadCsvFileRepository
-        , M_ClientRepositoryInterface $M_ClientRepository
-        , M_ClientCodeRepositoryInterface $M_ClientCodeRepository
-    )
-    {
+        D_UploadCsvFileRepositoryInterface $D_UploadCsvFileRepository,
+        M_ClientRepositoryInterface $M_ClientRepository,
+        M_ClientCodeRepositoryInterface $M_ClientCodeRepository
+    ) {
         $this->D_UploadCsvFileRepository = $D_UploadCsvFileRepository;
         $this->M_ClientRepository = $M_ClientRepository;
         $this->M_ClientCodeRepository = $M_ClientCodeRepository;
@@ -104,6 +105,7 @@ class CsvCleaningController extends Controller
         $cleaning_server_id = $clientcode_info->cleaning_server_id;
         // 表示データを取得
         $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
+        $upload_csv_data_paginate = $this->paginate;
 
         $request->session()->forget('csv_cleaning');
 
@@ -118,7 +120,8 @@ class CsvCleaningController extends Controller
             'client_code_data_sel',
             'use_awscleaning',
             'set_sfp_copy_str',
-            'upload_flag'
+            'upload_flag',
+            'upload_csv_data_paginate'
         ));
     }
 
@@ -286,6 +289,7 @@ class CsvCleaningController extends Controller
         }
         // 表示データを取得
         $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
+        $upload_csv_data_paginate = $this->paginate;
 
         $set_sfp_copy_str = $this->sfp_copy_str;
 
@@ -297,7 +301,8 @@ class CsvCleaningController extends Controller
             'client_code_data_sel',
             'use_awscleaning',
             'set_sfp_copy_str',
-            'upload_flag'
+            'upload_flag',
+            'upload_csv_data_paginate'
         ));
     }
 
@@ -312,6 +317,7 @@ class CsvCleaningController extends Controller
     {
         $where_param = [];
         $upload_csv_data = $this->D_UploadCsvFileRepository->getLatestUploadCsvCleaningSearchForm($client_code, config('const.csv_cleaning.LIST_LIMIT_CNT'), $where_param, $cleaning_server_id);
+        $this->paginate = $upload_csv_data;
 
         $upload_csv_show_data = [];
         $cnt = 0;

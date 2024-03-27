@@ -4,6 +4,7 @@ namespace App\Repositories\filter;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Libs\CommonMongoDBClass;
 use Carbon\Carbon;
 
 class OptSettingRepository implements OptSettingRepositoryInterface
@@ -19,9 +20,9 @@ class OptSettingRepository implements OptSettingRepositoryInterface
         $user = Auth::user();
         $client_id = $user->client_id;
 
-        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        $this->checkDbConnectionSetting($db_connection_name);
+        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('opt_setting');
@@ -42,29 +43,14 @@ class OptSettingRepository implements OptSettingRepositoryInterface
         $user = Auth::user();
         $client_id = $user->client_id;
 
-        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        $this->checkDbConnectionSetting($db_connection_name);
+        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('opt_setting');
 
         // データ更新
         $query->update($update_data);
-    }
-
-    /**
-     * DBの接続チェック処理
-     *
-     * @param   string $db_connection_name  接続するDB接続設定
-     * @return  void
-     */
-    public function checkDbConnectionSetting($db_connection_name)
-    {
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.'.$db_connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
-        }
     }
 }

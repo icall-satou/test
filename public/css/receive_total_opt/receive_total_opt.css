@@ -1,12 +1,6 @@
-.container {
-  display: table;
-  max-width:100%;
-  clear: both;
-}
-
 .card-sum {
   float: left;
-  margin-left: 60px;
+  margin-left: 10%;
 }
 
 .mail_log {

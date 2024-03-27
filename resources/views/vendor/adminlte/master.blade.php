@@ -104,6 +104,26 @@
     {{-- Custom Scripts --}}
     @yield('adminlte_js')
 
+    <script>
+        $(function() {
+            // サイドバーの階層メニューにマウスオーバーイベントを設定
+            $('.nav-sidebar .nav-item.has-treeview').hover(function () {
+                // サイドバーが折りたたまれているかどうかを判定
+                if ($('body').hasClass('sidebar-collapse')) {
+                    // マウスオーバー時にサブメニューを開く
+                    $(this).addClass('menu-open');
+                    $(this).find('.nav-treeview').css('display', 'block');
+                }
+            }, function () {
+                if ($('body').hasClass('sidebar-collapse')) {
+                    // マウスアウト時にサブメニューを閉じる
+                    $(this).removeClass('menu-open');
+                    $(this).find('.nav-treeview').css('display', 'none');
+                }
+            });
+        });
+    </script>
+
 </body>
 
 </html>
