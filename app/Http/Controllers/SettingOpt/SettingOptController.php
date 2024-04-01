@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SettingOpt\SettingOptRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\OptSettingRepositoryInterface;
+use App\Repositories\filter\OptSettingSesDomainRepositoryInterface;
+use App\Repositories\filter\OptSettingSesDomainListRepositoryInterface;
+use App\Libs\CommonStringClass;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,11 +16,20 @@ class SettingOptController extends Controller
 {
     protected $M_ClientCode_repository;
     protected $optSetting_repository;
+    protected $optSettingSesDomain_repository;
+    protected $optSettingSesDomainList_repository;
 
-    public function __construct(M_ClientCodeRepositoryInterface $M_ClientCode_repository, OptSettingRepositoryInterface $optSetting_repository)
+    public function __construct(
+        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
+        OptSettingRepositoryInterface $optSetting_repository,
+        OptSettingSesDomainRepositoryInterface $optSettingSesDomain_repository,
+        OptSettingSesDomainListRepositoryInterface $optSettingSesDomainList_repository
+    )
     {
         $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->optSetting_repository = $optSetting_repository;
+        $this->optSettingSesDomain_repository = $optSettingSesDomain_repository;
+        $this->optSettingSesDomainList_repository = $optSettingSesDomainList_repository;
     }
 
     /**
@@ -48,10 +60,76 @@ class SettingOptController extends Controller
         // オプトアウト形式を取得
         $opt_out_method = $opt_setting["opt_out_method"];
 
+        // 「opt_setting_domain_list」コレクションから、各インスタンス毎に設定できるSESドメインリストを取得
+        $opt_setting_domain_list = $this->optSettingSesDomainList_repository->getDomainList($client_code);
+        $sel_ses_instance_list = [];    // 「指定回線」項目のプルダウンに表示する選択肢
+        $sel_domain_list = [];          // インスタンス毎のドメインリストを表示するプルダウンデータ
+
+        foreach ($opt_setting_domain_list as $value) {
+            if (!isset($value["instance"])) {
+                // インスタンスの情報が無い場合、スキップ
+                continue;
+            }
+
+            // 「指定回線」項目のプルダウンに表示する選択肢を取得
+            $instance = $value["instance"];                                 // インスタンスを取得
+            $instance_number = preg_replace("/[^0-9]/", "", $instance);     // インスタンスの番号を取得
+            $instance_select_name = config('const.setting_opt.INSTANCE_SELECT_BASE_NAME').$instance_number; // プルダウンに表示する選択肢名を取得
+            $sel_ses_instance_list[$instance] = $instance_select_name;
+
+            // インスタンス毎のドメインリストを表示するプルダウンデータを取得
+            $sel_domain_list[$instance] = [];
+            if (isset($value["domain_list"])) {
+                $domain_list = [];
+                foreach ($value["domain_list"] as $domain) {
+                    $domain_list[$domain] = $domain;
+                }
+                $sel_domain_list[$instance] = $domain_list;
+            }
+        }
+
+        // インスタンス・キャリア毎に設定中のドメインデータを取得
+        $select_ses_instance = array_key_first($sel_ses_instance_list); // 「指定回線」項目で指定したインスタンス（デフォルトは先頭の選択肢）
+        if (session()->has('setting_opt')) {
+            // セッションから「指定回線」項目で指定したインスタンスを取得
+            $session = $request->session()->get('setting_opt');
+            $select_ses_instance = $session['select_ses_instance'];
+            $request->session()->forget('setting_opt');
+        }
+
+        // 「指定回線」項目を表示するかどうかの判定
+        $view_sel_ses_instance_list_flag = false;   // 「指定回線」項目を表示するかどうかのフラグ（true：表示する, false：表示しない）
+        if (count($sel_ses_instance_list) > 1) {
+            // 「opt_setting_domain_list」コレクションのデータが2件以上の場合、「指定回線」項目を表示する
+            $view_sel_ses_instance_list_flag = true;
+        }
+
+        // 「opt_setting_domain」コレクションからデータを取得
+        $opt_setting_domain = $this->optSettingSesDomain_repository->getDomain($client_code);
+        $opt_setting_domain_each_carrier = [];  // 各キャリアのドメイン設定を格納する配列
+        foreach ($opt_setting_domain as $value) {
+            if (!in_array($value["carrier"], config('const.CARRIER_LIST'))) {
+                // CARRIER_LISTに存在しないキャリアリストの場合はスキップ
+                continue;
+            }
+
+            $instance = $value["instance"]; // インスタンス
+            $carrier = $value["carrier"];   // キャリア
+            foreach ($value["domain"] as $domain) {
+                // インスタンス・キャリア毎に設定中のドメインデータを格納
+                $opt_setting_domain_each_carrier[$instance][$carrier][] = $domain;
+            }
+        }
+
         return view('setting_opt.index', compact(
             'client_code_data_sel',
             'client_code',
-            'opt_out_method'
+            'opt_out_method',
+            'view_sel_ses_instance_list_flag',
+            'sel_ses_instance_list',
+            'select_ses_instance',
+            'sel_domain_list',
+            'opt_setting_domain_each_carrier'
         ));
     }
 
@@ -75,8 +153,9 @@ class SettingOptController extends Controller
         }
 
         // フォームのデータを取得
-        $opt_out_method = $request->opt_out_method;   // オプトアウト形式
-        $message = "設定が完了しました。";              // 設定完了時に表示するメッセージ
+        $opt_out_method = $request->opt_out_method;         // オプトアウト形式
+        $select_ses_instance = $request->sel_ses_instance;  // 指定回線
+        $message = "設定が完了しました。";                  // 設定完了時に表示するメッセージ
 
         // オプト設定を更新する
         $update_data = [
@@ -84,6 +163,22 @@ class SettingOptController extends Controller
             , 'upd_date' => Carbon::now()->format('Y-m-d H:m:s')
         ];
         $this->optSetting_repository->updateOptSetting($client_code, $update_data);
+
+        // 各キャリア毎のFromドメイン設定を更新する
+        $select_domain_list = [];   // 更新するFromドメイン設定
+        foreach (config('const.CARRIER_LIST') as $key => $carrier) {
+            // 各キャリアに設定したFromドメインを取得
+            $carrier_name = CommonStringClass::replacePeriodToUnderscore($carrier);         // name属性部分の「.」は「_」に変換されるため、合わせる
+            $sel_domain_list_name = 'sel_domain_list_'.$select_ses_instance.$carrier_name;  // name属性取得
+            $select_domain_list[$carrier] = $request->$sel_domain_list_name;                // 各キャリアに設定したFromドメインを取得
+        }
+        // 指定インスタンスの各キャリアに設定するドメインを更新する
+        $this->optSettingSesDomain_repository->updateDomain($client_code, $select_ses_instance, $select_domain_list);
+
+        // セッションに条件を保存
+        $request ->session()->put('setting_opt', [
+            'select_ses_instance' => $select_ses_instance,
+        ]);
 
         return redirect()->route('setting_opt.index', compact(
             'client_code_data_sel',
