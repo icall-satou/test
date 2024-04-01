@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SettingOpt;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SettingOpt\SettingOptRequest;
+use App\Http\Requests\SettingOpt\SettingOptUpdateRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\OptSettingRepositoryInterface;
 use App\Repositories\filter\OptSettingSesDomainRepositoryInterface;
@@ -136,10 +137,10 @@ class SettingOptController extends Controller
     /**
      * OPT+設定画面更新時の処理
      *
-     * @param SettingOptRequest $request
+     * @param SettingOptUpdateRequest $request
      * @return void
      */
-    public function update(SettingOptRequest $request)
+    public function update(SettingOptUpdateRequest $request)
     {
         $user = Auth::user();
         $client_id = $user->client_id;          // 顧客ID

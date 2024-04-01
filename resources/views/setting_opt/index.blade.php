@@ -62,7 +62,7 @@
                 <div class="row">
                     {{ Form::label('from_domain_setting', 'Fromドメイン設定', ['class' => 'col-form-label col-md-2']) }}
                     @if ($view_sel_ses_instance_list_flag)
-                        {{ Form::label('sel_ses_instance_list', '指定回線', ['class' => 'col-form-label col-md-2']) }}
+                        {{ Form::label('sel_ses_instance', '指定回線', ['class' => 'col-form-label col-md-2']) }}
                         {{ Form::select('sel_ses_instance', $sel_ses_instance_list, old('sel_ses_instance', $select_ses_instance), ['class' => 'form-control sel_ses_instance_list col-md-4']) }}
                     @else
                         {{ Form::hidden('sel_ses_instance', $select_ses_instance) }}
@@ -82,9 +82,9 @@
                                     <tr>
                                         <th>{{$carrier}}</th>
                                         <td>
-                                            @foreach ($sel_domain_list as $instance_number => $target_instance_domain_list)
-                                                <div class="sel_domain_list_{{$instance_number}}">
-                                                    {{ Form::select('sel_domain_list_'.$instance_number.$carrier.'[]', $target_instance_domain_list, $opt_setting_domain_each_carrier[$instance_number][$carrier], ['class' => 'form-control select2bs4', 'multiple' => 'multiple', 'data-placeholder'=>'Choose anything']) }}
+                                            @foreach ($sel_domain_list as $instance => $target_instance_domain_list)
+                                                <div class="sel_domain_list_{{$instance}}">
+                                                    {{ Form::select('sel_domain_list_'.$instance.$carrier.'[]', $target_instance_domain_list, $opt_setting_domain_each_carrier[$instance][$carrier], ['class' => 'form-control select2bs4', 'multiple' => 'multiple', 'data-placeholder'=>'Choose anything']) }}
                                                 </div>
                                             @endforeach
                                         </td>
