@@ -132,8 +132,8 @@
 
 
             @if ($view_sel_ses_instance_list_flag)
-                // 「指定回線」項目のプルダウンの初期表示
-                ChangeSelDomainList("{{$select_ses_instance}}");
+                // 各キャリアのFromドメイン初期表示
+                ChangeSelDomainList($('#sel_ses_instance').val());
 
                 // 「指定回線」項目のプルダウンの選択肢変更時
                 $(".sel_ses_instance_list").on("change", function() {
