@@ -53,11 +53,49 @@
                 <div class="row d-flex align-items-center">
                     {{ Form::label('opt_out_method', 'オプトアウト形式', ['class' => 'col-form-label col-md-4']) }}
                     @foreach (config('const.setting_opt.OPT_OUT_METHOD') as $key => $value)
-                        <label class="radio-button col-md-2 form-check-label">
+                        @if ($key === config('const.setting_opt.OPT_OUT_METHOD_DOUBLE_ID'))
+                            <label class="radio-button col-md-3 form-check-label">
+                        @else
+                            <label class="radio-button col-md-2 form-check-label">
+                        @endif
                             {{ Form::radio('opt_out_method', $key, old('opt_out_method', $opt_out_method === "$key" ? true : false)) }}
                             {{ $value }}
                         </label>
                     @endforeach
+                </div>
+                <div class="row">
+                    {{ Form::label('from_domain_setting', 'Fromドメイン設定', ['class' => 'col-form-label col-md-2']) }}
+                    @if ($view_sel_ses_instance_list_flag)
+                        {{ Form::label('sel_ses_instance', '指定回線', ['class' => 'col-form-label col-md-2']) }}
+                        {{ Form::select('sel_ses_instance', $sel_ses_instance_list, old('sel_ses_instance', $select_ses_instance), ['class' => 'form-control sel_ses_instance_list col-md-4']) }}
+                    @else
+                        {{ Form::hidden('sel_ses_instance', $select_ses_instance) }}
+                    @endif
+                </div>
+                <br>
+                <div class="row">
+                        <table class="table table-bordered col-md-10">
+                            <thead>
+                                <tr>
+                                    <th>キャリア</th>
+                                    <th>Fromドメイン</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (config('const.CARRIER_LIST') as $key => $carrier)
+                                    <tr>
+                                        <th>{{$carrier}}</th>
+                                        <td>
+                                            @foreach ($sel_domain_list as $instance => $target_instance_domain_list)
+                                                <div class="sel_domain_list_{{$instance}}">
+                                                    {{ Form::select('sel_domain_list_'.$instance.$carrier.'[]', $target_instance_domain_list, $opt_setting_domain_each_carrier[$instance][$carrier], ['class' => 'form-control select2bs4', 'multiple' => 'multiple', 'data-placeholder'=>'Choose anything']) }}
+                                                </div>
+                                            @endforeach
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                 </div>
             </div>
             <div class="card-footer">
@@ -73,7 +111,15 @@
     </div>
 @stop
 
+@section('css')
+{{-- select2用css  --}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" >
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4.min.css">
+@stop
+
 @section('js')
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
     <script>
         $(function() {
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
@@ -83,6 +129,32 @@
                 var sUrl = "/setting_opt/" + sClientCode
                 window.location.href = sUrl;
             });
+
+            $('.select2bs4').select2({
+                theme: 'bootstrap4' // テーマをBootstrap4に設定
+            })
+
+
+            @if ($view_sel_ses_instance_list_flag)
+                // 各キャリアのFromドメイン初期表示
+                ChangeSelDomainList($('#sel_ses_instance').val());
+
+                // 「指定回線」項目のプルダウンの選択肢変更時
+                $(".sel_ses_instance_list").on("change", function() {
+                    ChangeSelDomainList($(this).val());
+                });
+            @endif
         });
+
+        function ChangeSelDomainList(p_nId) {
+            $("[class^='sel_domain_list_']").each(function() {
+                // 要素を非表示にする
+                $(this).hide();
+            });
+            $("[class='sel_domain_list_"+p_nId+"']").each(function() {
+                // 要素を表示させる
+                $(this).show();
+            });
+        }
     </script>
 @stop

@@ -71,6 +71,14 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\OptSettingRepository::class
         );
         $this->app->bind(
+            \App\Repositories\filter\OptSettingSesDomainRepositoryInterface::class,
+            \App\Repositories\filter\OptSettingSesDomainRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\filter\OptSettingSesDomainListRepositoryInterface::class,
+            \App\Repositories\filter\OptSettingSesDomainListRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_DBReference\D_Rcpt550RepositoryInterface::class,
             \App\Repositories\iPAX_DBReference\D_Rcpt550Repository::class
         );
