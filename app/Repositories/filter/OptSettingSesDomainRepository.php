@@ -3,6 +3,7 @@
 namespace App\Repositories\filter;
 
 use App\Libs\CommonMongoDBClass;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -70,7 +71,10 @@ class OptSettingSesDomainRepository implements OptSettingSesDomainRepositoryInte
                 // それ以外
                 $query->where('carrier', "=", $carrier);
             }
-            $query->update(["domain" => $domain]);
+            $query->update([
+                "domain" => $domain
+                , "upd_date" => Carbon::now()->format('Y-m-d H:m:s')
+            ]);
         }
     }
 }

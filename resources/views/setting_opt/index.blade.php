@@ -53,7 +53,11 @@
                 <div class="row d-flex align-items-center">
                     {{ Form::label('opt_out_method', 'オプトアウト形式', ['class' => 'col-form-label col-md-4']) }}
                     @foreach (config('const.setting_opt.OPT_OUT_METHOD') as $key => $value)
-                        <label class="radio-button col-md-2 form-check-label">
+                        @if ($key === config('const.setting_opt.OPT_OUT_METHOD_DOUBLE_ID'))
+                            <label class="radio-button col-md-3 form-check-label">
+                        @else
+                            <label class="radio-button col-md-2 form-check-label">
+                        @endif
                             {{ Form::radio('opt_out_method', $key, old('opt_out_method', $opt_out_method === "$key" ? true : false)) }}
                             {{ $value }}
                         </label>
