@@ -237,4 +237,21 @@ return [
         'MINUTE' => 2,
     ],
 
+    // opt_setting_ses_domainコレクションで、同様の内容で更新するキャリア
+    'OPT_SETTING_SES_DOMAIN_UPDATE' => [
+        // auのドメインを変更する場合は、下記キャリアも同様の内容で変更
+        'au' => [
+            'au',
+            'ezweb'
+        ],
+        // otherのドメインを変更する場合は、下記キャリアも同様の内容で変更
+        'other' => [
+            'rakuten',
+            'hotmail',
+            'ocn',
+            'biglobe',
+            'ymobile',
+            'other'
+        ],
+    ],
 ];
