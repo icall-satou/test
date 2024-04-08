@@ -15,6 +15,18 @@ class AppServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_AnnouncementRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_AnnouncementRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_EmergencyAnnouncementRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_EmergencyAnnouncementRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_ClientAnnouncementRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_ClientAnnouncementRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\Client\M_ClientRepository::class
         );
