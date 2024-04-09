@@ -9,13 +9,14 @@
 @section('content')
     <div class="overflow-auto mw-100 category" id="mail_detail"
         data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}">
+        <div class="alert-text"></div>
         <div class="card card-danger">
             <div class="card-header">
                 <div class="card-title">緊急連絡事項</div>
             </div>
             <div class="card-body">
                 <div class="callout callout-danger">
-                    {{ Form::textarea('emergency_message', $emergency_data['message'] ?? '', ['class' => 'form-control', 'rows' => 5]) }}
+                    {{ Form::textarea('emergency_message', $emergency_data['message'] ?? '', ['class' => 'form-control', 'rows' => 5, 'placeholder' => '1万字以内で入力してください']) }}
                 </div>
             </div>
             @can('manage_auth')

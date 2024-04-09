@@ -108,18 +108,16 @@ class TopPageController extends Controller
         $total_data = [];
 
         foreach ($data as $value) {
-            foreach (config('const.CARRIER_LIST') as $carrier) {
-                if ($value['carrier'] === $carrier) {
-                    $total_receive = $value['total_receive']; // 着弾数 迷惑メールを含む
+            if (in_array($value['carrier'], config('const.CARRIER_LIST'))) {
+                $total_receive = $value['total_receive']; // 着弾数 迷惑メールを含む
 
-                    // 時間帯ごとにキャリアの集計データを格納
-                    if (empty($total_data[$value['tally_date']][$carrier])) {
-                        $total_data[$value['tally_date']][$carrier]['total_send'] = $value['total_send'];
-                        $total_data[$value['tally_date']][$carrier]['total_receive'] = $total_receive;
-                    } else {
-                        $total_data[$value['tally_date']][$carrier]['total_send'] += $value['total_send'];
-                        $total_data[$value['tally_date']][$carrier]['total_receive'] += $total_receive;
-                    }
+                // 時間帯ごとにキャリアの集計データを格納
+                if (empty($total_data[$value['tally_date']][$value['carrier']])) {
+                    $total_data[$value['tally_date']][$value['carrier']]['total_send'] = $value['total_send'];
+                    $total_data[$value['tally_date']][$value['carrier']]['total_receive'] = $total_receive;
+                } else {
+                    $total_data[$value['tally_date']][$value['carrier']]['total_send'] += $value['total_send'];
+                    $total_data[$value['tally_date']][$value['carrier']]['total_receive'] += $total_receive;
                 }
             }
         }

@@ -9,8 +9,8 @@ use App\Repositories\iPAX_Client_Manage\Announcement\D_AnnouncementRepositoryInt
 
 class AnnouncementController extends Controller
 {
-
     protected $announcement_repository;
+    const MODAL_STORE = 'store'; // 非同期通信時、登録する場合のID 更新の場合は数値
 
     public function __construct(
         D_AnnouncementRepositoryInterface $announcement_repository
@@ -18,13 +18,17 @@ class AnnouncementController extends Controller
         $this->announcement_repository = $announcement_repository;
     }
 
-    // モーダルウィンドウ表示時の処理
+    /**
+     * お知らせのモーダルウィンドウ表示時の処理
+     * @param Request $request
+     * @return \Illuminate\View\View
+     */
     public function index(Request $request)
     {
         $id = $request->id; // 緊急お知らせID storeの場合は新規登録
 
         // 登録フォームの表示
-        if ($id === 'store') {
+        if ($id === self::MODAL_STORE) {
             return view('dashboard.modal_announcement');
         } else {
             // 更新フォームの表示
@@ -34,7 +38,11 @@ class AnnouncementController extends Controller
         }
     }
 
-    // 登録時の処理
+    /**
+     * お知らせ登録時の処理
+     * @param AnnouncementRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function store(AnnouncementRequest $request)
     {
         $request_data = $request->safe(['announcement_title', 'announcement_message']);
@@ -44,12 +52,17 @@ class AnnouncementController extends Controller
         return response()->json(['message' => 'お知らせを登録しました', 'id' => $create_id]);
     }
 
-    // 更新時の処理
+    /**
+     * お知らせ更新時の処理
+     * @param AnnouncementRequest $request
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function update(AnnouncementRequest $request, $id)
     {
         $announcement_data = $this->announcement_repository->find($id);
         if (empty($announcement_data)) {
-            return response()->json(['message' => 'お知らせの更新に失敗しました'], 404);
+            return response()->json(['errors' => ['お知らせの更新に失敗しました']], 404);
         }
 
         $update_data = $request->safe(['announcement_title', 'announcement_message']);
@@ -58,12 +71,16 @@ class AnnouncementController extends Controller
         return response()->json(['message' => 'お知らせを更新しました']);
     }
 
-    // 削除時の処理
+    /**
+     * お知らせ削除時の処理
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function delete($id)
     {
         $announcement_data = $this->announcement_repository->find($id);
         if (empty($announcement_data)) {
-            return response()->json(['message' => 'お知らせの削除に失敗しました'], 404);
+            return response()->json(['errors' => ['お知らせの削除に失敗しました']], 404);
         }
 
         $this->announcement_repository->delete($id);

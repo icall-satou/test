@@ -9,6 +9,7 @@
 @section('content')
     <div class="overflow-auto mw-100 category" id="mail_detail"
         data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.ANNOUNCEMENT') }}">
+        <div class="alert-text"></div>
         <div class="card card-warning">
             <div class="card-header">
                 <div class="card-title">お知らせ</div>
@@ -16,10 +17,10 @@
             <div class="card-body">
                 <div class="card card-warning">
                     <div class="card-header">
-                        {{ Form::text('announcement_title', $announcement_data['title'] ?? '', ['id' => 'announcement_title', 'class' => 'form-control', 'placeholder' => '50字以内で入力してください']) }}
+                        {{ Form::text('announcement_title', $announcement_data['title'] ?? '', ['id' => 'announcement_title', 'class' => 'form-control', 'placeholder' => 'タイトル  50字以内で入力してください']) }}
                     </div>
                     <div class="card-body">
-                        {{ Form::textarea('announcement_message', $announcement_data['message'] ?? '', ['id' => 'announcement_message', 'class' => 'form-control', 'placeholder' => '1万字以内で入力してください']) }}
+                        {{ Form::textarea('announcement_message', $announcement_data['message'] ?? '', ['id' => 'announcement_message', 'class' => 'form-control', 'placeholder' => '内容  1万字以内で入力してください']) }}
                     </div>
                 </div>
             </div>

@@ -11,6 +11,7 @@ use App\Repositories\iPAX_Client_Manage\Announcement\D_ClientAnnouncementReposit
 class ClientAnnouncementController extends Controller
 {
     private $client_announcement_repository;
+    const MODAL_STORE = 'store'; // 非同期通信時、登録する場合のID 更新の場合は数値
 
     public function __construct(
         D_ClientAnnouncementRepositoryInterface $client_announcement_repository
@@ -18,13 +19,17 @@ class ClientAnnouncementController extends Controller
         $this->client_announcement_repository = $client_announcement_repository;
     }
 
-    // モーダルウィンドウ表示時の処理
+    /**
+     * 管理者通知のモーダルウィンドウ表示時の処理
+     * @param Request $request
+     * @return \Illuminate\View\View
+     */
     public function index(Request $request)
     {
         $id = $request->id; // 管理者通知お知らせID storeの場合は新規登録
 
         // 登録フォームの表示
-        if ($id === 'store') {
+        if ($id === self::MODAL_STORE) {
             return view('dashboard.modal_client_announcement');
         } else {
             // 更新フォームの表示
@@ -34,14 +39,14 @@ class ClientAnnouncementController extends Controller
         }
     }
 
-    // 登録時の処理
+    /**
+     * 管理者通知登録時の処理
+     * @param ClientAnnouncementRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function store(ClientAnnouncementRequest $request)
     {
         $client_id = Auth::user()->client_id;
-
-        if (!$request->has('client_message')) {
-            return response()->json(['message' => '管理者通知の登録に失敗しました'], 404);
-        }
 
         $request_data = $request->safe()->merge(['client_id' => $client_id])
             ->only(
@@ -53,12 +58,17 @@ class ClientAnnouncementController extends Controller
         return response()->json(['message' => '管理者通知を登録しました', 'id' => $create_id]);
     }
 
-    // 更新時の処理
+    /**
+     * 管理者通知更新時の処理
+     * @param ClientAnnouncementRequest $request
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function update(ClientAnnouncementRequest $request, $id)
     {
         $client_data = $this->client_announcement_repository->find($id);
         if (empty($client_data)) {
-            return response()->json(['message' => '管理者通知の更新に失敗しました'], 404);
+            return response()->json(['errors' => ['管理者通知の更新に失敗しました']], 404);
         }
 
         $update_data = $request->client_message;
@@ -67,12 +77,16 @@ class ClientAnnouncementController extends Controller
         return response()->json(['message' => '管理者通知を更新しました']);
     }
 
-    // 削除時の処理
+    /**
+     * 管理者通知削除時の処理
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function delete($id)
     {
         $client_data = $this->client_announcement_repository->find($id);
         if (empty($client_data)) {
-            return response()->json(['message' => '管理者通知の削除に失敗しました'], 404);
+            return response()->json(['errors' => ['管理者通知の削除に失敗しました']], 404);
         }
 
         $this->client_announcement_repository->delete($id);

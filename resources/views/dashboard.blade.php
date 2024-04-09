@@ -880,7 +880,6 @@
                             store_element = $('#announcement-list');
                             store_element.prepend(element);
                         } else if (action === 'update') {
-                            console.log(data);
                             // お知らせを更新
                             update_element = $('.category[data-category-id="' + category_id + '"] div[data-id="' +
                                 id + '"]');
@@ -895,16 +894,22 @@
             }).fail(function(jqXHR, textStatus, errorThrown) {
                 // modalにエラーメッセージを表示
                 let obj = jqXHR.responseJSON;
-                console.log(obj);
                 if (action === 'delete') {
-                    $('.alert-text').html(
-                        '<div class="alert alert-danger"><strong> ' + obj.message + ' </strong></div>'
-                    );
-                } else if ($('#modalTarget').find('.alert').length === 0) {
-                    // テキストが空の場合、新しい要素を追加
-                    $('#modalTarget .category').prepend(
-                        '<div class="alert alert-danger"><strong> ' + obj.message + ' </strong></div>'
-                    );
+                    // 削除時のエラーメッセージ
+                    $('.alert-text').html('');
+                    $.each(obj.errors, function(key, value) {
+                        $('.alert-text').prepend(
+                            '<div class="alert alert-danger"><strong> ' + value + ' </strong></div>'
+                        );
+                    });
+                } else {
+                    // 登録/更新時のエラーメッセージ
+                    $('#modalTarget .alert-text').html('');
+                    $.each(obj.errors, function(key, value) {
+                        $('#modalTarget .alert-text').prepend(
+                            '<div class="alert alert-danger"><strong> ' + value + ' </strong></div>'
+                        );
+                    });
                 }
             });
         }

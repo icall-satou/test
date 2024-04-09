@@ -53,7 +53,7 @@ class D_ClientAnnouncementRepository implements D_ClientAnnouncementRepositoryIn
     /**
      * 緊急お知らせをupdateする
      * @param int $id
-     * @param array $data
+     * @param string $message
      */
     public function update($id, $message)
     {
