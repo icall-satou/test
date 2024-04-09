@@ -609,14 +609,17 @@
                 let data = {};
                 let message = '';
                 let title = '';
+                let modal_flag = false;
 
                 // ボタンのクラスによって処理を分岐
                 if ($(this).hasClass('update-btn')) {
                     action = 'update';
+                    modal_flag = true;
                 } else if ($(this).hasClass('delete-btn')) {
                     action = 'delete';
                 } else if ($(this).hasClass('store-btn')) {
                     action = 'store';
+                    modal_flag = true;
                 } else {
                     return;
                 }
@@ -647,12 +650,16 @@
                         break;
 
                     default:
-                        if ($('#modalTarget').find('.alert').length === 0) {
-                            // テキストが空の場合、新しい要素を追加
-                            $('.category').prepend(
+                        if (modal_flag) {
+                            $('#modalTarget .alert-text').html(
                                 '<div class="alert alert-danger"><strong> 操作に失敗しました </strong></div>');
+                            break;
+                        } else {
+                            $('.alert-text').html(
+                                '<div class="alert alert-danger"><strong> 操作に失敗しました </strong></div>');
+                            break;
                         }
-                        break;
+
                 }
                 // 非同期の登録/更新/削除処理
                 handleCategoryAction(action, id, category_id, category_name, data);
