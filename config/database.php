@@ -299,6 +299,16 @@ return [
                 'password' => 'L4MMj3JP9HEkg5X',
             ],
         ],
+        'filter128' => [
+            'tnt' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.84',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'ZGLTfX1izShq4FG',
+            ],
+        ],
         'filter262' => [
             'mtt' => [
                 'driver' => 'mongodb',
