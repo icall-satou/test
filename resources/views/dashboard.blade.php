@@ -135,29 +135,28 @@
         </div>
     </div>
 
-
-    <div class="container ml-lg-0 mt-5">
-        <div id="dashboard-emergency-list" class="card card-danger category"
-            data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}">
-            <div class="card-header">
-                <div class="card-title">
-                    緊急連絡事項
+    @can('manage_auth')
+        <div class="container ml-lg-0 mt-5">
+            <div id="dashboard-emergency-list" class="card card-danger category"
+                data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}">
+                <div class="card-header">
+                    <div class="card-title">
+                        緊急連絡事項
+                    </div>
                 </div>
-            </div>
-            <div class="card-body">
-                @foreach ($emergency_data as $key => $data)
-                    <div class="callout callout-danger d-flex align-items-center" data-id={{ $data->id }}>
-                        <div class="flex-grow-1">
-                            <div class="row">
-                                <div class="mr-3">
-                                    {{ $emergency_date[$key]['ins_date'] ?? '' }}
-                                </div>
-                                <div class="text">
-                                    {!! $data->message !!}
+                <div class="card-body">
+                    @foreach ($emergency_data as $key => $data)
+                        <div class="callout callout-danger d-flex align-items-center" data-id={{ $data->id }}>
+                            <div class="flex-grow-1">
+                                <div class="row">
+                                    <div class="mr-3">
+                                        {{ $emergency_date[$key]['ins_date'] ?? '' }}
+                                    </div>
+                                    <div class="text">
+                                        {!! $data->message !!}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        @can('manage_auth')
                             <div class="d-flex justify-content-end">
                                 <button type="button" class="btn btn-info mx-1 btn-sm btn-edit" value={{ $data->id }}
                                     data-toggle="modal" onclick='getDetail("/emergency-announcement/{{ $data->id }}")'>
@@ -168,20 +167,48 @@
                                     削除
                                 </button>
                             </div>
-                        @endcan
-                    </div>
-                @endforeach
-            </div>
-            <div class="card-footer">
-                @can('manage_auth')
+                        </div>
+                    @endforeach
+                </div>
+                <div class="card-footer">
                     <button type="button" class="btn btn-success" data-toggle="modal"
                         onclick='getDetail("/emergency-announcement/store")'>
                         登録
                     </button>
-                @endcan
+                </div>
             </div>
         </div>
-    </div>
+    @else
+        @if (count($emergency_data) > 0)
+            <div class="container ml-lg-0 mt-5">
+                <div id="dashboard-emergency-list" class="card card-danger category"
+                    data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}">
+                    <div class="card-header">
+                        <div class="card-title">
+                            緊急連絡事項
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        @foreach ($emergency_data as $key => $data)
+                            <div class="callout callout-danger d-flex align-items-center" data-id={{ $data->id }}>
+                                <div class="flex-grow-1">
+                                    <div class="row">
+                                        <div class="mr-3">
+                                            {{ $emergency_date[$key]['ins_date'] ?? '' }}
+                                        </div>
+                                        <div class="text">
+                                            {!! $data->message !!}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endcan
+
 
     <div class="container ml-lg-0 mt-5">
         <div id="dashboard-client-list" class="card card-success category"
@@ -246,7 +273,8 @@
             </div>
             <div id="announcement-list" class="card-body">
                 @foreach ($announcement_data as $key => $data)
-                    <div id="announcement-{{ $data->id }}" class="card card-warning" data-id="{{ $data->id }}">
+                    <div id="announcement-{{ $data->id }}" class="card card-warning collapsed-card"
+                        data-id="{{ $data->id }}">
                         <div class="card-header">
                             <div class="card-title">
                                 <div class="row">
@@ -268,7 +296,7 @@
                                     </button>
                                 @endcan
                                 <button type="button" class="btn btn-tool my-0 float-right" data-card-widget="collapse">
-                                    <i class="fas fa-la fa-minus">
+                                    <i class="fas fa-la fa-plus">
                                     </i>
                                 </button>
                             </div>
@@ -281,14 +309,14 @@
                     </div>
                 @endforeach
             </div>
-            <div class="card-footer">
-                @can('manage_auth')
+            @can('manage_auth')
+                <div class="card-footer">
                     <button type="button" class="btn btn-success" data-toggle="modal"
                         onclick='getDetail("/announcement/store")'>
                         登録
                     </button>
-                @endcan
-            </div>
+                </div>
+            @endcan
         </div>
     </div>
 @stop
@@ -862,7 +890,7 @@
 
                             // お知らせを登録
                             element = `
-                                <div id="announcement-${response.id}" class="card card-warning" data-id="${response.id}">
+                                <div id="announcement-${response.id}" class="card card-warning collapsed-card" data-id="${response.id}">
                                     <div class="card-header">
                                         <div class="card-title">
                                             <div class="row">
@@ -875,7 +903,7 @@
                                             <button type="button" class="btn btn-info btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick="getDetail('/announcement/${response.id}')">編集</button>
                                             <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">削除</button>
                                             <button type="button" class="btn btn-tool my-0 float-right" data-card-widget="collapse">
-                                                <i class="fas fa-la fa-minus"></i>
+                                                <i class="fas fa-la fa-plus"></i>
                                             </button>
                                         </div>
                                     </div>

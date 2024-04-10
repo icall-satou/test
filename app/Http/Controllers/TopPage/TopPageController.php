@@ -12,6 +12,7 @@ use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\SendCountRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 
 class TopPageController extends Controller
 {
@@ -103,8 +104,6 @@ class TopPageController extends Controller
 
         // 日別の場合、日別着弾集計データを取得
         $data = $this->L_TotalMailDaily_repository->getTotalMailDailyBetween($week_ago, $now, $client_code);
-        $now = $now->format('Y-m-d');
-        $week_ago = $week_ago->format('Y-m-d');
         $total_data = [];
 
         foreach ($data as $value) {
@@ -146,6 +145,24 @@ class TopPageController extends Controller
             }
         }
 
+        // データが全て無い場合は0を入れて表示
+        if (!$result_total_data) {
+            // 一週間前から今日までの期間を生成
+            $period = CarbonPeriod::create($week_ago, $now);
+
+            // 期間内の各日付に対して処理を行う
+            foreach ($period as $date) {
+                $tally_date = $date->format('Y-m-d');
+                foreach (config('const.CARRIER_LIST') as $carrier) {
+                    $result_total_data[$tally_date][$carrier] = [
+                        "total_receive" => 0,
+                        "total_send" => 0,
+                        "send_success_rate" => 0.0,
+                    ];
+                }
+            }
+        }
+
         $aggregate_data = [];  // OPT+：デイリー送信数（1ヶ月）集計データ
 
         // 日別の通常回線の送信数を取得
@@ -160,6 +177,9 @@ class TopPageController extends Controller
                 $aggregate_data[$time][$carrier] = ($normal_send_data_result[$time][$carrier] ?? 0) + ($ses_send_data_result[$time][$carrier] ?? 0);
             }
         }
+
+        $now = $now->format('Y-m-d');
+        $week_ago = $week_ago->format('Y-m-d');
 
         return view('dashboard', compact(
             'emergency_data',
