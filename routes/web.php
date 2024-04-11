@@ -14,12 +14,30 @@ use Illuminate\Support\Facades\Route;
 */
 
 // ログイン認証
-Route::group(['middleware' => 'auth'], function() {
+Route::group(['middleware' => 'auth'], function () {
     // 閲覧IPでのアクセス制限
-    Route::group(['middleware' => 'ip_permission', 'namespace' => 'App\Http\Controllers'], function() {
+    Route::group(['middleware' => 'ip_permission', 'namespace' => 'App\Http\Controllers'], function () {
         // TOP・HOME画面の表示
-        Route::get('/', 'TopPage\TopPageController@index');
-        Route::get('/home', 'TopPage\TopPageController@index');
+        Route::get('/', 'TopPage\TopPageController@index')->name('dashboard.index');
+        Route::get('/home', 'TopPage\TopPageController@index')->name('dashboard.index');
+
+        // 緊急お知らせ
+        Route::post('/emergency-announcement/store', 'TopPage\EmergencyAnnouncementController@store')->name('emergency_announcement.store');
+        Route::get('/emergency-announcement/{id}', 'TopPage\EmergencyAnnouncementController@index')->name('emergency_announcement.index');
+        Route::patch('/emergency-announcement/update/{id}', 'TopPage\EmergencyAnnouncementController@update')->name('emergency_announcement.update');
+        Route::delete('/emergency-announcement/delete/{id}', 'TopPage\EmergencyAnnouncementController@delete')->name('emergency_announcement.delete');
+
+        // 顧客お知らせ
+        Route::post('/client-announcement/store', 'TopPage\ClientAnnouncementController@store')->name('client_announcement.store');
+        Route::get('/client-announcement/{id}', 'TopPage\ClientAnnouncementController@index')->name('client_announcement.index');
+        Route::patch('/client-announcement/update/{id}', 'TopPage\ClientAnnouncementController@update')->name('client_announcement.update');
+        Route::delete('/client-announcement/delete/{id}', 'TopPage\ClientAnnouncementController@delete')->name('client_announcement.delete');
+
+        // 全体お知らせ
+        Route::post('/announcement/store', 'TopPage\AnnouncementController@store')->name('announcement.store');
+        Route::get('/announcement/{id}', 'TopPage\AnnouncementController@index')->name('announcement.index');
+        Route::patch('/announcement/update/{id}', 'TopPage\AnnouncementController@update')->name('announcement.update');
+        Route::delete('/announcement/delete/{id}', 'TopPage\AnnouncementController@delete')->name('announcement.delete');
 
         // 以下、Check+利用中の顧客に表示する画面
         Route::middleware('check_use_checkmail_admin')->group(function () {
@@ -34,14 +52,6 @@ Route::group(['middleware' => 'auth'], function() {
             Route::get('/receive_total/{client_code}', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
             Route::get('/receive_total/{client_code}/{search_type}/{search_date}', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
             Route::post('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
-
-            // 「顧客管理」画面
-            // アイコールIPのみアクセス可
-            Route::middleware('check_adminip')->group(function () {
-                Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
-                Route::post('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
-                Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@index')->name('client_manage.index');
-            });
 
             // 「Check+設定」画面
             Route::get('/setting', 'Setting\SettingController@index')->name('setting.index');
@@ -91,6 +101,14 @@ Route::group(['middleware' => 'auth'], function() {
             Route::post('/setting_opt', 'SettingOpt\SettingOptController@update')->name('setting_opt.index');
         });
 
+        // 以下、CLEAN+利用中の顧客に表示する画面
+        Route::middleware('check_use_cleanplus_admin')->group(function () {
+            // 「CSVクリーニング」画面
+            Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+            Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+            Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
+            Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
+        });
 
         // 以下、大項目「その他」
         // 「共通設定」画面
@@ -100,8 +118,8 @@ Route::group(['middleware' => 'auth'], function() {
         // 以下、管理者の権限IDを持っている顧客に表示する画面
         Route::middleware('check_role_manage')->group(function () {
             // 「ロール管理」画面
-            Route::get('/role_manage','RoleManage\RoleManageController@index')->name('role_manage.index');
-            Route::post('/role_manage','RoleManage\RoleManageController@update')->name('role_manage.index');
+            Route::get('/role_manage', 'RoleManage\RoleManageController@index')->name('role_manage.index');
+            Route::post('/role_manage', 'RoleManage\RoleManageController@update')->name('role_manage.index');
         });
 
         // 「IPアドレス管理」画面
@@ -111,20 +129,20 @@ Route::group(['middleware' => 'auth'], function() {
         Route::post('/ip_address_management/update', 'IpAddressManagement\IpAddressManagementController@update')->name('ip_address_management.update'); // 更新
         Route::post('/ip_address_management/delete', 'IpAddressManagement\IpAddressManagementController@delete')->name('ip_address_management.delete'); // 削除
 
-        // 以下、CLEAN+利用中の顧客に表示する画面
-        Route::middleware('check_use_cleanplus_admin')->group(function () {
-            // 「CSVクリーニング」画面
-            Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
-            Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
-            Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
-            Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
+
+        // 「顧客管理」画面
+        // アイコールIPのみアクセス可
+        Route::middleware('check_adminip')->group(function () {
+            Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+            Route::post('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+            Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@index')->name('client_manage.index');
         });
     });
 });
 
 // 存在しないURLは404ページにリダイレクト。
-Route::fallback(function(){
+Route::fallback(function () {
     abort(404);
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
