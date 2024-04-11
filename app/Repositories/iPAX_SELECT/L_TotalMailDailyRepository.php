@@ -51,6 +51,40 @@ class L_TotalMailDailyRepository implements L_TotalMailDailyRepositoryInterface
     }
 
     /**
+     *  指定した日にち～指定日までの集計データを取得する
+     * ※週間集計データ取得用
+     * @param string    $start_date             開始日
+     * @param string    $end_date               終了日
+     * @param string    $client_code            顧客コード
+     * @param array     $from_domain_group      FROMドメイングループから取得したFROMドメインリスト
+     * @param array     $from_domain_list       ユーザーが入力したFROMドメインリスト
+     * @return array
+     */
+    public function getTotalMailDailyBetween($start_date, $end_date, $client_code, $from_domain_group = null, $from_domain_list = null)
+    {
+        $query = L_TotalMailDaily::query();
+
+        $query->where('client_code', '=', $client_code);
+
+        // FROMドメイングループ
+        if ($from_domain_group) {
+            $query->whereIn('from_domain', $from_domain_group);
+        }
+        // FROMドメイン
+        if ($from_domain_list) {
+            $query->whereIn('from_domain', $from_domain_list);
+        }
+
+        $from_date = Carbon::parse($start_date)->format('Y-m-d');
+        $to_date = Carbon::parse($end_date)->format('Y-m-d');
+
+        $query->whereBetween('tally_date', [$from_date, $to_date]);
+        $query->orderBy('tally_date', 'asc');
+
+        return $query->get();
+    }
+
+    /**
      * 集計日を指定して時間別集計データを削除する
      *
      * @param string $search_date   削除したい集計データの日
