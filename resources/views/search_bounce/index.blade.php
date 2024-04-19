@@ -8,99 +8,142 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0">
-        {{ Form::open(['route' => 'search_bounce.index']) }}
-        <div class="card card-primary">
-            <div class="card-header">
-                <div class="card-title col-form-label">
-                    <i class="fas fa-lg fa-search mr-1">
-                    </i>
-                    検索フォーム
-                </div>
-                <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-                <div class="row pl-sm-1">
-                    <div class="col-12">
-                        {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                    </div>
-                </div>
-            </div>
-
-            <div class="card-body" style="display: block;">
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach ($errors->all() as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
-
+    <div class="container ml-lg-0 mw-100">
+        <div class="row align-items-start">
+            <div class="col-8">
                 {{ Form::open(['route' => 'search_bounce.index']) }}
-                <div class="row row-cols-1 row-cols-sm-2">
-                    <div class="col col-sm-12 col-md-6 form-group">
-                        <div class="row pr-sm-2">
-                            {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
-                                {{ Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com　※部分一致検索可']) }}
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <div class="card-title col-form-label">
+                            <i class="fas fa-lg fa-search mr-1">
+                            </i>
+                            検索フォーム
+                        </div>
+                        <div class="card-tools">
+                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                <i class="fas fa-la fa-minus">
+                                </i>
+                            </button>
+                        </div>
+                        <div class="row pl-sm-1">
+                            <div class="col-12">
+                                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
                             </div>
                         </div>
                     </div>
 
-                    <div class="col col-sm-12 col-md-6 form-group">
-                        <div class="row pl-md-2">
-                            {{ Form::label('send_date', 'バウンス判定日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-12 col-xl-9">
-                                <div class="d-flex">
-                                    {{-- コンポーネントのカレンダーを表示する --}}
-                                    <x-calendar name="send_date[from]" id="send_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
-                                        :post_data="$send_date['from']" />
-                                    <div class="align-self-center p-1">
-                                        &nbsp;～&nbsp;
+                    <div class="card-body" style="display: block;">
+                        {{-- エラー --}}
+                        @if (count($errors) > 0)
+                            <div class="alert alert-danger" role="alert">
+                                @foreach ($errors->all() as $error)
+                                    <strong>{{ $error }}</strong><br>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        {{ Form::open(['route' => 'search_bounce.index']) }}
+                        <div class="row">
+                            <div class="col-5 form-group">
+                                <div class="row pr-sm-2">
+                                    {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-4 px-xl-0']) }}
+                                    <div class="col-6 col-sm-8 col-md-5 col-xl-7">
+                                        {{ Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com　※部分一致検索可']) }}
                                     </div>
-                                    {{-- コンポーネントのカレンダーを表示する --}}
-                                    <x-calendar name="send_date[to]" id="send_date_to" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
-                                        :post_data="$send_date['to']" />
+                                </div>
+                            </div>
+
+                            <div class="col-7 form-group">
+                                <div class="row pl-md-2">
+                                    {{ Form::label('send_date', 'バウンス判定日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                                    <div class="col-12 col-xl-9">
+                                        <div class="d-flex">
+                                            {{-- コンポーネントのカレンダーを表示する --}}
+                                            <x-calendar name="send_date[from]" id="send_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
+                                                :post_data="$send_date['from']" />
+                                            <div class="align-self-center p-1">
+                                                &nbsp;～&nbsp;
+                                            </div>
+                                            {{-- コンポーネントのカレンダーを表示する --}}
+                                            <x-calendar name="send_date[to]" id="send_date_to" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
+                                                :post_data="$send_date['to']" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-5 form-group">
+                                <div class="row pr-sm-2">
+                                    {{ Form::label('type', 'バウンスタイプ', ['class' => 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
+                                    <div class="col-6 col-md-7 col-xl-7">
+                                        {{ Form::select('type', $type_list, $type, ['class' => 'form-control', 'id' => 'type']) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-7 form-group">
+                                <div class="row pl-sm-2">
+                                    {{ Form::label('sub_type', 'ステータス', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                                    <div class="col-6 col-md-7 col-xl-9">
+                                        {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_PERMANENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_permanent']) }}
+                                        {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_TRANSIENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_transient']) }}
+                                        {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_UNDETERMINED_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_undetermined']) }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <div class="card-footer">
+                        {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn btn-primary ']) }}
+                        @can('auth_view', 'OPT')
+                            {{-- 情報表示権限のある顧客に表示 --}}
+                            {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-info float-right ']) }}
+                        @else
+                            {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-info float-right ', 'disabled']) }}
+                        @endcan
+                    </div>
+                    {{ Form::close() }}
+                </div>
+            </div>
 
-                    <div class="col form-group">
-                        <div class="row pr-sm-2">
-                            {{ Form::label('type', 'バウンスタイプ', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-6 col-md-7 col-xl-9">
-                                {{ Form::select('type', $type_list, $type, ['class' => 'form-control', 'id' => 'type']) }}
-                            </div>
+            <div class="col-4">
+                <div class="card card-primary ml-5">
+                    <div class="card-header">
+                        <div class="card-title">
+                            直近24時間 バウンス率
                         </div>
                     </div>
 
-                    <div class="col form-group">
-                        <div class="row pl-sm-2">
-                            {{ Form::label('sub_type', 'ステータス', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-6 col-md-7 col-xl-9">
-                                {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_PERMANENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_permanent']) }}
-                                {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_TRANSIENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_transient']) }}
-                                {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_UNDETERMINED_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_undetermined']) }}
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <strong>時刻</strong>
+                            </div>
+                            <div class="col-9">
+                                {{ $yesterday->format('Y-m-d H:i:s') }} ～ {{ $now->format('Y-m-d H:i:s') }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-3">
+                                <strong>バウンス率</strong>
+                            </div>
+
+                            {{-- バウンス率の色を変更 --}}
+                            @php
+                                $warning =
+                                    (float) $bounce_rate > config('const.search_bounce.BOUNCE_RATE_WARNING') &&
+                                    (float) $bounce_rate <= config('const.search_bounce.BOUNCE_RATE_DANGER');
+                                $danger = (float) $bounce_rate > config('const.search_bounce.BOUNCE_RATE_DANGER');
+                            @endphp
+
+                            <div
+                                class="col-9 @if ($warning) bg-warning @elseif ($danger) bg-danger @endif">
+                                {{ $bounce_rate }}%
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="card-footer">
-                {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn btn-primary ']) }}
-                @can('auth_view', 'OPT')
-                    {{-- 情報表示権限のある顧客に表示 --}}
-                    {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-info float-right ']) }}
-                @else
-                    {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn btn-info float-right ', 'disabled']) }}
-                @endcan
-            </div>
-            {{ Form::close() }}
         </div>
     </div>
 

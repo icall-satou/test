@@ -89,4 +89,8 @@ return [
         "バウンスタイプ",
         "ステータス"
     ],
+
+    // バウンス率の境界値 %単位
+    'BOUNCE_RATE_WARNING' => 5,
+    'BOUNCE_RATE_DANGER' => 10,
 ];

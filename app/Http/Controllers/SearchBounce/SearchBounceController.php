@@ -8,23 +8,26 @@ use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\BounceUsersRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
-use App\Models\iPAX_Client_Manage\D_ClientRole;
+use App\Repositories\filter\SesStatisticsRepositoryInterface;
 
 class SearchBounceController extends Controller
 {
     protected $M_ClientCode_repository;
     protected $BounceUsers_repository;
+    protected $Ses_statistics_repository;
 
     const METHOD_MODE_GET = "GET";                  // GET送信
     const METHOD_MODE_POST = "POST";                // POST送信
+    const INSTANCE_NAME = "postfix-1";              // postfixのインスタンス名
 
     public function __construct(
         M_ClientCodeRepositoryInterface $M_ClientCode_repository,
-        BounceUsersRepositoryInterface $BounceUsers_repository
-    )
-    {
+        BounceUsersRepositoryInterface $BounceUsers_repository,
+        SesStatisticsRepositoryInterface $Ses_statistics_repository
+    ) {
         $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->BounceUsers_repository = $BounceUsers_repository;
+        $this->Ses_statistics_repository = $Ses_statistics_repository;
     }
 
     public function index(SearchBounceRequest $request)
@@ -50,6 +53,35 @@ class SearchBounceController extends Controller
             abort(403);
         }
 
+        // SESの統計に関する情報
+        $now = Carbon::now();
+        $yesterday = Carbon::now()->subDay();
+        $send_count = 0;   // 送信数
+        $bounce_count = 0; // バウンス数
+        $bounce_rate = "0.00";  // バウンス率
+        $decimal_point = 2; // 小数点以下の桁数
+
+        // SESの統計情報を取得
+        $ses_data = $this->Ses_statistics_repository->getSesStatistics($client_id, $client_code, self::INSTANCE_NAME);
+        $last_one_day = collect();
+
+        if (!empty($ses_data)) {
+            $ses_data = $ses_data['SendDataPoints'];
+
+            // 直近24時間のデータポイントをコレクションで取得
+            $last_one_day = collect($ses_data)->filter(function ($data_point) use ($yesterday) {
+                // 現在時刻から24時間以内のデータポイントを選択
+                // greaterThanOrEqualToは引数の日時よりも後の日時ならtrueを返す
+                return $data_point['Timestamp']->greaterThanOrEqualTo($yesterday);
+            });
+        }
+        // バウンス率を計算
+        $send_count = $last_one_day->sum('DeliveryAttempts');
+        $bounce_count = $last_one_day->sum('Bounces');
+        if ($send_count != 0) {
+            $bounce_rate = number_format(round($bounce_count / $send_count * 100, $decimal_point), $decimal_point);
+        }
+
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
@@ -66,7 +98,7 @@ class SearchBounceController extends Controller
                         $client_code = $session['client_code'];
                     }
                 }
-            // 初回アクセス
+                // 初回アクセス
             } else {
                 $request->session()->forget('search_bounce');
                 // 日時の項目を初期化
@@ -74,7 +106,7 @@ class SearchBounceController extends Controller
                 $send_date['to'] = "";
 
                 // セッションに検索条件を保存
-                $request ->session()->put('search_bounce', [
+                $request->session()->put('search_bounce', [
                     'mail_address' => $mail_address,
                     'send_date' => $send_date,
                     'type' => $type,
@@ -99,7 +131,7 @@ class SearchBounceController extends Controller
                 }
 
                 // セッションに検索条件を保存
-                $request ->session()->put('search_bounce', [
+                $request->session()->put('search_bounce', [
                     'mail_address' => $mail_address,
                     'send_date' => $send_date,
                     'type' => $type,
@@ -144,7 +176,10 @@ class SearchBounceController extends Controller
             'sub_type',
             'type_list',
             'client_code',
-            'client_code_data_sel'
+            'client_code_data_sel',
+            'now',
+            'yesterday',
+            'bounce_rate',
         ));
     }
 
@@ -158,7 +193,7 @@ class SearchBounceController extends Controller
     {
         // CSVファイル名
         $now_date = Carbon::now()->format('YmdHis');
-        $filename = $now_date.".csv";
+        $filename = $now_date . ".csv";
 
         header('Content-Type: application/octet-stream');
         header("Content-Disposition: attachment; filename=$filename");
