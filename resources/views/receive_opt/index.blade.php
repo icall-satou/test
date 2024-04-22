@@ -120,15 +120,7 @@
                                         @endfor
                                     </td>
                                 @endcan
-                                <td>
-                                    @if (isset($mail_log['replace_domain']))
-                                        {{ $mail_log['replace_domain'] }}
-                                    @elseif (isset($mail_log['from_domain']))
-                                        {{ $mail_log['from_domain'] }}
-                                    @else
-                                        {{ '' }}
-                                    @endif
-                                </td>
+                                <td>{{ $mail_log['from_domain'] }}</td>
                                 <td>
                                     @if ($mail_log['opt_in_flag'] && !$mail_log['opt_out_flag'])
                                         {{ config('const.receive_opt.OPT_STATUS_LIST.1') }}
