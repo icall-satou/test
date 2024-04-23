@@ -57,9 +57,9 @@
                     </div>
                     <div class="col form-group">
                         <div class="row pl-sm-2">
-                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                            {{ Form::label('replace_domain', 'FROMドメイン', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
                             <div class="col-6 col-md-7 col-xl-9">
-                                {{ Form::text('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control', 'placeholder' => 'test.com　※部分一致検索可']) }}
+                                {{ Form::text('replace_domain', $replace_domain, ['id' => 'replace_domain', 'class' => 'form-control', 'placeholder' => 'test.com　※部分一致検索可']) }}
                             </div>
                         </div>
                     </div>
@@ -120,7 +120,11 @@
                                         @endfor
                                     </td>
                                 @endcan
-                                <td>{{ $mail_log['from_domain'] }}</td>
+                                <td>
+                                    @isset($mail_log['replace_domain'])
+                                        {{ $mail_log['replace_domain'] }}
+                                    @endisset
+                                </td>
                                 <td>
                                     @if ($mail_log['opt_in_flag'] && !$mail_log['opt_out_flag'])
                                         {{ config('const.receive_opt.OPT_STATUS_LIST.1') }}

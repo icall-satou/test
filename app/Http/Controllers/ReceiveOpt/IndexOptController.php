@@ -8,7 +8,6 @@ use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\UsersRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
-use App\Models\iPAX_Client_Manage\D_ClientRole;
 
 class IndexOptController extends Controller
 {
@@ -31,7 +30,7 @@ class IndexOptController extends Controller
 
         //検索フォームで入力した条件
         $mail_address = "";                     // メールアドレス
-        $from_domain = "";                      // FROMドメイン
+        $replace_domain = "";                      // FROMドメイン
         $opt_status = "";                       // オプトステータス
         $opt_status_change_date = [];           // オプト変更日時
         $opt_in_date = [];                      // オプトイン時間
@@ -59,7 +58,7 @@ class IndexOptController extends Controller
                 $session = $request->session()->get('receive_opt_search');
                 if (!empty($session)) {
                     $mail_address = $session['mail_address'];
-                    $from_domain = $session['from_domain'];
+                    $replace_domain = $session['replace_domain'];
                     $opt_status = $session['opt_status'];
                     $opt_status_change_date = $session['opt_status_change_date'];
                     $opt_in_date = $session['opt_in_date'];
@@ -68,7 +67,7 @@ class IndexOptController extends Controller
                 if (empty($request->client_code)) {
                     $client_code = $session['client_code'];
                 }
-            // 初回アクセス
+                // 初回アクセス
             } else {
                 $request->session()->forget('receive_opt_search');
                 // 日時の項目を初期化
@@ -80,9 +79,9 @@ class IndexOptController extends Controller
                 $opt_out_date['to'] = "";
 
                 // セッションに検索条件を保存
-                $request ->session()->put('receive_opt_search', [
+                $request->session()->put('receive_opt_search', [
                     'mail_address' => $mail_address,
-                    'from_domain' => $from_domain,
+                    'replace_domain' => $replace_domain,
                     'opt_status' => $opt_status,
                     'opt_status_change_date' => $opt_status_change_date,
                     'opt_in_date' => $opt_in_date,
@@ -95,7 +94,7 @@ class IndexOptController extends Controller
                 // 「検索」ボタン押下時
                 // フォームから検索条件を取得
                 $mail_address = $request->mail_address;
-                $from_domain = $request->from_domain;
+                $replace_domain = $request->replace_domain;
                 $opt_status = $request->opt_status;
                 $opt_status_change_date = $request->opt_status_change_date;
                 $opt_in_date = $request->opt_in_date;
@@ -124,9 +123,9 @@ class IndexOptController extends Controller
                 }
 
                 // セッションに検索条件を保存
-                $request ->session()->put('receive_opt_search', [
+                $request->session()->put('receive_opt_search', [
                     'mail_address' => $mail_address,
-                    'from_domain' => $from_domain,
+                    'replace_domain' => $replace_domain,
                     'opt_status' => $opt_status,
                     'opt_status_change_date' => $opt_status_change_date,
                     'opt_in_date' => $opt_in_date,
@@ -138,7 +137,7 @@ class IndexOptController extends Controller
                 $session = $request->session()->get('receive_opt_search');
                 if (!empty($session)) {
                     $mail_address = $session['mail_address'];
-                    $from_domain = $session['from_domain'];
+                    $replace_domain = $session['replace_domain'];
                     $opt_status = $session['opt_status'];
                     $opt_status_change_date = $session['opt_status_change_date'];
                     $opt_in_date = $session['opt_in_date'];
@@ -150,7 +149,7 @@ class IndexOptController extends Controller
         // getOptDataBySearchFormに渡す検索フォームの条件
         $where_param = [];
         $where_param['mail_address'] = $mail_address;
-        $where_param['from_domain'] = $from_domain;
+        $where_param['replace_domain'] = $replace_domain;
         $where_param['opt_status'] = $opt_status;
         $where_param['opt_status_change_date'] = $opt_status_change_date;
         $where_param['opt_in_date'] = $opt_in_date;
@@ -169,7 +168,7 @@ class IndexOptController extends Controller
         return view('receive_opt.index', compact(
             'opt_data_list',
             'mail_address',
-            'from_domain',
+            'replace_domain',
             'opt_status',
             'opt_status_change_date',
             'opt_in_date',
@@ -189,7 +188,7 @@ class IndexOptController extends Controller
     {
         // CSVファイル名
         $now_date = Carbon::now()->format('YmdHis');
-        $filename = $now_date.".csv";
+        $filename = $now_date . ".csv";
 
         header('Content-Type: application/octet-stream');
         header("Content-Disposition: attachment; filename=$filename");
@@ -209,16 +208,19 @@ class IndexOptController extends Controller
         // CSV中身
         foreach ($data as $value) {
             // オプトステータス
-            $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_EITHER_NO'));
+            $opt_status = config("const.receive_opt.OPT_STATUS_LIST." . config('const.receive_opt.OPT_STATUS_EITHER_NO'));
             if ($value["opt_in_flag"] && !$value["opt_out_flag"]) {
-                $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_IN'));
+                $opt_status = config("const.receive_opt.OPT_STATUS_LIST." . config('const.receive_opt.OPT_STATUS_IN'));
             } elseif ($value["opt_in_flag"] && $value["opt_out_flag"]) {
-                $opt_status = config("const.receive_opt.OPT_STATUS_LIST.".config('const.receive_opt.OPT_STATUS_OUT'));
+                $opt_status = config("const.receive_opt.OPT_STATUS_LIST." . config('const.receive_opt.OPT_STATUS_OUT'));
             }
 
+            $opt_mail_address = "";         // メールアドレス
+            $opt_replace_domain = "";       // FROMドメイン
             $opt_status_change_date = "";   // オプト変更日時
             $opt_in_date = "";              // オプトイン時間
             $opt_out_date = "";             // オプトアウト時間
+            // ※空のデータが1つでもあるとエラーになるため、issetで値があるか確認
             if (isset($value["opt_status_change_date"])) {
                 $opt_status_change_date = $value["opt_status_change_date"];
             }
@@ -228,11 +230,17 @@ class IndexOptController extends Controller
             if (isset($value["opt_out_date"])) {
                 $opt_out_date = $value["opt_out_date"];
             }
+            if (isset($value["mail_address"])) {
+                $opt_mail_address = $value["mail_address"];
+            }
+            if (isset($value["replace_domain"])) {
+                $opt_replace_domain = $value["replace_domain"];
+            }
 
             // CSVファイルの中身を設定
             $csv_data = array(
-                $value["mail_address"],         // メールアドレス
-                $value["from_domain"],          // FROMドメイン
+                $opt_mail_address,              // メールアドレス
+                $opt_replace_domain,            // FROMドメイン
                 $opt_status,                    // オプトステータス
                 $opt_out_date                   // オプトアウト時間
             );
