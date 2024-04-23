@@ -29,7 +29,6 @@ class UsersRepository implements UsersRepositoryInterface
         }
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
-        $query->select('_id', 'mail_address', 'from_domain', 'ins_date', 'opt_in_flag', 'opt_out_flag', 'opt_in_date', 'opt_out_date', 'opt_status_change_date');
 
         // 検索条件：メールアドレス
         if (!empty($where_param['mail_address'])) {
@@ -38,9 +37,9 @@ class UsersRepository implements UsersRepositoryInterface
         }
 
         // 検索条件：FORMドメイン
-        if (!empty($where_param['from_domain'])) {
+        if (!empty($where_param['replace_domain'])) {
             // 部分一致検索を行う
-            $query->where('from_domain', 'like', '%'.$where_param['from_domain'].'%');
+            $query->where('replace_domain', 'like', '%'.$where_param['replace_domain'].'%');
         }
 
         // 検索条件：オプトステータス
@@ -108,17 +107,6 @@ class UsersRepository implements UsersRepositoryInterface
         }
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
-        $query->select(
-            '_id',
-            'mail_address',
-            'from_domain',
-            'ins_date',
-            'opt_in_flag',
-            'opt_out_flag',
-            'opt_in_date',
-            'opt_out_date',
-            'opt_status_change_date'
-        );
 
         // 検索条件を指定
         $query->where('_id', '=', $user_id);

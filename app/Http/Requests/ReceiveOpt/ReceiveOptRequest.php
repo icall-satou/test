@@ -26,7 +26,7 @@ class ReceiveOptRequest extends FormRequest
     {
         return [
             'mail_address' => ['nullable', 'string'],
-            'from_domain' => ['nullable', 'string'],
+            'replace_domain' => ['nullable', 'string'],
             'opt_status' => ['nullable', 'string', Rule::in(array_keys(config("const.receive_opt.OPT_STATUS_LIST")))],
             'opt_status_change_date.from' => ['nullable', 'date'],
             'opt_status_change_date.to' => ['nullable', 'date'],
@@ -45,7 +45,7 @@ class ReceiveOptRequest extends FormRequest
     {
         $messages = [
             "mail_address.*" => "メールアドレス：不正な入力です。",
-            "from_domain.*" => "FROMドメイン：不正な入力です。",
+            "replace_domain.*" => "FROMドメイン：不正な入力です。",
             "opt_status.*" => "オプトステータス：不正な入力です。",
             "opt_status_change_date.*" => "オプト変更日時：不正な入力です。",
             "opt_in_date.*" => "オプトイン日時：不正な入力です。",
