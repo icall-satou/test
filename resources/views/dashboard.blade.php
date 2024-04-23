@@ -20,11 +20,6 @@
             </div>
         @endif
         {{-- 成功 --}}
-        @if (session('message'))
-            <div class="alert alert-success">
-                <strong>{{ session('message') }}</strong>
-            </div>
-        @endif
     </div>
 
     <div class="container mml-lg-0" style="max-width: 100%;">
@@ -146,9 +141,10 @@
                 </div>
                 <div class="card-body">
                     @foreach ($emergency_data as $key => $data)
-                        <div class="callout callout-danger d-flex align-items-center" data-id={{ $data->id }}>
+                        <div class="callout callout-danger d-flex align-items-center anouncement" data-id={{ $data->id }}>
                             <div class="flex-grow-1">
-                                <div class="row">
+                                <div class="row"
+                                    data-delete-title='{{ $emergency_date[$key]['ins_date'] ?? '' }}  {{ $data->message }}'>
                                     <div class="mr-3">
                                         {{ $emergency_date[$key]['ins_date'] ?? '' }}
                                     </div>
@@ -224,9 +220,11 @@
             </div>
             <div class="card-body">
                 @foreach ($client_data as $key => $data)
-                    <div class="callout callout-success d-flex align-items-center" data-id="{{ $data->id }}">
+                    <div class="callout callout-success d-flex align-items-center anouncement"
+                        data-id="{{ $data->id }}">
                         <div class="flex-grow-1">
-                            <div class="row">
+                            <div class="row"
+                                data-delete-title='{{ $client_date[$key]['ins_date'] ?? '' }} {{ $data->message }}'>
                                 <div class="mr-3">
                                     {{ $client_date[$key]['ins_date'] ?? '' }}
                                 </div>
@@ -273,11 +271,12 @@
             </div>
             <div id="announcement-list" class="card-body">
                 @foreach ($announcement_data as $key => $data)
-                    <div id="announcement-{{ $data->id }}" class="card card-warning collapsed-card"
+                    <div id="announcement-{{ $data->id }}" class="card card-warning collapsed-card anouncement"
                         data-id="{{ $data->id }}">
                         <div class="card-header">
                             <div class="card-title">
-                                <div class="row">
+                                <div class="row"
+                                    data-delete-title='{{ $announce_date[$key]['ins_date'] ?? '' }} {{ $data->title }}'>
                                     {{ $announce_date[$key]['ins_date'] ?? '' }}
                                     <div class="announcement-title ml-3">
                                         {!! $data->title !!}
@@ -645,6 +644,12 @@
                     modal_flag = true;
                 } else if ($(this).hasClass('delete-btn')) {
                     action = 'delete';
+
+                    // 削除確認
+                    if (!confirm($(this).closest('.anouncement').find('.row').data('delete-title') +
+                            '\n\n上記を削除します。よろしいでしょうか？')) {
+                        return;
+                    }
                 } else if ($(this).hasClass('store-btn')) {
                     action = 'store';
                     modal_flag = true;
@@ -679,15 +684,16 @@
 
                     default:
                         if (modal_flag) {
+                            // モーダル内にエラー表示
                             $('#modalTarget .alert-text').html(
                                 '<div class="alert alert-danger"><strong> 操作に失敗しました </strong></div>');
                             break;
                         } else {
+                            // モーダル外にエラー表示
                             $('.alert-text').html(
                                 '<div class="alert alert-danger"><strong> 操作に失敗しました </strong></div>');
                             break;
                         }
-
                 }
                 // 非同期の登録/更新/削除処理
                 handleCategoryAction(action, id, category_id, category_name, data);
@@ -817,11 +823,9 @@
                 data: JSON.stringify(data)
 
             }).done(function(response) {
-                // 成功のアラート
-                let alert = response.message ? response.message : '';
-                $('.alert-text').html(
-                    '<div class="alert alert-success"><strong> ' + alert + ' </strong></div>'
-                );
+                // 成功のトースト表示
+                let alert = response.message ? response.message : '成功しました。';
+                toastr.success(alert);
 
                 if (action === 'delete') {
                     // 削除したデータを画面から削除
@@ -838,9 +842,9 @@
                         if (action === 'store') {
                             // 緊急連絡を登録
                             element = `
-                                <div class="callout callout-danger d-flex align-items-center" data-id="${response.id}">
+                                <div class="callout callout-danger d-flex align-items-center anouncement" data-id="${response.id}">
                                     <div class="flex-grow-1">
-                                    <div class="row">
+                                    <div class="row" data-delete-title='${to_date} ${data.emergency_message}'>
                                         <div class="mr-3">${to_date}</div>` +
                                 (`<div class="text">${data.emergency_message}</div>`).replace(/\n/g, '<br>') +
                                 `
@@ -863,9 +867,9 @@
                         if (action === 'store') {
                             // 管理者通知を登録
                             element = `
-                                <div class="callout callout-success d-flex align-items-center" data-id="${response.id}">
+                                <div class="callout callout-success d-flex align-items-center anouncement" data-id="${response.id}">
                                     <div class="flex-grow-1">
-                                    <div class="row">
+                                    <div class="row" data-delete-title='${to_date} ${data.client_message}'>
                                         <div class="mr-3">${to_date}</div>` +
                                 (`<div class="text">${data.client_message}</div>`).replace(/\n/g, '<br>') +
                                 `
@@ -890,10 +894,10 @@
 
                             // お知らせを登録
                             element = `
-                                <div id="announcement-${response.id}" class="card card-warning collapsed-card" data-id="${response.id}">
+                                <div id="announcement-${response.id}" class="card card-warning collapsed-card anouncement" data-id="${response.id}">
                                     <div class="card-header">
                                         <div class="card-title">
-                                            <div class="row">
+                                            <div class="row" data-delete-title='${to_date} ${data.announcement_title}'>
                                                 ${to_date}
                                 <div class="announcement-title ml-3">` +
                                 `${data.announcement_title}`.replace(/\n/g, '<br>') + `</div>` +
@@ -931,11 +935,8 @@
                 let obj = jqXHR.responseJSON;
                 if (action === 'delete') {
                     // 削除時のエラーメッセージ
-                    $('.alert-text').html('');
                     $.each(obj.errors, function(key, value) {
-                        $('.alert-text').prepend(
-                            '<div class="alert alert-danger"><strong> ' + value + ' </strong></div>'
-                        );
+                        toastr.error(value);
                     });
                 } else {
                     // 登録/更新時のエラーメッセージ
