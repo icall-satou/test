@@ -16,10 +16,23 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
      * @return object                       D_UploadCsvFileのCollection
      */
     public function getLatestUploadCsvCleaningSearchForm($client_code, $limit_cnt, $where_param, $cleaning_server_id) {
-        
         $uploadcsvfile = new D_UploadCsvFile($cleaning_server_id);
 
-        $query = $uploadcsvfile->select('D_UploadCsvFile.log_id as log_id', 'D_UploadCsvFile.client_id as client_id', 'D_UploadCsvFile.csvfile_name as csvfile_name', 'D_UploadCsvFile.data_count as data_count', 'D_UploadCsvFile.complate_count as complate_count', 'D_UploadCsvFile.dl_key as dl_key', 'D_UploadCsvFile.status as status', 'D_UploadCsvFile.cancel as cancel', 'D_UploadCsvFile.csvfile_savename as csvfile_savename', 'D_UploadCsvFile.resultnotice_address as resultnotice_address', 'D_UploadCsvFile.created_at as created_at', 'D_UploadCsvFile.complate_date as complate_date');
+        $query = $uploadcsvfile->select(
+            'D_UploadCsvFile.log_id as log_id'
+            , 'D_UploadCsvFile.client_id as client_id'
+            , 'D_UploadCsvFile.csvfile_name as csvfile_name'
+            , 'D_UploadCsvFile.data_count as data_count'
+            , 'D_UploadCsvFile.complate_count as complate_count'
+            , 'D_UploadCsvFile.dl_key as dl_key'
+            , 'D_UploadCsvFile.status as status'
+            , 'D_UploadCsvFile.cancel as cancel'
+            , 'D_UploadCsvFile.pause as pause'
+            , 'D_UploadCsvFile.csvfile_savename as csvfile_savename'
+            , 'D_UploadCsvFile.resultnotice_address as resultnotice_address'
+            , 'D_UploadCsvFile.created_at as created_at'
+            , 'D_UploadCsvFile.complate_date as complate_date'
+        );
 
         // 顧客コードで絞り込み
         $query->where('D_UploadCsvFile.client_code', '=', $client_code);

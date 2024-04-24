@@ -83,9 +83,8 @@ class CsvCleaningProcessController extends Controller
             ];
         // 【キャンセル】ボタンを押下された場合
         } elseif (intval($request->action_no) === config('const.csv_cleaning.ACTION_TYPE_CANCEL')) {
-            // キャンセルタイプを取得)0:キャンセルから再開 1:再開からキャンセル)
-            $update_data['cancel'] = intval($request->cancel_type);
-            try{
+            $update_data['cancel'] = config('const.csv_cleaning.CANCEL_YES');
+            try {
                 $this->D_UploadCsvFileRepository->updateUploadCsvCleaning($request->log_id, $update_data, $cleaning_server_id);
                 $check_flg = true;
             } catch (\Exception $e) {
@@ -93,13 +92,25 @@ class CsvCleaningProcessController extends Controller
             $returnArr = [
                 'check_flg' => $check_flg
                 ,'log_id' => $request->log_id
-                ,'cancel_type' => $update_data['cancel']
             ];
-        } else{
+        // 【一時停止】ボタンが押下された場合
+        } elseif (intval($request->action_no) === config('const.csv_cleaning.ACTION_TYPE_PAUSE')) {
+            // 一時停止タイプを取得(0:一時停止から再開 1:再開から一時停止)
+            $update_data['pause'] = intval($request->pause_type);
+            try {
+                $this->D_UploadCsvFileRepository->updateUploadCsvCleaning($request->log_id, $update_data, $cleaning_server_id);
+                $check_flg = true;
+            } catch (\Exception $e) {
+            }
             $returnArr = [
                 'check_flg' => $check_flg
                 ,'log_id' => $request->log_id
-                ,'cancel_type' => $update_data['cancel']
+                ,'pause_type' => $update_data['pause']
+            ];
+        } else {
+            $returnArr = [
+                'check_flg' => $check_flg
+                ,'log_id' => $request->log_id
             ];
         }
         return response()->json($returnArr);
