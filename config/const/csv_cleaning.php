@@ -59,6 +59,12 @@ return [
     // 処理状況(キャンセル中)
     'CANCEL_YES' => 1,
 
+    // 【定数】一時停止状況
+    // 処理状況(一時停止なし)
+    'PAUSE_NO' => 0,
+    // 処理状況(一時停止中)
+    'PAUSE_YES' => 1,
+
     // 【定数】処理状況
     // 処理状況(実行待ち)
     'STATUS_TYPE_WAITING' => 0,
@@ -78,6 +84,8 @@ return [
     'ACTION_TYPE_CSVDOWNLOAD' => 2,
     // ボタン押下動作(キャンセル)
     'ACTION_TYPE_CANCEL' => 4,
+    // ボタン押下時（一時停止）
+    'ACTION_TYPE_PAUSE' => 5,
 
     // CSVクリーニング画面からCSVをダウンロードする際のCSVファイルの保存ディレクトリ
     'CLEANING_CSV_DOWNLOAD_BASE_DIRECTRY' => 'base',            // [DL CSV]用の保存ディレクトリ
