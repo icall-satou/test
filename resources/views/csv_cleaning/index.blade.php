@@ -66,7 +66,7 @@
                                 </div>
                             </div>
 
-                            <div class="row pr-md-2">
+                            <div class="row pr-md-2" id="div_from_address">
                                 <div class="col-3 col-md-3 col-xl-3 px-xl-0">
                                     {{ Form::label('from_address', 'Fromアドレス', ['class' => 'col-form-label']) }}<br>
                                     SPF情報　{{ Form::button('コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn btn-info']) }}
@@ -156,9 +156,9 @@
             <div class="card-footer">
                 @can('auth_additional_update', 'CLEAN')
                     {{-- 追加/更新権限のある顧客に表示 --}}
-                    {{ Form::submit('アップロード', ['class' => 'btn btn-success ']) }}
+                    {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn btn-success ']) }}
                 @else
-                    {{ Form::button('アップロード', ['class' => 'btn btn-success ', 'disabled']) }}
+                    {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn btn-success ', 'disabled']) }}
                 @endcan
             </div>
         </div>
@@ -507,6 +507,15 @@
                     }
                 }
             @endif
+
+            // CSVクリーニング方法の選択肢によってFROMアドレスの表示・非表示を切替
+            if($('input[name="cleaning_processtype"]:checked').val() == {{ config('const.csv_cleaning.CLEANING_PROCESSTYPE_LIST_AWSONLY') }}){
+                $('#from_address').prop('disabled', true);
+                $('#div_from_address').hide();
+            } else {
+                $('#from_address').prop('disabled', false);
+                $('#div_from_address').show();
+            }
         });
 
         // コピーボタン押下時の処理
@@ -527,6 +536,17 @@
             show_alert += sfp_copy_str;
             // コピー完了メッセージの表示
             alert(show_alert);
+        });
+
+        // [クリーニング方法]のラジオボタン変更]時の処理
+        $('input[name="cleaning_processtype"]:radio').change(function() {
+            if($(this).val() == {{ config('const.csv_cleaning.CLEANING_PROCESSTYPE_LIST_AWSONLY') }}){
+                $('#from_address').prop('disabled', true);
+                $('#div_from_address').hide();
+            } else {
+                $('#from_address').prop('disabled', false);
+                $('#div_from_address').show();
+            }
         });
 
         // 「DL key再配送」ボタン押下時の処理
