@@ -197,7 +197,7 @@
                                 <td>
                                     {{ $data['complate_count'] }}/{{ $data['data_count'] }}
                                 </td>
-                                <td>
+                                <td id="status{{ $data['log_id'] }}">
                                     {{ $data['status'] }}
                                 </td>
                                 <td>
@@ -301,6 +301,7 @@
                                         </button>
                                     </td>
                                 @endcan
+                                <input type="hidden" id="status_value{{ $data['log_id'] }}" value="{{$data['status_value']}}">
                             </tr>
                         @endforeach
                     </tbody>
@@ -634,14 +635,26 @@
                 .done((res) => {
                     if (res["check_flg"] == true) {
                         btn_name = '#btn_pause' + res["log_id"];
+                        var status_id = '#status' + res["log_id"];
                         if (res["pause_type"] == 0) {
+                            // ボタンの内容を変更
                             $(btn_name).text("一時停止");
                             btn_name = '#pause_type' + log_id;
                             $(btn_name).val(0);
+
+                            // 処理状況の文言を変更
+                            var status = $("#status_value" + res["log_id"]).val();
+                            var status_list = <?=json_encode(config("const.csv_cleaning.STATUS_LIST")) ?>;
+                            var status_name = status_list[status];
+                            $(status_id).text(status_name);
                         } else {
+                            // ボタンの内容を変更
                             $(btn_name).text("再開");
                             btn_name = '#pause_type' + log_id;
                             $(btn_name).val(1);
+
+                            // 処理状況の文言を変更
+                            $(status_id).text("{{config("const.csv_cleaning.PAUSE_STATUS_NAME")}}");
                         }
                         alert("CSVクリーニングを" + pause_str + "しました。");
                     } else {
@@ -685,6 +698,10 @@
                         // 対象の一時停止/再開ボタンをdisable化する
                         var pause_btn_name = '#btn_pause' + res["log_id"];
                         $(pause_btn_name).prop('disabled', true);
+
+                        // 処理状況の文言を変更
+                        var status_id = '#status' + res["log_id"];
+                        $(status_id).text("{{config("const.csv_cleaning.CANCEL_STATUS_NAME")}}");
                         alert("CSVクリーニングを" + cancel_str + "しました。");
                     } else {
                         alert("再度【" + cancel_str + "】ボタンを押下してください。");
