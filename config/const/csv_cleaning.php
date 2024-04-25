@@ -152,4 +152,11 @@ return [
     // AWSステルスクリーニング実行する
     'CSVCLEANING_AWSCHECK_YES' => 1,
 
+    // 【定数】クリーニング方法
+    // DB照合のみ
+    'CLEANING_PROCESSTYPE_LIST_DBONLY' => 1,
+    // ステルスのみ
+    'CLEANING_PROCESSTYPE_LIST_AWSONLY' => 2,
+    // 両方
+    'CLEANING_PROCESSTYPE_LIST_ALL' => 3,
 ];
