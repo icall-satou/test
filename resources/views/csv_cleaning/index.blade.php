@@ -509,7 +509,7 @@
             @endif
 
             // CSVクリーニング方法の選択肢によってFROMアドレスの表示・非表示を切替
-            if($('input[name="cleaning_processtype"]:checked').val() == {{ config('const.csv_cleaning.CLEANING_PROCESSTYPE_LIST_AWSONLY') }}){
+            if($('input[name="cleaning_processtype"]:checked').val() == {{ config('const.csv_cleaning.CLEANING_PROCESSTYPE_LIST_DBONLY') }}){
                 $('#from_address').prop('disabled', true);
                 $('#div_from_address').hide();
             } else {
@@ -540,7 +540,7 @@
 
         // [クリーニング方法]のラジオボタン変更]時の処理
         $('input[name="cleaning_processtype"]:radio').change(function() {
-            if($(this).val() == {{ config('const.csv_cleaning.CLEANING_PROCESSTYPE_LIST_AWSONLY') }}){
+            if($(this).val() == {{ config('const.csv_cleaning.CLEANING_PROCESSTYPE_LIST_DBONLY') }}){
                 $('#from_address').prop('disabled', true);
                 $('#div_from_address').hide();
             } else {
