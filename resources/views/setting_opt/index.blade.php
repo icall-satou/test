@@ -77,7 +77,7 @@
                         <table class="table table-bordered col-md-10">
                             <thead>
                                 <tr>
-                                    <th>キャリア</th>
+                                    <th class="carrier-column">キャリア</th>
                                     <th>Fromドメイン</th>
                                 </tr>
                             </thead>
@@ -116,6 +116,18 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" >
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4.min.css">
+
+<style>
+    /* キャリア項目の幅設定 */
+	.carrier-column{
+        width: 100px;
+	}
+
+    /* 画面アクセス時、全体を非表示に設定（JavaScript読込み後に表示） */
+    body {
+        display:none;
+    }
+</style>
 @stop
 
 @section('js')
@@ -130,10 +142,11 @@
                 window.location.href = sUrl;
             });
 
+            // 各プルダウンにSelect2を適用
             $('.select2bs4').select2({
                 theme: 'bootstrap4' // テーマをBootstrap4に設定
+                , width: "100%"
             })
-
 
             @if ($view_sel_ses_instance_list_flag)
                 // 各キャリアのFromドメイン初期表示
@@ -144,6 +157,9 @@
                     ChangeSelDomainList($(this).val());
                 });
             @endif
+
+            // JavaScript読込み完了時、画面を表示する
+            $('body').show();
         });
 
         function ChangeSelDomainList(p_nId) {
