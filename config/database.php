@@ -209,16 +209,6 @@ return [
                 'password' => '2aHqmAUU6ZJVDHwb',
             ],
         ],
-        'filter8' => [
-            'nyn' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.68',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'LtFdwkv7Sht7rjuS',
-            ],
-        ],
         'filter147' => [
             'van' => [
                 'driver' => 'mongodb',
