@@ -322,19 +322,46 @@ class CsvCleaningController extends Controller
         $upload_csv_show_data = [];
         $cnt = 0;
         foreach ($upload_csv_data as $value) {
+            // 「処理状況」項目の文言設定
+            $status_name = $this->setStatusDisplay(intval($value['cancel']), intval($value['pause']), intval($value['status']));
+
             $upload_csv_show_data[$cnt]["log_id"] = $value['log_id'];
             $upload_csv_show_data[$cnt]["client_id"] = $value['client_id'];
             $upload_csv_show_data[$cnt]["csvfile_name"] = $value['csvfile_name'];
             $upload_csv_show_data[$cnt]["data_count"] = $value['data_count'];
             $upload_csv_show_data[$cnt]["complate_count"] = $value['complate_count'];
-            $upload_csv_show_data[$cnt]["status"] = config("const.csv_cleaning.STATUS_LIST." . $value['status']);
+            $upload_csv_show_data[$cnt]["status"] = $status_name;
             $upload_csv_show_data[$cnt]["status_value"] = $value['status'];
             $upload_csv_show_data[$cnt]["cancel"] = $value['cancel'];
+            $upload_csv_show_data[$cnt]["pause"] = $value['pause'];
             $upload_csv_show_data[$cnt]["resultnotice_address"] = explode(',', $value['resultnotice_address']);
             $upload_csv_show_data[$cnt]["created_at"] = $value['created_at'];
             $upload_csv_show_data[$cnt]["complate_date"] = $value['complate_date'];
             $cnt++;
         }
         return $upload_csv_show_data;
+    }
+
+    /**
+     * 「処理状況」項目に表示する文言の設定
+     *
+     * @param  int      $cancel         : キャンセル状況
+     * @param  int      $pause          : 一時停止状況
+     * @param  int      $status         : ステータス
+     * @return string   $status_display : 表示文言
+     */
+    public function setStatusDisplay(int $cancel, int $pause, int $status):string
+    {
+        $status_display = config("const.csv_cleaning.STATUS_LIST." . $status);
+
+        if ($cancel === config("const.csv_cleaning.CANCEL_YES")) {
+            // キャンセル済の場合
+            $status_display = config("const.csv_cleaning.CANCEL_STATUS_NAME");
+        } elseif ($pause === config("const.csv_cleaning.PAUSE_YES")) {
+            // 一時停止中の場合
+            $status_display = config("const.csv_cleaning.PAUSE_STATUS_NAME");
+        }
+
+        return $status_display;
     }
 }

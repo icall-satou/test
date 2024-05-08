@@ -15,6 +15,18 @@ class AppServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_AnnouncementRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_AnnouncementRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_EmergencyAnnouncementRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_EmergencyAnnouncementRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_ClientAnnouncementRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Announcement\D_ClientAnnouncementRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\Client\M_ClientRepository::class
         );
@@ -71,6 +83,14 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\OptSettingRepository::class
         );
         $this->app->bind(
+            \App\Repositories\filter\OptSettingSesDomainRepositoryInterface::class,
+            \App\Repositories\filter\OptSettingSesDomainRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\filter\OptSettingSesDomainListRepositoryInterface::class,
+            \App\Repositories\filter\OptSettingSesDomainListRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_DBReference\D_Rcpt550RepositoryInterface::class,
             \App\Repositories\iPAX_DBReference\D_Rcpt550Repository::class
         );
@@ -93,6 +113,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAllowIPRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAllowIPRepository::class,
+        );
+        $this->app->bind(
+            \App\Repositories\filter\SesStatisticsRepositoryInterface::class,
+            \App\Repositories\filter\SesStatisticsRepository::class
         );
     }
 

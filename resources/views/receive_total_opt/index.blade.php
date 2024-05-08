@@ -8,77 +8,79 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0" style= "max-width:100%; clear: both; width:80%">
-        <div class="row">
-            <div class="col-md-7">
-                <div class="card">
-                    {{ Form::open(['route' => 'receive_total_opt.index']) }}
-                    {{-- エラー --}}
-                    @if (count($errors) > 0)
-                        <div class="alert alert-danger" role="alert">
-                            @foreach ($errors->all() as $error)
-                                <strong>{{ $error }}</strong><br>
-                            @endforeach
-                        </div>
-                    @endif
-                    <div class="card-header bg-primary">
-                        <div class="card-title">
-                            <i class="fas fa-lg fa-search mr-1"></i>
-                            {{ Form::label('search_type', '検索日', ['class' => 'col-form-label px-xl-0']) }}
-                            @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
-                                <label class="radio-button form-check-label">
-                                    @if ($key === 'by_time')
-                                        {{ Form::radio('search_type', $key, old('search_type', $search_type === '' ? true : old('search_type', $search_type === $key ? true : false))) }}
-                                    @else
-                                        {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false)) }}
-                                    @endif
-                                    <span class="radio-button__icon">{{ $value }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                        <div class="row pl-sm-1">
-                            <div class="col-12">
-                                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+    <div class="container ml-lg-0 mw-100">
+        <div class="row align-items-start">
+            <div class="col-8 pl-0">
+                <div class="container ml-lg-0">
+                    <div class="card card-primary">
+                        {{-- エラー --}}
+                        @if (count($errors) > 0)
+                            <div class="alert alert-danger" role="alert">
+                                @foreach ($errors->all() as $error)
+                                    <strong>{{ $error }}</strong><br>
+                                @endforeach
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="card-body" style="display: block;">
-                        <div class="row row-cols-1 row-cols-sm-2">
-                            <div class="col col-sm-12 col-md-6 form-group">
-                                <div class="row pr-md-2">
-                                    <label for="search_date"
-                                        class="col-form-label col-6 col-md-5 col-xl-3 px-xl-0">集計日時</label>
-                                    <div class="col-12 col-xl-9">
-                                        {{-- コンポーネントのカレンダーを表示する --}}
-                                        <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')"
-                                            :post_data="$search_date" />
-                                    </div>
+                        @endif
+                        <div class="card-header">
+                            {{ Form::open(['route' => 'receive_total_opt.index']) }}
+                            <div class="card-title">
+                                <i class="fas fa-lg fa-search mr-1"></i>
+                                {{ Form::label('search_type', '検索日', ['class' => 'col-form-label px-xl-0']) }}
+                                @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
+                                    <label class="radio-button form-check-label">
+                                        @if ($key === 'by_time')
+                                            {{ Form::radio('search_type', $key, old('search_type', $search_type === '' ? true : old('search_type', $search_type === $key ? true : false))) }}
+                                        @else
+                                            {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false)) }}
+                                        @endif
+                                        <span class="radio-button__icon">{{ $value }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            <div class="row pl-sm-1">
+                                <div class="col-12">
+                                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
                                 </div>
                             </div>
-                            <div class="col col-sm-12 col-md-6 form-group">
-                                <div class="row pr-md-2">
-                                    <label for="search_date"
-                                        class="col-form-label col-6 col-md-5 col-xl-3 px-xl-0">送信種別</label>
-                                    <div class="col-12 col-xl-9">
-                                        {{ Form::select('send_type', config('const.receive_total_opt.SEND_TYPE_SELECT_LIST'), $send_type ?? 0, ['class' => 'form-control ', 'id' => 'send_type']) }}
+                        </div>
+
+                        <div class="card-body" style="display: block;">
+                            <div class="row row-cols-1 row-cols-sm-2">
+                                <div class="col col-sm-12 col-md-6 form-group">
+                                    <div class="row pr-md-2">
+                                        <label for="search_date"
+                                            class="col-form-label col-6 col-md-5 col-xl-3 px-xl-0">集計日時</label>
+                                        <div class="col-12 col-xl-9">
+                                            {{-- コンポーネントのカレンダーを表示する --}}
+                                            <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')"
+                                                :post_data="$search_date" />
+                                        </div>
                                     </div>
                                 </div>
+                                <div class="col col-sm-12 col-md-6 form-group">
+                                    <div class="row pr-md-2">
+                                        <label for="search_date"
+                                            class="col-form-label col-6 col-md-5 col-xl-3 px-xl-0">送信種別</label>
+                                        <div class="col-12 col-xl-9">
+                                            {{ Form::select('send_type', config('const.receive_total_opt.SEND_TYPE_SELECT_LIST'), $send_type ?? 0, ['class' => 'form-control ', 'id' => 'send_type']) }}
+                                        </div>
+                                    </div>
 
+                                </div>
                             </div>
                         </div>
+                        <div class="card-footer">
+                            {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
+                            {{ Form::button('クリア', ['class' => 'btn btn-secondary clear-button float-right']) }}
+                        </div>
+                        {{ Form::close() }}
                     </div>
-                    <div class="card-footer">
-                        {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
-                        {{ Form::button('クリア', ['class' => 'btn btn-secondary clear-button float-right']) }}
-                    </div>
-                    {{ Form::close() }}
                 </div>
             </div>
 
-            <div class="col-md-5">
-                <div class="card card-sum" style="width:90%">
-                    <div class="card-header bg-primary">
+            <div class="col-4">
+                <div class="card card-primary ml-5">
+                    <div class="card-header">
                         <div class="card-title">
                             直近24時間 送信集計
                         </div>
@@ -108,7 +110,7 @@
     </div>
 
 
-    <div class="container ml-lg-0" style="max-width:100%; width:80%">
+    <div class="container ml-lg-0 mw-100">
         <div class="card card-primary">
             <div class="card-header">
                 <div class="card-title">
