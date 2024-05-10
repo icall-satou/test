@@ -13,6 +13,7 @@ use App\Repositories\filter\SendCountRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Support\Facades\Gate;
 
 class TopPageController extends Controller
 {
@@ -85,7 +86,7 @@ class TopPageController extends Controller
         $carrier_collection = collect(config('const.CARRIER_LIST'));  // キャリアリストのコレクション
 
         // 顧客コード一覧データを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
+        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
         if (!$client_code) {
             // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
             reset($client_code_data_sel);
@@ -165,16 +166,23 @@ class TopPageController extends Controller
 
         $aggregate_data = [];  // OPT+：デイリー送信数（1ヶ月）集計データ
 
-        // 日別の通常回線の送信数を取得
-        $normal_send_data_result = $this->SendCount_repository->getDailyCarrierCount($month, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
+        if (Gate::allows('usage_opt')) {
+            // opt+と契約している場合
+            $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+            if (config('database.connections.' . $db_connection_name)) {
+                // MongoDBの接続設定がある場合
+                // 日別の通常回線の送信数を取得
+                $normal_send_data_result = $this->SendCount_repository->getDailyCarrierCount($month, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
 
-        // 日別の専用回線の送信数を取得
-        $ses_send_data_result = $this->SendCount_repository->getDailyCarrierCount($month, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
+                // 日別の専用回線の送信数を取得
+                $ses_send_data_result = $this->SendCount_repository->getDailyCarrierCount($month, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
 
-        for ($time = $start_of_heading; $time <= $end_of_heading; $time++) {
-            // 各時間帯のキャリアごとの送信数データ
-            foreach ($carrier_collection as $carrier) {
-                $aggregate_data[$time][$carrier] = ($normal_send_data_result[$time][$carrier] ?? 0) + ($ses_send_data_result[$time][$carrier] ?? 0);
+                for ($time = $start_of_heading; $time <= $end_of_heading; $time++) {
+                    // 各時間帯のキャリアごとの送信数データ
+                    foreach ($carrier_collection as $carrier) {
+                        $aggregate_data[$time][$carrier] = ($normal_send_data_result[$time][$carrier] ?? 0) + ($ses_send_data_result[$time][$carrier] ?? 0);
+                    }
+                }
             }
         }
 

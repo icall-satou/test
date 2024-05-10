@@ -496,8 +496,11 @@
                     $(`#check_${index}`).prop('checked', true);
                 });
             }
-            // チェック状態のグラフ表示
-            redrawGraph(datasets_check, 'line-chart-check');
+            // アクセス時チェック状態のグラフ表示
+            if ($('#line-chart-check').length) {
+                // グラフが存在している場合は再描画
+                redrawGraph(datasets_check, 'line-chart-check');
+            }
 
             // ローカルストレージにチェック状態があるかどうか
             if (!storage_opt[user_id] || !storage_opt[user_id][client_code]) {
@@ -513,8 +516,11 @@
                     $(`#opt_${index}`).prop('checked', true);
                 });
             }
-            // チェック状態のグラフ表示
-            redrawGraph(datasets_opt, 'line-chart-opt');
+            // アクセス時チェック状態のグラフ表示
+            if ($('#line-chart-opt').length) {
+                // グラフが存在している場合は再描画
+                redrawGraph(datasets_opt, 'line-chart-opt');
+            }
 
             // チェックボックスの変更時にグラフを再生成 & ローカルストレージに選択したキャリアを保存
             $("#line-chart-check input[type='checkbox']").change(function() {
