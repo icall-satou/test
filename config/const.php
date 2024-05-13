@@ -246,6 +246,7 @@ return [
         ],
         // otherのドメインを変更する場合は、下記キャリアも同様の内容で変更
         'other' => [
+            'icloud',
             'rakuten',
             'hotmail',
             'ocn',
