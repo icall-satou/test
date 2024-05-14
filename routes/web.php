@@ -92,8 +92,12 @@ Route::group(['middleware' => 'auth'], function () {
 
             // 「バウンスデータ検索」画面
             Route::get('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
-            Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+            Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.show');
+            Route::get('/search_bounce/{client_code}/{id}', 'SearchBounce\SearchBounceController@modalDelete')->name('search_bounce.modal.index');
+            Route::post('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@modalBulkDelete')->name('search_bounce.modal_bulk.index');
             Route::post('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+            Route::delete('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@delete')->name('search_bounce.delete');
+            Route::delete('/search_bounce{client_code}', 'SearchBounce\SearchBounceController@bulkDelete')->name('search_bounce.bulk_delete');
 
             // 「Opt+設定」画面
             Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');

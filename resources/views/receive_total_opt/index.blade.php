@@ -11,7 +11,7 @@
     <div class="container ml-lg-0 mw-100">
         <div class="row align-items-start">
             <div class="col-8 pl-0">
-                <div class="container ml-lg-0">
+                <div class="container ml-lg-0 mw-100">
                     <div class="card card-primary">
                         {{-- エラー --}}
                         @if (count($errors) > 0)
