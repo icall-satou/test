@@ -11,6 +11,7 @@ use App\Repositories\iPAX_Client_Manage\Announcement\D_ClientAnnouncementReposit
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\SendCountRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
+use App\Libs\CommonCheckUseProductsClass;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Gate;
@@ -96,6 +97,11 @@ class TopPageController extends Controller
             abort(403);
         }
 
+        // 使用する商材に応じて追加 check+は除く
+        // 顧客コードごとに商材の使用状況を取得し、グラフを表示する
+        // opt+
+        $opt_code_flag = CommonCheckUseProductsClass::checkUseProductsByClientCode($client_id, $client_code, config('const.USE_OPTPLUS_COLUMN_NAME'));
+
         // 日別の場合
         $now = Carbon::now();
         $week_ago = $now->copy()->subWeek()->addDay(); // コピーしないと$nowの値が変わってしまう
@@ -167,20 +173,23 @@ class TopPageController extends Controller
         $aggregate_data = [];  // OPT+：デイリー送信数（1ヶ月）集計データ
 
         if (Gate::allows('usage_opt')) {
-            // opt+と契約している場合
-            $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-            if (config('database.connections.' . $db_connection_name)) {
-                // MongoDBの接続設定がある場合
-                // 日別の通常回線の送信数を取得
-                $normal_send_data_result = $this->SendCount_repository->getDailyCarrierCount($month, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
+            // アカウントがopt+と契約している場合
+            if ($opt_code_flag) {
+                // 指定の顧客コードがopt+と契約している場合
+                $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+                if (config('database.connections.' . $db_connection_name)) {
+                    // MongoDBの接続設定がある場合
+                    // 日別の通常回線の送信数を取得
+                    $normal_send_data_result = $this->SendCount_repository->getDailyCarrierCount($month, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
 
-                // 日別の専用回線の送信数を取得
-                $ses_send_data_result = $this->SendCount_repository->getDailyCarrierCount($month, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
+                    // 日別の専用回線の送信数を取得
+                    $ses_send_data_result = $this->SendCount_repository->getDailyCarrierCount($month, $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
 
-                for ($time = $start_of_heading; $time <= $end_of_heading; $time++) {
-                    // 各時間帯のキャリアごとの送信数データ
-                    foreach ($carrier_collection as $carrier) {
-                        $aggregate_data[$time][$carrier] = ($normal_send_data_result[$time][$carrier] ?? 0) + ($ses_send_data_result[$time][$carrier] ?? 0);
+                    for ($time = $start_of_heading; $time <= $end_of_heading; $time++) {
+                        // 各時間帯のキャリアごとの送信数データ
+                        foreach ($carrier_collection as $carrier) {
+                            $aggregate_data[$time][$carrier] = ($normal_send_data_result[$time][$carrier] ?? 0) + ($ses_send_data_result[$time][$carrier] ?? 0);
+                        }
                     }
                 }
             }
@@ -198,6 +207,7 @@ class TopPageController extends Controller
             'announce_date',
             'client_code_data_sel',
             'client_code',
+            'opt_code_flag',
             'result_total_data',
             'aggregate_data',
             'now',
