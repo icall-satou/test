@@ -68,62 +68,24 @@ class CommonCheckUseProductsClass
 
 
     /**
-     * 顧客の商材契約状況に応じて、表示するTOP画面を返す処理
-     * 契約中の商材で、左メニューの一番上に表示されている商材ページがTOPになります
+     * 「顧客コード」ごとに利用できる商材を確認する処理
+     * 引数に入れた顧客コードが指定の商材を利用できるかを確認する
      *
-     * @param   [int]       $client_id          顧客ID
-     * @return  [string]    $set_top_page_name  TOPページ名
+     * @param   int          $client_id          顧客ID
+     * @param   string       $client_code        確認する顧客コード
+     * @param   string       $products_column    利用状況を確認したい商材カラム名
+     * @return  bool         $usage_status       利用状況（true:利用できる、false:利用できない）
      */
-    public static function setTopPageProduct($client_id)
+    public static function checkUseProductsByClientCode($client_id, $client_code, $products_column): bool
     {
-        // 各商材の契約状況（true：契約中, false：未契約（デフォルト値））
-        // プラス管理画面で扱う商材が増えた場合、configに設定した商材契約管理カラムを追加してください
-        // 左メニューの並び順通りに、商材契約カラムを下記配列にセットしてください
-        $check_use_products = [
-            config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME') => false,
-            config('const.USE_OPTPLUS_COLUMN_NAME') => false,
-            config('const.USE_CLEANPLUS_COLUMN_NAME') => false
-        ];
-
-        $set_top_page_product = "";     // TOP画面に表示する商材名
-        $set_top_page_name = "";        // TOP画面に表示する商材ページ
-
-        $user = Auth::user();
-        if ($user->ipchk() == config('const.SYSTEMADMIN_IP')) {
-            // アイコールIPの場合、CHECK+の画面をTOPに表示
-            $set_top_page_product = config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME');
-        } else {
-            // 顧客の商材契約状況データを取得
-            $query = M_Client::select();
-            $query->leftJoin('M_ClientCode', function ($join) {
-                $join->on('M_Client.client_id', '=', 'M_ClientCode.client_id');
-            });
-            $query->where('M_Client.client_id', '=', $client_id);
-            $result = $query->get();
-
-            // 各商材の契約状況を確認
-            foreach ($result as $value) {
-                foreach ($check_use_products as $product_column_name => $use_flag) {
-                    if ($value[$product_column_name] == self::USE_PRODUCTS_FLAG) {
-                        // 契約中のフラグを立てる
-                        $check_use_products[$product_column_name] = true;
-                    }
-                }
-            }
-
-            // 左メニューの表示順に商材の契約状況を確認
-            foreach ($check_use_products as $product_column_name => $use_flag) {
-                if ($use_flag === true) {
-                    // 契約中の商材が見つかったら、その商材ページをTOP画面に表示する
-                    $set_top_page_product = $product_column_name;
-                    break;
-                }
-            }
+        if (empty($client_code)) {
+            return false; // client_codeが空の場合は、falseを返す
         }
 
-        // ページ名に変換
-        $set_top_page_name = config('const.TOP_PAGE')[$set_top_page_product];
+        $query = M_ClientCode::where('client_id', $client_id)
+            ->where('client_code', $client_code)
+            ->first([$products_column]);
 
-        return $set_top_page_name;
+        return $query ? (bool) $query->$products_column : false;
     }
 }
