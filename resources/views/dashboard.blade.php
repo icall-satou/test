@@ -89,43 +89,45 @@
 
 
             @can('usage_opt')
-                {{-- OPT+利用時表示 --}}
-                <div class="col-md-6">
-                    <div class="card card-primary" id="line-chart-opt">
-                        <div class="card-header">
+                @if ($opt_code_flag)
+                    {{-- OPT+利用時表示 --}}
+                    <div class="col-md-6">
+                        <div class="card card-primary" id="line-chart-opt">
+                            <div class="card-header">
 
-                            <div class="card-title">
-                                <i class="far fa-chart-bar mr-1">
-                                </i>
-                                OPT+：デイリー送信数
-                            </div>
-                            <div class="card-tools">
-                                <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
-                                    <i class="fas fa-la fa-minus">
+                                <div class="card-title">
+                                    <i class="far fa-chart-bar mr-1">
                                     </i>
-                                </button>
+                                    OPT+：デイリー送信数
+                                </div>
+                                <div class="card-tools">
+                                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                                        <i class="fas fa-la fa-minus">
+                                        </i>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="card-body">
-                            <div class="form-group">
-                                @foreach (config('const.CARRIER_LIST') as $name)
-                                    <div class="form-check-inline custom-switch">
-                                        {{ Form::checkbox('carrier[]', $name, false, ['id' => 'opt_' . $name, 'class' => 'custom-control-input']) }}
-                                        {{ Form::label('opt_' . $name, $name, [
-                                            'class' => 'custom-control-label',
-                                            'style' =>
-                                                'text-decoration:underline; text-decoration-color:' .
-                                                config('const.CARRIER_COLOR_LIST')[$name === 'i.softbank' ? 'i_softbank' : $name] .
-                                                '; text-decoration-thickness: 3px',
-                                        ]) }}
-                                    </div>
-                                @endforeach
+                            <div class="card-body">
+                                <div class="form-group">
+                                    @foreach (config('const.CARRIER_LIST') as $name)
+                                        <div class="form-check-inline custom-switch">
+                                            {{ Form::checkbox('carrier[]', $name, false, ['id' => 'opt_' . $name, 'class' => 'custom-control-input']) }}
+                                            {{ Form::label('opt_' . $name, $name, [
+                                                'class' => 'custom-control-label',
+                                                'style' =>
+                                                    'text-decoration:underline; text-decoration-color:' .
+                                                    config('const.CARRIER_COLOR_LIST')[$name === 'i.softbank' ? 'i_softbank' : $name] .
+                                                    '; text-decoration-thickness: 3px',
+                                            ]) }}
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <div id="show-line-chart-opt" style="height: 300px;"></div>
                             </div>
-                            <div id="show-line-chart-opt" style="height: 300px;"></div>
                         </div>
                     </div>
-                </div>
+                @endif
             @endcan
         </div>
     </div>
@@ -496,8 +498,11 @@
                     $(`#check_${index}`).prop('checked', true);
                 });
             }
-            // チェック状態のグラフ表示
-            redrawGraph(datasets_check, 'line-chart-check');
+            // アクセス時チェック状態のグラフ表示
+            if ($('#line-chart-check').length) {
+                // グラフが存在している場合は再描画
+                redrawGraph(datasets_check, 'line-chart-check');
+            }
 
             // ローカルストレージにチェック状態があるかどうか
             if (!storage_opt[user_id] || !storage_opt[user_id][client_code]) {
@@ -513,8 +518,11 @@
                     $(`#opt_${index}`).prop('checked', true);
                 });
             }
-            // チェック状態のグラフ表示
-            redrawGraph(datasets_opt, 'line-chart-opt');
+            // アクセス時チェック状態のグラフ表示
+            if ($('#line-chart-opt').length) {
+                // グラフが存在している場合は再描画
+                redrawGraph(datasets_opt, 'line-chart-opt');
+            }
 
             // チェックボックスの変更時にグラフを再生成 & ローカルストレージに選択したキャリアを保存
             $("#line-chart-check input[type='checkbox']").change(function() {
