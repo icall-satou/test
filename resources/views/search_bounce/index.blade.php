@@ -10,15 +10,32 @@
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
-    @if ($bulk_delete_count > 0)
-        <div class=col-4>
-            <div class="alert alert-info alert-dismissible">
-                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-                <h5><i class="icon fas fa-info"></i> 現在、一括削除中です。（残り：{{ number_format($bulk_delete_count) }}件）</h5>
-                完了するまで次の「一括削除 / 削除」は使用できません。
+    @can('manage_auth')
+        @if ($bulk_delete_count > 0)
+            <div class=col-4>
+                <div class="alert alert-info alert-dismissible">
+                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+                    <h5><i class="icon fas fa-info"></i> 現在、一括削除中です。（残り：{{ number_format($bulk_delete_count) }}件）</h5>
+                    完了するまで次の「一括削除 / 削除」は使用できません。
+                </div>
             </div>
-        </div>
-    @endif
+        @endif
+    @else
+        @can('auth_delete', 'OPT')
+            @can('delete_bounce', $client_code)
+                @if ($bulk_delete_count > 0)
+                    <div class=col-4>
+                        <div class="alert alert-info alert-dismissible">
+                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+                            <h5><i class="icon fas fa-info"></i> 現在、一括削除中です。（残り：{{ number_format($bulk_delete_count) }}件）</h5>
+                            完了するまで次の「一括削除 / 削除」は使用できません。
+                        </div>
+                    </div>
+                @endif
+            @endcan
+        @endcan
+    @endcan
+
 
     <div class="container ml-lg-0 mw-100">
         <div class="row align-items-start">
@@ -177,6 +194,24 @@
                     </button>
                 @endif
             </div>
+        @else
+            @can('auth_delete', 'OPT')
+                @can('delete_bounce', $client_code)
+                    <div class="ml-3">
+                        @if ($bulk_delete_count > 0)
+                            {{-- 一括削除実行中 --}}
+                            <button class="btn btn-danger btn-sm" disabled>
+                                一括削除
+                            </button>
+                        @else
+                            <button class="btn btn-danger btn-sm"
+                                onclick='postDetail("/search_bounce/{{ $client_code }}", @json($bulk_delete_data))'>
+                                一括削除
+                            </button>
+                        @endif
+                    </div>
+                @endcan
+            @endcan
         @endcan
     </div>
 
@@ -223,7 +258,10 @@
                                         @endif
                                     @endcan
                                 </td>
-                                <td>{{ config('const.search_bounce.SIMPLE_ERROR_LIST')[$data['simple_error_flag'] === true ? config('const.search_bounce.SIMPLE_ERROR_PAUSE') : config('const.search_bounce.SIMPLE_ERROR_BLOCK')] }}
+                                <td>
+                                    @isset($data['simple_error_flag'])
+                                        {{ config('const.search_bounce.SIMPLE_ERROR_LIST')[$data['simple_error_flag'] === true ? config('const.search_bounce.SIMPLE_ERROR_PAUSE') : config('const.search_bounce.SIMPLE_ERROR_BLOCK')] }}
+                                    @endisset
                                 </td>
                                 @can('manage_auth')
                                     <td>
@@ -239,6 +277,24 @@
                                             </button>
                                         @endif
                                     </td>
+                                @else
+                                    @can('auth_delete', 'OPT')
+                                        @can('delete_bounce', $client_code)
+                                            <td>
+                                                @if ($bulk_delete_count > 0)
+                                                    {{-- 一括削除実行中 --}}
+                                                    <button class="btn btn-block btn-danger btn-xs" disabled>
+                                                        削除
+                                                    </button>
+                                                @else
+                                                    <button class="btn btn-block btn-danger btn-xs"
+                                                        onclick="getDetail('/search_bounce/{{ $client_code }}/{{ $data['_id'] }}')">
+                                                        削除
+                                                    </button>
+                                                @endif
+                                            </td>
+                                        @endcan
+                                    @endcan
                                 @endcan
                             </tr>
                         @endforeach

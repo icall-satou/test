@@ -34,7 +34,6 @@ class BulkDeleteBounceRequest extends FormRequest
             'where_param.type' => 'nullable|string',
             'where_param.sub_type' => 'nullable|string',
             'where_param.simple_error' => 'nullable|string',
-            'data_count' => 'required|integer',
         ];
     }
 
@@ -45,7 +44,6 @@ class BulkDeleteBounceRequest extends FormRequest
     public function messages()
     {
         $messages = [
-            "data_count.*" => "削除するメールアドレス数：不正な入力です。",
             "where_param.*" => "検索条件：不正な入力です。",
             "where_param.mail_address.*" => "検索条件（メールアドレス）：不正な入力です。",
             "where_param.send_date.*" => "検索条件（バウンス判定日時）：不正な入力です。",

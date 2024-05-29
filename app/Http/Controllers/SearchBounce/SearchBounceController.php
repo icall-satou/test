@@ -33,6 +33,12 @@ class SearchBounceController extends Controller
         $this->Ses_statistics_repository = $Ses_statistics_repository;
     }
 
+    /**
+     * バウンスデータ検索画面
+     *
+     * @param SearchBounceRequest $request
+     * @return \Illuminate\View\View
+     */
     public function index(SearchBounceRequest $request)
     {
         $user = Auth::user();
@@ -205,13 +211,19 @@ class SearchBounceController extends Controller
         ));
     }
 
-    // バウンスデータ削除モーダル表示
+    /**
+     * バウンスデータ削除モーダル表示
+     *
+     * @param Request $request
+     * @return \Illuminate\View\View
+     */
     public function modalDelete(Request $request)
     {
         $client_id = Auth::user()->client_id;
         $client_code = $request->client_code;
         $id = $request->id;
 
+        // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
         if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
             // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
@@ -220,6 +232,7 @@ class SearchBounceController extends Controller
 
         $where_param['id'] = $id;
 
+        // バウンスデータを取得
         $data = $this->BounceUsers_repository->getOptBounceDataBySearchForm(0, $client_code, $where_param)->first();
 
         if (empty($data)) {
@@ -229,13 +242,20 @@ class SearchBounceController extends Controller
         return view('search_bounce.modal_delete', compact('client_code', 'data'));
     }
 
-    // 「bounce_users」「bounce_users_detail」「awsサプレッションリスト」の3つのテーブルから、指定のメールアドレスのデータを削除します。
+    /**
+     * 「bounce_users」「bounce_users_detail」「awsサプレッションリスト」の3つのテーブルから、
+     * 指定のメールアドレスのデータを削除
+     *
+     * @param DeleteBounceRequest $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function delete(DeleteBounceRequest $request)
     {
         $client_id = Auth::user()->client_id;
         $client_code = $request->client_code;
         $mail_address = $request->mail_address;
 
+        // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
         if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
             // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
@@ -243,6 +263,7 @@ class SearchBounceController extends Controller
         }
 
         try {
+            // バウンスデータを削除
             $this->BounceUsers_repository->deleteRelationBounceData($client_code, $mail_address);
             return redirect()->route('search_bounce.show', ['client_code' => $client_code])->with('message', '削除しました');
         } catch (\Exception $e) {
@@ -251,7 +272,12 @@ class SearchBounceController extends Controller
     }
 
 
-    // バウンスデータ一括削除モーダル表示
+    /**
+     * バウンスデータ一括削除モーダル表示
+     *
+     * @param Request $request
+     * @return \Illuminate\View\View
+     */
     public function modalBulkDelete(Request $request)
     {
         $client_code = $request->client_code;
@@ -304,12 +330,18 @@ class SearchBounceController extends Controller
         ));
     }
 
+    /**
+     * バウンスデータ一括削除
+     * バウンスデータを一括削除するためのデータを保存
+     *
+     * @param BulkDeleteBounceRequest $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function bulkDelete(BulkDeleteBounceRequest $request)
     {
         $client_id = Auth::user()->client_id;
         $client_code = $request->client_code;
         $where_param = $request->where_param;
-        $data_count = (int)$request->data_count;
 
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
         if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
@@ -325,11 +357,6 @@ class SearchBounceController extends Controller
             $where_param['send_date']['to'] ? Carbon::parse($where_param['send_date']['to'])->format('Y-m-d H:i:s') : null;
 
         $result_bounce_data = $this->BounceUsers_repository->getOptBounceDataBySearchForm(0, $client_code, $where_param);
-
-        // 対象データ数が、取得したデータ数と一致しない場合
-        if (($result_bounce_data->count()) !== $data_count) {
-            return redirect()->back()->withErrors(['errors' => '削除データの取得に失敗しました']);
-        }
 
         // メールアドレスリストを取得
         $mail_address_list = $result_bounce_data->pluck('mail_address')->toArray();
@@ -379,7 +406,9 @@ class SearchBounceController extends Controller
                 $sub_type = config('const.search_bounce.SUB_TYPE_LIST')[$value["sub_type"]];
             }
             if (isset($value["simple_error_flag"])) {
-                $simple_error = $value["simple_error_flag"] ? "一時停止" : "拒否";
+                $simple_error = $value["simple_error_flag"] ?
+                    config('const.search_bounce.SIMPLE_ERROR_LIST')[config('const.search_bounce.SIMPLE_ERROR_PAUSE')] :
+                    config('const.search_bounce.SIMPLE_ERROR_LIST')[config('const.search_bounce.SIMPLE_ERROR_BLOCK')];
             }
 
             // CSVファイルの中身を設定

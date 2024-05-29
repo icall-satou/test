@@ -35,7 +35,7 @@
             <div class="card-body">
                 <table id="client_code_data" class="table table-bordered table-striped" style="word-break: keep-all;">
                     <thead>
-                        <th>顧客コード</th>
+                        <th>管理コード</th>
                         <th>名前</th>
                     </thead>
                     <tbody>
