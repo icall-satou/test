@@ -153,7 +153,7 @@
             検索結果：{{ number_format($bounce_data_list->total()) }}件
         </p>
 
-        @can('manage_auth')
+        @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
             <div class="ml-3">
                 @if ($bulk_delete_count > 0)
                     {{-- 一括削除実行中 --}}
@@ -167,23 +167,7 @@
                     </button>
                 @endif
             </div>
-        @else
-            @can('delete_bounce', $client_code)
-                <div class="ml-3">
-                    @if ($bulk_delete_count > 0)
-                        {{-- 一括削除実行中 --}}
-                        <button class="btn btn-danger btn-sm" disabled>
-                            一括削除
-                        </button>
-                    @else
-                        <button class="btn btn-danger btn-sm"
-                            onclick='postDetail("/search_bounce/{{ $client_code }}", @json($bulk_delete_data))'>
-                            一括削除
-                        </button>
-                    @endif
-                </div>
-            @endcan
-        @endcan
+        @endif
 
     </div>
 
@@ -195,9 +179,9 @@
                         @foreach (config('const.search_bounce.BOUNCE_SEARCH_DATA_VIEW_ITEM') as $item)
                             <th>{{ $item }}</th>
                         @endforeach
-                        @can('manage_auth')
+                        @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
                             <th>操作</th>
-                        @endcan
+                        @endif
                     </thead>
                     <tbody>
                         @foreach ($bounce_data_list as $data)
@@ -236,7 +220,7 @@
                                     @endisset
                                 </td>
 
-                                @can('manage_auth')
+                                @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
                                     <td>
                                         @if ($bulk_delete_count > 0)
                                             {{-- 一括削除実行中 --}}
@@ -250,23 +234,7 @@
                                             </button>
                                         @endif
                                     </td>
-                                @else
-                                    @can('delete_bounce', $client_code)
-                                        <td>
-                                            @if ($bulk_delete_count > 0)
-                                                {{-- 一括削除実行中 --}}
-                                                <button class="btn btn-block btn-danger btn-xs" disabled>
-                                                    削除
-                                                </button>
-                                            @else
-                                                <button class="btn btn-block btn-danger btn-xs"
-                                                    onclick="getDetail('/search_bounce/{{ $client_code }}/{{ $data['_id'] }}')">
-                                                    削除
-                                                </button>
-                                            @endif
-                                        </td>
-                                    @endcan
-                                @endcan
+                                @endif
 
                             </tr>
                         @endforeach
@@ -304,7 +272,7 @@
                 toastr.success('{{ session('message') }}');
             @endif
 
-            @can('manage_auth')
+            @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
                 @if ($bulk_delete_count > 0)
                     toastr.options = {
                         closeButton: true, // 閉じるボタンを有効にする
@@ -314,20 +282,7 @@
                     toastr.info('<h5>現在、一括削除中です。（残り：' +
                         '{{ number_format($bulk_delete_count) }}' + '件）</h5>完了するまで次の「一括削除 / 削除」は使用できません。');
                 @endif
-            @else
-                @can('delete_bounce', $client_code)
-                    @if ($bulk_delete_count > 0)
-                        toastr.options = {
-                            closeButton: true, // 閉じるボタンを有効にする
-                            timeOut: 0, // 自動で消えるタイマーを無効にする（0は無限）
-                            extendedTimeOut: 0 // ホバー時に追加されるタイムアウトも無効にする
-                        };
-                        toastr.info('<h5>現在、一括削除中です。（残り：' +
-                            '{{ number_format($bulk_delete_count) }}' +
-                            '件）</h5>完了するまで次の「一括削除 / 削除」は使用できません。');
-                    @endif
-                @endcan
-            @endcan
+            @endif
 
             $("#send_date_from").on("change.datetimepicker", function(e) {
                 $('#send_date_to').datetimepicker('minDate', e.date);

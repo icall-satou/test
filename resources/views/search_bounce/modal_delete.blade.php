@@ -52,15 +52,12 @@
             </div>
             <div class="card-footer">
                 <div class="form-group m-0 mb-2" style="text-align:center;">
-                    @can('manage_auth')
-                        {{-- アイコールIPの場合 --}}
-                        {{ Form::submit('削除', ['name' => 'btn_setting', 'class' => 'btn btn-danger button_delete']) }}
-                    @elsecan('delete_bounce', $client_code)
-                        {{-- opt+の削除権限があり、バウンスデータの削除権限がある場合 --}}
+                    @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
+                        {{-- アイコールIP又は opt+の削除権限がある場合 --}}
                         {{ Form::submit('削除', ['name' => 'btn_setting', 'class' => 'btn btn-danger button_delete']) }}
                     @else
                         {{ Form::button('削除', ['name' => 'btn_setting', 'class' => 'btn btn-danger button_delete', 'disabled']) }}
-                    @endcan
+                    @endif
                 </div>
             </div>
         </div>
