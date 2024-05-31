@@ -62,7 +62,16 @@ class AuthServiceProvider extends ServiceProvider
         // 「バウンスデータ検索」画面の削除権限
         Gate::define("delete_bounce", function ($user, $client_code) {
             $client_id = $user->client_id;
-            return M_ClientCodeRepository::getDeletePermission($client_id, $client_code);
+            // Opt+の利用状況を確認
+            $opt_delete = Gate::allows('auth_delete', $user, 'OPT');
+
+            if ($opt_delete) {
+                // Opt+を利用している場合、削除権限をチェック
+                return M_ClientCodeRepository::getDeletePermission($client_id, $client_code);
+            }
+
+            // Opt+を利用していない場合、削除権限を否定
+            return false;
         });
 
         // CLEAN+の利用状況

@@ -86,11 +86,9 @@
                     @can('manage_auth')
                         {{-- 顧客の権限が削除権限以上の時 --}}
                         {{ Form::submit('一括削除', ['name' => 'btn_setting', 'class' => 'btn btn-danger button_delete']) }}
-                    @elsecan('auth_delete', 'OPT')
-                        @can('delete_bounce', $client_code)
-                            {{-- opt+の削除権限があり、バウンスデータの削除権限がある場合 --}}
-                            {{ Form::submit('一括削除', ['name' => 'btn_setting', 'class' => 'btn btn-danger button_delete']) }}
-                        @endcan
+                    @elsecan('delete_bounce', $client_code)
+                        {{-- opt+の削除権限があり、バウンスデータの削除権限がある場合 --}}
+                        {{ Form::submit('一括削除', ['name' => 'btn_setting', 'class' => 'btn btn-danger button_delete']) }}
                     @else
                         {{ Form::button('一括削除', ['name' => 'btn_setting', 'class' => 'btn btn-danger button_delete', 'disabled']) }}
                     @endcan

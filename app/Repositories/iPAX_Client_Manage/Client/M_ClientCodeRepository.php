@@ -132,16 +132,11 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
         // 初期設定として削除権限をfalseにセット
         $delete_permission = false;
 
-        // 指定されたclient_idに紐づく管理コードデータを取得し、
-        // client_codeでキー化し、use_delete_bounceのみpluckして配列化
-        $client_code_data = M_ClientCode::where('client_id', $client_id)->get()
-            ->keyBy('client_code')->pluck('use_delete_bounce', 'client_code')->toArray();
+        $use_delete_bounce = M_ClientCode::where('client_code', $client_code)
+            ->where('client_id', $client_id)
+            ->first();
 
-        // 指定されたclient_codeが取得した配列に存在すれば、
-        // その値（削除権限）を$delete_permissionにセット
-        if (isset($client_code_data[$client_code])) {
-            $delete_permission =  (bool)$client_code_data[$client_code];
-        }
+        $delete_permission = (bool) $use_delete_bounce->use_delete_bounce;
 
         // 最終的な削除権限を返却
         return $delete_permission;
