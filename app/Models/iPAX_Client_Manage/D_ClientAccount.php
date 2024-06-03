@@ -48,4 +48,9 @@ class D_ClientAccount extends Authenticatable
     {
         return $this->ip;
     }
+
+    public function client()
+    {
+        return $this->belongsTo(M_Client::class, 'client_id', 'client_id');
+    }
 }

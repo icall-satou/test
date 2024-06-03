@@ -129,13 +129,13 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/ip_address_management/update', 'IpAddressManagement\IpAddressManagementController@update')->name('ip_address_management.update'); // 更新
         Route::post('/ip_address_management/delete', 'IpAddressManagement\IpAddressManagementController@delete')->name('ip_address_management.delete'); // 削除
 
-
         // 「顧客管理」画面
         // アイコールIPのみアクセス可
         Route::middleware('check_adminip')->group(function () {
             Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
-            Route::post('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
-            Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+            Route::get('/client_manage/login/{account_id}', 'ClientManage\ClientManageController@login')->name('client_manage.login');
+            ROute::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@modalDelete')->name('client_manage.modal_index');
+            Route::delete('/client_manage/{account_id}', 'ClientManage\ClientManageController@delete')->name('client_manage.delete');
         });
     });
 });

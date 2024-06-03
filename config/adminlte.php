@@ -299,7 +299,7 @@ return [
         // 「CLEAN+」項目
         [
             'text'    => 'CLEAN+',
-            'icon'    => 'fas fa-notes-medical',
+            'icon'    => 'fas fa-calendar-plus',
             'can' => 'usage_cleanplus',
             'submenu' => [
                 [
