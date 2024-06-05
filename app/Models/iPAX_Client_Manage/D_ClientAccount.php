@@ -2,7 +2,6 @@
 
 namespace App\Models\iPAX_Client_Manage;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -49,6 +48,7 @@ class D_ClientAccount extends Authenticatable
         return $this->ip;
     }
 
+    // M_Clientとのリレーション (1対多)
     public function client()
     {
         return $this->belongsTo(M_Client::class, 'client_id', 'client_id');

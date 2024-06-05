@@ -19,6 +19,11 @@ class ClientManageController extends Controller
         $this->D_ClientAccount_repository = $D_ClientAccount_repository;
     }
 
+    /**
+     * 顧客管理画面
+     * @param Request $request
+     * @return \Illuminate\View\View
+     */
     public function index(Request $request)
     {
         $client_manage_show_data = [];
@@ -37,12 +42,13 @@ class ClientManageController extends Controller
                 continue;
             }
 
+            $client_id = $client['client_id'];
             // 初期化
+
             foreach ($client_list as $client_name) {
-                $usage_status[$client['client_id']][$client_name] = false;
+                $usage_status[$client_id][$client_name] = false;
             }
 
-            $client_id = $client['client_id'];
             if (!empty($client[config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME')])) {
                 // CHECK+契約中の場合
                 $usage_status[$client_id][$client_list[config('const.CHECK+')]] = true;
@@ -93,6 +99,11 @@ class ClientManageController extends Controller
         );
     }
 
+    /**
+     * 指定のアカウントでログイン
+     * @param ClientManage $request
+     * @return \Illuminate\View\View
+     */
     public function login(ClientManage $request)
     {
         if (isset($request->account_id)) {
@@ -104,6 +115,11 @@ class ClientManageController extends Controller
         return redirect()->back()->withError(['errors' => 'ログインに失敗しました']);
     }
 
+    /**
+     * アカウント削除用モーダル表示
+     * @param ClientManage $request
+     * @return \Illuminate\View\View
+     */
     public function modalDelete(ClientManage $request)
     {
         $account_data = $this->D_ClientAccount_repository->getClientManage($request->account_id)->first();
@@ -111,6 +127,11 @@ class ClientManageController extends Controller
         return view('client_manage.modal_delete', compact('account_data'));
     }
 
+    /**
+     * アカウント削除
+     * @param ClientManage $request
+     * @return \Illuminate\View\View
+     */
     public function delete(ClientManage $request)
     {
         try {
