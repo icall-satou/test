@@ -11,8 +11,9 @@ class D_ClientAccountRepository implements D_ClientAccountRepositoryInterface
      * @param int      $id    ID
      * @return string         D_ClientAccountのrole
      */
-    public static function getClientRole($id) {
-        $query = D_ClientAccount::select('role')->where('id','=',$id);
+    public static function getClientRole($id)
+    {
+        $query = D_ClientAccount::select('role')->where('id', '=', $id);
         return $query->first()->role;
     }
 
@@ -21,8 +22,53 @@ class D_ClientAccountRepository implements D_ClientAccountRepositoryInterface
      * @param int      $client_id    顧客ID
      * @return array                 D_ClientAccountのデータ
      */
-    public static function getClientData($client_id){
-        $query = D_ClientAccount::where('client_id','=',$client_id);
+    public static function getClientData($client_id)
+    {
+        $query = D_ClientAccount::where('client_id', '=', $client_id);
         return $query->get();
+    }
+
+    /**
+     * 「顧客管理用」のデータを取得する
+     * 「ClientAccount」「Client」「ClientCode」のデータを取得
+     * IDを指定しない場合は全てのデータを取得
+     * @param int      $id            ID
+     * @return object                 D_ClientAccount
+     */
+    public function getClientManage($id = null)
+    {
+        $query = D_ClientAccount::query();
+
+        if (isset($id)) {
+            $query = $query->where('id', $id);
+        }
+
+        $query = $query->with('client.client_code');
+
+        return $query->get();
+    }
+
+    /**
+     * 指定のアカウントを削除する
+     * @param int      $id    ID
+     * @return void
+     */
+    public function deleteClientAccount($id)
+    {
+        // D_ClientAccount モデルでアカウントを検索
+        $account = D_ClientAccount::find($id);
+
+        if ($account) {
+            try {
+                // アカウントが存在すれば削除
+                $account->delete();
+            } catch (\Exception $e) {
+                // アカウントが見つからない場合の例外を投げる
+                throw new \Exception("削除に失敗しました");
+            }
+        } else {
+            // アカウントが見つからない場合の例外を投げる
+            throw new \Exception("該当のアカウントは見つかりません");
+        }
     }
 }

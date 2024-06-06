@@ -24,7 +24,9 @@ class ClientManage extends FormRequest
      */
     public function rules()
     {
-        return [];
+        return [
+            'account_id' => ['required', 'integer', 'exists:D_ClientAccount,id'],
+        ];
     }
 
     /**
@@ -33,9 +35,21 @@ class ClientManage extends FormRequest
      */
     public function messages()
     {
-        $messages = [];
+        $messages = [
+            "account_id.*" => "アカウントID が正しくありません。",
+        ];
 
         return $messages;
     }
 
+    /**
+     * 前処理
+     * @return void
+     */
+    public function prepareForValidation()
+    {
+        $this->merge([
+            'account_id' => $this->route('account_id'),
+        ]);
+    }
 }

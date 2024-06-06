@@ -1,6 +1,27 @@
 <?php
 
 return [
+    // 各商材定数
+    'CHECK+' => 0,
+    'OPT+' => 1,
+    'CLEAN' => 2,
+    'CLEAN+' => 3,
+
+    // 契約商材リスト
+    'CLIENT_LIST' => [
+        'CHECK+',
+        'OPT+',
+        'CLEAN',
+        'CLEAN+',
+    ],
+
+    // 商材アイコンの要素リスト
+    'CLIENT_ICON_LIST' => [
+        'CHECK+' => 'fas fa-check-circle fa-lg',
+        'OPT+' => 'fas fa-envelope-open-text fa-lg',
+        'CLEAN' => 'far fa-calendar-plus fa-lg',
+        'CLEAN+' => 'fas fa-calendar-plus fa-lg',
+    ],
 
     // アイコール権限(root権限)を持たせる顧客ID
     'ROOT_CLIENT_LIST' => [3],
@@ -187,8 +208,11 @@ return [
     // 「オプト＋」の契約状況管理カラム（M_ClientCode）
     'USE_OPTPLUS_COLUMN_NAME' => "use_optplus_admin",
 
-    // 「clean」の契約状況管理カラム（M_ClientCode）
+    // 「clean」「clean+」の契約状況管理カラム（M_ClientCode）
     'USE_CLEANPLUS_COLUMN_NAME' => "use_cleanplus_admin",
+
+    // 「clean+」の契約状況管理カラム（M_ClientCode）
+    'USE_AWSCLEANING_COLUMN_NAME' => "use_awscleaning",
 
     // 各商材のTOP画面
     // 左メニューの表示順（上から下）に記載するようにしてください
