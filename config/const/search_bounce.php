@@ -105,4 +105,8 @@ return [
         '1' => '拒否',
         '2' => '一時停止',
     ],
+
+    //「bounce_bulk_deletion」の失敗回数「」の上限値
+    'FAILURE_COUNT_LIMIT' => 3,
+
 ];

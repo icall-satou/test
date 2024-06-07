@@ -366,7 +366,7 @@ class SearchBounceController extends Controller
             $this->BounceUsers_repository->saveBulkDeleteData($client_code, $mail_address_list);
             return redirect()->route('search_bounce.show', ['client_code' => $client_code])->with('message', '削除データを保存しました');
         } catch (\Exception $e) {
-            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->withErrors(['errors' => '一括削除用のデータの保存に失敗しました']);
+            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->withErrors(['errors' => $e->getMessage()]);
         }
     }
 

@@ -197,11 +197,17 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
             ];
         }
 
-        // 削除データを一括保存
-        $result = $connection->table(self::BOUNCE_BULK_DELETION)->insert($insert_data);
-
-        if (!$result) {
-            throw new \Exception('一括削除用のデータの保存に失敗しました');
+        try {
+            $result = $connection->table(self::BOUNCE_BULK_DELETION)->insert($insert_data);
+            if (!$result) {
+                throw new \Exception('一括削除用のデータ保存に失敗しました。');
+            }
+        } catch (\Exception $e) {
+            if ($e->getCode() == 11000) {
+                throw new \Exception("重複したアドレスがあるため、中止しました。<br>エラー以前のデータは削除されます。");
+            } else {
+                throw new \Exception('一括削除用のデータ保存に失敗しました。');
+            }
         }
     }
 
@@ -222,9 +228,18 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
 
         $connection = DB::connection($db_connection_name);
 
-        // 一括削除用のデータの件数を取得、エラーコードがないデータの件数を返す
-        // コレクションがない場合は0を返す
-        $result = $connection->table(self::BOUNCE_BULK_DELETION)->whereNull('error_code')->count();
+        // 失敗回数の上限値を取得
+        $failure_count_limit = config('const.search_bounce.FAILURE_COUNT_LIMIT');
+
+        // 「bounce_bulk_deletion」テーブルからデータ件数を取得
+        // エラーコードがnull、または特定のエラーコード(429, 500, 503)で失敗回数が設定値未満のレコードをカウント
+        $result = $connection->table(self::BOUNCE_BULK_DELETION)
+            ->whereNull('error_code')
+            ->orWhere(function ($query) use ($failure_count_limit) {
+                $query->where('failure_count', '<', $failure_count_limit)
+                    ->whereIn('error_code', [429, 500, 503]);
+            })
+            ->count();
 
         return $result;
     }
