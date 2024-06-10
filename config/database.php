@@ -190,14 +190,6 @@ return [
                 'username' => 'worker',
                 'password' => 'GMxuzRA8JXikhnB',
             ],
-            'wi2' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.63',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'K5pSYfdei2Y6Hubs',
-            ],
         ],
         'filter54' => [
             'han' => [
