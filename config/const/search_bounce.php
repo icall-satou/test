@@ -106,7 +106,14 @@ return [
         '2' => '一時停止',
     ],
 
-    //「bounce_bulk_deletion」の失敗回数「」の上限値
+    //「bounce_bulk_deletion」の失敗回数「failure_count」の上限値
     'FAILURE_COUNT_LIMIT' => 3,
 
+    //sesサプレッションリストの削除apiの、リトライをするエラーコード
+    'RETRY_ERROR_CODE_LIST' => [
+        //404,
+        429,
+        500,
+        503,
+    ],
 ];

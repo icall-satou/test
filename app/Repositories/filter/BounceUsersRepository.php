@@ -179,7 +179,6 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
      * @param  array    $mail_address_list  削除メールアドレスリスト
      * @return void
      */
-
     public function saveBulkDeleteData($client_code, array $mail_address_list): void
     {
         $client_id = Auth::user()->client_id;
@@ -237,7 +236,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
             ->whereNull('error_code')
             ->orWhere(function ($query) use ($failure_count_limit) {
                 $query->where('failure_count', '<', $failure_count_limit)
-                    ->whereIn('error_code', [429, 500, 503]);
+                    ->whereIn('error_code', config('const.search_bounce.RETRY_ERROR_CODE_LIST'));
             })
             ->count();
 
