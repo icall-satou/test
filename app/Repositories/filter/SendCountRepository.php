@@ -30,6 +30,7 @@ class SendCountRepository implements SendCountRepositoryInterface
         $month_beginning = (int)Carbon::parse($search_date)->startOfMonth()->format('Ymd');  // 月始め
         $month_end = (int)Carbon::parse($search_date)->endOfMonth()->format('Ymd');          // 月終わり
         $carrier_collection = collect(config('const.CARRIER_LIST')); // キャリア一覧のコレクション
+        $include_aggregate_carrier_collection = collect(config('const.INCLUDE_AGGREGATE_CARRIER_LIST')); // 集計に加算するキャリア設定
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
@@ -62,7 +63,18 @@ class SendCountRepository implements SendCountRepositoryInterface
             // 集計結果を配列に格納
             foreach ($cursor as $object) {
                 if ($object->_id !== 'other' && $carrier_collection->contains($object->_id)) {
-                    $result_array[$day][$object->_id] = $object->count;
+                    // 集計を表示するキャリアの場合
+                    if (!isset($result_array[$day][$object->_id])) {
+                        $result_array[$day][$object->_id] = 0;
+                    }
+                    $result_array[$day][$object->_id] += $object->count;
+                } elseif ($include_aggregate_carrier_collection->has($object->_id)) {
+                    // 集計をまとめるキャリアの場合
+                    $include_aggregate_carrier = $include_aggregate_carrier_collection->get($object->_id);
+                    if (!isset($result_array[$day][$include_aggregate_carrier])) {
+                        $result_array[$day][$include_aggregate_carrier] = 0;
+                    }
+                    $result_array[$day][$include_aggregate_carrier] += $object->count;
                 } else {
                     // 表示しないキャリアは「other」にまとめる
                     if (!isset($result_array[$day]['other'])) {
@@ -90,6 +102,7 @@ class SendCountRepository implements SendCountRepositoryInterface
         $result_array = [];     // 日ごとでキャリアごとの集計データ取得結果を格納する配列
         $collection_name = "";
         $carrier_collection = collect(config('const.CARRIER_LIST')); // キャリア一覧のコレクション
+        $include_aggregate_carrier_collection = collect(config('const.INCLUDE_AGGREGATE_CARRIER_LIST')); // 集計に加算するキャリア設定
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
@@ -126,15 +139,29 @@ class SendCountRepository implements SendCountRepositoryInterface
         // 集計結果を配列に格納
         foreach ($cursor as $object) {
             $hour = (int)$object->_id->hour;
+            if (isset($object->_id->carrier)) {
+                $carrier = $object->_id->carrier;
 
-            if ($object->_id->carrier !== 'other' && $carrier_collection->contains($object->_id->carrier)) {
-                $result_array[$hour][$object->_id->carrier] = $object->count;
-            } else {
-                // 表示しないキャリアは「other」にまとめる
-                if (!isset($result_array[$hour]['other'])) {
-                    $result_array[$hour]['other'] = 0;
+                if ($carrier !== 'other' && $carrier_collection->contains($carrier)) {
+                    // 集計を表示するキャリアの場合
+                    if (!isset($result_array[$hour][$carrier])) {
+                        $result_array[$hour][$carrier] = 0;
+                    }
+                    $result_array[$hour][$carrier] += $object->count;
+                } elseif ($include_aggregate_carrier_collection->has($carrier)) {
+                    // 集計をまとめるキャリアの場合
+                    $include_aggregate_carrier = $include_aggregate_carrier_collection->get($carrier);
+                    if (!isset($result_array[$hour][$include_aggregate_carrier])) {
+                        $result_array[$hour][$include_aggregate_carrier] = 0;
+                    }
+                    $result_array[$hour][$include_aggregate_carrier] += $object->count;
+                } else {
+                    // 表示しないキャリアは「other」にまとめる
+                    if (!isset($result_array[$hour]['other'])) {
+                        $result_array[$hour]['other'] = 0;
+                    }
+                    $result_array[$hour]['other'] += $object->count;
                 }
-                $result_array[$hour]['other'] += $object->count;
             }
         }
 
