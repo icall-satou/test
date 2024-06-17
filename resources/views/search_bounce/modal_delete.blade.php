@@ -14,18 +14,18 @@
         </div>
         {{ Form::open(['route' => ['search_bounce.delete', 'client_code' => $client_code]]) }}
         {{ Form::hidden('_method', 'DELETE') }}
-        {{ Form::hidden('mail_address', $data['mail_address'], ['id' => 'data']) }}
+        {{ Form::hidden('mail_address', $data['mail_address'] ?? '', ['id' => 'data']) }}
         <div class="card">
             <div class="card-body">
                 <table class="table table-bordered table-striped" style="word-break: keep-all;">
                     <tbody>
                         <tr>
                             <th>メールアドレス</th>
-                            <td>{{ $data['mail_address'] }}</td>
+                            <td>{{ $data['mail_address'] ?? '' }}</td>
                         </tr>
                         <tr>
                             <th>バウンス判定日時</th>
-                            <td>{{ $data['send_date'] }}</td>
+                            <td>{{ $data['send_date'] ?? '' }}</td>
                         </tr>
                         <tr>
                             <th>バウンスタイプ</th>
@@ -38,13 +38,15 @@
                         <tr>
                             <th>ステータス</th>
                             <td>
-                                {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']] . '(' . $data['sub_type'] . ')' }}
+                                {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type'] ?? ''] . '(' . $data['sub_type'] ?? '' . ')' }}
                             </td>
                         </tr>
                         <tr>
                             <th>送信管理</th>
                             <td>
-                                {{ config('const.search_bounce.SIMPLE_ERROR_LIST')[$data['simple_error_flag'] === true ? config('const.search_bounce.SIMPLE_ERROR_PAUSE') : config('const.search_bounce.SIMPLE_ERROR_BLOCK')] }}
+                                @if (isset($data['simple_error_flag']))
+                                    {{ config('const.search_bounce.SIMPLE_ERROR_LIST')[$data['simple_error_flag'] === true ? config('const.search_bounce.SIMPLE_ERROR_PAUSE') : config('const.search_bounce.SIMPLE_ERROR_BLOCK')] }}
+                                @endif
                             </td>
                         </tr>
                     </tbody>
