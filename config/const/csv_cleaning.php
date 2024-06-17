@@ -58,6 +58,16 @@ return [
     'CANCEL_NO' => 0,
     // 処理状況(キャンセル中)
     'CANCEL_YES' => 1,
+    // キャンセル中の場合、処理状況に表示する文言
+    'CANCEL_STATUS_NAME' => "キャンセル済",
+
+    // 【定数】一時停止状況
+    // 処理状況(一時停止なし)
+    'PAUSE_NO' => 0,
+    // 処理状況(一時停止中)
+    'PAUSE_YES' => 1,
+    // 一時停止中の場合、処理状況に表示する文言
+    'PAUSE_STATUS_NAME' => "一時停止中",
 
     // 【定数】処理状況
     // 処理状況(実行待ち)
@@ -78,6 +88,8 @@ return [
     'ACTION_TYPE_CSVDOWNLOAD' => 2,
     // ボタン押下動作(キャンセル)
     'ACTION_TYPE_CANCEL' => 4,
+    // ボタン押下時（一時停止）
+    'ACTION_TYPE_PAUSE' => 5,
 
     // CSVクリーニング画面からCSVをダウンロードする際のCSVファイルの保存ディレクトリ
     'CLEANING_CSV_DOWNLOAD_BASE_DIRECTRY' => 'base',            // [DL CSV]用の保存ディレクトリ
@@ -140,4 +152,11 @@ return [
     // AWSステルスクリーニング実行する
     'CSVCLEANING_AWSCHECK_YES' => 1,
 
+    // 【定数】クリーニング方法
+    // DB照合のみ
+    'CLEANING_PROCESSTYPE_LIST_DBONLY' => 1,
+    // ステルスのみ
+    'CLEANING_PROCESSTYPE_LIST_AWSONLY' => 2,
+    // 両方
+    'CLEANING_PROCESSTYPE_LIST_ALL' => 3,
 ];

@@ -299,7 +299,7 @@ return [
         // 「CLEAN+」項目
         [
             'text'    => 'CLEAN+',
-            'icon'    => 'fas fa-notes-medical',
+            'icon'    => 'fas fa-calendar-plus',
             'can' => 'usage_cleanplus',
             'submenu' => [
                 [
@@ -493,6 +493,21 @@ return [
                     'type' => 'css',
                     'asset' => true,
                     'location' => 'css/tempusdominus-bootstrap-4/tempusdominus-bootstrap-4.min.css',
+                ],
+            ],
+        ],
+        'Toastr' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'css',
+                    'asset' => false,
+                    'location' => '//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css',
+                ],
+                [
+                    'type' => 'js',
+                    'asset' => false,
+                    'location' => '//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js',
                 ],
             ],
         ],
