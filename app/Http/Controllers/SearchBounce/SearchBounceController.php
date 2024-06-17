@@ -4,11 +4,14 @@ namespace App\Http\Controllers\SearchBounce;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SearchBounce\SearchBounceRequest;
+use App\Http\Requests\SearchBounce\DeleteBounceRequest;
+use App\Http\Requests\SearchBounce\BulkDeleteBounceRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\BounceUsersRepositoryInterface;
+use App\Repositories\filter\SesStatisticsRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
-use App\Repositories\filter\SesStatisticsRepositoryInterface;
+use Illuminate\Http\Request;
 
 class SearchBounceController extends Controller
 {
@@ -30,6 +33,12 @@ class SearchBounceController extends Controller
         $this->Ses_statistics_repository = $Ses_statistics_repository;
     }
 
+    /**
+     * バウンスデータ検索画面
+     *
+     * @param SearchBounceRequest $request
+     * @return \Illuminate\View\View
+     */
     public function index(SearchBounceRequest $request)
     {
         $user = Auth::user();
@@ -39,8 +48,12 @@ class SearchBounceController extends Controller
         $client_code = $request->client_code;   // 顧客コード
         $mail_address = "";                     // メールアドレス
         $send_date = [];                        // バウンス判定日時
+        $send_date['from'] = "";
+        $send_date['to'] = "";
         $type = "";                             // バウンスタイプ
         $sub_type = "";                         // ステータス
+        $simple_error = '';                      // 送信管理
+        $where_param = [];                      // 検索条件
 
         // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
@@ -86,7 +99,7 @@ class SearchBounceController extends Controller
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
             // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || !empty($request->client_code)) {
+            if (!empty($request->page) || !empty($request->client_code) || session('validation_failed')) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('search_bounce');
                 if (!empty($session)) {
@@ -94,6 +107,7 @@ class SearchBounceController extends Controller
                     $send_date = $session['send_date'];
                     $type = $session['type'];
                     $sub_type = $session['sub_type'];
+                    $simple_error = $session['simple_error'];
                     if (empty($request->client_code)) {
                         $client_code = $session['client_code'];
                     }
@@ -112,6 +126,7 @@ class SearchBounceController extends Controller
                     'type' => $type,
                     'sub_type' => $sub_type,
                     'client_code' => $client_code,
+                    'simple_error' => $simple_error,
                 ]);
             }
         } elseif ($method == self::METHOD_MODE_POST) {
@@ -122,6 +137,7 @@ class SearchBounceController extends Controller
                 $send_date = $request->send_date;
                 $type = $request->type;
                 $sub_type = $request->sub_type;
+                $simple_error = $request->simple_error;
 
                 if (!empty($send_date['from'])) {
                     $send_date['from'] = Carbon::parse($request->send_date['from'])->format('Y-m-d H:i:00');
@@ -137,6 +153,7 @@ class SearchBounceController extends Controller
                     'type' => $type,
                     'sub_type' => $sub_type,
                     'client_code' => $client_code,
+                    'simple_error' => $simple_error,
                 ]);
             } elseif ($request->btn_csv) {
                 // 「CSV」ボタン押下時
@@ -147,16 +164,17 @@ class SearchBounceController extends Controller
                     $type = $session['type'];
                     $sub_type = $session['sub_type'];
                     $client_code = $session['client_code'];
+                    $simple_error = $session['simple_error'];
                 }
             }
         }
 
         // getOptDataBySearchFormに渡す検索フォームの条件
-        $where_param = [];
         $where_param['mail_address'] = $mail_address;
         $where_param['send_date'] = $send_date;
         $where_param['type'] = $type;
         $where_param['sub_type'] = $sub_type;
+        $where_param['simple_error'] = $simple_error;
 
         if ($request->btn_csv) {
             // 「CSV出力」ボタン押下時は、現在表示中のデータをCSV出力する
@@ -165,22 +183,191 @@ class SearchBounceController extends Controller
         }
         // 検索フォームの条件でバウンスデータを取得
         $bounce_data_list = $this->BounceUsers_repository->getOptBounceDataBySearchForm(config('const.search_bounce.GET_LIST_LIMIT_CNT'), $client_code, $where_param);
+
+        // 一括削除用のデータを作成
+        $bulk_delete_data = ['where_param' => $where_param, 'data_count' => $bounce_data_list->total()];
+
         // バウンスタイプ一覧リストに「全て」を追加してテンプレートにアサイン
         $type_list = collect(config('const.search_bounce.TYPE_LIST'))->prepend('全て', '');
 
+        // 一括削除用のデータ数を取得
+        $bulk_delete_count = $this->BounceUsers_repository->getBulkDeleteDataCount($client_code);
+
         return view('search_bounce.index', compact(
             'bounce_data_list',
+            'bulk_delete_data',
             'mail_address',
             'send_date',
             'type',
             'sub_type',
             'type_list',
+            'simple_error',
             'client_code',
             'client_code_data_sel',
             'now',
             'yesterday',
             'bounce_rate',
+            'bulk_delete_count',
         ));
+    }
+
+    /**
+     * バウンスデータ削除モーダル表示
+     *
+     * @param Request $request
+     * @return \Illuminate\View\View
+     */
+    public function modalDelete(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+        $client_code = $request->client_code;
+        $id = $request->id;
+
+        // 顧客コード一覧データを取得
+        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
+        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
+            // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
+            abort(403);
+        }
+
+        $where_param['id'] = $id;
+
+        // バウンスデータを取得
+        $data = $this->BounceUsers_repository->getOptBounceDataBySearchForm(0, $client_code, $where_param)->first();
+
+        if (empty($data)) {
+            return response()->json(['errors' => '削除対象のデータが見つかりませんでした'], 400);
+        }
+
+        return view('search_bounce.modal_delete', compact('client_code', 'data'));
+    }
+
+    /**
+     * 「bounce_users」「bounce_users_detail」「awsサプレッションリスト」の3つのテーブルから、
+     * 指定のメールアドレスのデータを削除
+     *
+     * @param DeleteBounceRequest $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function delete(DeleteBounceRequest $request)
+    {
+        $client_id = Auth::user()->client_id;
+        $client_code = $request->client_code;
+        $mail_address = $request->mail_address;
+
+        // 顧客コード一覧データを取得
+        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
+        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
+            // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
+            abort(403);
+        }
+
+        try {
+            // バウンスデータを削除
+            $this->BounceUsers_repository->deleteRelationBounceData($client_code, $mail_address);
+            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->with('message', '削除しました');
+        } catch (\Exception $e) {
+            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->withErrors(['errors' => $e->getMessage()]);
+        }
+    }
+
+
+    /**
+     * バウンスデータ一括削除モーダル表示
+     *
+     * @param Request $request
+     * @return \Illuminate\View\View
+     */
+    public function modalBulkDelete(Request $request)
+    {
+        $client_code = $request->client_code;
+        $bulk_where_data = $request->where_param ?? [];
+        $where_param = $request->where_param ?? [];
+        $data_count = $request->data_count ?? 0;
+        $default = '全て';
+        // バウンスタイプ一覧リスト
+        $sub_type_list = config('const.search_bounce.SUB_TYPE_PERMANENT_LIST')
+            + config('const.search_bounce.SUB_TYPE_TRANSIENT_LIST')
+            + config('const.search_bounce.SUB_TYPE_UNDETERMINED_LIST');
+
+        // バウンスデータが存在しない場合
+        if (empty($data_count)) {
+            return response()->json(['errors' => '削除対象のデータが見つかりませんでした'], 400);
+        }
+
+        // メールアドレスを確認
+        if (!isset($where_param['mail_address'])) {
+            $where_param['mail_address'] = $default;
+        }
+
+        // バウンス判定日時を確認
+        if (!isset($where_param['send_date']['from']) && !isset($where_param['send_date']['to'])) {
+            $where_param['send_date'] = $default;
+        }
+
+        // バウンスタイプを確認
+        if (!isset($where_param['type'])) {
+            $where_param['type'] = $default;
+        }
+
+        // ステータスを確認
+        if (!isset($where_param['sub_type'])) {
+            $where_param['sub_type'] = $default;
+        } elseif (isset($sub_type_list[$where_param['sub_type']])) {
+            $where_param['sub_type'] = $sub_type_list[$where_param['sub_type']];
+        }
+
+        // 送信管理を確認
+        if (!isset($where_param['simple_error'])) {
+            $where_param['simple_error'] = $default;
+        }
+
+        return view('search_bounce.modal_bulk_delete', compact(
+            'client_code',
+            'bulk_where_data',
+            'where_param',
+            'data_count'
+        ));
+    }
+
+    /**
+     * バウンスデータ一括削除
+     * バウンスデータを一括削除するためのデータを保存
+     *
+     * @param BulkDeleteBounceRequest $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function bulkDelete(BulkDeleteBounceRequest $request)
+    {
+        $client_id = Auth::user()->client_id;
+        $client_code = $request->client_code;
+        $where_param = $request->where_param;
+
+        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
+        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
+            // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
+            abort(403);
+        }
+
+        // バウンス判定日時を調整
+        $where_param['send_date']['from'] =
+            $where_param['send_date']['from'] ? Carbon::parse($where_param['send_date']['from'])->format('Y-m-d H:i:s') : null;
+
+        $where_param['send_date']['to'] =
+            $where_param['send_date']['to'] ? Carbon::parse($where_param['send_date']['to'])->format('Y-m-d H:i:s') : null;
+
+        $result_bounce_data = $this->BounceUsers_repository->getOptBounceDataBySearchForm(0, $client_code, $where_param);
+
+        // メールアドレスリストを取得
+        $mail_address_list = $result_bounce_data->pluck('mail_address')->toArray();
+
+        // 一括削除用のデータを保存
+        try {
+            $this->BounceUsers_repository->saveBulkDeleteData($client_code, $mail_address_list);
+            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->with('message', '削除データを保存しました');
+        } catch (\Exception $e) {
+            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->withErrors(['errors' => $e->getMessage()]);
+        }
     }
 
     /**
@@ -211,11 +398,17 @@ class SearchBounceController extends Controller
         foreach ($data as $value) {
             $type = "";         // バウンスタイプ
             $sub_type = "";     // ステータス
+            $simple_error = null;  // 送信管理
             if (isset(config('const.search_bounce.TYPE_LIST')[$value["type"]])) {
                 $type = config('const.search_bounce.TYPE_LIST')[$value["type"]];
             }
             if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$value["sub_type"]])) {
                 $sub_type = config('const.search_bounce.SUB_TYPE_LIST')[$value["sub_type"]];
+            }
+            if (isset($value["simple_error_flag"])) {
+                $simple_error = $value["simple_error_flag"] ?
+                    config('const.search_bounce.SIMPLE_ERROR_LIST')[config('const.search_bounce.SIMPLE_ERROR_PAUSE')] :
+                    config('const.search_bounce.SIMPLE_ERROR_LIST')[config('const.search_bounce.SIMPLE_ERROR_BLOCK')];
             }
 
             // CSVファイルの中身を設定
@@ -223,7 +416,8 @@ class SearchBounceController extends Controller
                 $value["mail_address"], // メールアドレス
                 $value["send_date"],    // バウンス判定日時
                 $type,                  // バウンスタイプ
-                $sub_type               // ステータス
+                $sub_type,              // ステータス
+                $simple_error,          // 送信管理
             );
             fputcsv($fp, $csv_data, ',', '"');
         }

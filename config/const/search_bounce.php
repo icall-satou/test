@@ -87,10 +87,33 @@ return [
         "メールアドレス",
         "バウンス判定日時",
         "バウンスタイプ",
-        "ステータス"
+        "ステータス",
+        "送信管理",
     ],
 
     // バウンス率の境界値 %単位
     'BOUNCE_RATE_WARNING' => 5,
     'BOUNCE_RATE_DANGER' => 10,
+
+    // 「送信管理」定数
+    'SIMPLE_ERROR_BLOCK' => '1',
+    'SIMPLE_ERROR_PAUSE' => '2',
+
+    // 「送信管理」項目の選択肢
+    'SIMPLE_ERROR_LIST' => [
+        '' => '全て',
+        '1' => '拒否',
+        '2' => '一時停止',
+    ],
+
+    //「bounce_bulk_deletion」の失敗回数「failure_count」の上限値
+    'FAILURE_COUNT_LIMIT' => 3,
+
+    //sesサプレッションリストの削除apiの、リトライをするエラーコード
+    'RETRY_ERROR_CODE_LIST' => [
+        //404,
+        429,
+        500,
+        503,
+    ],
 ];

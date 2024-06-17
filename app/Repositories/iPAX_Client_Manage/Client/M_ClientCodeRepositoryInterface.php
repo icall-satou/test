@@ -45,7 +45,7 @@ interface M_ClientCodeRepositoryInterface
      * @return  void
      */
     public function updateClientCodeName($data);
-    
+
     /**
      * 顧客コードを指定してAWSクリーニングを使用するかどうかのフラグを取得する
      *
@@ -60,4 +60,13 @@ interface M_ClientCodeRepositoryInterface
      * @return object     M_ClientCodeのCollection
      */
     public function getClientCode($client_code);
+
+    /**
+     * 管理コードを指定して、「バウンスデータ検索」画面の削除権限を取得する
+     * AuthServiceProviderで使用
+     * @param   int       $client_id        顧客ID
+     * @param  string     $client_code      管理コード
+     * @return  bool                        バウンスデータ検索画面の削除権限
+     */
+    public static function getDeletePermission($client_id, $client_code);
 }
