@@ -7,6 +7,8 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
+    {{-- モーダルウィンドウ表示用HTML読込み --}}
+    @include('util.modal')
 
     <div class="container ml-lg-0 mw-100">
         <div class="row align-items-start">
@@ -33,22 +35,12 @@
                     </div>
 
                     <div class="card-body" style="display: block;">
-                        {{-- エラー --}}
-                        @if (count($errors) > 0)
-                            <div class="alert alert-danger" role="alert">
-                                @foreach ($errors->all() as $error)
-                                    <strong>{{ $error }}</strong><br>
-                                @endforeach
-                            </div>
-                        @endif
-
-                        {{ Form::open(['route' => 'search_bounce.index']) }}
                         <div class="row">
                             <div class="col-5 form-group">
                                 <div class="row pr-sm-2">
                                     {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-4 px-xl-0']) }}
                                     <div class="col-6 col-sm-8 col-md-5 col-xl-7">
-                                        {{ Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com　※部分一致検索可']) }}
+                                        {{ Form::text('mail_address', old('mail_address') ?? $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com　※部分一致検索可']) }}
                                     </div>
                                 </div>
                             </div>
@@ -88,6 +80,15 @@
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_PERMANENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_permanent']) }}
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_TRANSIENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_transient']) }}
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_UNDETERMINED_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_undetermined']) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-5 form-group">
+                                <div class="row pr-sm-2">
+                                    {{ Form::label('type', '送信管理', ['class' => 'col-form-label col-6 col-md-5 col-xl-4 px-xl-0']) }}
+                                    <div class="col-6 col-md-7 col-xl-7">
+                                        {{ Form::select('simple_error', config('const.search_bounce.SIMPLE_ERROR_LIST'), $simple_error, ['class' => 'form-control', 'id' => 'simple_error']) }}
                                     </div>
                                 </div>
                             </div>
@@ -147,9 +148,28 @@
         </div>
     </div>
 
-    <p>
-        検索結果：{{ $bounce_data_list->total() }}件
-    </p>
+    <div class="d-flex justify-content-start">
+        <p>
+            検索結果：{{ number_format($bounce_data_list->total()) }}件
+        </p>
+
+        @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
+            <div class="ml-3">
+                @if ($bulk_delete_count > 0)
+                    {{-- 一括削除実行中 --}}
+                    <button class="btn btn-danger btn-sm" disabled>
+                        一括削除
+                    </button>
+                @else
+                    <button class="btn btn-danger btn-sm"
+                        onclick='postDetail("/search_bounce/{{ $client_code }}", @json($bulk_delete_data))'>
+                        一括削除
+                    </button>
+                @endif
+            </div>
+        @endif
+
+    </div>
 
     <div class="overflow-auto mw-100">
         <div class="card">
@@ -159,6 +179,9 @@
                         @foreach (config('const.search_bounce.BOUNCE_SEARCH_DATA_VIEW_ITEM') as $item)
                             <th>{{ $item }}</th>
                         @endforeach
+                        @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
+                            <th>操作</th>
+                        @endif
                     </thead>
                     <tbody>
                         @foreach ($bounce_data_list as $data)
@@ -191,6 +214,28 @@
                                         @endif
                                     @endcan
                                 </td>
+                                <td>
+                                    @isset($data['simple_error_flag'])
+                                        {{ config('const.search_bounce.SIMPLE_ERROR_LIST')[$data['simple_error_flag'] === true ? config('const.search_bounce.SIMPLE_ERROR_PAUSE') : config('const.search_bounce.SIMPLE_ERROR_BLOCK')] }}
+                                    @endisset
+                                </td>
+
+                                @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
+                                    <td>
+                                        @if ($bulk_delete_count > 0)
+                                            {{-- 一括削除実行中 --}}
+                                            <button class="btn btn-block btn-danger btn-xs" disabled>
+                                                削除
+                                            </button>
+                                        @else
+                                            <button class="btn btn-block btn-danger btn-xs"
+                                                onclick="getDetail('/search_bounce/{{ $client_code }}/{{ $data['_id'] }}')">
+                                                削除
+                                            </button>
+                                        @endif
+                                    </td>
+                                @endif
+
                             </tr>
                         @endforeach
                     </tbody>
@@ -206,6 +251,7 @@
 @stop
 
 @section('js')
+    <script src="{{ asset('js/modal.js') }}"></script>
     <script>
         window.addEventListener('load', function() {
             // 「ステータス」項目の表示を変更
@@ -213,6 +259,31 @@
         });
 
         $(function() {
+            // 成功・エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach ($errors->all() as $error)
+                    toastr.error({!! json_encode($error) !!});
+                @endforeach
+            @endif
+            @if (session('message'))
+                // toastr.options = {
+                //     "timeOut": "5000",      // 通知の表示時間（ミリ秒）
+                // }
+                toastr.success('{{ session('message') }}');
+            @endif
+
+            @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
+                @if ($bulk_delete_count > 0)
+                    toastr.options = {
+                        closeButton: true, // 閉じるボタンを有効にする
+                        timeOut: 0, // 自動で消えるタイマーを無効にする（0は無限）
+                        extendedTimeOut: 0 // ホバー時に追加されるタイムアウトも無効にする
+                    };
+                    toastr.info('<h5>現在、一括削除中です。（残り：' +
+                        '{{ number_format($bulk_delete_count) }}' + '件）</h5>完了するまで次の「一括削除 / 削除」は使用できません。');
+                @endif
+            @endif
+
             $("#send_date_from").on("change.datetimepicker", function(e) {
                 $('#send_date_to').datetimepicker('minDate', e.date);
             });
@@ -235,6 +306,11 @@
                 var sType = oTypeSelectElement.value;
                 changeSubTypeSelDisplay(sType, sOldType);
                 sOldType = sType;
+            });
+
+            // modalを閉じる時の処理
+            $('.js-modal-close').on('click', function() {
+                closeModal();
             });
         });
 
