@@ -57,6 +57,12 @@ return [
         'other',
     ],
 
+    // 集計に加算するキャリアの設定
+    'INCLUDE_AGGREGATE_CARRIER_LIST' => [
+        // auの集計へ「ezweb」分を加算させる
+        'ezweb' => 'au'
+    ],
+
     // キャリアカラー
     'CARRIER_COLOR_LIST' => [
         'docomo' => '#dc143c',
