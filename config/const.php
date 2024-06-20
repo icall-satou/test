@@ -78,11 +78,13 @@ return [
             'ipax_next' => 'iPAX-Next',
             'ipax_select' => 'iPAX-Select',
             'check+' => 'CHECK+',
+            'opt+' => 'OPT+',
         ],
         'condition' => [
             'ipax_next' => ['search_condition' => '.pax-', 'regexp' => '/.*\.pax\-.*/'],
             'ipax_select' => ['search_condition' => '', 'regexp' => ''],
             'check+' => ['search_condition' => '.chk-', 'regexp' => '/.*\.chk\-.*/'],
+            'opt+' => ['search_condition' => '.opt-', 'regexp' => '/.*\.opt\-.*/'],
         ],
     ],
 
