@@ -9,11 +9,13 @@ class M_ClientCode extends Base
     protected $table;       //テーブル名
     protected $primaryKey;  //PRIMARYキー
     protected $fillable = [
-        "client_id"
-        , "client_code"
-        , "use_awscleaning"
-        , 'cleaning_server_id'
-        , 'sendmail_domain_list'
+        "client_id",
+        "client_code",
+        "use_awscleaning",
+        'cleaning_server_id',
+        'sendmail_domain_list',
+        'cleaning_server_name',
+        'use_delete_bounce',
     ];
 
     // 自動設定されるタイムスタンプカラムの有無
@@ -25,5 +27,4 @@ class M_ClientCode extends Base
         $this->table      = 'M_ClientCode';
         $this->primaryKey = 'client_id';
     }
-
 }
