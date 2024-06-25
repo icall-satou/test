@@ -9,6 +9,7 @@ use App\Libs\CommonCheckUseProductsClass;
 use App\Models\iPAX_Client_Manage\D_ClientRole;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepository;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepository;
+use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepository;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -58,6 +59,21 @@ class AuthServiceProvider extends ServiceProvider
             return $usage_status == self::USE_PRODUCTS_FLAG;
         });
 
+        // 「バウンスデータ検索」画面の削除権限
+        Gate::define("delete_bounce", function ($user, $client_code) {
+            $client_id = $user->client_id;
+            // Opt+の利用状況を確認
+            $opt_delete = Gate::allows('auth_delete', $user, 'OPT');
+
+            if ($opt_delete) {
+                // Opt+を利用している場合、削除権限をチェック
+                return M_ClientCodeRepository::getDeletePermission($client_id, $client_code);
+            }
+
+            // Opt+を利用していない場合、削除権限を否定
+            return false;
+        });
+
         // CLEAN+の利用状況
         Gate::define("usage_cleanplus", function ($user) {
             $client_id = $user->client_id;
@@ -73,14 +89,14 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         //一般ユーザー以上に許可
-        Gate::define('user_higher',function ($user){
+        Gate::define('user_higher', function ($user) {
             $id = $user->id;
             $role = D_ClientRoleRepository::getClientRole($id);
             return $role == config('const.ROLE_LIST.ROLE_USER');
         });
 
         //利用中の商材が少なくとも一つはある顧客に許可
-        Gate::define('usage_product',function ($user){
+        Gate::define('usage_product', function ($user) {
             $client_id = $user->client_id;
             $usage_check_status = CommonCheckUseProductsClass::checkProductsUsage($client_id, config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME'));
             $usage_opt_status = CommonCheckUseProductsClass::checkProductUsageByClientCode($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
@@ -92,23 +108,23 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         //情報表示、追加/更新、削除権限のある顧客に許可
-        Gate::define('auth_view', function ($user,$product){
+        Gate::define('auth_view', function ($user, $product) {
             $id = $user->id;
             $role = D_ClientRoleRepository::getClientRole($id);
-            if(!$role){
+            if (!$role) {
                 // データが存在しなければfalseを返す
                 return false;
             }
-            if($product == 'CHECK' && $role->client_role_check != null){
+            if ($product == 'CHECK' && $role->client_role_check != null) {
                 // CHECK+のページ表示時かつ、権限があれば許可
                 return $role->client_role_check >= self::ROLE_VIEW_FLAG;
-            }elseif($product == 'OPT' && $role->client_role_opt != null){
+            } elseif ($product == 'OPT' && $role->client_role_opt != null) {
                 // OPT+のページ表示時かつ、権限があれば許可
                 return $role->client_role_opt >= self::ROLE_VIEW_FLAG;
-            }elseif($product == 'CLEAN' && $role->client_role_clean != null){
+            } elseif ($product == 'CLEAN' && $role->client_role_clean != null) {
                 // CLEAN+のページ表示時かつ、権限があれば許可
                 return $role->client_role_clean >= self::ROLE_VIEW_FLAG;
-            }elseif($product == 'OTHER' && $role->client_role_other != null){
+            } elseif ($product == 'OTHER' && $role->client_role_other != null) {
                 // その他の権限があれば許可
                 return $role->client_role_other >= self::ROLE_VIEW_FLAG;
             }
@@ -116,23 +132,23 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         //追加/更新権限と削除権限のある顧客に許可
-        Gate::define('auth_additional_update', function ($user,$product){
+        Gate::define('auth_additional_update', function ($user, $product) {
             $id = $user->id;
             $role = D_ClientRoleRepository::getClientRole($id);
-            if(!$role){
+            if (!$role) {
                 // データが存在しなければfalseを返す
                 return false;
             }
-            if($product == 'CHECK' && $role->client_role_check != null){
+            if ($product == 'CHECK' && $role->client_role_check != null) {
                 // CHECK+のページ表示時かつ、追加/更新権限以上があれば許可
                 return $role->client_role_check >= self::ROLE_ADD_UPDETE_FLAG;
-            }elseif($product == 'OPT' && $role->client_role_opt != null){
+            } elseif ($product == 'OPT' && $role->client_role_opt != null) {
                 // OPT+のページ表示時かつ、追加/更新権限以上があれば許可
                 return $role->client_role_opt >= self::ROLE_ADD_UPDETE_FLAG;
-            }elseif($product == 'CLEAN' && $role->client_role_clean != null){
+            } elseif ($product == 'CLEAN' && $role->client_role_clean != null) {
                 // CLEAN+のページ表示時かつ、追加/更新権限以上があれば許可
                 return $role->client_role_clean >= self::ROLE_ADD_UPDETE_FLAG;
-            }elseif($product == 'OTHER' && $role->client_role_other != null){
+            } elseif ($product == 'OTHER' && $role->client_role_other != null) {
                 // その他の権限が追加/更新権限以上あれば許可
                 return $role->client_role_other >= self::ROLE_ADD_UPDETE_FLAG;
             }
@@ -140,23 +156,23 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         //削除権限のある顧客に許可
-        Gate::define('auth_delete', function ($user,$product){
+        Gate::define('auth_delete', function ($user, $product) {
             $id = $user->id;
             $role = D_ClientRoleRepository::getClientRole($id);
-            if(!$role){
+            if (!$role) {
                 // データが存在しなければfalseを返す
                 return false;
             }
-            if($product == 'CHECK' && $role->client_role_check != null){
+            if ($product == 'CHECK' && $role->client_role_check != null) {
                 // CHECK+のページ表示時かつ、削除権限があれば許可
                 return $role->client_role_check == self::ROLE_DELETE_FLAG;
-            }elseif($product == 'OPT' && $role->client_role_opt != null){
+            } elseif ($product == 'OPT' && $role->client_role_opt != null) {
                 // OPT+のページ表示時かつ、削除権限があれば許可
                 return $role->client_role_opt == self::ROLE_DELETE_FLAG;
-            }elseif($product == 'CLEAN' && $role->client_role_clean != null){
+            } elseif ($product == 'CLEAN' && $role->client_role_clean != null) {
                 // CLEAN+のページ表示時かつ、削除権限があれば許可
                 return $role->client_role_clean == self::ROLE_DELETE_FLAG;
-            }elseif($product == 'OTHER' && $role->client_role_other != null){
+            } elseif ($product == 'OTHER' && $role->client_role_other != null) {
                 // その他の権限が削除権限であれば許可
                 return $role->client_role_other == self::ROLE_DELETE_FLAG;
             }

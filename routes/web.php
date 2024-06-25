@@ -92,8 +92,12 @@ Route::group(['middleware' => 'auth'], function () {
 
             // 「バウンスデータ検索」画面
             Route::get('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
-            Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+            Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.show');
+            Route::get('/search_bounce/{client_code}/{id}', 'SearchBounce\SearchBounceController@modalDelete')->name('search_bounce.modal.index');
+            Route::post('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@modalBulkDelete')->name('search_bounce.modal_bulk.index');
             Route::post('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
+            Route::delete('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@delete')->name('search_bounce.delete');
+            Route::delete('/search_bounce{client_code}', 'SearchBounce\SearchBounceController@bulkDelete')->name('search_bounce.bulk_delete');
 
             // 「Opt+設定」画面
             Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
@@ -129,13 +133,13 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/ip_address_management/update', 'IpAddressManagement\IpAddressManagementController@update')->name('ip_address_management.update'); // 更新
         Route::post('/ip_address_management/delete', 'IpAddressManagement\IpAddressManagementController@delete')->name('ip_address_management.delete'); // 削除
 
-
         // 「顧客管理」画面
         // アイコールIPのみアクセス可
         Route::middleware('check_adminip')->group(function () {
             Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
-            Route::post('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
-            Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@index')->name('client_manage.index');
+            Route::get('/client_manage/login/{account_id}', 'ClientManage\ClientManageController@login')->name('client_manage.login');
+            ROute::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@modalDelete')->name('client_manage.modal_index');
+            Route::delete('/client_manage/{account_id}', 'ClientManage\ClientManageController@delete')->name('client_manage.delete');
         });
     });
 });

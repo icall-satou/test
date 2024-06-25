@@ -17,4 +17,20 @@ interface D_ClientAccountRepositoryInterface
      * @return array                 D_ClientAccountのデータ
      */
     public static function getClientData($client_id);
+
+    /**
+     * 「顧客管理用」のデータを取得する
+     * 「ClientAccount」「Client」「ClientCode」のデータを取得
+     * IDを指定しない場合は全てのデータを取得
+     * @param int      $id            ID
+     * @return object                 D_ClientAccount
+     */
+    public function getClientManage($id = null);
+
+    /**
+     * 指定のアカウントを削除する
+     * @param int      $id    ID
+     * @return void
+     */
+    public function deleteClientAccount($id);
 }
