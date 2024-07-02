@@ -320,7 +320,7 @@ return [
                 'username' => 'worker',
                 'password' => 'fRFT7jGwnppqKln',
             ],
-            'rot' => [
+            'ro2' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.67',
                 'port' => '27017',
