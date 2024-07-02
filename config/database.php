@@ -320,6 +320,14 @@ return [
                 'username' => 'worker',
                 'password' => 'fRFT7jGwnppqKln',
             ],
+            'rot' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.67',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'c9oZgjDrhCIuYl8',
+            ],
         ],
         'filter200' => [
             'tmg' => [
