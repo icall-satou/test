@@ -349,16 +349,6 @@ return [
                 'password' => 'eBIB599G0rfpBCT',
             ],
         ],
-        'filter277' => [
-            'atc' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.91',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'i32D5WiHZ2a7J6F',
-            ],
-        ],
         'filter264' => [
             'zqt' => [
                 'driver' => 'mongodb',
