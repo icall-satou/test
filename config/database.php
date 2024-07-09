@@ -171,16 +171,6 @@ return [
                 'password' => 'gdSQBW5Cx3tjaw9',
             ],
         ],
-        'filter112' => [
-            'acs' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.42',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'dxCiXJzk5Xccqa3',
-            ],
-        ],
         'filter100' => [
             'wi1' => [
                 'driver' => 'mongodb',
