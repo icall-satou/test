@@ -171,16 +171,6 @@ return [
                 'password' => 'gdSQBW5Cx3tjaw9',
             ],
         ],
-        'filter112' => [
-            'acs' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.42',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'dxCiXJzk5Xccqa3',
-            ],
-        ],
         'filter100' => [
             'wi1' => [
                 'driver' => 'mongodb',
@@ -320,6 +310,14 @@ return [
                 'username' => 'worker',
                 'password' => 'fRFT7jGwnppqKln',
             ],
+            'ro2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.67',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'c9oZgjDrhCIuYl8',
+            ],
         ],
         'filter200' => [
             'tmg' => [
@@ -369,6 +367,16 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'lQsDZAiNei3zKOU',
+            ],
+        ],
+        'filter16' => [
+            'sap' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.72',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '4dQ0BYPkS8MY8MY',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
