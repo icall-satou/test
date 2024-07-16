@@ -16,6 +16,12 @@ return [
         2 => '削除しない'
     ],
 
+    // CSVクリーニング画面で[DLKey入力]項目を指定させるラジオボタンの選択肢
+    'DLKEY_INPUT_TYPE_RADIO_LIST' => [
+        1 => 'ON',
+        0 => 'OFF'
+    ],
+
     // CSVクリーニング画面の一覧のAWSクリーニングありの顧客コードの「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
     'CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST' => [
         1 => 'クリーニングデータ',
@@ -118,6 +124,9 @@ return [
     // 本文（DLキー以外の内容）
     'RESEND_DELIVERY_KEY_BODY' =>   "対象ファイルのクリーニング処理が完了致しました。\n以下のkey情報を利用して結果ファイルの確認をお願い致します。\n\nkey情報\n～～～～～～～～～～～～～～～～～～～～～\n",
 
+    // 本文（DLキーを配送しない場合の結果通知メール本文）
+    'SEND_DELIVERY_NO_KEY_BODY' => "対象ファイルのクリーニング処理が完了致しました。",
+
     // CSVクリーニングサーバーにてAWSクリーニングを行うかどうかのフラグ(CSVクリーニング側とあわせてください)
     'USE_CSVCLEANING_AWSCHECK' => true,
 
@@ -159,4 +168,10 @@ return [
     'CLEANING_PROCESSTYPE_LIST_AWSONLY' => 2,
     // 両方
     'CLEANING_PROCESSTYPE_LIST_ALL' => 3,
+
+    // 【定数】DLKey入力
+    // ON
+    'DLKEY_INPUT_TYPE_ON' => 1,
+    // OFF
+    'DLKEY_INPUT_TYPE_OFF' => 0,
 ];
