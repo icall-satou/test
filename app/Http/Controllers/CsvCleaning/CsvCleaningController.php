@@ -182,10 +182,6 @@ class CsvCleaningController extends Controller
             $filename = $upload_csv_data['csvfile_savename'];
             // 選択された結果CSVダウンロード種別
             $csv_download_type_selvalue = intval($request->set_csv_download_type);
-            // 結果通知先アドレス（カンマ区切りになっているので配列化）
-            $result_send_address = explode(',', $upload_csv_data['resultnotice_address']);
-            // DLKey生成フラグ
-            $dlkey_input_type = $upload_csv_data['dlkey_input_type'];
 
             // 結果CSVダウンロードの種別に応じてファイルパスを変更
             switch ($csv_download_type_selvalue) {
@@ -212,8 +208,6 @@ class CsvCleaningController extends Controller
 
             $mimetype = Storage::disk('public')->mimeType($filepath . "/" . $filename);
             $headers = [['Content-Type' => $mimetype]];
-            // 結果通知メール送信
-            $this->sendResultMail($dlkey_input_type, $result_send_address, $request->log_id);
             // ダウンロード
             return Storage::disk('public')->download($filepath . "/" . $filename, $filename, $headers);
         } else {
@@ -364,32 +358,5 @@ class CsvCleaningController extends Controller
         }
 
         return $status_display;
-    }
-
-    /**
-     * クリーニング結果をメール送信
-     *
-     * @param  int       $dlkey_input_type       : DLKey入力
-     * @param  array     $result_send_address    : 結果通知メールアドレス
-     * @param  int       $log_id                 : 処理ID
-     * @return void
-     */
-    public function sendResultMail(int $dlkey_input_type, array $result_send_address, int $log_id):void
-    {
-        if ($dlkey_input_type === config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON')) {
-            // DLKeyを生成している場合はメール送信しない
-            return;
-        }
-
-        $subject = config('const.csv_cleaning.RESEND_DELIVERY_KEY_SUBJECT');    // 件名
-        $envelope_from = "-f ".config('mail.from.address');                     // エンベローブFrom
-        $body = "処理ID:" . $log_id . "の" . config('const.csv_cleaning.SEND_DELIVERY_NO_KEY_BODY');    // 本文
-        $headers = 'From: '.config('mail.from.address')."\r\n";                 // ヘッダー
-
-        foreach ($result_send_address as $address) {
-            // 登録している結果通知先アドレス分メールを送信
-            $address = str_replace(array("\r\n", "\r", "\n"), "", $address);
-            mb_send_mail($address, $subject, $body, $headers, $envelope_from);
-        }
     }
 }
