@@ -37,6 +37,7 @@ class CsvCleaning extends FormRequest
             'csvfile_upload' => $rules,
             'csvfile_upload.*' => ['file', 'mimes:csv,txt'],
             'resultnotice_address' => [new MultipleEmailAddressRule("結果通知先アドレス："), 'max:500'],
+            'dlkey_input_type' => ['nullable', 'integer', Rule::in(array_keys(config("const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST")))],
         ];
     }
 
@@ -52,6 +53,7 @@ class CsvCleaning extends FormRequest
             "csvfile_upload.required" => "ファイルアップロード：CSVアップロードファイルを選択してください。",
             "csvfile_upload.*.*" => "ファイルアップロード：拡張子が.csvまたは.txtのファイルを選択してください。",
             "resultnotice_address.max" => "結果通知先アドレス：500文字以内で入力してください。",
+            "dlkey_input_type.*" => "DLKey入力：不正な入力です。",
         ];
 
         return $messages;
