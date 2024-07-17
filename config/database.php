@@ -357,16 +357,6 @@ return [
                 'password' => 'eBIB599G0rfpBCT',
             ],
         ],
-        'filter264' => [
-            'zqt' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.92',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'lQsDZAiNei3zKOU',
-            ],
-        ],
         'filter16' => [
             'sap' => [
                 'driver' => 'mongodb',
