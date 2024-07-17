@@ -79,6 +79,7 @@ class CsvCleaningController extends Controller
             , 'outputdata_item_type' => $request->outputdata_item_type ?? self::OUTPUTDATA_TYPE_ALL_DATA // 出力データ項目
             , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW // CSV重複データ削除
             , 'cleaning_processtype' => $request->cleaning_processtype ?? self::CLEANING_PROCESSTYPE_FULL // クリーニング方法
+            , 'dlkey_input_type' => $request->dlkey_input_type ?? config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON') // DLKey入力
         ];
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $csv_download_type_value = self::CSV_DOWNLOAD_TYPE_NORMALDATA;
@@ -142,6 +143,7 @@ class CsvCleaningController extends Controller
             , 'outputdata_item_type' => $request->outputdata_item_type ?? self::OUTPUTDATA_TYPE_ALL_DATA // 出力データ項目
             , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW // CSV重複データ削除
             , 'cleaning_processtype' => $request->cleaning_processtype ?? self::CLEANING_PROCESSTYPE_FULL // クリーニング方法
+            , 'dlkey_input_type' => $request->dlkey_input_type ?? config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON') // DLKey入力
         ];
 
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
@@ -178,45 +180,36 @@ class CsvCleaningController extends Controller
             // CSVファイル名を取得
             $upload_csv_data = $this->D_UploadCsvFileRepository->getTargetUploadCsvCleaning($request->log_id, $cleaning_server_id);
             $filename = $upload_csv_data['csvfile_savename'];
-            // 選択された「その他CSV出力」のラジオボタンの値
+            // 選択された結果CSVダウンロード種別
             $csv_download_type_selvalue = intval($request->set_csv_download_type);
 
-            // 「RCPT 250（DB照合時：エラーデータ登録なし)」のDLを選択した場合
-            if ($csv_download_type_selvalue === self::CSV_DOWNLOAD_TYPE_NORMALDATA) {
-                $filename = config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_ORIGINAL_DIRECTRY') . "_" . $filename;
-
-                $filepath = $filepath . "/" . config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_ORIGINAL_DIRECTRY');
-                $mimetype = Storage::disk('public')->mimeType($filepath . "/" . $filename);
-                $headers = [['Content-Type' => $mimetype]];
-                return Storage::disk('public')->download($filepath . "/" . $filename, $filename, $headers);
-                // 「全データの結果CSV」のDLを選択した場合
-            } elseif ($csv_download_type_selvalue === self::CSV_DOWNLOAD_TYPE_ALLDATA) {
-                $filepath = $filepath . "/" . config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_BASE_DIRECTRY');
-
-                $mimetype = "text/csv";
-                $mimetype = Storage::disk('public')->mimeType($filepath . "/" . $filename);
-                $headers = [['Content-Type' => $mimetype]];
-
-                return Storage::disk('public')->download($filepath . "/" . $filename, $filename, $headers);
-                // 「RCPT550 CSV」のDLを選択した場合
-            } elseif ($csv_download_type_selvalue === self::CSV_DOWNLOAD_TYPE_RCPT) {
-                $filepath = $filepath . "/" . config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_RCPTERROR_DIRECTRY');
-                $filename = config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_RCPTERROR_DIRECTRY') . "_" . $filename;
-
-                $mimetype = Storage::disk('public')->mimeType($filepath . "/" . $filename);
-                $headers = [['Content-Type' => $mimetype]];
-
-                return Storage::disk('public')->download($filepath . "/" . $filename, $filename, $headers);
-                // 「DATA550 CSV」のDLを選択した場合
-            } else {
-                $filepath = $filepath . "/" . config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_DATAERROR_DIRECTRY');
-                $filename = config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_DATAERROR_DIRECTRY') . "_" . $filename;
-
-                $mimetype = Storage::disk('public')->mimeType($filepath . "/" . $filename);
-                $headers = [['Content-Type' => $mimetype]];
-
-                return Storage::disk('public')->download($filepath . "/" . $filename, $filename, $headers);
+            // 結果CSVダウンロードの種別に応じてファイルパスを変更
+            switch ($csv_download_type_selvalue) {
+                case self::CSV_DOWNLOAD_TYPE_NORMALDATA:
+                    // 「RCPT 250（DB照合時：エラーデータ登録なし)」のDLを選択した場合
+                    $filename = config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_ORIGINAL_DIRECTRY') . "_" . $filename;
+                    $filepath = $filepath . "/" . config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_ORIGINAL_DIRECTRY');
+                    break;
+                case self::CSV_DOWNLOAD_TYPE_ALLDATA:
+                    // 「全データの結果CSV」のDLを選択した場合
+                    $filepath = $filepath . "/" . config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_BASE_DIRECTRY');
+                    break;
+                case self::CSV_DOWNLOAD_TYPE_RCPT:
+                    // 「RCPT550 CSV」のDLを選択した場合
+                    $filepath = $filepath . "/" . config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_RCPTERROR_DIRECTRY');
+                    $filename = config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_RCPTERROR_DIRECTRY') . "_" . $filename;
+                    break;
+                default:
+                    // 「DATA550 CSV」のDLを選択した場合
+                    $filepath = $filepath . "/" . config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_DATAERROR_DIRECTRY');
+                    $filename = config('const.csv_cleaning.CLEANING_CSV_DOWNLOAD_DATAERROR_DIRECTRY') . "_" . $filename;
+                    break;
             }
+
+            $mimetype = Storage::disk('public')->mimeType($filepath . "/" . $filename);
+            $headers = [['Content-Type' => $mimetype]];
+            // ダウンロード
+            return Storage::disk('public')->download($filepath . "/" . $filename, $filename, $headers);
         } else {
             //$cleaning_csv_strage_path = config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY').'/'.config('const.csv_cleaning.CLEANING_CSV_UPLOAD_DIRECTRY');
             $session = $request->session()->get('csv_cleaning');
@@ -272,6 +265,7 @@ class CsvCleaningController extends Controller
                     $csv_insertdata['use_awscleaning'] = $use_insertawscleaning;
                     $csv_insertdata['sendmail_domain_list'] = $sendmail_domain_list;
                     $csv_insertdata['use_dbcleaning'] = $use_dbcleaning;
+                    $csv_insertdata['dlkey_input_type'] = intval($request->dlkey_input_type);
 
                     $this->D_UploadCsvFileRepository->insertUploadCsvCleaning($csv_insertdata, $cleaning_server_id);
                 }
@@ -337,6 +331,7 @@ class CsvCleaningController extends Controller
             $upload_csv_show_data[$cnt]["resultnotice_address"] = explode(',', $value['resultnotice_address']);
             $upload_csv_show_data[$cnt]["created_at"] = $value['created_at'];
             $upload_csv_show_data[$cnt]["complate_date"] = $value['complate_date'];
+            $upload_csv_show_data[$cnt]["dlkey_input_type"] = $value['dlkey_input_type'];
             $cnt++;
         }
         return $upload_csv_show_data;

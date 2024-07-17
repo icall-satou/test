@@ -148,7 +148,23 @@
                                     </label>
                                 @endforeach
                             </div>
-
+                        </div>
+                        <div class="row pr-md-2 d-flex align-items-center">
+                            <div class="col-3 col-md-3 col-xl-3 px-xl-0">
+                                {{ Form::label('dlkey_input_type', 'DLKey入力', ['class' => 'col-form-label']) }}
+                            </div>
+                            <div class="col-7 col-xl-8">
+                                @foreach (config('const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST') as $key => $value)
+                                    <label class="radio-button form-check-label">
+                                        @if ((int) $input_data['dlkey_input_type'] === $key)
+                                            {{ Form::radio('dlkey_input_type', $key, true) }}
+                                        @else
+                                            {{ Form::radio('dlkey_input_type', $key, false) }}
+                                        @endif
+                                        <span>{{ $value }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -220,7 +236,7 @@
                                             {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}
                                         @endif
                                         <button class="btn btn-csv btn-info btn-xs" type="button"
-                                            onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}')"
+                                            onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
                                             @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
                                             結果CSV DL
                                         </button>
@@ -235,7 +251,7 @@
                                             {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}
                                         @endif
                                         <button class="btn btn-csv btn-info btn-xs" type="button"
-                                            onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}')"
+                                            onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
                                             @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
                                             結果CSV DL
                                         </button>
@@ -247,7 +263,10 @@
                                     <td>
                                         <button class="btn btn-block btn-info btn-xs btn-action" type="button"
                                             onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                            @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
+                                            @disabled(
+                                                $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
+                                                || $data['dlkey_input_type'] === config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF')
+                                            )>
                                             DLkey再送
                                         </button>
 
@@ -280,7 +299,10 @@
                                     <td>
                                         <button class="btn btn-block btn-info btn-xs btn-action" type="button"
                                             onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                            @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
+                                            @disabled(
+                                                $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
+                                                || $data['dlkey_input_type'] === config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF')
+                                            )>
                                             DLkey再送
                                         </button>
 
@@ -459,6 +481,8 @@
                     input_data[user_id][client_code]['csvdata_duplication_allowtype'] = document.querySelector('input[name="csvdata_duplication_allowtype"]:checked').value;
                     // クリーニング方法
                     input_data[user_id][client_code]['cleaning_processtype'] = document.querySelector('input[name="cleaning_processtype"]:checked').value;
+                    // DLKey入力
+                    input_data[user_id][client_code]['dlkey_input_type'] = document.querySelector('input[name="dlkey_input_type"]:checked').value;
                     localStorage.setItem('input_data', JSON.stringify(input_data));
                 }
             @endif
@@ -504,6 +528,15 @@
                     );
                     if (cleaning_processtype_select) {
                         cleaning_processtype_select.checked = true;
+                    }
+                }
+                // DLKey入力
+                if (input_data[user_id][client_code]['dlkey_input_type']) {
+                    var dlkey_input_type_select = document.querySelector(
+                        'input[name="dlkey_input_type"][value="' + input_data[user_id][client_code]['dlkey_input_type'] + '"]'
+                    );
+                    if (dlkey_input_type_select) {
+                        dlkey_input_type_select.checked = true;
                     }
                 }
             @endif
@@ -582,8 +615,23 @@
                 });
         }
 
-        // 「結果CSV DL」ボタン押下時の処理
-        function csvDownload(log_id, client_code) {
+        //----------------------------------------------------------
+        //#概要    「結果CSV DL」ボタン押下時の処理
+        //#引数1    log_id              : ログID
+        //#引数2    client_code         : 顧客コード
+        //#引数3    dlkey_input_type    : DLKeyが必要かどうか（1:必要, 0:不要）
+        //#返値     無し
+        //----------------------------------------------------------
+        function csvDownload(log_id, client_code, dlkey_input_type) {
+            var nActionTypeCsvDownload = {{config('const.csv_cleaning.ACTION_TYPE_CSVDOWNLOAD')}};  // アクション番号：ダウンロード
+
+            // DLKey入力がOFFの場合、DLKeyを入力せずにダウンロード
+            if (dlkey_input_type == {{ config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF') }}) {
+                submitForCsvDownload(nActionTypeCsvDownload, log_id, client_code);
+                return;
+            }
+
+            // 以下、DLKey入力がONの場合
             nInputDlkey = window.prompt("DLKeyを入力してください", "");
             $.ajaxSetup({
                 headers: {
@@ -595,7 +643,7 @@
                     url: `/csv_cleaning_control`, //リクエストURL
                     dataType: 'json',
                     data: {
-                        "action_no": 2,
+                        "action_no": nActionTypeCsvDownload,
                         "log_id": log_id,
                         "client_code": client_code,
                         "input_dlkey": nInputDlkey
@@ -604,13 +652,7 @@
                 //成功時の処理
                 .done((res) => {
                     if (res["check_flg"] == true) {
-                        $('#action_no').val('2');
-                        $('#log_id').val(res["log_id"]);
-                        $('#hdn_client_code').val(res["client_code"]);
-                        var target_name = '#csv_download_type' + res["log_id"];
-                        var download_type = $(target_name).val();
-                        $('#set_csv_download_type').val(download_type);
-                        $('#list').submit();
+                        submitForCsvDownload(nActionTypeCsvDownload, res["log_id"], res["client_code"]);
                     } else {
                         alert("入力したDLkeyが間違っています。");
                     }
@@ -619,6 +661,23 @@
                 .fail(function(jqXHR, textStatus, errorThrown) {
                     alert("再度【結果CSV DL】ボタンを押下してください。");
                 });
+        }
+
+        //----------------------------------------------------------
+        //#概要     CSVダウンロードのためにデータを送信する処理
+        //#引数1    p_nActionNo         : アクション番号
+        //#引数2    p_nLogId            : ログID
+        //#引数3    p_sClientCode       : 顧客コード
+        //#返値     無し
+        //----------------------------------------------------------
+        function submitForCsvDownload (p_nActionNo, p_nLogId, p_sClientCode) {
+            $('#action_no').val(p_nActionNo);
+            $('#log_id').val(p_nLogId);
+            $('#hdn_client_code').val(p_sClientCode);
+            var sTargetName = '#csv_download_type' + p_nLogId;
+            var nDownloadType = $(sTargetName).val();
+            $('#set_csv_download_type').val(nDownloadType);
+            $('#list').submit();
         }
 
         // 「一時停止/再開」ボタン押下時の処理
