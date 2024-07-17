@@ -30,6 +30,7 @@ class D_UploadCsvFile extends Base
         , "use_awscleaning"
         , "sendmail_domain_list"
         , "use_dbcleaning"
+        , "dlkey_input_type"
     ];
     private $cleaning_server_id;
 

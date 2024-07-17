@@ -32,6 +32,7 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
             , 'D_UploadCsvFile.resultnotice_address as resultnotice_address'
             , 'D_UploadCsvFile.created_at as created_at'
             , 'D_UploadCsvFile.complate_date as complate_date'
+            , 'D_UploadCsvFile.dlkey_input_type as dlkey_input_type'
         );
 
         // 顧客コードで絞り込み
@@ -59,7 +60,21 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
      */
     public function getTargetUploadCsvCleaning($log_id, $cleaning_server_id) {
         $uploadcsvfile = new D_UploadCsvFile($cleaning_server_id);
-        $query = $uploadcsvfile->select('D_UploadCsvFile.log_id as log_id', 'D_UploadCsvFile.client_id as client_id', 'D_UploadCsvFile.csvfile_name as csvfile_name', 'D_UploadCsvFile.data_count as data_count', 'D_UploadCsvFile.complate_count as complate_count', 'D_UploadCsvFile.dl_key as dl_key', 'D_UploadCsvFile.status as status', 'D_UploadCsvFile.cancel as cancel', 'D_UploadCsvFile.csvfile_savename as csvfile_savename', 'D_UploadCsvFile.resultnotice_address as resultnotice_address', 'D_UploadCsvFile.created_at as created_at', 'D_UploadCsvFile.complate_date as complate_date');
+        $query = $uploadcsvfile->select(
+            'D_UploadCsvFile.log_id as log_id'
+            , 'D_UploadCsvFile.client_id as client_id'
+            , 'D_UploadCsvFile.csvfile_name as csvfile_name'
+            , 'D_UploadCsvFile.data_count as data_count'
+            , 'D_UploadCsvFile.complate_count as complate_count'
+            , 'D_UploadCsvFile.dl_key as dl_key'
+            , 'D_UploadCsvFile.status as status'
+            , 'D_UploadCsvFile.cancel as cancel'
+            , 'D_UploadCsvFile.csvfile_savename as csvfile_savename'
+            , 'D_UploadCsvFile.resultnotice_address as resultnotice_address'
+            , 'D_UploadCsvFile.created_at as created_at'
+            , 'D_UploadCsvFile.complate_date as complate_date'
+            , 'D_UploadCsvFile.dlkey_input_type as dlkey_input_type'
+        );
 
         /*
         $query->rightJoin('L_CheckmailSend', function ($join) {
@@ -101,6 +116,7 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
             'use_awscleaning' => $data['use_awscleaning'],
             'sendmail_domain_list' => $data['sendmail_domain_list'],
             'use_dbcleaning' => $data['use_dbcleaning'],
+            'dlkey_input_type' => $data['dlkey_input_type'],
         ]);
     }
 
