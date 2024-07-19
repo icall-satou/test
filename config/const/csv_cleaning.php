@@ -172,11 +172,7 @@ return [
     // OFF
     'DLKEY_INPUT_TYPE_OFF' => 0,
 
-    // 【定数】DL状況
-    'DL_STATUS_LIST' => [
-        0 => '',        // 未ダウンロード
-        1 => '完了'     // ダウンロード済
-    ],
-    'DL_STATUS_NO' => 0,
-    'DL_STATUS_YES' => 1,
+    // 【定数】DL状況の表示文言
+    'DL_STATUS_YES_NAME' => '完了', // ダウンロード済
+    'DL_STATUS_NO_NAME' => '',      // 未ダウンロード
 ];

@@ -182,8 +182,8 @@ class CsvCleaningController extends Controller
             $filename = $upload_csv_data['csvfile_savename'];
             // 選択された結果CSVダウンロード種別
             $csv_download_type_selvalue = intval($request->set_csv_download_type);
-            // DL状況
-            $dl_status =  intval($upload_csv_data['dl_status']);
+            // DL初回日時
+            $first_dl_date =  $upload_csv_data['first_dl_date'];
 
             // 結果CSVダウンロードの種別に応じてファイルパスを変更
             switch ($csv_download_type_selvalue) {
@@ -211,8 +211,8 @@ class CsvCleaningController extends Controller
             $mimetype = Storage::disk('public')->mimeType($filepath . "/" . $filename);
             $headers = [['Content-Type' => $mimetype]];
 
-            // 初回ダウンロードの場合、ダウンロード完了フラグとその日時を登録
-            if ($dl_status === config("const.csv_cleaning.DL_STATUS_NO")) {
+            // 初回ダウンロードの場合、その日時を登録
+            if (!$first_dl_date) {
                 $this->D_UploadCsvFileRepository->updateDlComplete($request->log_id, $cleaning_server_id);
             }
 
@@ -328,7 +328,7 @@ class CsvCleaningController extends Controller
             $status_name = $this->setStatusDisplay(intval($value['cancel']), intval($value['pause']), intval($value['status']));
 
             // 「DL状況」項目の文言設定
-            $dl_status_name = config("const.csv_cleaning.DL_STATUS_LIST." . $value['dl_status']);
+            $dl_status_name = $value['first_dl_date'] ? config("const.csv_cleaning.DL_STATUS_YES_NAME") : config("const.csv_cleaning.DL_STATUS_NO_NAME");
 
             $upload_csv_show_data[$cnt]["log_id"] = $value['log_id'];
             $upload_csv_show_data[$cnt]["client_id"] = $value['client_id'];
