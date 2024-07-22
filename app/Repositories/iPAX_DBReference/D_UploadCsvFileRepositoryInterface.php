@@ -56,4 +56,13 @@ interface D_UploadCsvFileRepositoryInterface
      * @return  void
      */
     public function deleteData($log_id_array, $cleaning_server_id);
+
+    /**
+     * ログIDを指定して、DL完了フラグと初回DL日時を更新する
+     *
+     * @param  int  $log_id                 : ログID
+     * @param  int  $cleaning_server_id     : クリーニングサーバーID
+     * @return void
+     */
+    public function updateDlComplete($log_id, $cleaning_server_id);
 }
