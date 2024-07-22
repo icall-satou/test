@@ -194,6 +194,7 @@
                             <th>ファイル名</th>
                             <th>完了件数</th>
                             <th>処理状況</th>
+                            <th>DL状況</th>
                             <th>完了日時</th>
                             <th>結果通知先アドレス</th>
                             <th>&nbsp;</th>
@@ -215,6 +216,9 @@
                                 </td>
                                 <td id="status{{ $data['log_id'] }}">
                                     {{ $data['status'] }}
+                                </td>
+                                <td>
+                                    {{ $data['dl_status'] }}
                                 </td>
                                 <td>
                                     {{ $data['complate_date'] }}

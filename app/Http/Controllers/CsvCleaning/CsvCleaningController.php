@@ -182,6 +182,8 @@ class CsvCleaningController extends Controller
             $filename = $upload_csv_data['csvfile_savename'];
             // 選択された結果CSVダウンロード種別
             $csv_download_type_selvalue = intval($request->set_csv_download_type);
+            // DL初回日時
+            $first_dl_date =  $upload_csv_data['first_dl_date'];
 
             // 結果CSVダウンロードの種別に応じてファイルパスを変更
             switch ($csv_download_type_selvalue) {
@@ -208,6 +210,12 @@ class CsvCleaningController extends Controller
 
             $mimetype = Storage::disk('public')->mimeType($filepath . "/" . $filename);
             $headers = [['Content-Type' => $mimetype]];
+
+            // 初回ダウンロードの場合、その日時を登録
+            if (!$first_dl_date) {
+                $this->D_UploadCsvFileRepository->updateDlComplete($request->log_id, $cleaning_server_id);
+            }
+
             // ダウンロード
             return Storage::disk('public')->download($filepath . "/" . $filename, $filename, $headers);
         } else {
@@ -319,6 +327,9 @@ class CsvCleaningController extends Controller
             // 「処理状況」項目の文言設定
             $status_name = $this->setStatusDisplay(intval($value['cancel']), intval($value['pause']), intval($value['status']));
 
+            // 「DL状況」項目の文言設定
+            $dl_status_name = $value['first_dl_date'] ? config("const.csv_cleaning.DL_STATUS_YES_NAME") : config("const.csv_cleaning.DL_STATUS_NO_NAME");
+
             $upload_csv_show_data[$cnt]["log_id"] = $value['log_id'];
             $upload_csv_show_data[$cnt]["client_id"] = $value['client_id'];
             $upload_csv_show_data[$cnt]["csvfile_name"] = $value['csvfile_name'];
@@ -332,6 +343,7 @@ class CsvCleaningController extends Controller
             $upload_csv_show_data[$cnt]["created_at"] = $value['created_at'];
             $upload_csv_show_data[$cnt]["complate_date"] = $value['complate_date'];
             $upload_csv_show_data[$cnt]["dlkey_input_type"] = $value['dlkey_input_type'];
+            $upload_csv_show_data[$cnt]["dl_status"] = $dl_status_name;
             $cnt++;
         }
         return $upload_csv_show_data;
