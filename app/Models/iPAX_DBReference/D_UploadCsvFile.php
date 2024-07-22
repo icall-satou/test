@@ -31,6 +31,7 @@ class D_UploadCsvFile extends Base
         , "sendmail_domain_list"
         , "use_dbcleaning"
         , "dlkey_input_type"
+        , "first_dl_date"
     ];
     private $cleaning_server_id;
 
