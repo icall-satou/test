@@ -63,7 +63,7 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define("delete_bounce", function ($user, $client_code) {
             $client_id = $user->client_id;
             // Opt+の利用状況を確認
-            $opt_delete = Gate::allows('auth_delete', $user, 'OPT');
+            $opt_delete = Gate::allows('auth_delete', 'OPT');
 
             if ($opt_delete) {
                 // Opt+を利用している場合、削除権限をチェック
