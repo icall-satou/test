@@ -374,7 +374,7 @@ return [
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => '4dQ0BYPkS8MY8MY',
+                'password' => '2LxlMy0Oa7J94yn',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
