@@ -86,6 +86,15 @@ return [
                 'username' => 'worker',
                 'password' => 'Wy6TPdCeZfzhQE4',
             ],
+            // OPT+049：STG（ubuntu）
+            //'ic' => [
+            //    'driver' => 'mongodb',
+            //    'host' => '172.17.4.42',
+            //    'port' => '27017',
+            //    'database' => 'filter',
+            //    'username' => 'worker',
+            //    'password' => 'Tt6EaZFutRXgeDC',
+            //],
         ],
         'filter124' => [
             'la2' => [
