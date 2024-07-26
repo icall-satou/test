@@ -73,7 +73,7 @@
                                     {{ Form::hidden('set_sfp_copy_str', $set_sfp_copy_str, ['id' => 'set_sfp_copy_str']) }}
                                 </div>
                                 <div class="col-7 col-xl-4">
-                                    {{ Form::textarea('from_address', null, ['class' => 'form-control', 'id' => 'from_address', 'rows' => '3', 'placeholder' => 'test@test.com' . "\n" . 'test@test.jp']) }}
+                                    {{ Form::textarea('from_address', $input_data['from_address'], ['class' => 'form-control', 'id' => 'from_address', 'rows' => '3', 'placeholder' => 'test@test.com' . "\n" . 'test@test.jp']) }}
                                 </div>
                                 <div class="text-danger">※SPFが正常に登録されていない場合、<br>正常に判定が行われませんのでご注意ください</div>
                             </div>
@@ -487,6 +487,9 @@
                     input_data[user_id][client_code]['cleaning_processtype'] = document.querySelector('input[name="cleaning_processtype"]:checked').value;
                     // DLKey入力
                     input_data[user_id][client_code]['dlkey_input_type'] = document.querySelector('input[name="dlkey_input_type"]:checked').value;
+                    // Fromアドレス
+                    input_data[user_id][client_code]['from_address'] = document.getElementById('from_address').value;
+
                     localStorage.setItem('input_data', JSON.stringify(input_data));
                 }
             @endif
@@ -542,6 +545,9 @@
                     if (dlkey_input_type_select) {
                         dlkey_input_type_select.checked = true;
                     }
+                // Fromアドレス
+                if (input_data[user_id][client_code]['from_address']) {
+                    document.getElementById('from_address').value = input_data[user_id][client_code]['from_address'];
                 }
             @endif
 
