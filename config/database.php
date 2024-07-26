@@ -346,16 +346,6 @@ return [
                 'password' => 'l8adRLf33HvnPId',
             ],
         ],
-        'filter67' => [
-            'tak' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.89',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'srgeQhnUSC8yREx',
-            ],
-        ],
         'filter157' => [
             'phb' => [
                 'driver' => 'mongodb',
