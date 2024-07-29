@@ -67,10 +67,8 @@ class WhoisRule implements Rule
 
             // whoisコマンドが失敗した場合
             if (empty($whois_result)) {
-                if (empty($whois_result)) {
-                    $this->fail_addresses[] = $mail_address;
-                    continue;
-                }
+                $this->fail_addresses[] = $mail_address;
+                continue;
             }
 
             $whois_result = implode("\n", $whois_result);
@@ -123,7 +121,7 @@ class WhoisRule implements Rule
 
     public function message()
     {
-        $messages = null;
+        $messages = [];
 
         if (!empty($this->fail_addresses)) {
             $invalid_addresses = implode(', ', array_unique($this->fail_addresses));

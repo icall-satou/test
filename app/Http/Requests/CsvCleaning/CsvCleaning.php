@@ -8,12 +8,9 @@ use App\Rules\MultipleEmailAddressRule;
 use App\Rules\MXrecordRule;
 use App\Rules\TXTrecordRule;
 use App\Rules\WhoisRule;
-use App\Repositories\iPAX_DBReference\ClientSpfRepositoryInterface;
 
 class CsvCleaning extends FormRequest
 {
-    private $client_spf_repository;
-
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -24,9 +21,8 @@ class CsvCleaning extends FormRequest
         return true;
     }
 
-    public function __construct(ClientSpfRepositoryInterface $client_spf_repository)
+    public function __construct()
     {
-        $this->client_spf_repository = $client_spf_repository;
     }
 
     /**
