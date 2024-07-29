@@ -176,4 +176,76 @@ return [
     // 【定数】DL状況の表示文言
     'DL_STATUS_YES_NAME' => '完了', // ダウンロード済
     'DL_STATUS_NO_NAME' => '',      // 未ダウンロード
+    // SPF情報
+    'SPF_START' => 'v=spf1',
+    // SPFのInclude:のリスト
+    'SPF_INCLUDE' => [
+        'auroavis.com',
+    ],
+    'SPF_END' => '~all',
+
+    // FROMアドレスのTXTチェックを行わないリスト
+    // 除外する管理コード
+    'TXT_CHECK_EXCLUDE_LIST' => [
+        // 除外する管理コード
+        // 'ic',
+        // 'ic2',
+    ],
+
+    // FROMアドレスのwhoisチェックで、有効期限のチェックを行わないリスト
+    // 除外する管理コード
+    'WHOIS_EXPIRATION_CHECK_EXCLUDE_LIST' => [
+        // 除外する管理コード
+        // 'ic',
+        // 'ic2',
+    ],
+
+    // トップレベルドメインに応じた、WHOISサーバー情報・有効期限取得用の正規表現
+    'TOP_DOMAIN_INFO' => [
+        'biz' => [
+            'server' => 'whois.biz',
+            'pattern' => '/Registry Expiry Date: (.+)/'
+        ],
+        'cc' => [
+            'server' => 'ccwhois.verisign-grs.com',
+            'pattern' => '/Registry Expiry Date: (.+)/'
+        ],
+        'com' => [
+            'server' => 'whois.verisign.com',
+            'pattern' => '/Registry Expiry Date: (.+)/'
+        ],
+        'net' => [
+            'server' => 'whois.verisign.com',
+            'pattern' => '/Registry Expiry Date: (.+)/'
+        ],
+        'info' => [
+            'server' => 'whois.afilias.net',
+            'pattern' => '/Registry Expiry Date: (.+)/'
+        ],
+        'jp' => [
+            'server' => 'whois.jprs.jp',
+            'pattern' => '/\[Expires on\]\s+(.+)/'
+        ],
+        'co.jp' => [
+            'server' => 'whois.jprs.jp',
+            'pattern' => '/\[State\]\s+Connected\s+\((\d{4}\/\d{2}\/\d{2})\)/'
+        ],
+        'mobi' => [
+            'server' => 'whois.afilias.net',
+            'pattern' => '/Registry Expiry Date: (.+)/'
+        ],
+        'org' => [
+            'server' => 'whois.pir.org',
+            'pattern' => '/Registry Expiry Date: (.+)/'
+        ],
+        'tv' => [
+            'server' => 'tvwhois.verisign-grs.com',
+            'pattern' => '/Registry Expiry Date: (.+)/'
+        ],
+    ],
+
+    // その他のトップドメインの有効期限取得用の正規表現 (whoisサーバーは設定しない)
+    'OTHER_TOP_DOMAIN_INFO' => [
+        '/Registry Expiry Date: (.+)/',
+    ],
 ];

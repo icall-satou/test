@@ -59,7 +59,9 @@ class CsvCleaningController extends Controller
         $this->D_UploadCsvFileRepository = $D_UploadCsvFileRepository;
         $this->M_ClientRepository = $M_ClientRepository;
         $this->M_ClientCodeRepository = $M_ClientCodeRepository;
-        $this->sfp_copy_str = "v=spf1 ip4:3.0.0.0/8 ip4:13.0.0.0/8 ip4:46.51.224.0/19 ip4:52.0.0.0/8 ip4:54.0.0.0/8 ip4:103.4.8.0/21 ip4:175.41.192.0/18 ip4:176.0.0.0/8 ip4:18.0.0.0/8 ip4:15.0.0.0/8 ip4:43.206.0.0/15 ip4:35.72.0.0/13 ip4:64.252.0.0/16 ip4:99.150.48.0/21 ~all";
+        $this->sfp_copy_str = config('const.csv_cleaning.SPF_START') . ' ' . implode(' ', array_map(function($item) {
+            return 'include:' . $item;
+        }, config('const.csv_cleaning.SPF_INCLUDE'))) . ' ' . config('const.csv_cleaning.SPF_END');
     }
 
     /**
@@ -72,6 +74,7 @@ class CsvCleaningController extends Controller
     {
         $user = Auth::user();
         $client_id = $user->client_id;
+
         // 入力フォームのデフォルト値
         $input_data = [
             'mailaddress_column' => $request->mailaddress_column ?? '' // メールアドレス記載列
@@ -80,6 +83,7 @@ class CsvCleaningController extends Controller
             , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW // CSV重複データ削除
             , 'cleaning_processtype' => $request->cleaning_processtype ?? self::CLEANING_PROCESSTYPE_FULL // クリーニング方法
             , 'dlkey_input_type' => $request->dlkey_input_type ?? config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON') // DLKey入力
+            , 'from_address' => $request->from_address ?? '' // Fromアドレス
         ];
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $csv_download_type_value = self::CSV_DOWNLOAD_TYPE_NORMALDATA;
@@ -136,6 +140,7 @@ class CsvCleaningController extends Controller
     {
         $user = Auth::user();
         $client_id = $user->client_id;
+
         // 入力フォームのデフォルト値
         $input_data = [
             'mailaddress_column' => $request->mailaddress_column ?? '' // メールアドレス記載列
@@ -144,6 +149,7 @@ class CsvCleaningController extends Controller
             , 'csvdata_duplication_allowtype' => $request->csvdata_duplication_allowtype ?? self::CSVDATA_DUPLICATION_ALLOW // CSV重複データ削除
             , 'cleaning_processtype' => $request->cleaning_processtype ?? self::CLEANING_PROCESSTYPE_FULL // クリーニング方法
             , 'dlkey_input_type' => $request->dlkey_input_type ?? config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON') // DLKey入力
+            , 'from_address' => $request->from_address ?? '' // Fromアドレス
         ];
 
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
@@ -357,7 +363,7 @@ class CsvCleaningController extends Controller
      * @param  int      $status         : ステータス
      * @return string   $status_display : 表示文言
      */
-    public function setStatusDisplay(int $cancel, int $pause, int $status):string
+    public function setStatusDisplay(int $cancel, int $pause, int $status): string
     {
         $status_display = config("const.csv_cleaning.STATUS_LIST." . $status);
 
