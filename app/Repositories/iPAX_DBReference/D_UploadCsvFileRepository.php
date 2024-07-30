@@ -32,6 +32,8 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
             , 'D_UploadCsvFile.resultnotice_address as resultnotice_address'
             , 'D_UploadCsvFile.created_at as created_at'
             , 'D_UploadCsvFile.complate_date as complate_date'
+            , 'D_UploadCsvFile.dlkey_input_type as dlkey_input_type'
+            , 'D_UploadCsvFile.first_dl_date as first_dl_date'
         );
 
         // 顧客コードで絞り込み
@@ -59,7 +61,22 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
      */
     public function getTargetUploadCsvCleaning($log_id, $cleaning_server_id) {
         $uploadcsvfile = new D_UploadCsvFile($cleaning_server_id);
-        $query = $uploadcsvfile->select('D_UploadCsvFile.log_id as log_id', 'D_UploadCsvFile.client_id as client_id', 'D_UploadCsvFile.csvfile_name as csvfile_name', 'D_UploadCsvFile.data_count as data_count', 'D_UploadCsvFile.complate_count as complate_count', 'D_UploadCsvFile.dl_key as dl_key', 'D_UploadCsvFile.status as status', 'D_UploadCsvFile.cancel as cancel', 'D_UploadCsvFile.csvfile_savename as csvfile_savename', 'D_UploadCsvFile.resultnotice_address as resultnotice_address', 'D_UploadCsvFile.created_at as created_at', 'D_UploadCsvFile.complate_date as complate_date');
+        $query = $uploadcsvfile->select(
+            'D_UploadCsvFile.log_id as log_id'
+            , 'D_UploadCsvFile.client_id as client_id'
+            , 'D_UploadCsvFile.csvfile_name as csvfile_name'
+            , 'D_UploadCsvFile.data_count as data_count'
+            , 'D_UploadCsvFile.complate_count as complate_count'
+            , 'D_UploadCsvFile.dl_key as dl_key'
+            , 'D_UploadCsvFile.status as status'
+            , 'D_UploadCsvFile.cancel as cancel'
+            , 'D_UploadCsvFile.csvfile_savename as csvfile_savename'
+            , 'D_UploadCsvFile.resultnotice_address as resultnotice_address'
+            , 'D_UploadCsvFile.created_at as created_at'
+            , 'D_UploadCsvFile.complate_date as complate_date'
+            , 'D_UploadCsvFile.dlkey_input_type as dlkey_input_type'
+            , 'D_UploadCsvFile.first_dl_date as first_dl_date'
+        );
 
         /*
         $query->rightJoin('L_CheckmailSend', function ($join) {
@@ -101,6 +118,7 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
             'use_awscleaning' => $data['use_awscleaning'],
             'sendmail_domain_list' => $data['sendmail_domain_list'],
             'use_dbcleaning' => $data['use_dbcleaning'],
+            'dlkey_input_type' => $data['dlkey_input_type'],
         ]);
     }
 
@@ -146,5 +164,21 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
         $uploadcsvfile = new D_UploadCsvFile($cleaning_server_id);
         $query = $uploadcsvfile->whereIn('log_id', $log_id_array);
         $query->delete();
+    }
+
+    /**
+     * ログIDを指定して、DL完了フラグと初回DL日時を更新する
+     *
+     * @param  int  $log_id                 : ログID
+     * @param  int  $cleaning_server_id     : クリーニングサーバーID
+     * @return void
+     */
+    public function updateDlComplete($log_id, $cleaning_server_id)
+    {
+        $uploadcsvfile = new D_UploadCsvFile($cleaning_server_id);
+        $query = $uploadcsvfile->where('log_id', $log_id);
+        $query->update([
+            'first_dl_date' => date('Y-m-d H:i:s')
+        ]);
     }
 }

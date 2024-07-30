@@ -1,6 +1,6 @@
 <?php
 // ------------------------------------------------------
-// 改行区切りで複数行のメールアドレスの確認を行う時に使用するルール
+// メールアドレスの配列から、無効なメールアドレスを検証するルール
 // new MultipleEmailAddressRule（メッセージ先頭に追加したい言葉、項目名などを設定できます）
 // ------------------------------------------------------
 
@@ -11,10 +11,13 @@ use Illuminate\Contracts\Validation\Rule;
 class MultipleEmailAddressRule implements Rule
 {
     private $itemName;  // エラーメッセージ先頭に置く項目名
+    private $fail_address;  // 無効なメールアドレスを保存
+
 
     public function __construct($item_name = "")
     {
         $this->itemName = $item_name;
+        $this->fail_address = [];
     }
 
     /**
@@ -27,18 +30,13 @@ class MultipleEmailAddressRule implements Rule
      */
     public function passes($attribute, $value)
     {
-        $mail_address_array = [];           // メールアドレス格納用配列
         $validation_return_value = true;    // バリデーションチェックフラグ(falseでエラー)
 
-        // 改行区切りでメールアドレスを取得
-        $value = str_replace(array("\r\n", "\r", "\n"), "\n", $value);
-        $mail_address_array = explode("\n", $value);
-
-        foreach ($mail_address_array as $mail_address) {
+        foreach ($value as $mail_address) {
             // メールアドレス形式ではない入力が1つでもあった場合エラーにする
             if (!preg_match(config('const.REGEXP_MAIL_ADDRESS'), $mail_address)) {
+                $this->fail_address[] = $mail_address; // 無効なメールアドレスを保存
                 $validation_return_value = false;
-                break;
             }
         }
 
@@ -52,6 +50,7 @@ class MultipleEmailAddressRule implements Rule
      */
     public function message()
     {
-        return $this->itemName.'メールアドレス形式の入力を行ってください。';
+        $invalid_addresses = implode(', ', array_unique($this->fail_address));
+        return $this->itemName . '：「' . $invalid_addresses . '」メールアドレス形式が不正です。';
     }
 }
