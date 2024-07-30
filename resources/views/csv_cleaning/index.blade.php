@@ -545,6 +545,7 @@
                     if (dlkey_input_type_select) {
                         dlkey_input_type_select.checked = true;
                     }
+                }
                 // Fromアドレス
                 if (input_data[user_id][client_code]['from_address']) {
                     document.getElementById('from_address').value = input_data[user_id][client_code]['from_address'];
