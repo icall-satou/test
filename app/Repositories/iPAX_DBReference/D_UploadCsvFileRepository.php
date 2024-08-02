@@ -135,21 +135,44 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
     }
 
     /**
-     * 作成日から$term_date日が過ぎている保存用のCSVファイルデータを取得する処理
+     * 指定期間が過ぎたアップロードCSVデータを取得する
      *
-     * @param   string  $term_date          保存期限（日）
      * @param   int     $cleaning_server_id クリーニングサーバーID
-     * @return  array               保存期間が過ぎたデータ
+     * @return  Collection               保存期間が過ぎたデータ
      */
-    public function getCreationWithSpecifiedTimePastData($term_date, $cleaning_server_id)
+    public function getCreationWithSpecifiedTimePastData($cleaning_server_id)
     {
-        $now_date = new Carbon();                       // 現在時刻
-        $save_limit = $now_date->subDays($term_date);   // 保存期限
+        $now_date = Carbon::now();   // 現在時刻
+        $result_collection = collect();
 
-        $uploadcsvfile = new D_UploadCsvFile($cleaning_server_id);
-        $query = $uploadcsvfile->select('log_id', 'client_id', 'client_code', 'csvfile_savename');
-        $query->where('updated_at', '<', $save_limit);
-        return $query->get();
+        $upload_csvfile = new D_UploadCsvFile($cleaning_server_id);
+        $upload_csvfile = $upload_csvfile->with('clientCode')->get();
+
+        // アップロードデータが無い場合は終了
+        if ($upload_csvfile->isEmpty()) {
+            return $result_collection;
+        }
+
+        foreach ($upload_csvfile as $value) {
+            // 各レコードの保存期間を計算
+            if (isset($value->clientCode) && isset($value->clientCode->csv_upload_delete_term_day)) {
+                $save_limit = $now_date->copy()->subDays($value->clientCode->csv_upload_delete_term_day);
+            } else {
+                // リレーション先が取得できない場合は、設定値を使用
+                $save_limit = $now_date->copy()->subDays(config('const.csv_cleaning.DELETE_CSV_UPLOAD_FILES_TERM_DAY'));
+            }
+
+            if (!isset($value->updated_at)) {
+                continue;
+            }
+
+            // 保存期間が過ぎた場合
+            if ($value->updated_at < $save_limit) {
+                $result_collection->push($value);
+            }
+        }
+
+        return $result_collection;
     }
 
     /**
