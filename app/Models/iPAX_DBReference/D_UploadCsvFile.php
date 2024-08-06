@@ -43,4 +43,10 @@ class D_UploadCsvFile extends Base
         $this->table      = 'D_UploadCsvFile';
         $this->primaryKey = 'log_id';
     }
+
+    // リレーション
+    public function clientCode()
+    {
+        return $this->belongsTo('App\Models\iPAX_DBReference\M_ClientCode', 'client_code', 'client_code');
+    }
 }

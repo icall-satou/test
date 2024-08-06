@@ -40,13 +40,12 @@ interface D_UploadCsvFileRepositoryInterface
     public function updateUploadCsvCleaning($log_id, $data, $cleaning_server_id);
 
     /**
-     * 作成日から$term_date日が過ぎている保存用のCSVファイルデータを取得する処理
+     * 指定期間が過ぎたアップロードCSVデータを取得する
      *
-     * @param   string  $term_date          保存期限（日）
      * @param   int     $cleaning_server_id クリーニングサーバーID
-     * @return  array               保存期間が過ぎたデータ
+     * @return  Collection               保存期間が過ぎたデータ
      */
-    public function getCreationWithSpecifiedTimePastData($term_date, $cleaning_server_id);
+    public function getCreationWithSpecifiedTimePastData($cleaning_server_id);
 
     /**
      * ログIDを指定して、データベースに保存されているCSVデータを削除する
