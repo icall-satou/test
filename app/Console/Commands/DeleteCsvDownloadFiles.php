@@ -39,14 +39,13 @@ class DeleteCsvDownloadFiles extends Command
             // 保存期間が過ぎている削除対象のデータを取得（引数に保存日数を設定）
             $delete_target_data = [];
             // DBクリーニングサーバーIDとして「$cnt」を渡す
-            $delete_target_data = $this->D_UploadCsvFileRepository->getCreationWithSpecifiedTimePastData(config('const.csv_cleaning.DELETE_CSV_DOWNLOAD_FILES_TERM_DAY'), $cnt);
+            $delete_target_data = $this->D_UploadCsvFileRepository->getCreationWithSpecifiedTimePastData($cnt);
 
             // CSVクリーニング画面からCSVをダウンロードする際のCSVファイルの保存ディレクトリに格納されているcsvファイルで、保存期間が過ぎているデータを削除
             foreach ($delete_target_data as $value) {
                 $this->deleteCsvDownloadFiles($value["csvfile_savename"]);
             }
         }
-        
     }
 
     /**
