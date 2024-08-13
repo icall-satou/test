@@ -335,6 +335,14 @@ return [
                 'username' => 'worker',
                 'password' => 'c9oZgjDrhCIuYl8',
             ],
+            'ro3' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.95',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'zzozyGp9EaO6uA3',
+            ],
         ],
         'filter200' => [
             'tmg' => [
@@ -346,6 +354,16 @@ return [
                 'password' => 'l8adRLf33HvnPId',
             ],
         ],
+        'filter260' => [
+            'gd2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.89',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'AOlsfENVSi34DrP',
+            ],
+        ],
         'filter157' => [
             'phb' => [
                 'driver' => 'mongodb',
@@ -354,6 +372,16 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'eBIB599G0rfpBCT',
+            ],
+        ],
+        'filter208' => [
+            'abb' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.91',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Diijhe4Mo43J3QZ',
             ],
         ],
         'filter16' => [
@@ -392,6 +420,14 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '8D7quyb1tqptLrX',
+            ],
+            'tk3' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.2',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'BI7XxAJSi8B3GLY',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
