@@ -327,14 +327,6 @@ return [
                 'username' => 'worker',
                 'password' => 'fRFT7jGwnppqKln',
             ],
-            'ro2' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.67',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'c9oZgjDrhCIuYl8',
-            ],
             'ro3' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.95',
