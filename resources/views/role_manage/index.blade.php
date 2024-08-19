@@ -180,8 +180,7 @@
             const LIST_DELETE_FLAG = 2; // 削除権限に対する配列用フラグ
 
             // 情報表示権限をクリックかつ、情報表示権限にのみチェックがついている場合
-            if (auth == ROLE_VIEW_FLAG && !(el[LIST_VIEW_FLAG].checked || el[LIST_ADD_UPDATE_FLAG].checked || el[
-                    LIST_DELETE_FLAG].checked)) {
+            if (auth == ROLE_VIEW_FLAG && !(el[LIST_VIEW_FLAG].checked || el[LIST_ADD_UPDATE_FLAG].checked || el[LIST_DELETE_FLAG].checked)) {
                 // 情報表示権限のチェックを外す
                 el[LIST_VIEW_FLAG].checked = false;
             } else {
