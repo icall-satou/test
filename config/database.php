@@ -208,16 +208,6 @@ return [
                 'password' => '2aHqmAUU6ZJVDHwb',
             ],
         ],
-        'filter147' => [
-            'van' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.66',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'burkXi3TpTLfyi8',
-            ],
-        ],
         'filter89' => [
             'dm2' => [
                 'driver' => 'mongodb',
