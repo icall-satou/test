@@ -47,8 +47,13 @@ class UsersRepository implements UsersRepositoryInterface
         if (!empty($where_param['mail_address'])) {
             $search_term = $where_param['mail_address'];
 
-            if ($wildcard_flag && $wildcard_count > 0 && strpos($search_term, '*') !== false) {
-                // マスク化するフラグが立っている かつ ワイルドカードの数が1以上の場合 かつ 「*」を含む場合
+            $is_not_opt_auth = !Gate::allows('auth_view', 'OPT');
+            $has_wildcard = strpos($search_term, '*') !== false;
+            $is_wildcard_enabled = $wildcard_flag && $wildcard_count > 0;
+
+            if ($is_not_opt_auth && $has_wildcard && $is_wildcard_enabled) {
+                // OPT+の情報表示権限が無効、検索内容に「*」が含まれている、マスク化フラグが有効、ワイルドカード数が1以上
+                // 上記全てを満たす場合、マスク化有の前方一致検索を行う
 
                 // 正規表現を構築 前方一致検索
                 $regex_pattern = CommonStringClass::replaceWildcardToRegex($search_term, $wildcard_count);
@@ -114,7 +119,7 @@ class UsersRepository implements UsersRepositoryInterface
         // * のマスク処理
         // mail_addressカラムにreplaceStringToAsterisk関数を適用
         if (!Gate::allows('auth_view', 'OPT') && $wildcard_flag) {
-            // 情報表示権限を持っている かつ wildcard_flagがtrueの場合
+            // 情報表示権限が無効 かつ wildcard_flagがtrueの場合
             $result->transform(function ($item) use ($wildcard_count) {
                 if (isset($item['mail_address'])) {
                     $item['mail_address'] = CommonStringClass::replaceStringToAsterisk($item['mail_address'], $wildcard_count);
