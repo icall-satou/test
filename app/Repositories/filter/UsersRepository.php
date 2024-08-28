@@ -2,13 +2,21 @@
 
 namespace App\Repositories\filter;
 
-use App\Models\filter\users;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Gate;
+use App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepositoryInterface;
+use App\Libs\CommonStringClass;
 
 class UsersRepository implements UsersRepositoryInterface
 {
+    protected $client_role_repository;
+
+    public function __construct(D_ClientRoleRepositoryInterface $client_role_repository)
+    {
+        $this->client_role_repository = $client_role_repository;
+    }
+
     /**
      * 指定されたオプトデータを検索フォームの条件で取得する
      * @param  int      $limit_cnt          取得するレコード数（0を指定すると全て取得）
@@ -21,9 +29,14 @@ class UsersRepository implements UsersRepositoryInterface
         $user = Auth::user();
         $client_id = $user->client_id;
 
-        $db_connection_name = config('database.filter').$client_id.".".$where_param["client_code"];
+        // ロールデータの、wildcard_countを取得
+        $role_data = $this->client_role_repository->getClientRole($user->id);
+        $wildcard_flag = $role_data->wildcard_flag ?? false;
+        $wildcard_count = $role_data->wildcard_count ?? 0;
+
+        $db_connection_name = config('database.filter') . $client_id . "." . $where_param["client_code"];
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.'.$db_connection_name))) {
+        if (empty(config('database.connections.' . $db_connection_name))) {
             // 接続設定が無い場合はエラー画面にリダイレクト
             abort(403);
         }
@@ -32,14 +45,31 @@ class UsersRepository implements UsersRepositoryInterface
 
         // 検索条件：メールアドレス
         if (!empty($where_param['mail_address'])) {
-            // 部分一致検索を行う
-            $query->where('mail_address', 'like', '%'.$where_param['mail_address'].'%');
+            $search_term = $where_param['mail_address'];
+
+            $is_not_opt_auth = !Gate::allows('auth_view', 'OPT');
+            $has_wildcard = strpos($search_term, '*') !== false;
+            $is_wildcard_enabled = $wildcard_flag && $wildcard_count > 0;
+
+            if ($is_not_opt_auth && $has_wildcard && $is_wildcard_enabled) {
+                // OPT+の情報表示権限が無効、検索内容に「*」が含まれている、マスク化フラグが有効、ワイルドカード数が1以上
+                // 上記全てを満たす場合、マスク化有の前方一致検索を行う
+
+                // 正規表現を構築 前方一致検索
+                $regex_pattern = CommonStringClass::replaceWildcardToRegex($search_term, $wildcard_count);
+
+                // mongoDBの正規表現検索
+                $query->where('mail_address', 'regexp', new \MongoDB\BSON\Regex($regex_pattern, 'i')); // i: 大文字・小文字を区別しない
+            } else {
+                // 部分一致検索を行う
+                $query->where('mail_address', 'like', '%' . $where_param['mail_address'] . '%');
+            }
         }
 
         // 検索条件：FORMドメイン
         if (!empty($where_param['replace_domain'])) {
             // 部分一致検索を行う
-            $query->where('replace_domain', 'like', '%'.$where_param['replace_domain'].'%');
+            $query->where('replace_domain', 'like', '%' . $where_param['replace_domain'] . '%');
         }
 
         // 検索条件：オプトステータス
@@ -80,11 +110,27 @@ class UsersRepository implements UsersRepositoryInterface
 
         if ($limit_cnt) {
             // 取得するレコード数に指定がある場合
-            return $query->paginate($limit_cnt);
+            $result = $query->paginate($limit_cnt);
         } else {
             // 取得するレコード数の指定が無い(0)の場合は全て取得
-            return $query->get();
+            $result = $query->get();
         }
+
+        // * のマスク処理
+        // mail_addressカラムにreplaceStringToAsterisk関数を適用
+        if (!Gate::allows('auth_view', 'OPT') && $wildcard_flag) {
+            // 情報表示権限が無効 かつ wildcard_flagがtrueの場合
+            $result->transform(function ($item) use ($wildcard_count) {
+                if (isset($item['mail_address'])) {
+                    $item['mail_address'] = CommonStringClass::replaceStringToAsterisk($item['mail_address'], $wildcard_count);
+                } else {
+                    $item['mail_address'] = ''; // または適切なデフォルト値を設定
+                }
+                return $item;
+            });
+        }
+
+        return $result;
     }
 
     /**
@@ -99,9 +145,9 @@ class UsersRepository implements UsersRepositoryInterface
         $user = Auth::user();
         $client_id = $user->client_id;
 
-        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.'.$db_connection_name))) {
+        if (empty(config('database.connections.' . $db_connection_name))) {
             // 接続設定が無い場合はエラー画面にリダイレクト
             abort(403);
         }
@@ -127,9 +173,9 @@ class UsersRepository implements UsersRepositoryInterface
         $user = Auth::user();
         $client_id = $user->client_id;
 
-        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.'.$db_connection_name))) {
+        if (empty(config('database.connections.' . $db_connection_name))) {
             // 接続設定が無い場合はエラー画面にリダイレクト
             abort(403);
         }
@@ -152,9 +198,9 @@ class UsersRepository implements UsersRepositoryInterface
         $user = Auth::user();
         $client_id = $user->client_id;
 
-        $db_connection_name = config('database.filter').$client_id.".".$client_code;
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.'.$db_connection_name))) {
+        if (empty(config('database.connections.' . $db_connection_name))) {
             // 接続設定が無い場合はエラー画面にリダイレクト
             abort(403);
         }

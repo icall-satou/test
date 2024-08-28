@@ -25,6 +25,8 @@ class D_ClientRole extends Authenticatable
 		'client_role_opt',
 		'client_role_clean',
 		'client_role_other',
+        'wildcard_flag',
+        'wildcard_count'
     ];
     public $ip;     //アクセスIP
 
