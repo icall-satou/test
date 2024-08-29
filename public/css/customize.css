@@ -1,0 +1,7 @@
+/*
+    vendor以下のデザインは、外部CSSで上書き
+*/
+/* メインページのラッパー */
+.wrapper{
+    height: fit-content;
+}

@@ -1,35 +1,69 @@
 @extends('adminlte::page')
+@inject('request', 'Illuminate\Http\Request')
 
 @section('title', '着弾メール確認')
 
 @section('content_header')
-    <h1>着弾メール確認</h1>
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0">
+    <div class="container mx-0 px-0">
+        {{-- 管理コード（クライアントコード） --}}
         {{ Form::open(['route' => 'receive_check.index']) }}
-        <div class="card card-primary">
+        <div class="card">
             <div class="card-header">
-                <div class="card-title col-form-label">
-                    <i class="fas fa-lg fa-search mr-1"></i>
-                    検索フォーム
+                <div class="card-title" style="color:slategray;">
+                    <i class="fas fa-building mr-1"></i>
+                    管理コード
                 </div>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    {{-- 最小化ボタン --}}
+                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
                 </div>
-                <div class="row pl-sm-1">
-                    <div class="col-12">
-                        {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                    </div>
-                </div>
             </div>
 
             <div class="card-body" style="display: block;">
+                <div class="col-4">
+                    {{-- クライアントコードのプルダウン --}}
+                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                </div>
+            </div>
+        </div>
+
+        {{-- 検索フォーム --}}
+        @if ($_SERVER['REQUEST_METHOD'] === 'POST')
+            <div class="card text-center collapsed-card">
+        @else
+            <div class="card text-center">
+        @endif
+            <div class="card-header">
+                <div class="card-title" style="color:slategray;">
+                    {{-- 見出し --}}
+                    <i class="fas fa-search mr-1"></i>
+                    検索フォーム
+                </div>
+                <div class="card-tools">
+                    {{-- 最小化ボタン --}}
+                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                        @if ($_SERVER['REQUEST_METHOD'] === 'POST')
+                            <i class="fas fa-la fa-plus">
+                        @else
+                            <i class="fas fa-la fa-minus">
+                        @endif
+                        </i>
+                    </button>
+                </div>
+            </div>
+
+            @if ($_SERVER['REQUEST_METHOD'] === 'POST')
+                <div class="card-body" style="display: none;">
+            @else
+                <div class="card-body" style="display: block;">
+            @endif
                 {{-- エラー --}}
                 @if (count($errors) > 0)
                     <div class="alert alert-danger" role="alert">
@@ -39,45 +73,54 @@
                     </div>
                 @endif
 
-                <div class="row row-cols-1 row-cols-sm-2">
-                    <div class="col col-sm-12 col-md-6 form-group">
-                        <div class="row pr-md-2">
-                            {{ Form::label('msg_send_date', '送信日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-12 col-xl-9">
-                                <div class="d-flex">
-                                    {{-- コンポーネントのカレンダーを表示する --}}
-                                    <x-calendar name="msg_send_date[from]" id="msg_send_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
-                                        :post_data="$msg_send_date['from']" />
-                                    <div class="align-self-center p-1">
-                                        &nbsp;～&nbsp;
-                                    </div>
-                                    {{-- コンポーネントのカレンダーを表示する --}}
-                                    <x-calendar name="msg_send_date[to]" id="msg_send_date_to" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
-                                        :post_data="$msg_send_date['to']" />
-                                </div>
+                <style type="text/css"><!--
+                    #msg_send_date_from input::placeholder,
+                    #msg_send_date_to input::placeholder,
+                    #msg_date_from input::placeholder,
+                    #msg_date_to input::placeholder{
+                        font-size: 0.75rem;
+                    }
+                --></style>
+
+                <div class="row row-cols-2">
+                    <div class="col form-group">
+                        <div class="row pr-sm-2">
+                            {{-- 送信日時 --}}
+                            {{ Form::label('msg_send_date', '送信日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-12 col-xl-4">
+                                {{-- コンポーネントのカレンダーを表示する --}}
+                                <x-calendar name="msg_send_date[from]" id="msg_send_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$msg_send_date['from']" />
+                            </div>
+                            <div class="align-self-center p-2">
+                                ～
+                            </div>
+                            <div class="col-12 col-xl-4">
+                                {{-- コンポーネントのカレンダーを表示する --}}
+                                <x-calendar name="msg_send_date[to]" id="msg_send_date_to" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$msg_send_date['to']" />
                             </div>
                         </div>
                     </div>
-                    <div class="col col-sm-12 col-md-6 form-group">
-                        <div class="row pl-md-2">
-                            {{ Form::label('msg_date', '受信日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-12 col-xl-9">
-                                <div class="d-flex">
-                                    {{-- コンポーネントのカレンダーを表示する --}}
-                                    <x-calendar name="msg_date[from]" id="msg_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
-                                        :post_data="$msg_date['from']" />
-                                    <div class="align-self-center p-1">
-                                        &nbsp;～&nbsp;
-                                    </div>
-                                    {{-- コンポーネントのカレンダーを表示する --}}
-                                    <x-calendar name="msg_date[to]" id="msg_date_to" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$msg_date['to']" />
-                                </div>
+                    <div class="col form-group">
+                        <div class="row pl-sm-2">
+                            {{-- 受信日時 --}}
+                            {{ Form::label('msg_date', '受信日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-12 col-xl-4">
+                                {{-- コンポーネントのカレンダーを表示する --}}
+                                <x-calendar name="msg_date[from]" id="msg_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$msg_date['from']" />
+                            </div>
+                            <div class="align-self-center p-2">
+                                ～
+                            </div>
+                            <div class="col-12 col-xl-4">
+                                {{-- コンポーネントのカレンダーを表示する --}}
+                                <x-calendar name="msg_date[to]" id="msg_date_to" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$msg_date['to']" />
                             </div>
                         </div>
                     </div>
                     <div class="col form-group">
                         <div class="row pr-sm-2">
-                            {{ Form::label('carrier', 'キャリア', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                            {{-- キャリア --}}
+                            {{ Form::label('carrier', 'キャリア', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
                             <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{ Form::select('carrier', $carrier_list, $carrier, ['class' => 'form-control']) }}
                             </div>
@@ -85,7 +128,8 @@
                     </div>
                     <div class="col form-group">
                         <div class="row pl-sm-2">
-                            {{ Form::label('spam', 'SPAM判定', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                            {{-- SPAM判定 --}}
+                            {{ Form::label('spam', 'SPAM判定', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
                             <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{ Form::select('spam', $spam_list, $spam, ['class' => 'form-control']) }}
                             </div>
@@ -93,7 +137,8 @@
                     </div>
                     <div class="col form-group">
                         <div class="row pr-sm-2">
-                            {{ Form::label('send_type', '送信種別', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0']) }}
+                            {{-- 送信種別 --}}
+                            {{ Form::label('send_type', '送信種別', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
                             <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{ Form::select('send_type', config('const.SEND_TYPE_LIST.name'), $send_type, ['class' => 'form-control']) }}
                             </div>
@@ -101,7 +146,8 @@
                     </div>
                     <div class="col form-group">
                         <div class="row pl-sm-2">
-                            {{ Form::label('mail_status', '着弾状況', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                            {{-- 着弾状況 --}}
+                            {{ Form::label('mail_status', '着弾状況', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
                             <div class="col-6 col-md-7 col-xl-9">
                                 {{ Form::select('mail_status', config('const.MAIL_STATUS_LIST'), $mail_status, ['class' => 'form-control']) }}
                             </div>
@@ -109,8 +155,8 @@
                     </div>
                     <div class="col form-group">
                         <div class="row pr-sm-2">
-                            <label for="from_domain_group"
-                                class="col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0">FROMドメイン<br>グループ</label>
+                            {{-- FROMドメイングループ --}}
+                            <label for="from_domain_group" class="col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal">FROMドメイン<br>グループ</label>
                             <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{ Form::select('from_domain_group[]', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control', 'multiple' => 'multiple', 'size' => 5]) }}
                             </div>
@@ -118,88 +164,95 @@
                     </div>
                     <div class="col form-group">
                         <div class="row pl-sm-2">
-                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
+                            {{-- FROMドメイン --}}
+                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
                             <div class="col-6 col-md-7 col-xl-9">
                                 {{ Form::textarea('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control', 'rows' => 5, 'placeholder' => 'test.com' . "\n" . 'test.jp']) }}
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="card-footer">
-                {{ Form::submit('検索', ['class' => 'btn btn-primary mx-auto']) }}
-            </div>
-            {{ Form::close() }}
-        </div>
-    </div>
 
-    <p>
-        検索結果：{{ $mail_log_list->total() }}件
-    </p>
-
-    <div class="overflow-auto mw-100">
-        <div class="card">
-            <div class="card-body">
-                <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
-                    <thead>
-                        <th>送信日時</th>
-                        <th>受信日時</th>
-                        <th>キャリア</th>
-                        <th>FROMドメイン</th>
-                        <th>送信種別</th>
-                        <th>SPAM判定</th>
-                        <th>メール詳細</th>
-                    </thead>
-                    <tbody>
-                        @foreach ($mail_log_list as $mail_log)
-                            <tr>
-                                <td>{{ $mail_log->send_date }}</td>
-                                <td>{{ $mail_log->received_date }}</td>
-                                <td>{{ $mail_log->carrier }}</td>
-                                <td>{{ $mail_log->domain }}</td>
-                                <td>
-                                    @php
-                                        $match_flag = false;
-                                    @endphp
-                                    @foreach (config('const.SEND_TYPE_LIST.condition') as $key => $value)
-                                        @if ($value['regexp'] !== '' && preg_match($value['regexp'], $mail_log->serv_name))
-                                            {{ config('const.SEND_TYPE_LIST.name.' . $key) }}
-                                            @php
-                                                $match_flag = true;
-                                                break;
-                                            @endphp
-                                        @endif
-                                    @endforeach
-                                    @if (!$match_flag)
-                                        {{ config('const.SEND_TYPE_LIST.name.ipax_select') }}
-                                    @endif
-                                </td>
-                                <td>{{ config('const.SPAM_LIST.' . $mail_log->spam) }}</td>
-                                <td>
-                                    @if ($mail_log->msg_date)
-                                        <button class="btn btn-block btn-info btn-xs"
-                                            onclick="getDetail({{ $mail_log->mail_log_id }}, 'receive')">
-                                            確認
-                                        </button>
-                                    @elseif ($mail_log->send_log_id)
-                                        <button class="btn btn-block btn-info btn-xs"
-                                            onclick="getDetail({{ $mail_log->send_log_id }}, 'send')">
-                                            確認
-                                        </button>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="card-footer">
-                <div class="float-right">
-                    {{ $mail_log_list->links() }}
+                {{-- 検索ボタン --}}
+                <div class="mx-auto">
+                    {{ Form::submit('検索', ['class' => 'btn bg-gradient-dark col-3']) }}
                 </div>
             </div>
         </div>
+        {{ Form::close() }}
     </div>
+
+    {{-- 検索結果 --}}
+    <div class="overflow-auto mw-100 mt-5">
+        <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+            <thead>
+                <th class="bg-white font-weight-normal">送信日時</th>
+                <th class="bg-white font-weight-normal">受信日時</th>
+                <th class="bg-white font-weight-normal">キャリア</th>
+                <th class="bg-white font-weight-normal">FROMドメイン</th>
+                <th class="bg-white font-weight-normal">送信種別</th>
+                <th class="bg-white font-weight-normal">SPAM判定</th>
+                <th class="bg-white font-weight-normal">メール詳細</th>
+            </thead>
+            <tbody>
+                @foreach ($mail_log_list as $mail_log)
+                    <tr>
+                        <td>{{ $mail_log->send_date }}</td>
+                        <td>{{ $mail_log->received_date }}</td>
+                        <td>{{ $mail_log->carrier }}</td>
+                        <td>{{ $mail_log->domain }}</td>
+                        <td>
+                            @php
+                                $match_flag = false;
+                            @endphp
+                            @foreach (config('const.SEND_TYPE_LIST.condition') as $key => $value)
+                                @if ($value['regexp'] !== '' && preg_match($value['regexp'], $mail_log->serv_name))
+                                    {{ config('const.SEND_TYPE_LIST.name.' . $key) }}
+                                    @php
+                                        $match_flag = true;
+                                        break;
+                                    @endphp
+                                @endif
+                            @endforeach
+                            @if (!$match_flag)
+                                {{ config('const.SEND_TYPE_LIST.name.ipax_select') }}
+                            @endif
+                        </td>
+                        <td>{{ config('const.SPAM_LIST.' . $mail_log->spam) }}</td>
+                        <td>
+                            @if ($mail_log->msg_date)
+                                <button class="btn btn-block bg-gradient-info btn-xs"
+                                    onclick="getDetail({{ $mail_log->mail_log_id }}, 'receive')">
+                                    確認
+                                </button>
+                            @elseif ($mail_log->send_log_id)
+                                <button class="btn btn-block bg-gradient-info btn-xs"
+                                    onclick="getDetail({{ $mail_log->send_log_id }}, 'send')">
+                                    確認
+                                </button>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-center align-items-center">
+            <div class="mb-3 mr-3">
+                <span class="text-black-50">
+                        検索結果
+                </span>
+                <span class="font-weight-bold">
+                    {{ $mail_log_list->total() }}
+                </span>
+                <span class="text-black-50">
+                    件
+                </span>
+            </div>
+
+            {{-- ページネーション --}}
+            {{ $mail_log_list->links() }}
+        </div>
     </div>
 @stop
 
