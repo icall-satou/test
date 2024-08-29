@@ -374,16 +374,6 @@ return [
                 'password' => 'Diijhe4Mo43J3QZ',
             ],
         ],
-        'filter16' => [
-            'sap' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.72',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => '4dQ0BYPkS8MY8MY',
-            ],
-        ],
         'filter264' => [
             'zqt' => [
                 'driver' => 'mongodb',
@@ -466,7 +456,7 @@ return [
 
         'options' => [
             'cluster' => env('REDIS_CLUSTER', 'redis'),
-            'prefix' => env('REDIS_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_database_'),
+            'prefix' => env('REDIS_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_') . '_database_'),
         ],
 
         'default' => [
