@@ -197,6 +197,14 @@ return [
                 'username' => 'worker',
                 'password' => '7Bv21G4ikWg0KHk',
             ],
+            'w3i' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.94',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'mVLW49gF4uSpuZ7',
+            ],
         ],
         'filter54' => [
             'han' => [
