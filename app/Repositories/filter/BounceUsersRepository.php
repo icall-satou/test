@@ -4,7 +4,10 @@ namespace App\Repositories\filter;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepositoryInterface;
 use App\Libs\CommonMongoDBClass;
+use App\Libs\CommonStringClass;
 use Aws\SesV2\SesV2Client;
 
 class BounceUsersRepository implements BounceUsersRepositoryInterface
@@ -26,6 +29,13 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
         self::SUB_TYPE_ALL_VALUE
     ];
 
+    protected $client_role_repository;
+
+    public function __construct(D_ClientRoleRepositoryInterface $client_role_repository)
+    {
+        $this->client_role_repository = $client_role_repository;
+    }
+
     /**
      * 指定されたバウンスデータを検索フォームの条件で取得する（bounce_users）
      * @param  int      $limit_cnt          取得するレコード数（0を指定すると全て取得）
@@ -37,6 +47,11 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
+
+        // ロールデータの、wildcard_countを取得
+        $role_data = $this->client_role_repository->getClientRole($user->id);
+        $wildcard_flag = $role_data->wildcard_flag ?? false;
+        $wildcard_count = $role_data->wildcard_count ?? 0;
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
@@ -52,8 +67,25 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
 
         // 検索条件：メールアドレス
         if (!empty($where_param['mail_address'])) {
-            // 部分一致検索を行う
-            $query->where('mail_address', 'like', '%' . $where_param['mail_address'] . '%');
+            $search_term = $where_param['mail_address'];
+
+            $is_not_opt_auth = !Gate::allows('auth_view', 'OPT');
+            $has_wildcard = strpos($search_term, '*') !== false;
+            $is_wildcard_enabled = $wildcard_flag && $wildcard_count > 0;
+
+            if ($is_not_opt_auth && $has_wildcard && $is_wildcard_enabled) {
+                // OPT+の情報表示権限が無効、検索内容に「*」が含まれている、マスク化フラグが有効、ワイルドカード数が1以上
+                // 上記全てを満たす場合、マスク化有の前方一致検索を行う
+
+                // 正規表現を構築 前方一致検索
+                $regex_pattern = CommonStringClass::replaceWildcardToRegex($search_term, $wildcard_count);
+
+                // mongoDBの正規表現検索
+                $query->where('mail_address', 'regexp', new \MongoDB\BSON\Regex($regex_pattern, 'i')); // i: 大文字・小文字を区別しない
+            } else {
+                // 部分一致検索を行う
+                $query->where('mail_address', 'like', '%' . $where_param['mail_address'] . '%');
+            }
         }
 
         // 検索条件：バウンス変更日時
@@ -92,11 +124,27 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
 
         if ($limit_cnt) {
             // 取得するレコード数に指定がある場合
-            return $query->paginate($limit_cnt);
+            $result = $query->paginate($limit_cnt);
         } else {
             // 取得するレコード数の指定が無い(0)の場合は全て取得
-            return $query->get();
+            $result = $query->get();
         }
+
+        // * のマスク処理
+        // mail_addressカラムにreplaceStringToAsterisk関数を適用
+        if (!Gate::allows('auth_view', 'OPT') && $wildcard_flag) {
+            // 情報表示権限が無効 かつ wildcard_flagがtrueの場合
+            $result->transform(function ($item) use ($wildcard_count) {
+                if (isset($item['mail_address'])) {
+                    $item['mail_address'] = CommonStringClass::replaceStringToAsterisk($item['mail_address'], $wildcard_count);
+                } else {
+                    $item['mail_address'] = ''; // または適切なデフォルト値を設定
+                }
+                return $item;
+            });
+        }
+
+        return $result;
     }
 
     /**

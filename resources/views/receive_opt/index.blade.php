@@ -113,6 +113,9 @@
                             <tr>
                                 @can('auth_view', 'OPT')
                                     <td>{{ $mail_log['mail_address'] }}</td>
+                                @elsecan('auth_view_wildcard')
+                                    {{-- * でマスクするかどうか --}}
+                                    <td>{{ $mail_log['mail_address'] }}</td>
                                 @else
                                     <td>
                                         @for ($i = 0, $length = strlen($mail_log['mail_address']); $i < $length; $i++)

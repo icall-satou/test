@@ -22,7 +22,7 @@ class AuthServiceProvider extends ServiceProvider
         // 'App\Models\Model' => 'App\Policies\ModelPolicy',
     ];
 
-    const USE_PRODUCTS_FLAG = 1;        // 該当の商材を利用している場合のフラグ
+    const TRUE = '1';                   // 該当フラグが立っている場合
     const NOT_USE_PRODUCTS_FLAG = 0;    // 該当の商材を利用していない場合のフラグ
     const ROLE_VIEW_FLAG = 1;           // 情報表示権限以上を持っている場合のフラグ
     const ROLE_ADD_UPDETE_FLAG = 2;     // 追加/更新権限以上を持っている場合のフラグ
@@ -49,14 +49,14 @@ class AuthServiceProvider extends ServiceProvider
             }
             $client_id = $user->client_id;
             $usage_status = CommonCheckUseProductsClass::checkProductsUsage($client_id, config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME'));
-            return $usage_status == self::USE_PRODUCTS_FLAG;
+            return $usage_status == self::TRUE;
         });
 
         // Opt+の利用状況
         Gate::define("usage_opt", function ($user) {
             $client_id = $user->client_id;
             $usage_status = CommonCheckUseProductsClass::checkProductUsageByClientCode($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
-            return $usage_status == self::USE_PRODUCTS_FLAG;
+            return $usage_status == self::TRUE;
         });
 
         // 「バウンスデータ検索」画面の削除権限
@@ -78,7 +78,7 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define("usage_cleanplus", function ($user) {
             $client_id = $user->client_id;
             $usage_status = CommonCheckUseProductsClass::checkProductUsageByClientCode($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
-            return $usage_status == self::USE_PRODUCTS_FLAG;
+            return $usage_status == self::TRUE;
         });
 
         //「ロール管理」メニューの表示制御,管理者に許可
@@ -101,9 +101,9 @@ class AuthServiceProvider extends ServiceProvider
             $usage_check_status = CommonCheckUseProductsClass::checkProductsUsage($client_id, config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME'));
             $usage_opt_status = CommonCheckUseProductsClass::checkProductUsageByClientCode($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
             $usage_clean_status = CommonCheckUseProductsClass::checkProductUsageByClientCode($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
-            $usage_check = ($usage_check_status == self::USE_PRODUCTS_FLAG);
-            $usage_opt = ($usage_opt_status == self::USE_PRODUCTS_FLAG);
-            $usage_clean = ($usage_clean_status == self::USE_PRODUCTS_FLAG);
+            $usage_check = ($usage_check_status == self::TRUE);
+            $usage_opt = ($usage_opt_status == self::TRUE);
+            $usage_clean = ($usage_clean_status == self::TRUE);
             return $usage_check || $usage_opt || $usage_clean;
         });
 
@@ -175,6 +175,21 @@ class AuthServiceProvider extends ServiceProvider
             } elseif ($product == 'OTHER' && $role->client_role_other != null) {
                 // その他の権限が削除権限であれば許可
                 return $role->client_role_other == self::ROLE_DELETE_FLAG;
+            }
+            return false;
+        });
+
+        //情報表示権限がなく、伏字フラグ「wildcard_flag」が1の場合
+        Gate::define('auth_view_wildcard', function ($user) {
+            $id = $user->id;
+            $role = D_ClientRoleRepository::getClientRole($id);
+            if (!$role) {
+                // データが存在しなければfalseを返す
+                return false;
+            }
+
+            if ($role->wildcard_flag === self::TRUE) {
+                return true;
             }
             return false;
         });
