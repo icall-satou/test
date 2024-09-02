@@ -139,7 +139,7 @@ Route::group(['middleware' => 'auth'], function () {
             // 「顧客管理」画面
             Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
             Route::get('/client_manage/login/{account_id}', 'ClientManage\ClientManageController@login')->name('client_manage.login');
-            ROute::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@modalDelete')->name('client_manage.modal_index');
+            Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@modalDelete')->name('client_manage.modal_index');
             Route::delete('/client_manage/{account_id}', 'ClientManage\ClientManageController@delete')->name('client_manage.delete');
             Route::get('/client_manage/IPlogin/{account_id}', 'ClientManage\ClientManageController@IPlogin')->name('client_manage.IPlogin');
             Route::get('/client_manage/view_Setting/{account_id}', 'ClientManage\ClientManageController@viewSettingLogin')->name('client_manage.view_Setting');
