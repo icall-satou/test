@@ -2,9 +2,7 @@
 
 namespace App\Repositories\iPAX_Client_Manage\Client;
 
-use App\Models\iPAX_Client_Manage\D_ClientAccount;
 use App\Models\iPAX_Client_Manage\M_Client;
-use App\Models\iPAX_Client_Manage\M_ClientCode;
 
 class M_ClientRepository implements M_ClientRepositoryInterface
 {
@@ -13,7 +11,8 @@ class M_ClientRepository implements M_ClientRepositoryInterface
      * @param  int      $client_id    顧客ID
      * @return object                 M_ClientのCollection
      */
-    public function getClient($client_id) {
+    public function getClient($client_id)
+    {
         return M_Client::find($client_id);
     }
 
@@ -22,24 +21,37 @@ class M_ClientRepository implements M_ClientRepositoryInterface
      * @param  int      $client_id    顧客ID
      * @return object                 D_ClientAllowIPのCollection
      */
-    public function getAllowIp($client_id) {
+    public function getAllowIp($client_id)
+    {
         return M_Client::find($client_id)->allow_ip;
     }
 
     /**
-     * 指定された顧客IDの顧客コードを取得する
+     * 指定された顧客IDの管理コードを取得する
      * @param  int      $client_id    顧客ID
      * @return object                 M_ClientCodeのCollection
      */
-    public function getClientCodeList($client_id) {
+    public function getClientCodeList($client_id)
+    {
         return M_Client::find($client_id)->client_code;
+    }
+
+    /**
+     * 指定された顧客IDの顧客情報と管理コード情報を取得する
+     * @param  int      $client_id    顧客ID
+     * @return object                 M_Client, M_ClientCodeのCollection
+     */
+    public function getClientInfo($client_id)
+    {
+        return M_Client::with('client_code')->find($client_id);
     }
 
     /**
      * 有効な顧客データを全て取得する
      * @return object                       M_Client, D_ClientAccountのCollection
      */
-    public function getClientManage() {
+    public function getClientManage()
+    {
         $query = M_Client::select('M_Client.client_id as client_id', 'M_Client.client_name as client_name', 'D_ClientAccount.name as account_name', 'D_ClientAccount.email as email', 'D_ClientAccount.id as account_id');
 
         $query->rightJoin('D_ClientAccount', function ($join) {

@@ -133,13 +133,20 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/ip_address_management/update', 'IpAddressManagement\IpAddressManagementController@update')->name('ip_address_management.update'); // 更新
         Route::post('/ip_address_management/delete', 'IpAddressManagement\IpAddressManagementController@delete')->name('ip_address_management.delete'); // 削除
 
-        // 「顧客管理」画面
+        // アイコール管理
         // アイコールIPのみアクセス可
         Route::middleware('check_adminip')->group(function () {
+            // 「顧客管理」画面
             Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
             Route::get('/client_manage/login/{account_id}', 'ClientManage\ClientManageController@login')->name('client_manage.login');
             ROute::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@modalDelete')->name('client_manage.modal_index');
             Route::delete('/client_manage/{account_id}', 'ClientManage\ClientManageController@delete')->name('client_manage.delete');
+            Route::get('/client_manage/IPlogin/{account_id}', 'ClientManage\ClientManageController@IPlogin')->name('client_manage.IPlogin');
+            Route::get('/client_manage/view_Setting/{account_id}', 'ClientManage\ClientManageController@viewSettingLogin')->name('client_manage.view_Setting');
+
+            // 「閲覧設定」画面
+            Route::get('/view_setting', 'ViewSetting\ViewSettingController@index')->name('view_setting.index');
+            Route::post('/view_setting/update', 'ViewSetting\ViewSettingController@update')->name('view_setting.update');
         });
     });
 });
