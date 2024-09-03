@@ -2,15 +2,15 @@
 switch ($attributes->get('calendar_type')) {
     case config('const.CALENDAR_TYPE.MONTH'):
         // 月指定の時
-        $placeholder = "YYYY-MM";
+        $placeholder = "2000-01";
         break;
     case config('const.CALENDAR_TYPE.DAY'):
         // 日付指定の時
-        $placeholder = "YYYY-MM-DD";
+        $placeholder = "2000-01-01";
         break;
     case config('const.CALENDAR_TYPE.MINUTE'):
         // 時間指定の時
-        $placeholder = "YYYY-MM-DD HH:mm";
+        $placeholder = "2000-01-01 00:00";
         break;
 }
 @endphp

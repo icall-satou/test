@@ -432,26 +432,28 @@
                     // inputmaskの設定
                     $('.datetimepicker-input').inputmask('datetime', {
                         inputFormat: "yyyy-mm-dd",
-                        placeholder: "YYYY-MM-DD",
+                        placeholder: "2000-01-01",
                         clearIncomplete: true // 不完全な入力をクリア
                     });
 
                     // 時間別（年月日の表示）
                     $('#search_date').datetimepicker('dayViewHeaderFormat', 'YYYY-MM-DD');
                     $('#search_date').datetimepicker('format', 'YYYY-MM-DD');
+                    $('input[name="search_date"]').attr('placeholder','2000-01-01');
                     break;
 
                 case "daily":
                     // inputmaskの設定
                     $('.datetimepicker-input').inputmask('datetime', {
                         inputFormat: "yyyy-mm",
-                        placeholder: "YYYY-MM",
+                        placeholder: "2000-01",
                         clearIncomplete: true // 不完全な入力をクリア
                     });
 
                     // 日別（年月の表示）
                     $('#search_date').datetimepicker('dayViewHeaderFormat', 'YYYY-MM');
                     $('#search_date').datetimepicker('format', 'YYYY-MM');
+                    $('input[name="search_date"]').attr('placeholder','2000-01');
                     break;
             }
         }
