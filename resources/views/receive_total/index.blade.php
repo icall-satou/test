@@ -101,7 +101,6 @@
             </div>
             <div class="card-footer">
                 {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
-                {{ Form::button('クリア', ['class' => 'btn btn-secondary clear-button float-right']) }}
             </div>
         </div>
         {{ Form::close() }}
@@ -238,11 +237,6 @@
 
             // 画面アクセス時や切替時に、年月日か年月かの表示を切り替える
             window.onload = switchSearchDateDisplay("{{ $search_type }}");
-
-            // クリアボタン押下時の処理
-            $(".clear-button").on("click", function() {
-                clearForm(this.form);
-            });
 
             $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
                 position: 'absolute',
@@ -462,21 +456,6 @@
                     $('#search_date').datetimepicker('format', 'YYYY-MM');
                     break;
             }
-        }
-
-        // 「クリア」ボタン押下時の処理、FROMドメイングループの選択解除、FROMドメイン・検索日に入力した値を削除
-        function clearForm(oform) {
-            // FROMドメイングループの選択解除
-            $('#from_domain_group').find("option:selected").prop("selected", false);
-
-            // FROMドメインに入力した値を削除
-            $('#from_domain').val("");
-
-            // 検索日に入力した値を削除
-            $(oform)
-                .find("input")
-                .not(":button, :submit, :hidden, :radio")
-                .val("");
         }
 
         // グラフ生成関数

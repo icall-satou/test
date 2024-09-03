@@ -71,7 +71,6 @@
                         </div>
                         <div class="card-footer">
                             {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
-                            {{ Form::button('クリア', ['class' => 'btn btn-secondary clear-button float-right']) }}
                         </div>
                         {{ Form::close() }}
                     </div>
@@ -231,11 +230,6 @@
 
             // 画面アクセス時又は検索時に、検索タイプの指定に応じて、日時指定テキストボックスに入力できるフォーマットを切り替える
             window.onload = switchSearchDateDisplay("{{ $search_type }}");
-
-            // クリアボタン押下時の処理
-            $(".clear-button").on("click", function() {
-                clearForm(this.form);
-            });
 
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
@@ -421,14 +415,6 @@
                     $('#search_date').datetimepicker('format', 'YYYY-MM');
                     break;
             }
-        }
-
-        // 「クリア」ボタン押下時の処理、検索日に入力した値を削除
-        function clearForm(oform) {
-            $(oform)
-                .find("input")
-                .not(":button, :submit, :hidden, :radio")
-                .val("");
         }
 
         // グラフ生成関数
