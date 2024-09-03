@@ -7,41 +7,40 @@
 @section('title', 'CHECK+設定')
 
 @section('content_header')
-    <h1>CHECK+設定</h1>
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0">
+    <div class="container ml-lg-0 pt-3">
+        {{ Form::open(['route' => 'setting.index']) }}
+
         <div class="card">
-            {{ Form::open(['route' => 'setting.index']) }}
-
             {{-- 管理コード（クライアントコード） --}}
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-title" style="color:slategray;">
-                        <i class="fas fa-building mr-1"></i>
-                        管理コード
-                    </div>
-                    <div class="card-tools">
-                        {{-- 最小化ボタン --}}
-                        <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
-                            <i class="fas fa-la fa-minus">
-                            </i>
-                        </button>
-                    </div>
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-building mr-1"></i>
+                    管理コード
                 </div>
-
-                <div class="card-body" style="display: block;">
-                    <div class="col-4">
-                        {{-- クライアントコードのプルダウン --}}
-                        {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                    </div>
+                <div class="card-tools">
+                    {{-- 最小化ボタン --}}
+                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                        <i class="fas fa-la fa-minus">
+                        </i>
+                    </button>
                 </div>
             </div>
 
-            <div class="card-header bg-success">
-                <div class="card-title col-form-label">
+            <div class="card-body" style="display: block;">
+                <div class="col-4">
+                    {{-- クライアントコードのプルダウン --}}
+                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
                     CHECK+設定
                 </div>
@@ -66,14 +65,14 @@
                     着弾成功率の設定値以下になった場合、通知先メールアドレスへ通知されます。<br>
                     空の場合は、そのキャリアは通知されません。
                 </div>
-                <div class="row">
+                <div class="row my-4">
                     <div class="col-md-7">
-                        <div class="form-group m-0 mb-2">
+                        <div class="form-group m-0 mb-3">
                             <div class="row d-flex align-items-center">
-                                {{ Form::label('email_notification', 'メール通知', ['class' => 'col-form-label col-md-4']) }}
+                                {{ Form::label('email_notification', 'メール通知', ['class' => 'col-form-label col-md-4 font-weight-normal']) }}
                                 <div class="col-auto">
                                     @foreach (config('const.setting.MAIL_NOTIFICATION') as $key => $value)
-                                        <label class="radio-button form-check-label">
+                                        <label class="radio-button form-check-label mr-3">
                                             @if ($key === 1)
                                                 {{ Form::radio('email_notification', $key, old('email_notification', $email_notification === '' ? true : old('email_notification', $email_notification === "$key" ? true : false))) }}
                                             @else
@@ -85,9 +84,9 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group m-0 mb-2">
+                        <div class="form-group m-0 mb-3">
                             <div class="row input-group">
-                                {{ Form::label('rate_list', '通知対象送信数', ['class' => 'col-form-label col-md-4']) }}
+                                {{ Form::label('rate_list', '通知対象送信数', ['class' => 'col-form-label col-md-4 font-weight-normal']) }}
                                 <div class="col-md-2">
                                     {{ Form::text('email_notification_threshold', old('email_notification_threshold', $email_notification_threshold), ['class' => 'form-control', 'placeholder' => '1']) }}
                                 </div>
@@ -96,38 +95,38 @@
                         </div>
 
                         @foreach (old('mail_address', $mail_address) as $key => $value)
-                            <div class="form-group m-0 mb-2 mail_parent" id="register_mail">
-                                <div class="row input-group">
+                            <div class="form-group m-0 mb-3 mail_parent" id="register_mail">
+                                <div class="row input-group align-items-center">
                                     @if ($key === 0)
-                                        {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label col-md-4 mail_form_label']) }}
+                                        {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label col-md-4 mail_form_label font-weight-normal']) }}
                                     @else
-                                        {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label col-md-4 mail_form_label', 'style' => 'visibility:hidden']) }}
+                                        {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label col-md-4 mail_form_label font-weight-normal', 'style' => 'visibility:hidden']) }}
                                     @endif
                                     <div class="col-md-6">
                                         {{ Form::text("mail_address[$key]", old("mail_address.$key", $value), ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com']) }}
                                     </div>
-                                    <div class="col-md-2">
-                                        {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-info add']) }}
-                                        {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-info del']) }}
+                                    <div class="d-flex align-items-center col-md-2">
+                                        {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-block btn-info add m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
+                                        {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-block btn-info del m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
                                     </div>
                                 </div>
                             </div>
                         @endforeach
-                        <div class="form-group m-0 mb-2 mail_parent" id="add_mail" style="display: none;">
-                            <div class="row input-group">
-                                {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label col-md-4 mail_form_label', 'style' => 'visibility:hidden']) }}
+                        <div class="form-group m-0 mb-3 mail_parent" id="add_mail" style="display: none;">
+                            <div class="row input-group align-items-center">
+                                {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label col-md-4 mail_form_label font-weight-normal', 'style' => 'visibility:hidden']) }}
                                 <div class="col-md-6">
                                     {{ Form::text('add_mail_address', '', ['id' => 'add_mail_address', 'class' => 'form-control']) }}
                                 </div>
-                                <div class="col-md-2">
-                                    {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-info add']) }}
-                                    {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-info del']) }}
+                                <div class="d-flex align-items-center col-md-2">
+                                    {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-block btn-info add m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
+                                    {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-block btn-info del m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group m-0 mb-2">
+                        <div class="form-group m-0 mb-3">
                             <div class="row">
-                                {{ Form::label('rate_list', 'FROMドメイングループ', ['class' => 'col-form-label col-md-4']) }}
+                                {{ Form::label('rate_list', 'FROMドメイングループ', ['class' => 'col-form-label col-md-4 font-weight-normal']) }}
                                 @can('auth_additional_update', 'CHECK')
                                     {{-- 顧客の権限が追加/更新権限以上の時 --}}
                                     <a href={{ route('from_domain_group_manage.index', ['client_code' => $client_code]) }}
@@ -144,27 +143,27 @@
                         <div class="col form-group">
                             <div class="row pr-sm-2">
                                 <div class="col-form-label col-md-3">
-                                    {{ Form::label('carrier_list', 'キャリア') }}
+                                    {{ Form::label('carrier_list', 'キャリア', ['class' => 'mb-0']) }}
                                 </div>
                                 <div class="col-form-label col-4 col-sm-4 col-md-3 col-xl-5">
-                                    {{ Form::label('rate_list', '着弾成功率') }}
+                                    {{ Form::label('rate_list', '着弾成功率', ['class' => 'mb-0']) }}
                                 </div>
                                 <div class="col-form-label col-1 col-sm-3 col-md-2 col-xl-4">
-                                    {{ Form::label('spam', '迷惑メール') }}
+                                    {{ Form::label('spam', '迷惑メール', ['class' => 'mb-0']) }}
                                 </div>
                             </div>
                         </div>
                         @foreach (config('const.CARRIER_LIST') as $key => $value)
                             <div class="col form-group">
                                 <div class="row pr-sm-2">
-                                    {{ Form::label('rate', $value, ['class' => 'col-form-label col-md-3']) }}
+                                    {{ Form::label('rate', $value, ['class' => 'col-form-label col-md-3 font-weight-normal']) }}
                                     <div class="col-4 col-sm-4 col-md-3 col-xl-5">
                                         @php $value = CommonStringClass::replacePeriodToUnderscore($value); @endphp
                                         {{ Form::text("rate[$value]", old("rate[$value]", !empty($rate[$value]) ? number_format($rate[$value], 1) : ''), ['class' => 'form-control', 'placeholder' => '80.0']) }}
                                     </div>
                                     <div class="col-1 col-sm-3 col-md-2 col-xl-4">
                                         @if (in_array($value, config('const.setting.SPAM_DECISION_CARRIER_LIST')))
-                                            {{ Form::button(config('const.setting.SPAM_DECISION_TEXT.' . old("without_spam_flag.$value", $without_spam_flag[$value])), ['id' => 'btn_CheckContainSpam_' . $value, 'class' => 'btn btn-info btn_CheckContainSpam', 'data-carrier' => $value]) }}
+                                            {{ Form::button(config('const.setting.SPAM_DECISION_TEXT.' . old("without_spam_flag.$value", $without_spam_flag[$value])), ['id' => 'btn_CheckContainSpam_' . $value, 'class' => 'btn btn-info btn_CheckContainSpam btn-block', 'data-carrier' => $value]) }}
                                             {{ Form::hidden("without_spam_flag[$value]", old("without_spam_flag.$value", $without_spam_flag[$value]), ['id' => 'hdn_CheckContainSpam_' . $value]) }}
                                         @endif
                                     </div>
@@ -173,17 +172,18 @@
                         @endforeach
                     </div>
                 </div>
+                <div class="text-center">
+                    @can('auth_additional_update', 'CHECK')
+                        {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                        {{ Form::submit('設定', ['class' => 'btn btn-success bg-gradient-success col-3']) }}
+                    @else
+                        {{ Form::button('設定', ['class' => 'btn btn-success bg-gradient-success col-3', 'disabled']) }}
+                    @endcan
+                </div>
             </div>
-            <div class="card-footer">
-                @can('auth_additional_update', 'CHECK')
-                    {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                    {{ Form::submit('設定', ['class' => 'btn btn-success']) }}
-                @else
-                    {{ Form::button('設定', ['class' => 'btn btn-success', 'disabled']) }}
-                @endcan
-            </div>
-            {{ Form::close() }}
         </div>
+
+        {{ Form::close() }}
     @stop
 
     @section('js')

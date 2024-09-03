@@ -8,13 +8,13 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container col-md-11 mx-0 px-0">
+    <div class="container col-md-10 mx-0 px-0 pt-3">
         {{ Form::open(['route' => 'receive_check.index']) }}
 
         {{-- 管理コード（クライアントコード） --}}
         <div class="card">
             <div class="card-header">
-                <div class="card-title" style="color:slategray;">
+                <div class="card-title">
                     <i class="fas fa-building mr-1"></i>
                     管理コード
                 </div>
@@ -37,12 +37,12 @@
 
         {{-- 検索フォーム --}}
         @if ($search_flag)
-            <div class="card text-center collapsed-card">
+            <div class="card collapsed-card">
         @else
-            <div class="card text-center">
+            <div class="card">
         @endif
             <div class="card-header">
-                <div class="card-title" style="color:slategray;">
+                <div class="card-title">
                     {{-- 見出し --}}
                     <i class="fas fa-search mr-1"></i>
                     検索フォーム
@@ -78,7 +78,7 @@
                     <div class="col form-group">
                         <div class="row pr-sm-2">
                             {{-- 送信日時 --}}
-                            {{ Form::label('msg_send_date', '送信日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('msg_send_date', '送信日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal ']) }}
                             <div class="col-12 col-xl-4">
                                 {{-- コンポーネントのカレンダーを表示する --}}
                                 <x-calendar name="msg_send_date[from]" id="msg_send_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$msg_send_date['from']" />
@@ -139,8 +139,8 @@
                     <div class="col form-group">
                         <div class="row pl-sm-2">
                             {{-- 着弾状況 --}}
-                            {{ Form::label('mail_status', '着弾状況', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
-                            <div class="col-6 col-md-7 col-xl-9">
+                            {{ Form::label('mail_status', '着弾状況', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{ Form::select('mail_status', config('const.MAIL_STATUS_LIST'), $mail_status, ['class' => 'form-control']) }}
                             </div>
                         </div>
@@ -157,8 +157,8 @@
                     <div class="col form-group">
                         <div class="row pl-sm-2">
                             {{-- FROMドメイン --}}
-                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
-                            <div class="col-6 col-md-7 col-xl-9">
+                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{ Form::textarea('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control', 'rows' => 5, 'placeholder' => 'test.com' . "\n" . 'test.jp']) }}
                             </div>
                         </div>
@@ -166,7 +166,7 @@
                 </div>
 
                 {{-- 検索ボタン --}}
-                <div class="mx-auto">
+                <div class="text-center">
                     {{ Form::submit('検索', ['class' => 'btn bg-gradient-dark col-3']) }}
                 </div>
             </div>

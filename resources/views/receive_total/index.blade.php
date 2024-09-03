@@ -3,18 +3,17 @@
 @section('title', '着弾集計')
 
 @section('content_header')
-    <h1>着弾集計</h1>
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0">
+    <div class="container col-md-10 mx-0 px-0 pt-3">
         {{ Form::open(['route' => 'receive_total.index']) }}
 
         {{-- 管理コード（クライアントコード） --}}
         <div class="card">
             <div class="card-header">
-                <div class="card-title" style="color:slategray;">
+                <div class="card-title">
                     <i class="fas fa-building mr-1"></i>
                     管理コード
                 </div>
@@ -37,13 +36,13 @@
 
         {{-- 検索フォーム --}}
         @if ($search_flag)
-            <div class="card card-primary collapsed-card">
+            <div class="card collapsed-card">
         @else
-            <div class="card card-primary">
+            <div class="card">
         @endif
             <div class="card-header">
-                <div class="card-title col-form-label">
-                    <i class="fas fa-lg fa-search mr-1">
+                <div class="card-title">
+                    <i class="fas fa-search mr-1">
                     </i>
                     検索フォーム
                 </div>
@@ -74,11 +73,11 @@
                     </div>
                 @endif
 
-                <div class="row row-cols-1 row-cols-sm-2">
+                <div class="row row-cols-2">
                     <div class="col form-group">
                         <div class="row pr-sm-2">
                             <label for="from_domain_group"
-                                class="col-form-label col-6 col-sm-4 col-md-5 col-xl-3 px-xl-0">FROMドメイン<br>グループ</label>
+                                class="col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal">FROMドメイン<br>グループ</label>
                             <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{ Form::select('from_domain_group[]', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control', 'multiple' => 'multiple', 'size' => 5]) }}
                             </div>
@@ -86,16 +85,16 @@
                     </div>
                     <div class="col form-group">
                         <div class="row pl-sm-2">
-                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-6 col-md-7 col-xl-9">
+                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{ Form::textarea('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control', 'rows' => 5, 'placeholder' => 'test.com' . "\n" . 'test.jp']) }}
                             </div>
                         </div>
                     </div>
                     <div class="col col-sm-12 col-md-6 form-group">
                         <div class="row pr-md-2">
-                            {{ Form::label('search_date', '検索日', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-12 col-xl-9">
+                            {{ Form::label('search_date', '検索日', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{-- コンポーネントのカレンダーを表示する --}}
                                 <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')" :post_data="$search_date" />
                             </div>
@@ -103,10 +102,10 @@
                     </div>
                     <div class="col col-sm-12 col-md-6 form-group">
                         <div class="row pl-md-2 d-flex align-items-center">
-                            {{ Form::label('spam_flag', '検索形式', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-12 col-xl-9">
+                            {{ Form::label('spam_flag', '検索形式', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 @foreach ($spam_flag_list as $key => $value)
-                                    <label class="radio-button form-check-label">
+                                    <label class="radio-button form-check-label mr-3">
                                         {{ Form::radio('spam_flag', $key, old('spam_flag', (int) $spam_flag === $key ? true : false)) }}
                                         <span>{{ $value }}</span>
                                     </label>
@@ -116,10 +115,10 @@
                     </div>
                     <div class="col col-sm-12 col-md-6 form-group">
                         <div class="row pr-md-2 d-flex align-items-center">
-                            {{ Form::label('search_type', '検索結果種別', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                            <div class="col-12 col-xl-9">
+                            {{ Form::label('search_type', '検索結果種別', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
-                                    <label class="radio-button form-check-label">
+                                    <label class="radio-button form-check-label mr-3">
                                         @if ($key === 'by_time')
                                             {{ Form::radio('search_type', $key, old('search_type', $search_type === '' ? true : old('search_type', $search_type === $key ? true : false)), ['class' => 'radio-button__input']) }}
                                         @else
@@ -132,16 +131,18 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="card-footer">
-                {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
+
+                {{-- 検索ボタン --}}
+                <div class="text-center">
+                    {{ Form::submit('検索', ['class' => 'btn bg-gradient-dark col-3']) }}
+                </div>
             </div>
         </div>
         {{ Form::close() }}
     </div>
 
-    <div class="container ml-lg-0">
-        <div class="card card-primary">
+    <div class="container col-md-10 mx-0 px-0">
+        <div class="card">
             <div class="card-header">
                 <div class="card-title">
                     <i class="far fa-chart-bar mr-1">
@@ -175,84 +176,81 @@
         </div>
     </div>
 
-    <p>
-        {{ $display_date }}の配信
-    </p>
+    {{-- 検索結果 --}}
+    <div class="mt-5">
+        <div class="d-flex align-items-center mb-2">
+            <h5 class="m-0 mr-4">
+                {{ $display_date }}の配信
+            </h5>
+            @if ($search_type === 'by_time' || $search_type === '')
+                <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $previous_result_date]) }}
+                    type="button" class="btn btn-info mr-2">1日前</button></a>
+                <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $now_date]) }}
+                    type="button" class="btn btn-info mr-2">今日</button></a>
+                <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $next_result_date]) }}
+                    type="button" class="btn btn-info">1日後</button></a>
+            @elseif($search_type === 'daily')
+                <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $previous_result_date]) }}
+                    type="button" class="btn btn-info mr-2">先月</button></a>
+                <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $now_date]) }}
+                    type="button" class="btn btn-info mr-2">今月</button></a>
+                <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $next_result_date]) }}
+                    type="button" class="btn btn-info">来月</button></a>
+            @endif
+        </div>
 
-    <div>
-        @if ($search_type === 'by_time' || $search_type === '')
-            <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $previous_result_date]) }}
-                type="button" class="btn btn-info">1日前</button></a>
-            <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $now_date]) }}
-                type="button" class="btn btn-info">今日</button></a>
-            <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $next_result_date]) }}
-                type="button" class="btn btn-info">1日後</button></a>
-        @elseif($search_type === 'daily')
-            <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $previous_result_date]) }}
-                type="button" class="btn btn-info">先月</button></a>
-            <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $now_date]) }}
-                type="button" class="btn btn-info">今月</button></a>
-            <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $next_result_date]) }}
-                type="button" class="btn btn-info">来月</button></a>
-        @endif
-    </div>
-    <br>
-
-    <div class="overflow-auto mw-100">
-        <div class="card">
-            <div class="card-body">
-                <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
-                    <thead>
-                        @if ($search_type === 'by_time' || $search_type === '')
-                            <th>時間(時)</th>
-                        @elseif($search_type === 'daily')
-                            <th>日付(日)</th>
-                        @endif
-                        @foreach ($carrier_list as $value)
-                            <th>{{ $value }}</th>
-                        @endforeach
-                    </thead>
-                    <tfoot>
-                        <th>合計</th>
-                        @foreach ($carrier_list as $carrier)
-                            <td style="text-align: right;">
-                                {{ $result_carrier_total_data[$carrier]['total_receive'] }} /
-                                {{ $result_carrier_total_data[$carrier]['total_send'] }}
-                                ({{ number_format($result_carrier_total_data[$carrier]['send_success_rate'], 1) }}%)
-                            </td>
-                        @endforeach
-                    </tfoot>
-                    <tbody>
-                        @if ($search_type === 'by_time' || $search_type === '')
-                            @for ($time = $start_of_heading; $time <= $end_of_heading; $time++)
-                                <tr>
-                                    <th style="text-align: right;">{{ $time }}</th>
-                                    @foreach ($carrier_list as $carrier)
-                                        <td style="text-align: right;">
-                                            {{ $result_total_data[$time][$carrier]['total_receive'] }} /
-                                            {{ $result_total_data[$time][$carrier]['total_send'] }}
-                                            ({{ number_format($result_total_data[$time][$carrier]['send_success_rate'], 1) }}%)
-                                        </td>
-                                    @endforeach
-                                </tr>
-                            @endfor
-                        @elseif($search_type === 'daily')
-                            @for ($day = $start_of_heading; $day <= $end_of_heading; $day++)
-                                <tr>
-                                    <th style="text-align: right;">{{ $day }}</th>
-                                    @foreach ($carrier_list as $carrier)
-                                        <td style="text-align: right;">
-                                            {{ $result_total_data[$day][$carrier]['total_receive'] }} /
-                                            {{ $result_total_data[$day][$carrier]['total_send'] }}
-                                            ({{ number_format($result_total_data[$day][$carrier]['send_success_rate'], 1) }}%)
-                                        </td>
-                                    @endforeach
-                                </tr>
-                            @endfor
-                        @endif
-                    </tbody>
-                </table>
-            </div>
+        <div class="overflow-auto mw-100">
+            <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+                <thead>
+                    @if ($search_type === 'by_time' || $search_type === '')
+                        <th class="bg-white font-weight-normal">時間(時)</th>
+                    @elseif($search_type === 'daily')
+                        <th class="bg-white font-weight-normal">日付(日)</th>
+                    @endif
+                    @foreach ($carrier_list as $value)
+                        <th class="bg-white font-weight-normal">{{ $value }}</th>
+                    @endforeach
+                </thead>
+                <tfoot>
+                    <th style="text-align: right;">合計</th>
+                    @foreach ($carrier_list as $carrier)
+                        <td style="text-align: right;">
+                            {{ $result_carrier_total_data[$carrier]['total_receive'] }} /
+                            {{ $result_carrier_total_data[$carrier]['total_send'] }}
+                            ({{ number_format($result_carrier_total_data[$carrier]['send_success_rate'], 1) }}%)
+                        </td>
+                    @endforeach
+                </tfoot>
+                <tbody>
+                    @if ($search_type === 'by_time' || $search_type === '')
+                        @for ($time = $start_of_heading; $time <= $end_of_heading; $time++)
+                            <tr>
+                                <th style="text-align: right;">{{ $time }}</th>
+                                @foreach ($carrier_list as $carrier)
+                                    <td style="text-align: right;">
+                                        {{ $result_total_data[$time][$carrier]['total_receive'] }} /
+                                        {{ $result_total_data[$time][$carrier]['total_send'] }}
+                                        ({{ number_format($result_total_data[$time][$carrier]['send_success_rate'], 1) }}%)
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endfor
+                    @elseif($search_type === 'daily')
+                        @for ($day = $start_of_heading; $day <= $end_of_heading; $day++)
+                            <tr>
+                                <th style="text-align: right;">{{ $day }}</th>
+                                @foreach ($carrier_list as $carrier)
+                                    <td style="text-align: right;">
+                                        {{ $result_total_data[$day][$carrier]['total_receive'] }} /
+                                        {{ $result_total_data[$day][$carrier]['total_send'] }}
+                                        ({{ number_format($result_total_data[$day][$carrier]['send_success_rate'], 1) }}%)
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endfor
+                    @endif
+                </tbody>
+            </table>
         </div>
     </div>
 @stop

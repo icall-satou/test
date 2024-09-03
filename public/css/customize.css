@@ -5,3 +5,14 @@
 .wrapper{
     height: fit-content;
 }
+
+/* カードの見出し */
+.card-header {
+    color: slategray;
+}
+/* フォームのラベル */
+.col-form-label{
+    color: slategray;
+    letter-spacing: 2px;
+    font-size: 0.8rem !important;
+}
