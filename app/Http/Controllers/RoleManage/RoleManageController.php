@@ -59,16 +59,16 @@ class RoleManageController extends Controller
             $auth_check['CLEAN'] = true;
         }
 
-        foreach ($client_manage_data as $client) {
+        foreach ($client_manage_data as $role_account_data) {
             // 権限が設定されている場合はロールレベルを取得
             if (isset($auth_check['CHECK+'])) {
-                $product_data['CHECK+'][$client->name] = $client->client_role_check;
+                $product_data['CHECK+'][$role_account_data->id] = $role_account_data->client_role_check;
             }
             if (isset($auth_check['OPT+'])) {
-                $product_data['OPT+'][$client->name] = $client->client_role_opt;
+                $product_data['OPT+'][$role_account_data->id] = $role_account_data->client_role_opt;
             }
             if (isset($auth_check['CLEAN'])) {
-                $product_data['CLEAN'][$client->name] = $client->client_role_clean;
+                $product_data['CLEAN'][$role_account_data->id] = $role_account_data->client_role_clean;
             }
         }
 
@@ -109,7 +109,7 @@ class RoleManageController extends Controller
     public function productRoleCheck($request, $client_manage_data)
     {
         // CHECK+の権限変更
-        $name = 'CHECK+' . $client_manage_data->name;
+        $name = 'CHECK+' . $client_manage_data->id;
         $CHECK_list = $request->input($name);
         if ($CHECK_list) {
             // 権限が設定されている場合
@@ -124,7 +124,7 @@ class RoleManageController extends Controller
             // 無ければ権限なしにする
             $client_role_check = self::NOT_ROLE;
         }
-        $name = 'OPT+' . $client_manage_data->name;
+        $name = 'OPT+' . $client_manage_data->id;
         $CHECK_list = $request->input($name);
         if ($CHECK_list) {
             // 権限が設定されている場合
@@ -139,7 +139,7 @@ class RoleManageController extends Controller
             // 無ければ権限なしにする
             $client_role_opt = self::NOT_ROLE;
         }
-        $name = 'CLEAN' . $client_manage_data->name;
+        $name = 'CLEAN' . $client_manage_data->id;
         $CHECK_list = $request->input($name);
         if ($CHECK_list) {
             // 権限が設定されている場合
@@ -154,7 +154,7 @@ class RoleManageController extends Controller
             // 無ければ権限なしにする
             $client_role_clean = self::NOT_ROLE;
         }
-        $name = 'OTHER' . $client_manage_data->name;
+        $name = 'OTHER' . $client_manage_data->id;
         $CHECK_list = $request->input($name);
         if ($CHECK_list) {
             // 権限が設定されている場合

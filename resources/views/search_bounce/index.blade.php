@@ -189,6 +189,9 @@
                                 @can('auth_view', 'OPT')
                                     {{-- 情報表示権限のある顧客に表示 --}}
                                     <td>{{ $data['mail_address'] }}</td>
+                                @elsecan('auth_view_wildcard')
+                                    {{-- * でマスクするかどうか --}}
+                                    <td>{{ $data['mail_address'] }}</td>
                                 @else
                                     <td>
                                         @for ($i = 0, $length = strlen($data['mail_address']); $i < $length; $i++)
@@ -196,7 +199,7 @@
                                         @endfor
                                     </td>
                                 @endcan
-                                <td>{{ $data['send_date'] }}</td>
+                                <td>{{ $data['send_date'] ?? '' }}</td>
                                 <td>
                                     @if (isset(config('const.search_bounce.TYPE_LIST')[$data['type']]))
                                         {{ config('const.search_bounce.TYPE_LIST')[$data['type']] }}
