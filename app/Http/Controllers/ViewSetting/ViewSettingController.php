@@ -100,7 +100,7 @@ class ViewSettingController extends Controller
                     return (bool)$value;
                 }, $values);
 
-                M_ClientCode::where('client_code', $client_code)->update($client_code_format);
+                M_ClientCode::where('client_id', $client_id)->where('client_code', $client_code)->update($client_code_format);
             }
 
             DB::commit();
