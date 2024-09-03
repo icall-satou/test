@@ -425,7 +425,7 @@ return [
             ],
         ],
         'filter292' => [
-            'uni' => [
+            'des' => [
             'driver' => 'mongodb',
             'host' => '172.17.4.96',
             'port' => '27017',
