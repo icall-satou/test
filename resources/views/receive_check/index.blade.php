@@ -73,15 +73,6 @@
                     </div>
                 @endif
 
-                <style type="text/css"><!--
-                    #msg_send_date_from input::placeholder,
-                    #msg_send_date_to input::placeholder,
-                    #msg_date_from input::placeholder,
-                    #msg_date_to input::placeholder{
-                        font-size: 0.75rem;
-                    }
-                --></style>
-
                 <div class="row row-cols-2">
                     <div class="col form-group">
                         <div class="row pr-sm-2">
