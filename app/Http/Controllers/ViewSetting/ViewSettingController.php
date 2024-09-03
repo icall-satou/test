@@ -15,9 +15,8 @@ class ViewSettingController extends Controller
 {
     protected $M_Client_repository;
 
-    public function __construct(
-        M_ClientRepositoryInterface $M_Client,
-    ) {
+    public function __construct(M_ClientRepositoryInterface $M_Client)
+    {
         $this->M_Client_repository = $M_Client;
     }
 
