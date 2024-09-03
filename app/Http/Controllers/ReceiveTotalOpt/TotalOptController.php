@@ -72,6 +72,12 @@ class TotalOptController extends Controller
             abort(403);
         }
 
+        //検索条件を指定しているかのフラグ
+        $search_flag = false;
+        if (!empty($request->send_type) || !empty($request->search_type) || !empty($request->search_date) ) {
+            $search_flag = true;
+        }
+
         //検索フォームで入力した条件、またはボタン（1日前、今日、1日後）の内容を取得
         if (!empty($request->search_type)) {
             $search_type = $request->search_type;
@@ -205,7 +211,8 @@ class TotalOptController extends Controller
             'client_code_data_sel',
             'client_code',
             'before_date_label',
-            'now_date_label'
+            'now_date_label',
+            'search_flag'
         ));
     }
 

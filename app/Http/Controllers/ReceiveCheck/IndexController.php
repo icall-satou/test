@@ -37,6 +37,9 @@ class IndexController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;
 
+        //検索条件を指定しているかのフラグ
+        $search_flag = false;
+
         //検索フォームで入力した条件
         $carrier = "";                          // キャリア
         $msg_date = [];                         // 受信日時
@@ -63,6 +66,9 @@ class IndexController extends Controller
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_check_search');
                 if (!empty($session)) {
+                    //検索条件を指定しているかのフラグ
+                    $search_flag = true;
+
                     $carrier = $session['carrier'];
                     $msg_date = $session['msg_date'];
                     $msg_send_date = $session['msg_send_date'];
@@ -103,6 +109,9 @@ class IndexController extends Controller
 
         // 検索
         } elseif ($method == "POST") {
+            //検索条件を指定しているかのフラグ
+            $search_flag = true;
+
             // フォームから検索条件を取得
             $carrier = $request->carrier;
             $msg_date = $request->msg_date;
@@ -201,7 +210,8 @@ class IndexController extends Controller
             'from_domain_group_list',
             'from_domain_group',
             'client_code_data_sel',
-            'client_code'
+            'client_code',
+            'search_flag'
         ));
     }
 }

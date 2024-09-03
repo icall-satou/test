@@ -15,17 +15,30 @@
                 <strong>{{ session('delete_message') }}</strong>
             </div>
         @endif
+
         {{ Form::open(['route' => 'receive_opt.index']) }}
-        <div class="card card-primary">
+
+        {{-- 検索フォーム --}}
+        @if ($search_flag)
+            <div class="card card-primary collapsed-card">
+        @else
+            <div class="card card-primary">
+        @endif
             <div class="card-header">
                 <div class="card-title col-form-label">
+                    {{-- 見出し --}}
                     <i class="fas fa-lg fa-search mr-1">
                     </i>
                     検索フォーム
                 </div>
                 <div class="card-tools">
+                    {{-- 最小化ボタン --}}
                     <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
+                        @if ($search_flag)
+                            <i class="fas fa-la fa-plus">
+                        @else
+                            <i class="fas fa-la fa-minus">
+                        @endif
                         </i>
                     </button>
                 </div>
@@ -36,7 +49,11 @@
                 </div>
             </div>
 
-            <div class="card-body" style="display: block;">
+            @if ($search_flag)
+                <div class="card-body" style="display: none;">
+            @else
+                <div class="card-body" style="display: block;">
+            @endif
                 {{-- エラー --}}
                 @if (count($errors) > 0)
                     <div class="alert alert-danger" role="alert">

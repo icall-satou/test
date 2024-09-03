@@ -12,7 +12,12 @@
         <div class="row align-items-start">
             <div class="col-8 pl-0">
                 <div class="container ml-lg-0">
-                    <div class="card card-primary">
+                    {{-- 検索フォーム --}}
+                    @if ($search_flag)
+                        <div class="card card-primary collapsed-card">
+                    @else
+                        <div class="card card-primary">
+                    @endif
                         {{-- エラー --}}
                         @if (count($errors) > 0)
                             <div class="alert alert-danger" role="alert">
@@ -22,6 +27,17 @@
                             </div>
                         @endif
                         <div class="card-header">
+                            <div class="card-tools">
+                                {{-- 最小化ボタン --}}
+                                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                    @if ($search_flag)
+                                        <i class="fas fa-la fa-plus">
+                                    @else
+                                        <i class="fas fa-la fa-minus">
+                                    @endif
+                                    </i>
+                                </button>
+                            </div>
                             {{ Form::open(['route' => 'receive_total_opt.index']) }}
                             <div class="card-title">
                                 <i class="fas fa-lg fa-search mr-1"></i>
@@ -44,7 +60,11 @@
                             </div>
                         </div>
 
-                        <div class="card-body" style="display: block;">
+                        @if ($search_flag)
+                            <div class="card-body" style="display: none;">
+                        @else
+                            <div class="card-body" style="display: block;">
+                        @endif
                             <div class="row row-cols-1 row-cols-sm-2">
                                 <div class="col col-sm-12 col-md-6 form-group">
                                     <div class="row pr-md-2">

@@ -28,6 +28,9 @@ class IndexOptController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;          // 顧客ID
 
+        //検索条件を指定しているかのフラグ
+        $search_flag = false;
+
         //検索フォームで入力した条件
         $mail_address = "";                     // メールアドレス
         $replace_domain = "";                      // FROMドメイン
@@ -57,6 +60,9 @@ class IndexOptController extends Controller
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_opt_search');
                 if (!empty($session)) {
+                    //検索条件を指定しているかのフラグ
+                    $search_flag = true;
+
                     $mail_address = $session['mail_address'];
                     $replace_domain = $session['replace_domain'];
                     $opt_status = $session['opt_status'];
@@ -91,6 +97,9 @@ class IndexOptController extends Controller
             }
         } elseif ($method == self::METHOD_MODE_POST) {
             if ($request->btn_search) {
+                //検索条件を指定しているかのフラグ
+                $search_flag = true;
+
                 // 「検索」ボタン押下時
                 // フォームから検索条件を取得
                 $mail_address = $request->mail_address;
@@ -174,7 +183,8 @@ class IndexOptController extends Controller
             'opt_in_date',
             'opt_out_date',
             'client_code_data_sel',
-            'client_code'
+            'client_code',
+            'search_flag'
         ));
     }
 

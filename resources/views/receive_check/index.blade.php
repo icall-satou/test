@@ -35,7 +35,7 @@
         </div>
 
         {{-- 検索フォーム --}}
-        @if ($_SERVER['REQUEST_METHOD'] === 'POST')
+        @if ($search_flag)
             <div class="card text-center collapsed-card">
         @else
             <div class="card text-center">
@@ -49,7 +49,7 @@
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
                     <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
-                        @if ($_SERVER['REQUEST_METHOD'] === 'POST')
+                        @if ($search_flag)
                             <i class="fas fa-la fa-plus">
                         @else
                             <i class="fas fa-la fa-minus">
@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            @if ($_SERVER['REQUEST_METHOD'] === 'POST')
+            @if ($search_flag)
                 <div class="card-body" style="display: none;">
             @else
                 <div class="card-body" style="display: block;">
