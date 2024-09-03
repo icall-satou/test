@@ -8,7 +8,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container mx-0 px-0">
+    <div class="container col-md-11 mx-0 px-0">
         {{-- 管理コード（クライアントコード） --}}
         {{ Form::open(['route' => 'receive_check.index']) }}
         <div class="card">
