@@ -12,6 +12,32 @@
         <div class="row align-items-start">
             <div class="col-8 pl-0">
                 <div class="container ml-lg-0">
+                    {{ Form::open(['route' => 'receive_total_opt.index']) }}
+
+                    {{-- 管理コード（クライアントコード） --}}
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title" style="color:slategray;">
+                                <i class="fas fa-building mr-1"></i>
+                                管理コード
+                            </div>
+                            <div class="card-tools">
+                                {{-- 最小化ボタン --}}
+                                <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                                    <i class="fas fa-la fa-minus">
+                                    </i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card-body" style="display: block;">
+                            <div class="col-4">
+                                {{-- クライアントコードのプルダウン --}}
+                                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- 検索フォーム --}}
                     @if ($search_flag)
                         <div class="card card-primary collapsed-card">
@@ -38,7 +64,6 @@
                                     </i>
                                 </button>
                             </div>
-                            {{ Form::open(['route' => 'receive_total_opt.index']) }}
                             <div class="card-title">
                                 <i class="fas fa-lg fa-search mr-1"></i>
                                 {{ Form::label('search_type', '検索日', ['class' => 'col-form-label px-xl-0']) }}
@@ -52,11 +77,6 @@
                                         <span class="radio-button__icon">{{ $value }}</span>
                                     </label>
                                 @endforeach
-                            </div>
-                            <div class="row pl-sm-1">
-                                <div class="col-12">
-                                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                                </div>
                             </div>
                         </div>
 
@@ -92,7 +112,6 @@
                         <div class="card-footer">
                             {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
                         </div>
-                        {{ Form::close() }}
                     </div>
                 </div>
             </div>

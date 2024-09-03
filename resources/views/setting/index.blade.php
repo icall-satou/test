@@ -15,18 +15,37 @@
     <div class="container ml-lg-0">
         <div class="card">
             {{ Form::open(['route' => 'setting.index']) }}
+
+            {{-- 管理コード（クライアントコード） --}}
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" style="color:slategray;">
+                        <i class="fas fa-building mr-1"></i>
+                        管理コード
+                    </div>
+                    <div class="card-tools">
+                        {{-- 最小化ボタン --}}
+                        <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                            <i class="fas fa-la fa-minus">
+                            </i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body" style="display: block;">
+                    <div class="col-4">
+                        {{-- クライアントコードのプルダウン --}}
+                        {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                    </div>
+                </div>
+            </div>
+
             <div class="card-header bg-success">
                 <div class="card-title col-form-label">
                     <i class="fas fa-lg fa-edit mr-1"></i>
                     CHECK+設定
                 </div>
-                <div class="row pl-sm-1">
-                    <div class="col-12">
-                        {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control', 'id' => 'client_code']) }}
-                    </div>
-                </div>
             </div>
-
             <div class="card-body">
                 {{-- エラー --}}
                 @if (count($errors) > 0)

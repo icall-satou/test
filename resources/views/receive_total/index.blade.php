@@ -11,6 +11,30 @@
     <div class="container ml-lg-0">
         {{ Form::open(['route' => 'receive_total.index']) }}
 
+        {{-- 管理コード（クライアントコード） --}}
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title" style="color:slategray;">
+                    <i class="fas fa-building mr-1"></i>
+                    管理コード
+                </div>
+                <div class="card-tools">
+                    {{-- 最小化ボタン --}}
+                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                        <i class="fas fa-la fa-minus">
+                        </i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body" style="display: block;">
+                <div class="col-4">
+                    {{-- クライアントコードのプルダウン --}}
+                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
+                </div>
+            </div>
+        </div>
+
         {{-- 検索フォーム --}}
         @if ($search_flag)
             <div class="card card-primary collapsed-card">
@@ -33,11 +57,6 @@
                         @endif
                         </i>
                     </button>
-                </div>
-                <div class="row pl-sm-1">
-                    <div class="col-12">
-                        {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                    </div>
                 </div>
             </div>
 

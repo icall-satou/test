@@ -9,8 +9,9 @@
 @section('content')
 
     <div class="container col-md-11 mx-0 px-0">
-        {{-- 管理コード（クライアントコード） --}}
         {{ Form::open(['route' => 'receive_check.index']) }}
+
+        {{-- 管理コード（クライアントコード） --}}
         <div class="card">
             <div class="card-header">
                 <div class="card-title" style="color:slategray;">
