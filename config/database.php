@@ -317,14 +317,6 @@ return [
             ],
         ],
         'filter224' => [
-            'rot' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.87',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'fRFT7jGwnppqKln',
-            ],
             'ro3' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.95',
