@@ -3,73 +3,69 @@
 @section('title', '顧客管理')
 
 @section('content_header')
-    <h1>顧客管理</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
-    <div class="overflow-auto mw-100">
-        <div class="card">
-            <div class="card-body">
-                <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
-                    <tbody>
-                        <tr>
-                            <th>顧客名</th>
-                            <th>ログイン名</th>
-                            <th>メールアドレス</th>
-                            <th>契約商材</th>
-                            <th>操作</th>
-                        </tr>
-                        @foreach ($client_manage_show_data as $data)
-                            </tr>
-                            <td>
-                                {{ $data['client_name'] }}
-                            </td>
-                            <td>
-                                {{ $data['account_name'] }}
-                            </td>
-                            <td>
-                                {{ $data['email'] }}
-                            </td>
-                            <td class="text-center">
-                                <div class="d-flex justify-content-between">
-                                    @foreach ($client_list as $value)
-                                        <div class="flex-grow-1 text-center">
-                                            @if ($data['usage_status'][$value])
-                                                <i class="{{ config('const.CLIENT_ICON_LIST')[$value] }}"
-                                                    data-tooltip="{{ $value }}"></i>
-                                            @else
-                                                {{-- 透明のアイコン --}}
-                                                <i class="fas fa-check-circle fa-lg invisible"></i>
-                                            @endif
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </td>
-                            <td>
-                                <div class="row">
-                                    <div class="col">
-                                        <button class="btn btn-block btn-info btn-xs"
-                                            onclick="customerLogin({{ $data['account_id'] }})">
-                                            ログイン
-                                        </button>
+    <div class="overflow-auto mw-100 pt-3">
+        <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+            <tbody>
+                <tr>
+                    <th class="bg-white font-weight-normal">顧客名</th>
+                    <th class="bg-white font-weight-normal">ログイン名</th>
+                    <th class="bg-white font-weight-normal">メールアドレス</th>
+                    <th class="bg-white font-weight-normal">契約商材</th>
+                    <th class="bg-white font-weight-normal">操作</th>
+                </tr>
+                @foreach ($client_manage_show_data as $data)
+                    <tr>
+                        <td>
+                            {{ $data['client_name'] }}
+                        </td>
+                        <td>
+                            {{ $data['account_name'] }}
+                        </td>
+                        <td>
+                            {{ $data['email'] }}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-between">
+                                @foreach ($client_list as $value)
+                                    <div class="flex-grow-1 text-center">
+                                        @if ($data['usage_status'][$value])
+                                            <i class="{{ config('const.CLIENT_ICON_LIST')[$value] }}"
+                                                data-tooltip="{{ $value }}"></i>
+                                        @else
+                                            {{-- 透明のアイコン --}}
+                                            <i class="fas fa-check-circle fa-lg invisible"></i>
+                                        @endif
                                     </div>
-                                    <div class="col">
-                                        <button class="btn btn-block btn-danger btn-xs"
-                                            onclick="getDetail('/client_manage/{{ $data['account_id'] }}')">
-                                            削除
-                                        </button>
-                                    </div>
+                                @endforeach
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row">
+                                <div class="col">
+                                    <button class="btn btn-block bg-gradient-info btn-xs"
+                                        onclick="customerLogin({{ $data['account_id'] }})">
+                                        ログイン
+                                    </button>
                                 </div>
-                            </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                                <div class="col">
+                                    <button class="btn btn-block bg-gradient-danger btn-xs"
+                                        onclick="getDetail('/client_manage/{{ $data['account_id'] }}')">
+                                        削除
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
 @stop
 

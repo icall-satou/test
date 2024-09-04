@@ -74,11 +74,11 @@
                     </div>
                 @endif
 
-                <div class="row row-cols-2">
+                <div class="row row-cols-1 row-cols-sm-2">
                     <div class="col form-group">
                         <div class="row pr-sm-2">
                             {{-- 送信日時 --}}
-                            {{ Form::label('msg_send_date', '送信日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal ']) }}
+                            {{ Form::label('msg_send_date', '送信日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
                             <div class="col-12 col-xl-4">
                                 {{-- コンポーネントのカレンダーを表示する --}}
                                 <x-calendar name="msg_send_date[from]" id="msg_send_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$msg_send_date['from']" />

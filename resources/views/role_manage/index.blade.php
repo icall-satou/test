@@ -9,11 +9,11 @@
 @section('title', 'ロール管理')
 
 @section('content_header')
-    <h1>ロール管理</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0">
+    <div class="container ml-lg-0 pt-3">
         @cannot('usage_product') {{-- 契約商材がない場合 --}}
             <p style="color: red;">ご契約中の商材がありません</p>
         @else
@@ -23,16 +23,15 @@
                 </div>
             @endif
             {{ Form::open(['route' => 'role_manage.index']) }}
-            <div class="card card-success">
+            <div class="card">
                 <div class="card-header">
-                    <div class="card-title
-                    col-form-label">
+                    <div class="card-title">
                         <i class="fas fa-lg fa-edit mr-1"></i>
                         ロール設定
                     </div>
                 </div>
                 <div class="card-body">
-                    <table id="client_code_data" class="table table-bordered text-nowrap table-responsive"
+                    <table id="client_code_data" class="table table-bordered text-nowrap table-responsive mb-3"
                         style="word-break: keep-all;text-align:center;">
                         <thead>
                             <th>&nbsp;</th>
@@ -154,9 +153,10 @@
 
                         </tbody>
                     </table>
-                </div>
-                <div class="card-footer">
-                    <input type="submit" class='btn btn-success' id = 'editSet' value = '設定'>
+
+                    <div class="text-center">
+                        <input type="submit" class="btn btn-success bg-gradient-success col-3" id="editSet" value="設定">
+                    </div>
                 </div>
             @endcan
         </div>

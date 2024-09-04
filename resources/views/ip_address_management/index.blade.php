@@ -3,12 +3,12 @@
 @section('title', 'IPアドレス管理')
 
 @section('content_header')
-    <h1>IPアドレス管理</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0">
+    <div class="container ml-lg-0 pt-3">
         {{-- エラー --}}
         @if (count($errors) > 0)
             <div class="alert alert-danger" role="alert">
@@ -26,9 +26,9 @@
         @endif
 
         {{ Form::open(['route' => 'ip_address_management.insert']) }}
-        <div class="card card-success">
+        <div class="card">
             <div class="card-header">
-                <div class="card-title col-form-label">
+                <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
                     閲覧許可IP
                 </div>
@@ -42,7 +42,7 @@
 
             <div class="card-body" style="display: block;">
                 <div class="row form-group">
-                    {{ Form::label('carrier', '許可IPアドレス', ['class' => 'col-sm-2 col-form-label']) }}
+                    {{ Form::label('carrier', '許可IPアドレス', ['class' => 'col-sm-2 col-form-label text-right font-weight-normal']) }}
                     <div class="col-sm-8 input-group">
                         <div class="input-group-prepend">
                             <span class="input-group-text"><i class="fas fa-laptop"></i></span>
@@ -52,85 +52,81 @@
                 </div>
 
                 <div class="row form-group">
-                    {{ Form::label('send_type', 'メモ', ['class' => 'col-sm-2 col-form-label']) }}
+                    {{ Form::label('send_type', 'メモ', ['class' => 'col-sm-2 col-form-label text-right font-weight-normal']) }}
                     <div class="col-sm-8 input-group">
                         {{ Form::text('txt_Comment', old('txt_Comment', ''), ['class' => 'form-control ', 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
                     </div>
                 </div>
-            </div>
 
-            <div class="card-footer">
-                @can('auth_additional_update', 'OTHER')
-                    {{ Form::submit('登録', ['class' => 'btn btn-success mx-auto']) }}
-                @else
-                    {{ Form::submit('登録', ['class' => 'btn btn-success mx-auto', 'disabled']) }}
-                @endcan
+                <div class="text-center">
+                    @can('auth_additional_update', 'OTHER')
+                        {{ Form::submit('登録', ['class' => 'btn btn-success bg-gradient-success col-3']) }}
+                    @else
+                        {{ Form::submit('登録', ['class' => 'btn btn-success bg-gradient-success col-3', 'disabled']) }}
+                    @endcan
+                </div>
             </div>
         </div>
         {{ Form::close() }}
     </div>
 
     <div class="overflow-auto mw-100">
-        <div class="card">
-            <div class="card-body">
-                <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
-                    <thead>
-                        <th>許可IPアドレス</th>
-                        <th>メモ</th>
-                        <th>操作</th>
-                    </thead>
-                    <tbody>
-                        @if ($ip_address_management_data->count() === 0)
-                            <tr>
-                                <td colspan="3">
-                                    許可IPアドレスの設定はありません。
-                                </td>
-                            </tr>
-                        @endif
-                        @can('auth_view', 'OTHER')
-                            {{ Form::open(['route' => 'ip_address_management.update', 'id' => 'form_edit']) }}
-                            {{ Form::hidden('hdn_EditSettingId', '0', ['id' => 'hdn_EditSettingId']) }}
-                            {{ Form::hidden('hdn_AllowIpAddress', '', ['id' => 'hdn_AllowIpAddress']) }}
-                            {{ Form::hidden('hdn_Comment', '', ['id' => 'hdn_Comment']) }}
-                            @foreach ($ip_address_management_data as $data)
-                                <tr>
-                                    <td>
-                                        <div class="col-sm-6 input-group">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text"><i class="fas fa-laptop"></i></span>
-                                            </div>
-                                            {{ Form::text('txt_AllowIpAddress' . $data->id, old('txt_AllowIpAddress' . $data->id, $data->ip_address), ['class' => 'form-control', 'id' => 'txt_AllowIpAddress' . $data->id, 'autocomplete' => 'off', 'data-inputmask' => "'alias': 'ip'"]) }}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        {{ Form::text('txt_Comment' . $data->id, old('txt_Comment' . $data->id, $data->comment), ['class' => 'form-control ', 'id' => 'txt_Comment' . $data->id, 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
-                                    </td>
-                                    <td class="text-center">
-                                        @can('auth_delete', 'OTHER')
-                                            {{ Form::submit('設定', ['class' => 'btn btn-info mx-auto', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
-                                            {{ Form::button('削除', ['class' => 'btn btn-danger mx-auto', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
-                                        @elsecan('auth_additional_update', 'OTHER')
-                                            {{ Form::submit('設定', ['class' => 'btn btn-info mx-auto', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
-                                            {{ Form::button('削除', ['class' => 'btn btn-danger mx-auto', 'disabled']) }}
-                                        @else
-                                            {{ Form::button('設定', ['class' => 'btn btn-info mx-auto', 'disabled']) }}
-                                            {{ Form::button('削除', ['class' => 'btn btn-danger mx-auto', 'disabled']) }}
-                                        @endcan
-                                    </td>
-                                </tr>
-                            @endforeach
-                            {{ Form::close() }}
-                        @else
-                            <tr>
-                                <td colspan="3">
-                                    表示権限がありません。
-                                </td>
-                            </tr>
-                        @endcan
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+            <thead>
+                <th class="bg-white font-weight-normal">許可IPアドレス</th>
+                <th class="bg-white font-weight-normal">メモ</th>
+                <th class="bg-white font-weight-normal">操作</th>
+            </thead>
+            <tbody>
+                @if ($ip_address_management_data->count() === 0)
+                    <tr>
+                        <td colspan="3">
+                            許可IPアドレスの設定はありません。
+                        </td>
+                    </tr>
+                @endif
+                @can('auth_view', 'OTHER')
+                    {{ Form::open(['route' => 'ip_address_management.update', 'id' => 'form_edit']) }}
+                    {{ Form::hidden('hdn_EditSettingId', '0', ['id' => 'hdn_EditSettingId']) }}
+                    {{ Form::hidden('hdn_AllowIpAddress', '', ['id' => 'hdn_AllowIpAddress']) }}
+                    {{ Form::hidden('hdn_Comment', '', ['id' => 'hdn_Comment']) }}
+                    @foreach ($ip_address_management_data as $data)
+                        <tr>
+                            <td width="200">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fas fa-laptop"></i></span>
+                                    </div>
+                                    {{ Form::text('txt_AllowIpAddress' . $data->id, old('txt_AllowIpAddress' . $data->id, $data->ip_address), ['class' => 'form-control', 'id' => 'txt_AllowIpAddress' . $data->id, 'autocomplete' => 'off', 'data-inputmask' => "'alias': 'ip'"]) }}
+                                </div>
+                            </td>
+                            <td>
+                                {{ Form::text('txt_Comment' . $data->id, old('txt_Comment' . $data->id, $data->comment), ['class' => 'form-control ', 'id' => 'txt_Comment' . $data->id, 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
+                            </td>
+                            <td width="200" class="text-center">
+                                @can('auth_delete', 'OTHER')
+                                    {{ Form::submit('設定', ['class' => 'btn bg-gradient-info mx-2 my-0', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
+                                    {{ Form::button('削除', ['class' => 'btn bg-gradient-danger mx-2 my-0', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
+                                @elsecan('auth_additional_update', 'OTHER')
+                                    {{ Form::submit('設定', ['class' => 'btn bg-gradient-info mx-2 my-0', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
+                                    {{ Form::button('削除', ['class' => 'btn bg-gradient-danger mx-2 my-0', 'disabled']) }}
+                                @else
+                                    {{ Form::button('設定', ['class' => 'btn bg-gradient-info mx-2 my-0', 'disabled']) }}
+                                    {{ Form::button('削除', ['class' => 'btn bg-gradient-danger mx-2 my-0', 'disabled']) }}
+                                @endcan
+                            </td>
+                        </tr>
+                    @endforeach
+                    {{ Form::close() }}
+                @else
+                    <tr>
+                        <td colspan="3">
+                            表示権限がありません。
+                        </td>
+                    </tr>
+                @endcan
+            </tbody>
+        </table>
     </div>
 @stop
 

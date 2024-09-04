@@ -7,18 +7,18 @@
 @section('title', 'OPT+設定')
 
 @section('content_header')
-    <h1>OPT+設定</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0">
+    <div class="container ml-lg-0 pt-3">
         {{ Form::open(['route' => 'setting_opt.index']) }}
 
         {{-- 管理コード（クライアントコード） --}}
         <div class="card">
             <div class="card-header">
-                <div class="card-title" style="color:slategray;">
+                <div class="card-title">
                     <i class="fas fa-building mr-1"></i>
                     管理コード
                 </div>
@@ -40,8 +40,8 @@
         </div>
 
         <div class="card">
-            <div class="card-header bg-success">
-                <div class="card-title col-form-label">
+            <div class="card-header">
+                <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
                     OPT+設定
                 </div>
@@ -117,16 +117,18 @@
                             </tbody>
                         </table>
                 </div>
-            </div>
-            <div class="card-footer">
-                @can('auth_additional_update', 'OPT')
-                    {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                    {{ Form::submit('設定', ['class' => 'btn btn-success']) }}
-                @else
-                    {{ Form::button('設定', ['class' => 'btn btn-success', 'disabled']) }}
-                @endcan
+                <div class="text-center">
+                    @can('auth_additional_update', 'OPT')
+                        {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                        {{ Form::submit('設定', ['class' => 'btn btn-success bg-gradient-success col-3']) }}
+                    @else
+                        {{ Form::button('設定', ['class' => 'btn btn-success bg-gradient-success col-3', 'disabled']) }}
+                    @endcan
+                </div>
             </div>
         </div>
+
+        {{ Form::close() }}
     </div>
 @stop
 

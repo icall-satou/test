@@ -1,13 +1,15 @@
 @extends('adminlte::page')
 
+<link rel="stylesheet" href="{{ asset('/css/receive_total_opt/receive_total_opt.css') }}">
+
 @section('title', '配信集計')
 
 @section('content_header')
-    <link rel="stylesheet" href="{{ asset('/css/receive_total_opt/receive_total_opt.css') }}">
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0 mw-100">
+    <div class="container ml-lg-0 mw-100 pt-3">
         <div class="row align-items-start">
             <div class="col-8 p-0 pr-3">
                 {{ Form::open(['route' => 'receive_total_opt.index']) }}
@@ -53,7 +55,7 @@
                     <div class="card-header">
                         <div class="card-tools">
                             {{-- 最小化ボタン --}}
-                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
                                 @if ($search_flag)
                                     <i class="fas fa-la fa-plus">
                                 @else
@@ -93,7 +95,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row row-cols-2">
+                        <div class="row row-cols-1 row-cols-sm-2">
                             <div class="col form-group">
                                 <div class="row pr-md-2">
                                     <label for="search_date"
@@ -164,7 +166,7 @@
                     各キャリアの送信数
                 </div>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>

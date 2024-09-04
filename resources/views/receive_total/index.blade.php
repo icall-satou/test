@@ -48,7 +48,7 @@
                 </div>
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
                         @if ($search_flag)
                             <i class="fas fa-la fa-plus">
                         @else
@@ -73,7 +73,7 @@
                     </div>
                 @endif
 
-                <div class="row row-cols-2">
+                <div class="row row-cols-1 row-cols-sm-2">
                     <div class="col form-group">
                         <div class="row pr-sm-2">
                             <label for="from_domain_group"
@@ -150,7 +150,7 @@
                     各キャリアの着弾成功率
                 </div>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>

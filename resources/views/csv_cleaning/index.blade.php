@@ -3,17 +3,17 @@
 @section('title', 'CSVクリーニング')
 
 @section('content_header')
-    <h1>CSVクリーニング</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
     {{ Form::open(['route' => ['csv_cleaning.index'], 'files' => true, 'name' => 'upload', 'id' => 'upload']) }}
     @csrf
-    <div class="container ml-lg-0">
+    <div class="container col-md-11 mx-0 px-0 pt-3">
         {{-- 管理コード（クライアントコード） --}}
         <div class="card">
             <div class="card-header">
-                <div class="card-title" style="color:slategray;">
+                <div class="card-title">
                     <i class="fas fa-building mr-1"></i>
                     管理コード
                 </div>
@@ -43,8 +43,8 @@
                     @endforeach
                 </div>
             @endif
-            <div class="card-header bg-success">
-                <div class="card-title col-form-label">
+            <div class="card-header">
+                <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
                     CSVアップロード
                 </div>
@@ -53,27 +53,28 @@
                 <div class="callout callout-info">
                     ※「CSV重複データ削除」項目で「削除しない」を選択すると処理が遅くなります。
                 </div>
-                <br>
-                <div class="row row-cols-1 row-cols-sm-1">
-                    <div class="col col-sm-10 col-md-10 form-group">
-                        @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') &&
-                                $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
-                            <div class="row pr-md-2">
-                                <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                    {{ Form::label('cleaning_type', 'クリーニング種別') }}
+                <div class="row row-cols-1 row-cols-sm-2">
+                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') &&
+                            $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
+                        <div class="col form-group">
+                            <div class="row pr-md-2 align-items-center">
+                                <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                    {{ Form::label('cleaning_type', 'クリーニング種別', ['class' => 'col-form-label font-weight-normal']) }}
                                 </div>
-                                <div class="col-7 col-xl-4">
-                                    <strong>{{ config('const.csv_cleaning.CLEANING_TYPE_NAME_LIST')[config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS')] }}</strong>
+                                <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                                    {{ config('const.csv_cleaning.CLEANING_TYPE_NAME_LIST')[config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS')] }}
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="row pr-md-2 d-flex align-items-center">
-                                <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                    {{ Form::label('cleaning_processtype', 'クリーニング方法', ['class' => 'col-form-label']) }}
+                        <div class="col form-group">
+                            <div class="row pr-md-2 align-items-center">
+                                <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                    {{ Form::label('cleaning_processtype', 'クリーニング方法', ['class' => 'col-form-label font-weight-normal']) }}
                                 </div>
-                                <div class="col-7 col-xl-6 d">
+                                <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                     @foreach (config('const.csv_cleaning.CLEANING_PROCESSTYPE_LIST') as $key => $value)
-                                        <label class="radio-button form-check-label">
+                                        <label class="radio-button form-check-label mr-3">
                                             @if ((int) $input_data['cleaning_processtype'] === $key)
                                                 {{ Form::radio('cleaning_processtype', $key, true, ['class' => 'radio-button__input']) }}
                                             @else
@@ -84,63 +85,75 @@
                                     @endforeach
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="row pr-md-2" id="div_from_address">
-                                <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                    {{ Form::label('from_address', 'Fromアドレス', ['class' => 'col-form-label']) }}<br>
-                                    SPF情報　{{ Form::button('コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn btn-info']) }}
+                        <div class="col form-group" id="div_from_address">
+                            <div class="row pr-md-2">
+                                <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                    {{ Form::label('from_address', 'Fromアドレス', ['class' => 'col-form-label font-weight-normal']) }}<br>
+                                    {{ Form::button('SPF情報コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn btn-info btn-xs px-2']) }}
                                     {{ Form::hidden('set_sfp_copy_str', $set_sfp_copy_str, ['id' => 'set_sfp_copy_str']) }}
                                 </div>
-                                <div class="col-7 col-xl-4">
+                                <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                     {{ Form::textarea('from_address', $input_data['from_address'], ['class' => 'form-control', 'id' => 'from_address', 'rows' => '3', 'placeholder' => 'test@test.com' . "\n" . 'test@test.jp']) }}
-                                </div>
-                                <div class="text-danger">※SPFが正常に登録されていない場合、<br>正常に判定が行われませんのでご注意ください</div>
-                            </div>
-                        @else
-                            <div class="row pr-md-2">
-                                <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                    {{ Form::label('cleaning_type', 'クリーニング種別') }}
-                                </div>
-                                <div class="col-7 col-xl-4">
-                                    <strong>{{ config('const.csv_cleaning.CLEANING_TYPE_NAME_LIST')[config('const.csv_cleaning.CLEANING_TYPE_CLEAN')] }}</strong>
+                                    <div class="text-danger">※SPFが正常に登録されていない場合、正常に判定が行われませんのでご注意ください</div>
                                 </div>
                             </div>
-                        @endif
+                        </div>
+                    @else
+                        <div class="col form-group">
+                            <div class="row pr-md-2 align-items-center">
+                                <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                    {{ Form::label('cleaning_type', 'クリーニング種別', ['class' => 'col-form-label font-weight-normal']) }}
+                                </div>
+                                <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                                    {{ config('const.csv_cleaning.CLEANING_TYPE_NAME_LIST')[config('const.csv_cleaning.CLEANING_TYPE_CLEAN')] }}
+                                </div>
+                            </div>
+                        </div>
+                    @endif
 
+                    <div class="col form-group">
                         <div class="row pr-md-2">
-                            <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                {{ Form::label('csvfile_upload[]', 'ファイルアップロード', ['class' => 'col-form-label']) }}
+                            <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                {{ Form::label('csvfile_upload[]', 'ファイルアップロード', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
-                            <div class="col-7 col-xl-4">
-                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'class' => 'form-control', 'multiple' => 'multiple']) }}
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'multiple' => 'multiple']) }}
                                 <div class="invalid-feedback" id="file_error" style="display: none;"></div>
                                 <div id="file_name"></div>
                             </div>
                         </div>
-                        <div class="row pr-md-2">
-                            <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                {{ Form::label('mailaddress_column', 'メールアドレス記載列', ['class' => 'col-form-label']) }}
+                    </div>
+                    <div class="col form-group">
+                        <div class="row pr-md-2 align-items-center">
+                            <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                {{ Form::label('mailaddress_column', 'メールアドレス記載列', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
-                            <div class="col-7 col-xl-4">
+                            <div class="flex-fill mr-2">
                                 {{ Form::text('mailaddress_column', $input_data['mailaddress_column'], ['id' => 'mailaddress_column', 'class' => 'form-control', 'size' => 7, 'placeholder' => '※数値を入力してください']) }}
                             </div>
                             列目
                         </div>
+                    </div>
+                    <div class="col form-group">
                         <div class="row pr-md-2">
-                            <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                {{ Form::label('resultnotice_address', '結果通知先アドレス', ['class' => 'col-form-label']) }}
+                            <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                {{ Form::label('resultnotice_address', '結果通知先アドレス', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
-                            <div class="col-7 col-xl-4">
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 {{ Form::textarea('resultnotice_address', $input_data['resultnotice_address'], ['class' => 'form-control', 'id' => 'resultnotice_address', 'rows' => '3', 'placeholder' => 'test@test.com' . "\n" . 'test@test.jp']) }}
                             </div>
                         </div>
+                    </div>
+                    <div class="col form-group">
                         <div class="row pr-md-2 d-flex align-items-center">
-                            <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                {{ Form::label('outputdata_item_type', '出力データ項目', ['class' => 'col-form-label']) }}
+                            <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                {{ Form::label('outputdata_item_type', '出力データ項目', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
-                            <div class="col-7 col-xl-6">
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 @foreach (config('const.csv_cleaning.OUTPUTDATA_TYPE_RADIO_LIST') as $key => $value)
-                                    <label class="radio-button form-check-label">
+                                    <label class="radio-button form-check-label mr-3">
                                         @if ((int) $input_data['outputdata_item_type'] === $key)
                                             {{ Form::radio('outputdata_item_type', $key, true, ['class' => 'radio-button__input']) }}
                                         @else
@@ -151,13 +164,15 @@
                                 @endforeach
                             </div>
                         </div>
+                    </div>
+                    <div class="col form-group">
                         <div class="row pr-md-2 d-flex align-items-center">
-                            <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                {{ Form::label('csvdata_duplication_allowtype', 'CSV重複データ', ['class' => 'col-form-label']) }}
+                            <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                {{ Form::label('csvdata_duplication_allowtype', 'CSV重複データ', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
-                            <div class="col-7 col-xl-8">
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 @foreach (config('const.csv_cleaning.CSVDATA_DUPLICATION_ALLOWTYPE_RADIO_LIST') as $key => $value)
-                                    <label class="radio-button form-check-label">
+                                    <label class="radio-button form-check-label mr-3">
                                         @if ((int) $input_data['csvdata_duplication_allowtype'] === $key)
                                             {{ Form::radio('csvdata_duplication_allowtype', $key, true, ['class' => 'radio-button__input']) }}
                                         @else
@@ -168,13 +183,15 @@
                                 @endforeach
                             </div>
                         </div>
+                    </div>
+                    <div class="col form-group">
                         <div class="row pr-md-2 d-flex align-items-center">
-                            <div class="col-3 col-md-3 col-xl-3 px-xl-0">
-                                {{ Form::label('dlkey_input_type', 'DLKey入力', ['class' => 'col-form-label']) }}
+                            <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
+                                {{ Form::label('dlkey_input_type', 'DLKey入力', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
-                            <div class="col-7 col-xl-8">
+                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                 @foreach (config('const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST') as $key => $value)
-                                    <label class="radio-button form-check-label">
+                                    <label class="radio-button form-check-label mr-3">
                                         @if ((int) $input_data['dlkey_input_type'] === $key)
                                             {{ Form::radio('dlkey_input_type', $key, true) }}
                                         @else
@@ -187,14 +204,14 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="card-footer">
-                @can('auth_additional_update', 'CLEAN')
-                    {{-- 追加/更新権限のある顧客に表示 --}}
-                    {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn btn-success ']) }}
-                @else
-                    {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn btn-success ', 'disabled']) }}
-                @endcan
+                <div class="text-center">
+                    @can('auth_additional_update', 'CLEAN')
+                        {{-- 追加/更新権限のある顧客に表示 --}}
+                        {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn btn-success bg-gradient-success col-3']) }}
+                    @else
+                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn btn-success bg-gradient-success col-3', 'disabled']) }}
+                    @endcan
+                </div>
             </div>
         </div>
     </div>
@@ -202,161 +219,172 @@
 
     {{ Form::open(['route' => ['csv_cleaning.index'], 'files' => true, 'name' => 'list', 'id' => 'list']) }}
     @csrf
-    <div class="overflow-auto mw-100">
-        <div class="card">
-            <div class="card-body">
-                <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
-                    <tbody>
-                        <tr>
-                            <th>処理ID</th>
-                            <th>CSV登録日時</th>
-                            <th>ファイル名</th>
-                            <th>完了件数</th>
-                            <th>処理状況</th>
-                            <th>DL状況</th>
-                            <th>完了日時</th>
-                            <th>結果通知先アドレス</th>
-                            <th>&nbsp;</th>
-                            <th>&nbsp;</th>
-                        </tr>
-                        @foreach ($upload_csv_show_data as $data)
-                            <tr>
-                                <td>
-                                    {{ $data['log_id'] }}
-                                </td>
-                                <td>
-                                    {{ $data['created_at'] }}
-                                </td>
-                                <td>
-                                    {{ $data['csvfile_name'] }}
-                                </td>
-                                <td>
-                                    {{ $data['complate_count'] }}/{{ $data['data_count'] }}
-                                </td>
-                                <td id="status{{ $data['log_id'] }}">
-                                    {{ $data['status'] }}
-                                </td>
-                                <td>
-                                    {{ $data['dl_status'] }}
-                                </td>
-                                <td>
-                                    {{ $data['complate_date'] }}
-                                </td>
-                                <td>
-                                    @foreach ($data['resultnotice_address'] as $address)
-                                        {{ $address }}@if (!$loop->last)
-                                            <br>
-                                        @endif
-                                    @endforeach
-                                </td>
-                                @can('auth_view', 'CLEAN')
-                                    {{-- 情報表示権限のある顧客に表示 --}}
-                                    <td>
-                                        @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true &&
-                                                $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
-                                            {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}
-                                        @else
-                                            {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}
-                                        @endif
-                                        <button class="btn btn-csv btn-info btn-xs" type="button"
-                                            onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
-                                            @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
-                                            結果CSV DL
-                                        </button>
-                                    </td>
+    <div class="overflow-auto mw-100 mt-5">
+        <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+            <tbody>
+                <tr>
+                    <th class="bg-white font-weight-normal">処理ID</th>
+                    <th class="bg-white font-weight-normal">CSV登録日時</th>
+                    <th class="bg-white font-weight-normal">ファイル名</th>
+                    <th class="bg-white font-weight-normal">完了件数</th>
+                    <th class="bg-white font-weight-normal">処理状況</th>
+                    <th class="bg-white font-weight-normal">DL状況</th>
+                    <th class="bg-white font-weight-normal">完了日時</th>
+                    <th class="bg-white font-weight-normal">結果通知先アドレス</th>
+                    <th class="bg-white font-weight-normal">&nbsp;</th>
+                    <th class="bg-white font-weight-normal">&nbsp;</th>
+                </tr>
+                @foreach ($upload_csv_show_data as $data)
+                    <tr>
+                        <td>
+                            {{ $data['log_id'] }}
+                        </td>
+                        <td>
+                            {{ $data['created_at'] }}
+                        </td>
+                        <td>
+                            {{ $data['csvfile_name'] }}
+                        </td>
+                        <td>
+                            {{ $data['complate_count'] }}/{{ $data['data_count'] }}
+                        </td>
+                        <td id="status{{ $data['log_id'] }}">
+                            {{ $data['status'] }}
+                        </td>
+                        <td>
+                            {{ $data['dl_status'] }}
+                        </td>
+                        <td>
+                            {{ $data['complate_date'] }}
+                        </td>
+                        <td>
+                            @foreach ($data['resultnotice_address'] as $address)
+                                {{ $address }}@if (!$loop->last)
+                                    <br>
+                                @endif
+                            @endforeach
+                        </td>
+                        @can('auth_view', 'CLEAN')
+                            {{-- 情報表示権限のある顧客に表示 --}}
+                            <td>
+                                <div class="d-flex">
+                                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true &&
+                                            $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
+                                        {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
+                                    @else
+                                        {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
+                                    @endif
+                                    <button class="btn btn-block bg-gradient-info btn-xs col-4 ml-2" type="button"
+                                        onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
+                                        @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
+                                        結果CSV DL
+                                    </button>
+                                </div>
+                            </td>
+                        @else
+                            {{-- 権限がなければdisabled化 --}}
+                            <td>
+                                <div class="d-flex">
+                                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true &&
+                                            $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
+                                        {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
+                                    @else
+                                        {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
+                                    @endif
+                                    <button class="btn btn-block bg-gradient-info btn-xs col-4 ml-2" type="button"
+                                        onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
+                                        @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
+                                        結果CSV DL
+                                    </button>
+                                </div>
+                            </td>
+                        @endcan
+
+                        @can('auth_additional_update', 'CLEAN')
+                            {{-- 追加/更新権限のある顧客に表示 --}}
+                            <td>
+                                <button class="btn btn-block bg-gradient-info btn-xs mb-2" type="button"
+                                    onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
+                                    @disabled(
+                                        $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
+                                        || $data['dlkey_input_type'] === config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF')
+                                    )>
+                                    DLkey再送
+                                </button>
+
+                                @if ($data['pause'] === config('const.csv_cleaning.PAUSE_NO'))
+                                    <button class="btn btn-block bg-gradient-info btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}"
+                                        type="button"
+                                        onclick="cleaningPause({{ $data['log_id'] }}, '{{ $client_code }}')"
+                                        @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
+                                        一時停止
+                                    </button>
+                                    {{ Form::hidden('pause_type', 0, ['id' => 'pause_type' . $data['log_id']]) }}
                                 @else
-                                    {{-- 権限がなければdisabled化 --}}
-                                    <td>
-                                        @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true &&
-                                                $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
-                                            {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}
-                                        @else
-                                            {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control_pull', 'id' => 'csv_download_type' . $data['log_id']]) }}
-                                        @endif
-                                        <button class="btn btn-csv btn-info btn-xs" type="button"
-                                            onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
-                                            @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
-                                            結果CSV DL
-                                        </button>
-                                    </td>
-                                @endcan
+                                    <button class="btn btn-block bg-gradient-info btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}"
+                                        type="button"
+                                        onclick="cleaningPause({{ $data['log_id'] }}, '{{ $client_code }}')"
+                                        @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
+                                        再開
+                                    </button>
+                                    {{ Form::hidden('pause_type', 1, ['id' => 'pause_type' . $data['log_id']]) }}
+                                @endif
 
-                                @can('auth_additional_update', 'CLEAN')
-                                    {{-- 追加/更新権限のある顧客に表示 --}}
-                                    <td>
-                                        <button class="btn btn-block btn-info btn-xs btn-action" type="button"
-                                            onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                            @disabled(
-                                                $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
-                                                || $data['dlkey_input_type'] === config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF')
-                                            )>
-                                            DLkey再送
-                                        </button>
+                                <button class="btn btn-block bg-gradient-info btn-xs" id="btn_cancel{{ $data['log_id'] }}" type="button"
+                                    onclick="cleaningCancel({{ $data['log_id'] }}, '{{ $client_code }}')"
+                                    @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
+                                    キャンセル
+                                </button>
+                            </td>
+                        @else
+                            {{-- 権限がなければdisabled化 --}}
+                            <td>
+                                <button class="btn btn-block bg-gradient-info btn-xs mb-2" type="button"
+                                    onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
+                                    @disabled(
+                                        $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
+                                        || $data['dlkey_input_type'] === config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF')
+                                    )>
+                                    DLkey再送
+                                </button>
 
-                                        @if ($data['pause'] === config('const.csv_cleaning.PAUSE_NO'))
-                                            <button class="btn btn-block btn-info btn-xs btn-action" id="btn_pause{{ $data['log_id'] }}"
-                                                type="button"
-                                                onclick="cleaningPause({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                                @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
-                                                一時停止
-                                            </button>
-                                            {{ Form::hidden('pause_type', 0, ['id' => 'pause_type' . $data['log_id']]) }}
-                                        @else
-                                            <button class="btn btn-block btn-info btn-xs btn-action" id="btn_pause{{ $data['log_id'] }}"
-                                                type="button"
-                                                onclick="cleaningPause({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                                @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
-                                                再開
-                                            </button>
-                                            {{ Form::hidden('pause_type', 1, ['id' => 'pause_type' . $data['log_id']]) }}
-                                        @endif
-
-                                        <button class="btn btn-block btn-info btn-xs btn-action" id="btn_cancel{{ $data['log_id'] }}" type="button"
-                                            onclick="cleaningCancel({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                            @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
-                                            キャンセル
-                                        </button>
-                                    </td>
+                                @if ($data['pause'] === config('const.csv_cleaning.PAUSE_NO'))
+                                    <button class="btn btn-block bg-gradient-info btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
+                                        一時停止
+                                    </button>
+                                    {{ Form::hidden('pause_type', 0, ['id' => 'pause_type' . $data['log_id']]) }}
                                 @else
-                                    {{-- 権限がなければdisabled化 --}}
-                                    <td>
-                                        <button class="btn btn-block btn-info btn-xs btn-action" type="button"
-                                            onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                            @disabled(
-                                                $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
-                                                || $data['dlkey_input_type'] === config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF')
-                                            )>
-                                            DLkey再送
-                                        </button>
+                                    <button class="btn btn-block bg-gradient-info btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
+                                        再開
+                                    </button>
+                                    {{ Form::hidden('pause_type', 1, ['id' => 'pause_type' . $data['log_id']]) }}
+                                @endif
 
-                                        @if ($data['pause'] === config('const.csv_cleaning.PAUSE_NO'))
-                                            <button class="btn btn-block btn-info btn-xs btn-action" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
-                                                一時停止
-                                            </button>
-                                            {{ Form::hidden('pause_type', 0, ['id' => 'pause_type' . $data['log_id']]) }}
-                                        @else
-                                            <button class="btn btn-block btn-info btn-xs btn-action" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
-                                                再開
-                                            </button>
-                                            {{ Form::hidden('pause_type', 1, ['id' => 'pause_type' . $data['log_id']]) }}
-                                        @endif
+                                <button class="btn btn-block bg-gradient-info btn-xs" id="btn_cancel{{ $data['log_id'] }}" type="button" disabled>
+                                    キャンセル
+                                </button>
+                            </td>
+                        @endcan
+                        <input type="hidden" id="status_value{{ $data['log_id'] }}" value="{{$data['status_value']}}">
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        <div class="d-flex justify-content-center align-items-center">
+            <div class="mb-3 mr-3">
+                <span class="text-black-50">
+                    検索結果
+                </span>
+                <span class="font-weight-bold">
+                    {{ number_format($upload_csv_data_paginate->total()) }}
+                </span>
+                <span class="text-black-50">
+                    件
+                </span>
+            </div>
 
-                                        <button class="btn btn-block btn-info btn-xs btn-action" id="btn_cancel{{ $data['log_id'] }}" type="button" disabled>
-                                            キャンセル
-                                        </button>
-                                    </td>
-                                @endcan
-                                <input type="hidden" id="status_value{{ $data['log_id'] }}" value="{{$data['status_value']}}">
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="card-footer">
-                <div class="float-right">
-                    {{ $upload_csv_data_paginate->links() }}
-                </div>
-            </div>
+            {{-- ページネーション --}}
+            {{ $upload_csv_data_paginate->links() }}
         </div>
     </div>
     {{ Form::hidden('action_no', 0, ['id' => 'action_no']) }}
@@ -366,34 +394,6 @@
     {{ Form::close() }}
 @stop
 
-@push('css')
-    <style type="text/css">
-        {{-- PULLDOWN  --}}
-        .form-control_pull {
-            width: 70%;
-            height: calc(2.0rem + 2px);
-            padding: 0.3rem 0.75rem;
-            font-size: 1rem;
-            font-weight: 400;
-            line-height: 1.0;
-            color: #495057;
-            background-color: #fff;
-            background-clip: padding-box;
-            border: 1px solid #ced4da;
-            border-radius: 0.25rem;
-            box-shadow: inset 0 0 0 rgba(0, 0, 0, 0);
-            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-        }
-
-        .btn-csv {
-            width: 18%;
-        }
-
-        .btn-action {
-            margin-bottom: 5px;
-        }
-    </style>
-@endpush
 @section('js')
     <script>
         $(function() {
