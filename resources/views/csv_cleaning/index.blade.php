@@ -57,7 +57,7 @@
                     @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') &&
                             $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
                         <div class="col form-group">
-                            <div class="row pr-md-2 align-items-center">
+                            <div class="row pr-xl-2 align-items-center">
                                 <div class="col-3 col-xl-4 text-right">
                                     {{ Form::label('cleaning_type', 'クリーニング種別', ['class' => 'col-form-label font-weight-normal']) }}
                                 </div>
@@ -68,7 +68,7 @@
                         </div>
 
                         <div class="col form-group">
-                            <div class="row pr-md-2 align-items-center">
+                            <div class="row pr-xl-2 align-items-center">
                                 <div class="col-3 col-xl-4 text-right">
                                     {{ Form::label('cleaning_processtype', 'クリーニング方法', ['class' => 'col-form-label font-weight-normal']) }}
                                 </div>
@@ -88,7 +88,7 @@
                         </div>
 
                         <div class="col form-group" id="div_from_address">
-                            <div class="row pr-md-2">
+                            <div class="row pr-xl-2">
                                 <div class="col-3 col-xl-4 text-right">
                                     {{ Form::label('from_address', 'Fromアドレス', ['class' => 'col-form-label font-weight-normal']) }}<br>
                                     {{ Form::button('SPF情報コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn bg-gradient-info btn-xs px-2']) }}
@@ -102,7 +102,7 @@
                         </div>
                     @else
                         <div class="col form-group">
-                            <div class="row pr-md-2 align-items-center">
+                            <div class="row pr-xl-2 align-items-center">
                                 <div class="col-3 col-xl-4 text-right">
                                     {{ Form::label('cleaning_type', 'クリーニング種別', ['class' => 'col-form-label font-weight-normal']) }}
                                 </div>
@@ -114,7 +114,7 @@
                     @endif
 
                     <div class="col form-group">
-                        <div class="row pr-md-2">
+                        <div class="row pr-xl-2">
                             <div class="col-3 col-xl-4 text-right">
                                 {{ Form::label('csvfile_upload[]', 'ファイルアップロード', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
@@ -126,7 +126,7 @@
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pr-md-2 align-items-center">
+                        <div class="row pr-xl-2 align-items-center">
                             <div class="col-3 col-xl-4 text-right">
                                 {{ Form::label('mailaddress_column', 'メールアドレス記載列', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
@@ -137,7 +137,7 @@
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pr-md-2">
+                        <div class="row pr-xl-2">
                             <div class="col-3 col-xl-4 text-right">
                                 {{ Form::label('resultnotice_address', '結果通知先アドレス', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
@@ -147,7 +147,7 @@
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pr-md-2 d-flex align-items-center">
+                        <div class="row pr-xl-2 d-flex align-items-center">
                             <div class="col-3 col-xl-4 text-right">
                                 {{ Form::label('outputdata_item_type', '出力データ項目', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
@@ -166,7 +166,7 @@
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pr-md-2 d-flex align-items-center">
+                        <div class="row pr-xl-2 d-flex align-items-center">
                             <div class="col-3 col-xl-4 text-right">
                                 {{ Form::label('csvdata_duplication_allowtype', 'CSV重複データ', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
@@ -185,7 +185,7 @@
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pr-md-2 d-flex align-items-center">
+                        <div class="row pr-xl-2 d-flex align-items-center">
                             <div class="col-3 col-xl-4 text-right">
                                 {{ Form::label('dlkey_input_type', 'DLKey入力', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>

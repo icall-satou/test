@@ -11,7 +11,7 @@
 @section('content')
     <div class="container col-12 mx-0 pt-3">
         <div class="row align-items-start">
-            <div class="col-8 p-0">
+            <div class="col-12 col-xl-8 p-0">
                 {{ Form::open(['route' => 'receive_total_opt.index']) }}
 
                 {{-- 管理コード（クライアントコード） --}}
@@ -77,10 +77,10 @@
                     @endif
                         <div class="row row-cols-1">
                             <div class="col form-group">
-                                <div class="col-6 row pr-md-2 align-items-center">
+                                <div class="col-xl-6 row pr-xl-2 align-items-center">
                                     <label for="search_type"
-                                        class="col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal">検索日</label>
-                                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                                        class="col-form-label col-2 col-xl-2 text-right font-weight-normal">検索日</label>
+                                    <div class="col-9 col-xl-10">
                                         @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
                                             <label class="radio-button form-check-label mr-3">
                                                 @if ($key === 'by_time')
@@ -95,12 +95,12 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row row-cols-1 row-cols-sm-2">
+                        <div class="row row-cols-1 row-cols-xl-2">
                             <div class="col form-group">
-                                <div class="row pr-md-2">
+                                <div class="row pr-xl-2 align-items-center">
                                     <label for="search_date"
-                                        class="col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal">集計日時</label>
-                                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                                        class="col-form-label col-2 col-xl-2 text-right font-weight-normal">集計日時</label>
+                                    <div class="col-9 col-xl-10">
                                         {{-- コンポーネントのカレンダーを表示する --}}
                                         <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')"
                                             :post_data="$search_date" />
@@ -108,10 +108,10 @@
                                 </div>
                             </div>
                             <div class="col form-group">
-                                <div class="row pr-md-2">
+                                <div class="row pr-xl-2 align-items-center">
                                     <label for="search_date"
-                                        class="col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal">送信種別</label>
-                                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                                        class="col-form-label col-2 col-xl-2 text-right font-weight-normal">送信種別</label>
+                                    <div class="col-9 col-xl-10">
                                         {{ Form::select('send_type', config('const.receive_total_opt.SEND_TYPE_SELECT_LIST'), $send_type ?? 0, ['class' => 'form-control ', 'id' => 'send_type']) }}
                                     </div>
                                 </div>
@@ -126,7 +126,7 @@
                 {{ Form::close() }}
             </div>
 
-            <div class="col-4 p-0 pl-3">
+            <div class="col-12 col-xl-4 p-0 pl-xl-3">
                 <div class="card">
                     <div class="card-header">
                         <div class="card-title">
@@ -157,7 +157,7 @@
         </div>
     </div>
 
-    <div class="container col-md-8 mx-0 px-0">
+    <div class="container col-12 col-xl-8 mx-0 px-0">
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
