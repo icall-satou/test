@@ -433,31 +433,31 @@
         function switchSearchDateDisplay(p_sSearch_type) {
             switch (p_sSearch_type) {
                 case "by_time":
+                    $('[name="search_date"]').prop('placeholder', "2000-01-01");
+
                     // inputmaskの設定
-                    $('.datetimepicker-input').inputmask('datetime', {
+                    $('.datetimepicker-input').inputmask('option', {
                         inputFormat: "yyyy-mm-dd",
-                        placeholder: "2000-01-01",
-                        clearIncomplete: true // 不完全な入力をクリア
+                        clearIncomplete: true, // 不完全な入力をクリア
                     });
 
                     // 時間別（年月日の表示）
                     $('#search_date').datetimepicker('dayViewHeaderFormat', 'YYYY-MM-DD');
                     $('#search_date').datetimepicker('format', 'YYYY-MM-DD');
-                    $('input[name="search_date"]').attr('placeholder','2000-01-01');
                     break;
 
                 case "daily":
-                    // inputmaskの設定
-                    $('.datetimepicker-input').inputmask('datetime', {
+                    $('[name="search_date"]').prop('placeholder', "2000-01");
+
+                    // inputmaskの設定を一部更新
+                    $('.datetimepicker-input').inputmask('option', {
                         inputFormat: "yyyy-mm",
-                        placeholder: "2000-01",
-                        clearIncomplete: true // 不完全な入力をクリア
+                        clearIncomplete: true, // 不完全な入力をクリア
                     });
 
                     // 日別（年月の表示）
                     $('#search_date').datetimepicker('dayViewHeaderFormat', 'YYYY-MM');
                     $('#search_date').datetimepicker('format', 'YYYY-MM');
-                    $('input[name="search_date"]').attr('placeholder','2000-01');
                     break;
             }
         }
