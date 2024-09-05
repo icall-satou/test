@@ -91,7 +91,7 @@
                             <div class="row pr-xl-2">
                                 <div class="col-3 col-xl-4 text-right">
                                     {{ Form::label('from_address', 'Fromアドレス', ['class' => 'col-form-label font-weight-normal']) }}<br>
-                                    {{ Form::button('SPF情報コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn bg-gradient-info btn-xs px-2']) }}
+                                    {{ Form::button('SPF情報コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn bg-gradient-dark btn-xs px-2']) }}
                                     {{ Form::hidden('set_sfp_copy_str', $set_sfp_copy_str, ['id' => 'set_sfp_copy_str']) }}
                                 </div>
                                 <div class="col-9 col-xl-8">
@@ -274,7 +274,7 @@
                                     @else
                                         {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
                                     @endif
-                                    <button class="btn btn-block bg-gradient-info btn-xs col-4 ml-2" type="button"
+                                    <button class="btn btn-block bg-gradient-dark btn-xs col-4 ml-2" type="button"
                                         onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
                                         @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
                                         結果CSV DL
@@ -291,7 +291,7 @@
                                     @else
                                         {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
                                     @endif
-                                    <button class="btn btn-block bg-gradient-info btn-xs col-4 ml-2" type="button"
+                                    <button class="btn btn-block bg-gradient-dark btn-xs col-4 ml-2" type="button"
                                         onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
                                         @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
                                         結果CSV DL
@@ -330,7 +330,7 @@
                                     {{ Form::hidden('pause_type', 1, ['id' => 'pause_type' . $data['log_id']]) }}
                                 @endif
 
-                                <button class="btn btn-block bg-gradient-info btn-xs" id="btn_cancel{{ $data['log_id'] }}" type="button"
+                                <button class="btn btn-block bg-gradient-danger btn-xs" id="btn_cancel{{ $data['log_id'] }}" type="button"
                                     onclick="cleaningCancel({{ $data['log_id'] }}, '{{ $client_code }}')"
                                     @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
                                     キャンセル
@@ -360,7 +360,7 @@
                                     {{ Form::hidden('pause_type', 1, ['id' => 'pause_type' . $data['log_id']]) }}
                                 @endif
 
-                                <button class="btn btn-block bg-gradient-info btn-xs" id="btn_cancel{{ $data['log_id'] }}" type="button" disabled>
+                                <button class="btn btn-block bg-gradient-danger btn-xs" id="btn_cancel{{ $data['log_id'] }}" type="button" disabled>
                                     キャンセル
                                 </button>
                             </td>

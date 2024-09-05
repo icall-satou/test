@@ -55,13 +55,13 @@
                                     </button>
                                 </div>
                                 <div class="col-12 col-xl-3 p-1">
-                                    <button class="btn btn-block bg-gradient-success btn-xs"
+                                    <button class="btn btn-block bg-gradient-dark btn-xs"
                                         onclick="IPlogin({{ $data['account_id'] }})">
                                         IP許可
                                     </button>
                                 </div>
                                 <div class="col-12 col-xl-3 p-1">
-                                    <button class="btn btn-block bg-gradient-success btn-xs"
+                                    <button class="btn btn-block bg-gradient-dark btn-xs"
                                         onclick="viewSetting({{ $data['account_id'] }})">
                                         閲覧設定
                                     </button>

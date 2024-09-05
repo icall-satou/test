@@ -70,7 +70,7 @@
         {{ Form::close() }}
     </div>
 
-    <div class="overflow-auto mw-100 mt-5">
+    <div class="col-12 col-xl-11 mt-5">
         <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
             <thead>
                 <th class="bg-white font-weight-normal">許可IPアドレス</th>
@@ -103,17 +103,19 @@
                             <td>
                                 {{ Form::text('txt_Comment' . $data->id, old('txt_Comment' . $data->id, $data->comment), ['class' => 'form-control ', 'id' => 'txt_Comment' . $data->id, 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
                             </td>
-                            <td width="200" class="text-center">
-                                @can('auth_delete', 'OTHER')
-                                    {{ Form::submit('設定', ['class' => 'btn bg-gradient-info mx-2 my-0', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
-                                    {{ Form::button('削除', ['class' => 'btn bg-gradient-danger mx-2 my-0', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
-                                @elsecan('auth_additional_update', 'OTHER')
-                                    {{ Form::submit('設定', ['class' => 'btn bg-gradient-info mx-2 my-0', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
-                                    {{ Form::button('削除', ['class' => 'btn bg-gradient-danger mx-2 my-0', 'disabled']) }}
-                                @else
-                                    {{ Form::button('設定', ['class' => 'btn bg-gradient-info mx-2 my-0', 'disabled']) }}
-                                    {{ Form::button('削除', ['class' => 'btn bg-gradient-danger mx-2 my-0', 'disabled']) }}
-                                @endcan
+                            <td width="200">
+                                <div class="d-flex justify-content-center">
+                                    @can('auth_delete', 'OTHER')
+                                        {{ Form::submit('設定', ['class' => 'col-4 btn bg-gradient-info btn-block btn-xs m-2', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
+                                        {{ Form::button('削除', ['class' => 'col-4 btn bg-gradient-danger btn-block btn-xs m-2', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
+                                    @elsecan('auth_additional_update', 'OTHER')
+                                        {{ Form::submit('設定', ['class' => 'col-4 btn bg-gradient-info btn-block btn-xs m-2', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
+                                        {{ Form::button('削除', ['class' => 'col-4 btn bg-gradient-danger btn-block btn-xs m-2', 'disabled']) }}
+                                    @else
+                                        {{ Form::button('設定', ['class' => 'col-4 btn bg-gradient-info btn-block btn-xs m-2', 'disabled']) }}
+                                        {{ Form::button('削除', ['class' => 'col-4 btn bg-gradient-danger btn-block btn-xs m-2', 'disabled']) }}
+                                    @endcan
+                                </div>
                             </td>
                         </tr>
                     @endforeach
