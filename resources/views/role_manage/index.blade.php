@@ -13,7 +13,8 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0 pt-3">
+    {{-- tableが常にcontainerの幅一杯になるのをd-flexで防止 --}}
+    <div class="container mx-0 px-0 pt-3 d-flex flex-column align-items-start">
         @cannot('usage_product') {{-- 契約商材がない場合 --}}
             <p style="color: red;">ご契約中の商材がありません</p>
         @else
@@ -155,7 +156,7 @@
                     </table>
 
                     <div class="text-center">
-                        <input type="submit" class="btn btn-success bg-gradient-success col-3" id="editSet" value="設定">
+                        <input type="submit" class="btn bg-gradient-success col-3" id="editSet" value="設定">
                     </div>
                 </div>
             @endcan

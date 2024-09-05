@@ -7,7 +7,7 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0 pt-3">
+    <div class="container mx-0 px-0 pt-3">
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
@@ -16,7 +16,7 @@
                 </div>
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
@@ -64,10 +64,10 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'CHECK')
                         {{-- 削除権限がある顧客に表示 --}}
-                        {{ Form::submit($op_name, ['class' => 'btn btn-success bg-gradient-success col-3']) }}
+                        {{ Form::submit($op_name, ['class' => 'btn bg-gradient-success col-3']) }}
                     @else
                         {{-- 権限がなければdisabled化 --}}
-                        {{ Form::button($op_name, ['class' => 'btn btn-success bg-gradient-success col-3', 'disabled']) }}
+                        {{ Form::button($op_name, ['class' => 'btn bg-gradient-success col-3', 'disabled']) }}
                     @endcan
                 </div>
 
@@ -113,11 +113,11 @@
                                         @can('auth_additional_update', 'CHECK')
                                             {{-- 削除権限がある顧客に表示 --}}
                                             <a href={{ route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code]) }}
-                                                class="btn btn-info">編集</a>
-                                            {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
+                                                class="btn bg-gradient-info">編集</a>
+                                            {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
                                         @else
-                                            {{ Form::button('編集', ['class' => 'btn btn-info', 'id' => $data->id, 'disabled']) }}
-                                            {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'disabled']) }}
+                                            {{ Form::button('編集', ['class' => 'btn bg-gradient-info', 'id' => $data->id, 'disabled']) }}
+                                            {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'disabled']) }}
                                         @endcan
                                     </td>
                                 </tr>

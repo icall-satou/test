@@ -9,9 +9,9 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0 mw-100 pt-3">
+    <div class="container col-12 mx-0 pt-3">
         <div class="row align-items-start">
-            <div class="col-8 p-0 pr-3">
+            <div class="col-8 p-0">
                 {{ Form::open(['route' => 'receive_total_opt.index']) }}
 
                 {{-- 管理コード（クライアントコード） --}}
@@ -126,7 +126,7 @@
                 {{ Form::close() }}
             </div>
 
-            <div class="col-4 p-0">
+            <div class="col-4 p-0 pl-3">
                 <div class="card">
                     <div class="card-header">
                         <div class="card-title">
@@ -157,7 +157,7 @@
         </div>
     </div>
 
-    <div class="container col-md-10 mx-0 px-0">
+    <div class="container col-md-8 mx-0 px-0">
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
@@ -200,18 +200,18 @@
             </h5>
             @if ($search_type === 'by_time')
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $previous_result_date]) }}
-                    type="button" class="btn btn-info mr-2">1日前</button></a>
+                    type="button" class="btn bg-gradient-info mr-2">1日前</button></a>
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $now_date]) }}
-                    type="button" class="btn btn-info mr-2">今日</button></a>
+                    type="button" class="btn bg-gradient-info mr-2">今日</button></a>
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $next_result_date]) }}
-                    type="button" class="btn btn-info">1日後</button></a>
+                    type="button" class="btn bg-gradient-info">1日後</button></a>
             @elseif($search_type === 'daily')
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $previous_result_date]) }}
-                    type="button" class="btn btn-info mr-2">先月</button></a>
+                    type="button" class="btn bg-gradient-info mr-2">先月</button></a>
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $now_date]) }}
-                    type="button" class="btn btn-info mr-2">今月</button></a>
+                    type="button" class="btn bg-gradient-info mr-2">今月</button></a>
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $next_result_date]) }}
-                    type="button" class="btn btn-info">来月</button></a>
+                    type="button" class="btn bg-gradient-info">来月</button></a>
             @endif
         </div>
 

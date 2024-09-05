@@ -12,7 +12,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0 pt-3">
+    <div class="container mx-0 px-0 pt-3">
         {{ Form::open(['route' => 'setting_opt.index']) }}
 
         {{-- 管理コード（クライアントコード） --}}
@@ -24,7 +24,7 @@
                 </div>
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
@@ -120,9 +120,9 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'OPT')
                         {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                        {{ Form::submit('設定', ['class' => 'btn btn-success bg-gradient-success col-3']) }}
+                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-success col-3']) }}
                     @else
-                        {{ Form::button('設定', ['class' => 'btn btn-success bg-gradient-success col-3', 'disabled']) }}
+                        {{ Form::button('設定', ['class' => 'btn bg-gradient-success col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>
@@ -134,7 +134,6 @@
 
 @section('css')
 {{-- select2用css  --}}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" >
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4.min.css">
 

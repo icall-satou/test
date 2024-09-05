@@ -19,7 +19,7 @@
                 </div>
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
@@ -91,7 +91,7 @@
                             <div class="row pr-md-2">
                                 <div class="col-6 col-sm-4 col-md-5 col-xl-3 text-right">
                                     {{ Form::label('from_address', 'Fromアドレス', ['class' => 'col-form-label font-weight-normal']) }}<br>
-                                    {{ Form::button('SPF情報コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn btn-info btn-xs px-2']) }}
+                                    {{ Form::button('SPF情報コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn bg-gradient-info btn-xs px-2']) }}
                                     {{ Form::hidden('set_sfp_copy_str', $set_sfp_copy_str, ['id' => 'set_sfp_copy_str']) }}
                                 </div>
                                 <div class="col-6 col-sm-8 col-md-7 col-xl-9">
@@ -207,9 +207,9 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'CLEAN')
                         {{-- 追加/更新権限のある顧客に表示 --}}
-                        {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn btn-success bg-gradient-success col-3']) }}
+                        {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-success col-3']) }}
                     @else
-                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn btn-success bg-gradient-success col-3', 'disabled']) }}
+                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-success col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>

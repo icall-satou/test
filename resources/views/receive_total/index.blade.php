@@ -19,7 +19,7 @@
                 </div>
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
@@ -48,7 +48,7 @@
                 </div>
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
                         @if ($search_flag)
                             <i class="fas fa-la fa-plus">
                         @else
@@ -92,11 +92,19 @@
                         </div>
                     </div>
                     <div class="col col-sm-12 col-md-6 form-group">
-                        <div class="row pr-md-2">
-                            {{ Form::label('search_date', '検索日', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                        <div class="row pr-md-2 d-flex align-items-center">
+                            {{ Form::label('search_type', '検索結果種別', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
                             <div class="col-6 col-sm-8 col-md-7 col-xl-9">
-                                {{-- コンポーネントのカレンダーを表示する --}}
-                                <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')" :post_data="$search_date" />
+                                @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
+                                    <label class="radio-button form-check-label mr-3">
+                                        @if ($key === 'by_time')
+                                            {{ Form::radio('search_type', $key, old('search_type', $search_type === '' ? true : old('search_type', $search_type === $key ? true : false)), ['class' => 'radio-button__input']) }}
+                                        @else
+                                            {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false), ['class' => 'radio-button__input']) }}
+                                        @endif
+                                        <span class="radio-button__icon">{{ $value }}</span>
+                                    </label>
+                                @endforeach
                             </div>
                         </div>
                     </div>
@@ -114,19 +122,11 @@
                         </div>
                     </div>
                     <div class="col col-sm-12 col-md-6 form-group">
-                        <div class="row pr-md-2 d-flex align-items-center">
-                            {{ Form::label('search_type', '検索結果種別', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                        <div class="row pr-md-2">
+                            {{ Form::label('search_date', '検索日', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
                             <div class="col-6 col-sm-8 col-md-7 col-xl-9">
-                                @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
-                                    <label class="radio-button form-check-label mr-3">
-                                        @if ($key === 'by_time')
-                                            {{ Form::radio('search_type', $key, old('search_type', $search_type === '' ? true : old('search_type', $search_type === $key ? true : false)), ['class' => 'radio-button__input']) }}
-                                        @else
-                                            {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false), ['class' => 'radio-button__input']) }}
-                                        @endif
-                                        <span class="radio-button__icon">{{ $value }}</span>
-                                    </label>
-                                @endforeach
+                                {{-- コンポーネントのカレンダーを表示する --}}
+                                <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')" :post_data="$search_date" />
                             </div>
                         </div>
                     </div>
@@ -150,7 +150,7 @@
                     各キャリアの着弾成功率
                 </div>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
@@ -184,18 +184,18 @@
             </h5>
             @if ($search_type === 'by_time' || $search_type === '')
                 <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $previous_result_date]) }}
-                    type="button" class="btn btn-info mr-2">1日前</button></a>
+                    type="button" class="btn bg-gradient-info mr-2">1日前</button></a>
                 <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $now_date]) }}
-                    type="button" class="btn btn-info mr-2">今日</button></a>
+                    type="button" class="btn bg-gradient-info mr-2">今日</button></a>
                 <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $next_result_date]) }}
-                    type="button" class="btn btn-info">1日後</button></a>
+                    type="button" class="btn bg-gradient-info">1日後</button></a>
             @elseif($search_type === 'daily')
                 <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $previous_result_date]) }}
-                    type="button" class="btn btn-info mr-2">先月</button></a>
+                    type="button" class="btn bg-gradient-info mr-2">先月</button></a>
                 <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $now_date]) }}
-                    type="button" class="btn btn-info mr-2">今月</button></a>
+                    type="button" class="btn bg-gradient-info mr-2">今月</button></a>
                 <a href={{ route('receive_total.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $next_result_date]) }}
-                    type="button" class="btn btn-info">来月</button></a>
+                    type="button" class="btn bg-gradient-info">来月</button></a>
             @endif
         </div>
 

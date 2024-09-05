@@ -10,9 +10,9 @@
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
-    <div class="container ml-lg-0 mw-100 pt-3">
+    <div class="container col-12 mx-0 pt-3">
         <div class="row align-items-start">
-            <div class="col-8 p-0 pr-3">
+            <div class="col-8 p-0">
                 {{ Form::open(['route' => 'search_bounce.index']) }}
 
                 {{-- 管理コード（クライアントコード） --}}
@@ -24,7 +24,7 @@
                         </div>
                         <div class="card-tools">
                             {{-- 最小化ボタン --}}
-                            <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                            <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
                                 <i class="fas fa-la fa-minus">
                                 </i>
                             </button>
@@ -53,7 +53,7 @@
                         </div>
                         <div class="card-tools">
                             {{-- 最小化ボタン --}}
-                            <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                            <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
                                 @if ($search_flag)
                                     <i class="fas fa-la fa-plus">
                                 @else
@@ -73,7 +73,7 @@
                             <div class="col-5 form-group">
                                 <div class="row pr-sm-2">
                                     {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-4 text-right font-weight-normal']) }}
-                                    <div class="col-6 col-sm-8 col-md-5 col-xl-7">
+                                    <div class="col-6 col-sm-8 col-md-7 col-xl-8">
                                         {{ Form::text('mail_address', old('mail_address') ?? $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com　※部分一致検索可']) }}
                                     </div>
                                 </div>
@@ -81,8 +81,8 @@
 
                             <div class="col-7 form-group">
                                 <div class="row pl-md-2">
-                                    {{ Form::label('send_date', 'バウンス判定日時', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
-                                    <div class="col-12 col-xl-9">
+                                    {{ Form::label('send_date', 'バウンス判定日時', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                         <div class="d-flex">
                                             {{-- コンポーネントのカレンダーを表示する --}}
                                             <x-calendar name="send_date[from]" id="send_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
@@ -100,8 +100,8 @@
 
                             <div class="col-5 form-group">
                                 <div class="row pr-sm-2">
-                                    {{ Form::label('type', 'バウンスタイプ', ['class' => 'col-form-label col-6 col-md-5 col-xl-4 text-right font-weight-normal']) }}
-                                    <div class="col-6 col-md-7 col-xl-7">
+                                    {{ Form::label('type', 'バウンスタイプ', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-4 text-right font-weight-normal']) }}
+                                    <div class="col-6 col-sm-8 col-md-7 col-xl-8">
                                         {{ Form::select('type', $type_list, $type, ['class' => 'form-control', 'id' => 'type']) }}
                                     </div>
                                 </div>
@@ -109,8 +109,8 @@
 
                             <div class="col-7 form-group">
                                 <div class="row pl-sm-2">
-                                    {{ Form::label('sub_type', 'ステータス', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
-                                    <div class="col-6 col-md-7 col-xl-9">
+                                    {{ Form::label('sub_type', 'ステータス', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
+                                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_PERMANENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_permanent']) }}
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_TRANSIENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_transient']) }}
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_UNDETERMINED_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_undetermined']) }}
@@ -120,8 +120,8 @@
 
                             <div class="col-5 form-group">
                                 <div class="row pr-sm-2">
-                                    {{ Form::label('type', '送信管理', ['class' => 'col-form-label col-6 col-md-5 col-xl-4 text-right font-weight-normal']) }}
-                                    <div class="col-6 col-md-7 col-xl-7">
+                                    {{ Form::label('type', '送信管理', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-4 text-right font-weight-normal']) }}
+                                    <div class="col-6 col-sm-8 col-md-7 col-xl-8">
                                         {{ Form::select('simple_error', config('const.search_bounce.SIMPLE_ERROR_LIST'), $simple_error, ['class' => 'form-control', 'id' => 'simple_error']) }}
                                     </div>
                                 </div>
@@ -141,7 +141,7 @@
                 </div>
             </div>
 
-            <div class="col-4 p-0">
+            <div class="col-4 p-0 pl-3">
                 <div class="card">
                     <div class="card-header">
                         <div class="card-title">
@@ -187,11 +187,11 @@
         @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
             @if ($bulk_delete_count > 0)
                 {{-- 一括削除実行中 --}}
-                <button class="btn btn-danger btn-sm my-2 mx-0 px-4" disabled>
+                <button class="btn bg-gradient-danger btn-sm my-2 mx-0 px-4" disabled>
                     一括削除
                 </button>
             @else
-                <button class="btn btn-danger btn-sm my-2 mx-0 px-4"
+                <button class="btn bg-gradient-danger btn-sm my-2 mx-0 px-4"
                     onclick='postDetail("/search_bounce/{{ $client_code }}", @json($bulk_delete_data))'>
                     一括削除
                 </button>

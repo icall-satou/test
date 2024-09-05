@@ -8,7 +8,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0 pt-3">
+    <div class="container mx-0 px-0 pt-3">
         {{-- 削除成功 --}}
         @if (session('delete_message'))
             <div class="alert alert-success">

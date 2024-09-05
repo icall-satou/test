@@ -3,12 +3,12 @@
 @section('title', '共通設定')
 
 @section('content_header')
-    <h1>共通設定</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="overflow-auto mw-100">
+    <div class="container col-md-10 mx-0 px-0 pt-3">
         {{-- エラー --}}
         @if (count($errors) > 0)
             <div class="alert alert-danger" role="alert">
@@ -25,15 +25,14 @@
         @endif
         {{ Form::open(['route' => 'common_setting.index']) }}
         <div class="card">
-            <div class="card-header bg-success">
-                <div class="card-title
-                    col-form-label">
+            <div class="card-header">
+                <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
                     共通設定
                 </div>
             </div>
             <div class="card-body">
-                <table id="client_code_data" class="table table-bordered table-striped" style="word-break: keep-all;">
+                <table id="client_code_data" class="table table-bordered table-striped mb-3" style="word-break: keep-all;">
                     <thead>
                         <th>管理コード</th>
                         <th>名前</th>
@@ -52,15 +51,13 @@
                         @endforeach
                     </tbody>
                 </table>
-            </div>
-            <div class="card-footer">
-                <th colspan="2" style="text-align:center;">
+                <div class="text-center">
                     @can('auth_additional_update', 'OTHER')
-                        {{ Form::submit('設定', ['class' => 'btn btn-success']) }}
+                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-success col-3']) }}
                     @else
-                        {{ Form::button('設定', ['class' => 'btn btn-success', 'disabled']) }}
+                        {{ Form::button('設定', ['class' => 'btn bg-gradient-success col-3', 'disabled']) }}
                     @endcan
-                </th>
+                </div>
             </div>
         </div>
         {{ Form::close() }}

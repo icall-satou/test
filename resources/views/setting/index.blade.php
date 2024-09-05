@@ -11,7 +11,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0 pt-3">
+    <div class="container mx-0 px-0 pt-3">
         {{ Form::open(['route' => 'setting.index']) }}
 
         <div class="card">
@@ -23,7 +23,7 @@
                 </div>
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
@@ -106,8 +106,8 @@
                                         {{ Form::text("mail_address[$key]", old("mail_address.$key", $value), ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com']) }}
                                     </div>
                                     <div class="d-flex align-items-center col-md-2">
-                                        {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-block btn-info add m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
-                                        {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-block btn-info del m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
+                                        {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-block bg-gradient-info add m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
+                                        {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-block bg-gradient-info del m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
                                     </div>
                                 </div>
                             </div>
@@ -119,8 +119,8 @@
                                     {{ Form::text('add_mail_address', '', ['id' => 'add_mail_address', 'class' => 'form-control']) }}
                                 </div>
                                 <div class="d-flex align-items-center col-md-2">
-                                    {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-block btn-info add m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
-                                    {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-block btn-info del m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
+                                    {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-block bg-gradient-info add m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
+                                    {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-block bg-gradient-info del m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
                                 </div>
                             </div>
                         </div>
@@ -130,9 +130,9 @@
                                 @can('auth_additional_update', 'CHECK')
                                     {{-- 顧客の権限が追加/更新権限以上の時 --}}
                                     <a href={{ route('from_domain_group_manage.index', ['client_code' => $client_code]) }}
-                                        class="btn btn-info">編集</a>
+                                        class="btn bg-gradient-info">編集</a>
                                 @else
-                                    {{ Form::button('編集', ['class' => 'btn btn-info', 'disabled']) }}
+                                    {{ Form::button('編集', ['class' => 'btn bg-gradient-info', 'disabled']) }}
                                 @endcan
                             </div>
                         </div>
@@ -163,7 +163,7 @@
                                     </div>
                                     <div class="col-1 col-sm-3 col-md-2 col-xl-4">
                                         @if (in_array($value, config('const.setting.SPAM_DECISION_CARRIER_LIST')))
-                                            {{ Form::button(config('const.setting.SPAM_DECISION_TEXT.' . old("without_spam_flag.$value", $without_spam_flag[$value])), ['id' => 'btn_CheckContainSpam_' . $value, 'class' => 'btn btn-info btn_CheckContainSpam btn-block', 'data-carrier' => $value]) }}
+                                            {{ Form::button(config('const.setting.SPAM_DECISION_TEXT.' . old("without_spam_flag.$value", $without_spam_flag[$value])), ['id' => 'btn_CheckContainSpam_' . $value, 'class' => 'btn bg-gradient-info btn_CheckContainSpam btn-block', 'data-carrier' => $value]) }}
                                             {{ Form::hidden("without_spam_flag[$value]", old("without_spam_flag.$value", $without_spam_flag[$value]), ['id' => 'hdn_CheckContainSpam_' . $value]) }}
                                         @endif
                                     </div>
@@ -175,9 +175,9 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'CHECK')
                         {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                        {{ Form::submit('設定', ['class' => 'btn btn-success bg-gradient-success col-3']) }}
+                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-success col-3']) }}
                     @else
-                        {{ Form::button('設定', ['class' => 'btn btn-success bg-gradient-success col-3', 'disabled']) }}
+                        {{ Form::button('設定', ['class' => 'btn bg-gradient-success col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>

@@ -8,7 +8,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0 pt-3">
+    <div class="container mx-0 px-0 pt-3">
         {{-- エラー --}}
         @if (count($errors) > 0)
             <div class="alert alert-danger" role="alert">
@@ -60,9 +60,9 @@
 
                 <div class="text-center">
                     @can('auth_additional_update', 'OTHER')
-                        {{ Form::submit('登録', ['class' => 'btn btn-success bg-gradient-success col-3']) }}
+                        {{ Form::submit('登録', ['class' => 'btn bg-gradient-success col-3']) }}
                     @else
-                        {{ Form::submit('登録', ['class' => 'btn btn-success bg-gradient-success col-3', 'disabled']) }}
+                        {{ Form::submit('登録', ['class' => 'btn bg-gradient-success col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>
