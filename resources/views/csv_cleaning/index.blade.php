@@ -207,9 +207,9 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'CLEAN')
                         {{-- 追加/更新権限のある顧客に表示 --}}
-                        {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-success col-3']) }}
+                        {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-dark col-3']) }}
                     @else
-                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-success col-3', 'disabled']) }}
+                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-dark col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>

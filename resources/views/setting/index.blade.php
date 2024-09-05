@@ -175,9 +175,9 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'CHECK')
                         {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-success col-3']) }}
+                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-dark col-3']) }}
                     @else
-                        {{ Form::button('設定', ['class' => 'btn bg-gradient-success col-3', 'disabled']) }}
+                        {{ Form::button('設定', ['class' => 'btn bg-gradient-dark col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>

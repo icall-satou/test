@@ -60,9 +60,9 @@
 
                 <div class="text-center">
                     @can('auth_additional_update', 'OTHER')
-                        {{ Form::submit('登録', ['class' => 'btn bg-gradient-success col-3']) }}
+                        {{ Form::submit('登録', ['class' => 'btn bg-gradient-dark col-3']) }}
                     @else
-                        {{ Form::submit('登録', ['class' => 'btn bg-gradient-success col-3', 'disabled']) }}
+                        {{ Form::submit('登録', ['class' => 'btn bg-gradient-dark col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>

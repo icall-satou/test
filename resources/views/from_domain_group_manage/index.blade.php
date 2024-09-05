@@ -60,10 +60,10 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'CHECK')
                         {{-- 削除権限がある顧客に表示 --}}
-                        {{ Form::submit($op_name, ['class' => 'btn bg-gradient-success col-3']) }}
+                        {{ Form::submit($op_name, ['class' => 'btn bg-gradient-dark col-3']) }}
                     @else
                         {{-- 権限がなければdisabled化 --}}
-                        {{ Form::button($op_name, ['class' => 'btn bg-gradient-success col-3', 'disabled']) }}
+                        {{ Form::button($op_name, ['class' => 'btn bg-gradient-dark col-3', 'disabled']) }}
                     @endcan
                 </div>
 
