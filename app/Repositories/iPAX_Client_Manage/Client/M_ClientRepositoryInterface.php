@@ -26,6 +26,13 @@ interface M_ClientRepositoryInterface
     public function getClientCodeList($client_id);
 
     /**
+     * 指定された顧客IDの顧客情報と管理コード情報を取得する
+     * @param  int      $client_id    顧客ID
+     * @return object                 M_Client, M_ClientCodeのCollection
+     */
+    public function getClientInfo($client_id);
+
+    /**
      * 有効な顧客データを全て取得する
      * 
      * @return object                 M_Client, D_ClientAccountのCollection

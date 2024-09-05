@@ -55,6 +55,18 @@
                                     </button>
                                 </div>
                                 <div class="col">
+                                    <button class="btn btn-block bg-gradient-success btn-xs"
+                                        onclick="IPlogin({{ $data['account_id'] }})">
+                                        IP許可
+                                    </button>
+                                </div>
+                                <div class="col">
+                                    <button class="btn btn-block bg-gradient-success btn-xs"
+                                        onclick="viewSetting({{ $data['account_id'] }})">
+                                        閲覧設定
+                                    </button>
+                                </div>
+                                <div class="col">
                                     <button class="btn btn-block bg-gradient-danger btn-xs"
                                         onclick="getDetail('/client_manage/{{ $data['account_id'] }}')">
                                         削除
@@ -117,6 +129,16 @@
         // ログイン
         function customerLogin(account_id) {
             window.open('/client_manage/login/' + account_id);
+        }
+
+        // IPアドレス画面ログイン
+        function IPlogin(account_id) {
+            window.open('/client_manage/IPlogin/' + account_id);
+        }
+
+        // 閲覧設定画面ログイン
+        function viewSetting(account_id) {
+            window.open('/client_manage/view_Setting/' + account_id);
         }
     </script>
 @stop

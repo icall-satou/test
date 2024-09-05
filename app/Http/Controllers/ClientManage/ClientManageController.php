@@ -141,4 +141,36 @@ class ClientManageController extends Controller
             return redirect()->back()->withError(['errors' => '削除に失敗しました']);
         }
     }
+
+    /**
+     * 指定のアカウントでログインした後「IPアドレス管理」画面に遷移
+     * @param ClientManage $request
+     * @return \Illuminate\View\View
+     */
+    public function IPlogin(ClientManage $request)
+    {
+        if (isset($request->account_id)) {
+            //顧客管理でログインボタンを押下された場合
+            Auth::loginUsingId($request->account_id);                //ログインさせる
+            return redirect()->route('ip_address_management.index'); //ログイン後のリダイレクト
+        }
+
+        return redirect()->back()->withError(['errors' => 'ログインに失敗しました']);
+    }
+
+    /**
+     * 指定のアカウントでログインした後「閲覧設定」画面に遷移
+     * @param ClientManage $request
+     * @return \Illuminate\View\View
+     */
+    public function viewSettingLogin(ClientManage $request)
+    {
+        if (isset($request->account_id)) {
+            //顧客管理でログインボタンを押下された場合
+            Auth::loginUsingId($request->account_id);       //ログインさせる
+            return redirect()->route('view_setting.index'); //ログイン後のリダイレクト
+        }
+
+        return redirect()->back()->withError(['errors' => 'ログインに失敗しました']);
+    }
 }
