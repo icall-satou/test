@@ -8,7 +8,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container mx-0 px-0 pt-3">
+    <div class="container col-12 col-xl-7 mx-0 px-0 pt-3">
         {{-- エラー --}}
         @if (count($errors) > 0)
             <div class="alert alert-danger" role="alert">
@@ -41,9 +41,9 @@
             </div>
 
             <div class="card-body" style="display: block;">
-                <div class="row form-group">
-                    {{ Form::label('carrier', '許可IPアドレス', ['class' => 'col-sm-2 col-form-label text-right font-weight-normal']) }}
-                    <div class="col-sm-8 input-group">
+                <div class="row form-group align-items-center">
+                    {{ Form::label('carrier', '許可IPアドレス', ['class' => 'col-2 col-form-label text-right font-weight-normal']) }}
+                    <div class="col-10 input-group">
                         <div class="input-group-prepend">
                             <span class="input-group-text"><i class="fas fa-laptop"></i></span>
                         </div>
@@ -52,8 +52,8 @@
                 </div>
 
                 <div class="row form-group">
-                    {{ Form::label('send_type', 'メモ', ['class' => 'col-sm-2 col-form-label text-right font-weight-normal']) }}
-                    <div class="col-sm-8 input-group">
+                    {{ Form::label('send_type', 'メモ', ['class' => 'col-2 col-form-label text-right font-weight-normal']) }}
+                    <div class="col-10 input-group">
                         {{ Form::text('txt_Comment', old('txt_Comment', ''), ['class' => 'form-control ', 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
                     </div>
                 </div>
@@ -70,7 +70,7 @@
         {{ Form::close() }}
     </div>
 
-    <div class="overflow-auto mw-100">
+    <div class="overflow-auto mw-100 mt-5">
         <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
             <thead>
                 <th class="bg-white font-weight-normal">許可IPアドレス</th>

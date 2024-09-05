@@ -8,7 +8,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container col-md-10 mx-0 px-0 pt-3">
+    <div class="container col-12 col-xl-7 mx-0 px-0 pt-3">
         {{-- エラー --}}
         @if (count($errors) > 0)
             <div class="alert alert-danger" role="alert">

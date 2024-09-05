@@ -12,7 +12,7 @@
 
     <div class="container col-12 mx-0 pt-3">
         <div class="row align-items-start">
-            <div class="col-8 p-0">
+            <div class="col-12 col-xl-8 p-0">
                 {{ Form::open(['route' => 'search_bounce.index']) }}
 
                 {{-- 管理コード（クライアントコード） --}}
@@ -70,19 +70,19 @@
                         <div class="card-body" style="display: block;">
                     @endif
                         <div class="row">
-                            <div class="col-5 form-group">
-                                <div class="row pr-sm-2">
-                                    {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-4 text-right font-weight-normal']) }}
-                                    <div class="col-6 col-sm-8 col-md-7 col-xl-8">
+                            <div class="col-12 col-xl-5 form-group">
+                                <div class="row">
+                                    {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-3 col-xl-4 text-right font-weight-normal']) }}
+                                    <div class="col-8 col-xl-8">
                                         {{ Form::text('mail_address', old('mail_address') ?? $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com　※部分一致検索可']) }}
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-7 form-group">
-                                <div class="row pl-md-2">
-                                    {{ Form::label('send_date', 'バウンス判定日時', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
-                                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                            <div class="col-12 col-xl-7 form-group">
+                                <div class="row">
+                                    {{ Form::label('send_date', 'バウンス判定日時', ['class' => 'col-form-label col-3 col-xl-3 text-right font-weight-normal']) }}
+                                    <div class="col-8 col-xl-9">
                                         <div class="d-flex">
                                             {{-- コンポーネントのカレンダーを表示する --}}
                                             <x-calendar name="send_date[from]" id="send_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
@@ -98,19 +98,19 @@
                                 </div>
                             </div>
 
-                            <div class="col-5 form-group">
-                                <div class="row pr-sm-2">
-                                    {{ Form::label('type', 'バウンスタイプ', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-4 text-right font-weight-normal']) }}
-                                    <div class="col-6 col-sm-8 col-md-7 col-xl-8">
+                            <div class="col-12 col-xl-5 form-group">
+                                <div class="row">
+                                    {{ Form::label('type', 'バウンスタイプ', ['class' => 'col-form-label col-3 col-xl-4 text-right font-weight-normal']) }}
+                                    <div class="col-8 col-xl-8">
                                         {{ Form::select('type', $type_list, $type, ['class' => 'form-control', 'id' => 'type']) }}
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-7 form-group">
-                                <div class="row pl-sm-2">
-                                    {{ Form::label('sub_type', 'ステータス', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
-                                    <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                            <div class="col-12 col-xl-7 form-group">
+                                <div class="row">
+                                    {{ Form::label('sub_type', 'ステータス', ['class' => 'col-form-label col-3 col-xl-3 text-right font-weight-normal']) }}
+                                    <div class="col-8 col-xl-4">
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_PERMANENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_permanent']) }}
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_TRANSIENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_transient']) }}
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_UNDETERMINED_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_undetermined']) }}
@@ -118,10 +118,10 @@
                                 </div>
                             </div>
 
-                            <div class="col-5 form-group">
-                                <div class="row pr-sm-2">
-                                    {{ Form::label('type', '送信管理', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-4 text-right font-weight-normal']) }}
-                                    <div class="col-6 col-sm-8 col-md-7 col-xl-8">
+                            <div class="col-12 col-xl-5 form-group">
+                                <div class="row">
+                                    {{ Form::label('type', '送信管理', ['class' => 'col-form-label col-3 col-xl-4 text-right font-weight-normal']) }}
+                                    <div class="col-8 col-xl-8">
                                         {{ Form::select('simple_error', config('const.search_bounce.SIMPLE_ERROR_LIST'), $simple_error, ['class' => 'form-control', 'id' => 'simple_error']) }}
                                     </div>
                                 </div>
@@ -141,7 +141,7 @@
                 </div>
             </div>
 
-            <div class="col-4 p-0 pl-3">
+            <div class="col-12 col-xl-4 p-0 pl-xl-3">
                 <div class="card">
                     <div class="card-header">
                         <div class="card-title">

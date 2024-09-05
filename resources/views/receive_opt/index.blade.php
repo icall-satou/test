@@ -8,7 +8,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container mx-0 px-0 pt-3">
+    <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
         {{-- 削除成功 --}}
         @if (session('delete_message'))
             <div class="alert alert-success">
@@ -82,27 +82,27 @@
                     </div>
                 @endif
 
-                <div class="row row-cols-1 row-cols-sm-2">
+                <div class="row row-cols-1 row-cols-xl-2">
                     <div class="col form-group">
-                        <div class="row pr-sm-2">
-                            {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-6 col-sm-4 col-md-5 col-xl-3 text-right font-weight-normal']) }}
-                            <div class="col-6 col-sm-8 col-md-7 col-xl-9">
+                        <div class="row pr-xl-2">
+                            {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-3 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-9 col-xl-9">
                                 {{ Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com　※部分一致検索可']) }}
                             </div>
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pl-sm-2">
-                            {{ Form::label('replace_domain', 'FROMドメイン', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
-                            <div class="col-6 col-md-7 col-xl-9">
+                        <div class="row pl-xl-2">
+                            {{ Form::label('replace_domain', 'FROMドメイン', ['class' => 'col-form-label col-3 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-9 col-xl-9">
                                 {{ Form::text('replace_domain', $replace_domain, ['id' => 'replace_domain', 'class' => 'form-control', 'placeholder' => 'test.com　※部分一致検索可']) }}
                             </div>
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pr-sm-2">
-                            {{ Form::label('opt_out_date', 'オプトアウト時間', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 text-right font-weight-normal']) }}
-                            <div class="col-12 col-xl-9">
+                        <div class="row pr-xl-2">
+                            {{ Form::label('opt_out_date', 'オプトアウト時間', ['class' => 'col-form-label col-3 col-xl-3 text-right font-weight-normal']) }}
+                            <div class="col-9 col-xl-9">
                                 <div class="d-flex">
                                     {{-- コンポーネントのカレンダーを表示する --}}
                                     <x-calendar name="opt_out_date[from]" id="opt_out_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
