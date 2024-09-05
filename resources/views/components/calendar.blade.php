@@ -22,68 +22,59 @@ switch ($attributes->get('calendar_type')) {
     </div>
 </div>
 
-
 @push('js')
-    <script src="{{ asset('/js/jquery.inputmask.min.js') }}"></script>
-    <script>
-        $(function() {
-            switch ({{ $attributes->get('calendar_type') }}) {
-                case {{ config('const.CALENDAR_TYPE.MONTH') }}:
-                    // 月指定の時
-                    // 入力マスクの初期化
-                    $('.datetimepicker-input').inputmask('datetime', {
-                        inputFormat: "yyyy-mm",
-                        placeholder: "{{ $placeholder }}",
-                        clearIncomplete: true // 不完全な入力をクリア
-                    });
+<script src="{{ asset('/js/jquery.inputmask.min.js') }}"></script>
+<script>
+    $(function() {
+        @switch($attributes->get('calendar_type'))
+            // 月指定の場合
+            @case(config('const.CALENDAR_TYPE.MONTH'))
+                @php $inputFormat = "yyyy-mm" @endphp
 
-                    // カレンダーの初期化
-                    $('#{{ $id }}').datetimepicker({
-                        dayViewHeaderFormat: 'YYYY-MM',
-                        format: 'YYYY-MM',
-                        locale: 'ja',
-                        useCurrent: false,
-                    });
-                    break;
+                // カレンダーの初期化
+                $('#{{ $id }}').datetimepicker({
+                    dayViewHeaderFormat: 'YYYY-MM',
+                    format: 'YYYY-MM',
+                    locale: 'ja',
+                    useCurrent: false,
+                });
+                @break
 
-                case {{ config('const.CALENDAR_TYPE.DAY') }}:
-                    // 日付指定の時
-                    // 入力マスクの初期化
-                    $('.datetimepicker-input').inputmask('datetime', {
-                        inputFormat: "yyyy-mm-dd",
-                        placeholder: "{{ $placeholder }}",
-                        clearIncomplete: true // 不完全な入力をクリア
-                    });
+            // 日付指定の場合
+            @case(config('const.CALENDAR_TYPE.DAY'))
+                @php $inputFormat = "yyyy-mm-dd" @endphp
 
-                    // カレンダーの初期化
-                    $('#{{ $id }}').datetimepicker({
-                        dayViewHeaderFormat: 'YYYY-MM-DD',
-                        format: 'YYYY-MM-DD',
-                        locale: 'ja',
-                        useCurrent: false,
-                    });
-                    break;
+                // カレンダーの初期化
+                $('#{{ $id }}').datetimepicker({
+                    dayViewHeaderFormat: 'YYYY-MM-DD',
+                    format: 'YYYY-MM-DD',
+                    locale: 'ja',
+                    useCurrent: false,
+                });
+                @break
 
-                case {{ config('const.CALENDAR_TYPE.MINUTE') }}:
-                    // 時間指定の時
-                    // 入力マスクの初期化
-                    $('.datetimepicker-input').inputmask('datetime', {
-                        inputFormat: "yyyy-mm-dd HH:MM",
-                        placeholder: "{{ $placeholder }}",
-                        clearIncomplete: true // 不完全な入力をクリア
-                    });
+            // 時間指定の場合
+            @case(config('const.CALENDAR_TYPE.MINUTE'))
+                @php $inputFormat = "yyyy-mm-dd HH:MM" @endphp
 
-                    // カレンダーの初期化
-                    $('#{{ $id }}').datetimepicker({
-                        dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
-                        format: 'YYYY-MM-DD HH:mm',
-                        locale: 'ja',
-                        sideBySide: true,
-                        stepping: 5,
-                        useCurrent: false,
-                    });
-                    break;
-            }
+                // カレンダーの初期化
+                $('#{{ $id }}').datetimepicker({
+                    dayViewHeaderFormat: 'YYYY-MM-DD HH:mm',
+                    format: 'YYYY-MM-DD HH:mm',
+                    locale: 'ja',
+                    sideBySide: true,
+                    stepping: 5,
+                    useCurrent: false,
+                });
+                @break
+        @endswitch
+
+        // 入力マスクの初期化
+        $('.datetimepicker-input').inputmask('datetime', {
+            inputFormat: "{{ $inputFormat }}",
+            placeholder: "{{ $placeholder }}",
+            clearIncomplete: true, // 不完全な入力をクリア
         });
-    </script>
+    });
+</script>
 @endpush
