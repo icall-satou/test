@@ -209,12 +209,12 @@
                         <td>{{ config('const.SPAM_LIST.' . $mail_log->spam) }}</td>
                         <td>
                             @if ($mail_log->msg_date)
-                                <button class="btn btn-block bg-gradient-info btn-xs"
+                                <button class="btn btn-block bg-gradient-dark btn-xs"
                                     onclick="getDetail({{ $mail_log->mail_log_id }}, 'receive')">
                                     確認
                                 </button>
                             @elseif ($mail_log->send_log_id)
-                                <button class="btn btn-block bg-gradient-info btn-xs"
+                                <button class="btn btn-block bg-gradient-dark btn-xs"
                                     onclick="getDetail({{ $mail_log->send_log_id }}, 'send')">
                                     確認
                                 </button>

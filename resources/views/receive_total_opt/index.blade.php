@@ -200,18 +200,18 @@
             </h5>
             @if ($search_type === 'by_time')
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $previous_result_date]) }}
-                    type="button" class="btn bg-gradient-info mr-2">1日前</button></a>
+                    type="button" class="btn bg-gradient-dark mr-2">1日前</button></a>
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $now_date]) }}
-                    type="button" class="btn bg-gradient-info mr-2">今日</button></a>
+                    type="button" class="btn bg-gradient-dark mr-2">今日</button></a>
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $next_result_date]) }}
-                    type="button" class="btn bg-gradient-info">1日後</button></a>
+                    type="button" class="btn bg-gradient-dark">1日後</button></a>
             @elseif($search_type === 'daily')
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $previous_result_date]) }}
-                    type="button" class="btn bg-gradient-info mr-2">先月</button></a>
+                    type="button" class="btn bg-gradient-dark mr-2">先月</button></a>
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $now_date]) }}
-                    type="button" class="btn bg-gradient-info mr-2">今月</button></a>
+                    type="button" class="btn bg-gradient-dark mr-2">今月</button></a>
                 <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $next_result_date]) }}
-                    type="button" class="btn bg-gradient-info">来月</button></a>
+                    type="button" class="btn bg-gradient-dark">来月</button></a>
             @endif
         </div>
 
