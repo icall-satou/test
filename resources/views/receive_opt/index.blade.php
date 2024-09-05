@@ -119,11 +119,11 @@
                     </div>
                 </div>
                 <div class="text-center">
-                    {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-dark col-2 mr-2']) }}
+                    {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-dark col-2 mr-3']) }}
                     @can('auth_view', 'OPT')
-                        {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-info col-2']) }}
+                        {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
                     @else
-                        {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-info col-2', 'disabled']) }}
+                        {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
                     @endcan
                 </div>
             </div>

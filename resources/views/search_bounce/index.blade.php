@@ -131,9 +131,9 @@
                             {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-dark col-2 mr-3']) }}
                             @can('auth_view', 'OPT')
                                 {{-- 情報表示権限のある顧客に表示 --}}
-                                {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-info col-2']) }}
+                                {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
                             @else
-                                {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-info col-2', 'disabled']) }}
+                                {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
                             @endcan
                         </div>
                     </div>
