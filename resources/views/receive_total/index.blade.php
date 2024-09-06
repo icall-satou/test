@@ -134,7 +134,7 @@
 
                 {{-- 検索ボタン --}}
                 <div class="text-center">
-                    {{ Form::submit('検索', ['class' => 'btn bg-gradient-dark col-3']) }}
+                    {{ Form::submit('検索', ['class' => 'btn bg-gradient-info col-3']) }}
                 </div>
             </div>
         </div>

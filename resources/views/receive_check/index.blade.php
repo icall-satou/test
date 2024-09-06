@@ -163,7 +163,7 @@
 
                 {{-- 検索ボタン --}}
                 <div class="text-center">
-                    {{ Form::submit('検索', ['class' => 'btn bg-gradient-dark col-3']) }}
+                    {{ Form::submit('検索', ['class' => 'btn bg-gradient-info col-3']) }}
                 </div>
             </div>
         </div>
@@ -209,12 +209,12 @@
                         <td>{{ config('const.SPAM_LIST.' . $mail_log->spam) }}</td>
                         <td>
                             @if ($mail_log->msg_date)
-                                <button class="btn btn-block bg-gradient-dark btn-xs"
+                                <button class="btn btn-block bg-gradient-info btn-xs"
                                     onclick="getDetail({{ $mail_log->mail_log_id }}, 'receive')">
                                     確認
                                 </button>
                             @elseif ($mail_log->send_log_id)
-                                <button class="btn btn-block bg-gradient-dark btn-xs"
+                                <button class="btn btn-block bg-gradient-info btn-xs"
                                     onclick="getDetail({{ $mail_log->send_log_id }}, 'send')">
                                     確認
                                 </button>
