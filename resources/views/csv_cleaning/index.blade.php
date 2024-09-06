@@ -63,7 +63,6 @@
                                 </div>
                             </div>
                         </div>
-
                         <div class="col form-group">
                             <div class="row pr-xl-2 align-items-center">
                                 <div class="col-3 col-xl-4 text-right">
@@ -83,7 +82,23 @@
                                 </div>
                             </div>
                         </div>
+                    @else
+                        <div class="col form-group">
+                            <div class="row pr-xl-2 align-items-center">
+                                <div class="col-3 col-xl-4 text-right">
+                                    {{ Form::label('cleaning_type', 'クリーニング種別', ['class' => 'col-form-label font-weight-normal']) }}
+                                </div>
+                                <div class="col-9 col-xl-8">
+                                    {{ config('const.csv_cleaning.CLEANING_TYPE_NAME_LIST')[config('const.csv_cleaning.CLEANING_TYPE_CLEAN')] }}
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
 
+                <div class="row row-cols-1 row-cols-xl-2">
+                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') &&
+                            $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
                         <div class="col form-group" id="div_from_address">
                             <div class="row pr-xl-2">
                                 <div class="col-3 col-xl-4 text-right">
@@ -97,28 +112,14 @@
                                 </div>
                             </div>
                         </div>
-                    @else
-                        <div class="col form-group">
-                            <div class="row pr-xl-2 align-items-center">
-                                <div class="col-3 col-xl-4 text-right">
-                                    {{ Form::label('cleaning_type', 'クリーニング種別', ['class' => 'col-form-label font-weight-normal']) }}
-                                </div>
-                                <div class="col-9 col-xl-8">
-                                    {{ config('const.csv_cleaning.CLEANING_TYPE_NAME_LIST')[config('const.csv_cleaning.CLEANING_TYPE_CLEAN')] }}
-                                </div>
-                            </div>
-                        </div>
                     @endif
-
                     <div class="col form-group">
                         <div class="row pr-xl-2">
                             <div class="col-3 col-xl-4 text-right">
-                                {{ Form::label('csvfile_upload[]', 'ファイルアップロード', ['class' => 'col-form-label font-weight-normal']) }}
+                                {{ Form::label('resultnotice_address', '結果通知先アドレス', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
                             <div class="col-9 col-xl-8">
-                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'multiple' => 'multiple']) }}
-                                <div class="invalid-feedback" id="file_error" style="display: none;"></div>
-                                <div id="file_name"></div>
+                                {{ Form::textarea('resultnotice_address', $input_data['resultnotice_address'], ['class' => 'form-control', 'id' => 'resultnotice_address', 'rows' => '3', 'placeholder' => 'test@test.com' . "\n" . 'test@test.jp']) }}
                             </div>
                         </div>
                     </div>
@@ -136,10 +137,12 @@
                     <div class="col form-group">
                         <div class="row pr-xl-2">
                             <div class="col-3 col-xl-4 text-right">
-                                {{ Form::label('resultnotice_address', '結果通知先アドレス', ['class' => 'col-form-label font-weight-normal']) }}
+                                {{ Form::label('csvfile_upload[]', 'ファイルアップロード', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
                             <div class="col-9 col-xl-8">
-                                {{ Form::textarea('resultnotice_address', $input_data['resultnotice_address'], ['class' => 'form-control', 'id' => 'resultnotice_address', 'rows' => '3', 'placeholder' => 'test@test.com' . "\n" . 'test@test.jp']) }}
+                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'multiple' => 'multiple']) }}
+                                <div class="invalid-feedback" id="file_error" style="display: none;"></div>
+                                <div id="file_name"></div>
                             </div>
                         </div>
                     </div>
@@ -157,6 +160,25 @@
                                             {{ Form::radio('outputdata_item_type', $key, false, ['class' => 'radio-button__input']) }}
                                         @endif
                                         <span class="radio-button__icon">{{ $value }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col form-group">
+                        <div class="row pr-xl-2 d-flex align-items-center">
+                            <div class="col-3 col-xl-4 text-right">
+                                {{ Form::label('dlkey_input_type', 'DLKey入力', ['class' => 'col-form-label font-weight-normal']) }}
+                            </div>
+                            <div class="col-9 col-xl-8">
+                                @foreach (config('const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST') as $key => $value)
+                                    <label class="radio-button form-check-label mr-3">
+                                        @if ((int) $input_data['dlkey_input_type'] === $key)
+                                            {{ Form::radio('dlkey_input_type', $key, true) }}
+                                        @else
+                                            {{ Form::radio('dlkey_input_type', $key, false) }}
+                                        @endif
+                                        <span>{{ $value }}</span>
                                     </label>
                                 @endforeach
                             </div>
@@ -184,26 +206,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col form-group">
-                        <div class="row pr-xl-2 d-flex align-items-center">
-                            <div class="col-3 col-xl-4 text-right">
-                                {{ Form::label('dlkey_input_type', 'DLKey入力', ['class' => 'col-form-label font-weight-normal']) }}
-                            </div>
-                            <div class="col-9 col-xl-8">
-                                @foreach (config('const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST') as $key => $value)
-                                    <label class="radio-button form-check-label mr-3">
-                                        @if ((int) $input_data['dlkey_input_type'] === $key)
-                                            {{ Form::radio('dlkey_input_type', $key, true) }}
-                                        @else
-                                            {{ Form::radio('dlkey_input_type', $key, false) }}
-                                        @endif
-                                        <span>{{ $value }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
                 </div>
+
                 <div class="text-center">
                     @can('auth_additional_update', 'CLEAN')
                         {{-- 追加/更新権限のある顧客に表示 --}}
