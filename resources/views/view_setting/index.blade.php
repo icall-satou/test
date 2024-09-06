@@ -77,7 +77,7 @@
                     </tbody>
                 </table>
                 <div class="text-center">
-                    <input type="submit" class='btn bg-gradient-dark col-3' id = 'editSet' value = '設定'>
+                    <input type="submit" class="btn bg-gradient-info col-3" id ="editSet" value ="設定">
                 </div>
             </div>
         </div>

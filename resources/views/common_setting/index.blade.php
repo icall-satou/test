@@ -53,9 +53,9 @@
                 </table>
                 <div class="text-center">
                     @can('auth_additional_update', 'OTHER')
-                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-dark col-3']) }}
+                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
-                        {{ Form::button('設定', ['class' => 'btn bg-gradient-dark col-3', 'disabled']) }}
+                        {{ Form::button('設定', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>

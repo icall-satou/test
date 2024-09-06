@@ -50,7 +50,7 @@
                 </div>
             </div>
             <div class="card-body">
-                <div class="callout callout-info">
+                <div class="callout callout-dark">
                     ※「CSV重複データ削除」項目で「削除しない」を選択すると処理が遅くなります。
                 </div>
                 <div class="row row-cols-1 row-cols-xl-2">
@@ -207,9 +207,9 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'CLEAN')
                         {{-- 追加/更新権限のある顧客に表示 --}}
-                        {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-dark col-3']) }}
+                        {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3']) }}
                     @else
-                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-dark col-3', 'disabled']) }}
+                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>

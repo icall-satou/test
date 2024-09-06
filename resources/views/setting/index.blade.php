@@ -60,7 +60,7 @@
                         <strong>{{ session('message') }}</strong>
                     </div>
                 @endif
-                <div class="callout callout-info">
+                <div class="callout callout-dark">
                     「着弾成功率」項目には、各キャリア 0～99.9 の数値を入力してください。<br>
                     着弾成功率の設定値以下になった場合、通知先メールアドレスへ通知されます。<br>
                     空の場合は、そのキャリアは通知されません。
@@ -175,9 +175,9 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'CHECK')
                         {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-dark col-3']) }}
+                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
-                        {{ Form::button('設定', ['class' => 'btn bg-gradient-dark col-3', 'disabled']) }}
+                        {{ Form::button('設定', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>

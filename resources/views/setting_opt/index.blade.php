@@ -63,7 +63,7 @@
                 @endif
 
                 <div class="row">
-                    <div class="callout callout-info">
+                    <div class="callout callout-dark">
                         ワンクリック解除時、ユーザーがオプトアウトURLへアクセスした瞬間にオプトアウトユーザーになります。<br>
                         2段階アクセス時、ユーザーがオプトアウトURLへアクセスし、<br>
                         その画面内の配信停止ボタンを押下する事で、オプトアウトユーザーになります。
@@ -120,9 +120,9 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'OPT')
                         {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-dark col-3']) }}
+                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
-                        {{ Form::button('設定', ['class' => 'btn bg-gradient-dark col-3', 'disabled']) }}
+                        {{ Form::button('設定', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>
