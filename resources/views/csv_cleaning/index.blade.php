@@ -50,9 +50,6 @@
                 </div>
             </div>
             <div class="card-body">
-                <div class="callout callout-dark">
-                    ※「CSV重複データ削除」項目で「削除しない」を選択すると処理が遅くなります。
-                </div>
                 <div class="row row-cols-1 row-cols-xl-2">
                     @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') &&
                             $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
@@ -166,11 +163,11 @@
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pr-xl-2 d-flex align-items-center">
+                        <div class="row pr-xl-2 d-flex">
                             <div class="col-3 col-xl-4 text-right">
                                 {{ Form::label('csvdata_duplication_allowtype', 'CSV重複データ', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
-                            <div class="col-9 col-xl-8">
+                            <div class="col-9 col-xl-8 mt-1">
                                 @foreach (config('const.csv_cleaning.CSVDATA_DUPLICATION_ALLOWTYPE_RADIO_LIST') as $key => $value)
                                     <label class="radio-button form-check-label mr-3">
                                         @if ((int) $input_data['csvdata_duplication_allowtype'] === $key)
@@ -181,6 +178,9 @@
                                         <span class="radio-button__icon">{{ $value }}</span>
                                     </label>
                                 @endforeach
+                                <div class="text-danger" style="font-size: 0.8rem;">
+                                    ※「削除しない」を選択すると処理が遅くなります。
+                                </div>
                             </div>
                         </div>
                     </div>
