@@ -8,9 +8,6 @@ use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
-use App\Models\iPAX_Client_Manage\D_ClientRole;
 
 class CommonSettingController extends Controller
 {
@@ -32,6 +29,22 @@ class CommonSettingController extends Controller
         // client_idに紐づく顧客コードデータを取得
         $client_code_data = $this->M_ClientCode_repository->getClientCodeData($client_id);
 
+        // sort_orderの重複をチェック
+        $sort_orders = $client_code_data->pluck('sort_order')->toArray();
+        $unique_sort_orders = array_unique($sort_orders);
+
+        if (count($sort_orders) !== count($unique_sort_orders)) {
+            // 重複がある場合、sort_orderを再設定
+            $max_order = 0;
+            foreach ($client_code_data as $data) {
+                if ($data->sort_order <= $max_order) {
+                    // 重複または不正な値の場合、新しい値を設定
+                    $data->sort_order = $max_order + 1;
+                }
+                $max_order = $data->sort_order;
+            }
+        }
+
         return view('common_setting.index', compact('client_code_data'));
     }
 
@@ -43,35 +56,36 @@ class CommonSettingController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;
 
-        $client_code_array = [];          // 顧客コード格納用配列
-        $client_code_name_array = [];     // 顧客コード名格納用配列
-        $update_data = [];                // 更新データ格納用配列
-        $message = "設定が完了しました。";  // 更新時メッセージ
+        $client_code_array = [];                // 顧客コード格納用配列
+        $client_code_name_array = [];           // 顧客コード名格納用配列
+        $update_data = [];                      // 更新データ格納用配列
+        $message = "設定が完了しました。";        // 更新時メッセージ
+        $error_message = "設定に失敗しました。";  // 更新失敗時メッセージ
 
         // フォームに入力した値を取得
         $client_code_array = $request->client_code;             // 顧客コード
         $client_code_name_array = $request->client_code_name;   // 顧客コード名
 
         // 更新データを整理
-        foreach ($client_code_array as $client_code) {
-            if (isset($client_code_name_array[$client_code])) {
-                $client_code_name = $client_code_name_array[$client_code];
-                $update_data[] = array(
-                    "client_id" => $client_id
-                    , "client_code" => $client_code
-                    , "client_code_name" => $client_code_name
-                );
+        foreach ($client_code_array as $order => $client_code) {
+            if (!isset($client_code_name_array[$client_code])) {
+                // client_code_name_arrayにclient_codeがない場合はエラー
+                return redirect()->back()->withErrors(['errors' => $error_message]);
             }
+
+            $client_code_name = $client_code_name_array[$client_code];
+
+            $update_data[] = [
+                "client_code" => $client_code,
+                "client_code_name" => $client_code_name,
+                "sort_order" => $order + 1, // 順序は1から始まるようにする
+            ];
         }
 
         // フォームに入力された内容でデータを更新
-        $db_connection_name = config('database.ipax_client_manage');
-        DB::connection($db_connection_name)->beginTransaction();
-        try {
-            $this->M_ClientCode_repository->updateClientCodeName($update_data);
-            DB::connection($db_connection_name)->commit();
-        } catch (\Exception $e) {
-            DB::connection($db_connection_name)->rollback();
+        $result = $this->M_ClientCode_repository->updateClientCode($client_id, $update_data);
+        if (!$result) {
+            return redirect()->route('common_setting.index')->withErrors(['errors' => $error_message]);
         }
 
         return redirect()->route('common_setting.index')->with('message', $message);

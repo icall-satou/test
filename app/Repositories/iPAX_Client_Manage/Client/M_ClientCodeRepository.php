@@ -3,25 +3,11 @@
 namespace App\Repositories\iPAX_Client_Manage\Client;
 
 use App\Models\iPAX_Client_Manage\M_ClientCode;
+use Illuminate\Support\Facades\DB;
 
 class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
 {
     const USE_FLAG = 1;     // 各商材を利用中のフラグ
-
-    /**
-     * 管理コードを指定することで、顧客IDを取得できるようなデータを生成
-     * @return array                 管理コードがキーの顧客IDの配列
-     */
-    public function getClientIdFromCode()
-    {
-        $client_code_all_list = M_ClientCode::all();
-        $client_id_from_code = [];
-        foreach ($client_code_all_list as $value) {
-            $client_id_from_code[$value["client_code"]] = $value["client_id"];
-        }
-
-        return $client_id_from_code;
-    }
 
     /**
      * 顧客IDを指定して管理コードとその名前を取得する
@@ -31,10 +17,9 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
      */
     public function getClientCodeData($client_id)
     {
-        $query = M_ClientCode::select('client_code', 'client_code_name', 'use_delete_bounce');
-
-        $query->where('client_id', '=', $client_id);
-        $query->orderBy('client_code', 'asc');
+        $query = M_ClientCode::where('client_id', '=', $client_id)
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('client_code', 'asc');
 
         return $query->get();
     }
@@ -49,11 +34,10 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
      */
     public function getClientCodeDataOnToContractStatus($client_id, $product_column)
     {
-        $query = M_ClientCode::select('client_code', 'client_code_name');
-
-        $query->where('client_id', '=', $client_id);
-        $query->where($product_column, '=', self::USE_FLAG);
-        $query->orderBy('client_code', 'asc');
+        $query = M_ClientCode::where('client_id', '=', $client_id)
+            ->where($product_column, '=', self::USE_FLAG)
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('client_code', 'asc');
 
         return $query->get();
     }
@@ -83,18 +67,36 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
     }
 
     /**
-     * 管理コードに紐づく設定名を更新する処理
+     * 管理コードのデータを一括更新する
      *
-     * @param   array   $data       更新するデータ
-     * @return  void
+     * @param   int     $client_id          顧客ID
+     * @param   array   $data               管理コード名の配列
+     * @return  bool                       更新に成功したかどうか
      */
-    public function updateClientCodeName($data)
+    public function updateClientCode($client_id, $data)
     {
-        foreach ($data as $value) {
-            $query = M_ClientCode::where('client_id', $value["client_id"]);
-            $query->where('client_code', $value["client_code"]);
-            $query->update(['client_code_name' => $value["client_code_name"]]);
+        if (empty($data)) {
+            return false;
         }
+
+        try {
+            DB::beginTransaction();
+
+            foreach ($data as $value) {
+                $query = M_ClientCode::where('client_id', $client_id)
+                    ->where('client_code', $value["client_code"]);
+
+                $query->update(['client_code_name' => $value["client_code_name"]]);
+                $query->update(['sort_order' => $value["sort_order"]]);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return false;
+        }
+
+        return true;
     }
 
     /**
