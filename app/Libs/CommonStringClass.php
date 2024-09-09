@@ -70,4 +70,24 @@ class CommonStringClass
 
         return $regex_pattern;
     }
+
+    /**
+     * ドメインにサブドメインが含まれている場合、サブドメインを省きルートドメインに変換する関数
+     *
+     * @param   string  $domain  ドメイン
+     * @return  string  $domain  ルートドメイン
+     */
+    public static function replaceSubdomainToRootDomain($domain)
+    {
+        if (substr_count($domain, '.') > 1) {
+            $domain_part = explode('.', $domain);
+            $cnt = count($domain_part);
+            $domain = $domain_part[$cnt - 2] . "." . $domain_part[$cnt - 1];
+            // 例外処理: 特定の日本のドメイン
+            if (preg_match('/(tokyo|co|ne)\.jp/i', $domain)) {
+                $domain = $domain_part[$cnt - 3] . "." . $domain;
+            }
+        }
+        return strtolower($domain); // 小文字に変換
+    }
 }
