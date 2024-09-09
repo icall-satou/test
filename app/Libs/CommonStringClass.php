@@ -88,6 +88,6 @@ class CommonStringClass
                 $domain = $domain_part[$cnt - 3] . "." . $domain;
             }
         }
-        return strtolower($domain); // 小文字に変換
+        return $domain;
     }
 }
