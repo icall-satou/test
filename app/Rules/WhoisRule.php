@@ -5,6 +5,7 @@
 
 namespace App\Rules;
 
+use App\Libs\CommonStringClass;
 use Illuminate\Contracts\Validation\Rule;
 use Carbon\Carbon;
 
@@ -39,6 +40,9 @@ class WhoisRule implements Rule
         foreach ($value as $mail_address) {
             // メールアドレスからドメイン部分を抽出
             $domain = substr(strrchr($mail_address, "@"), 1);
+
+            // サブドメイン除外
+            $domain = CommonStringClass::replaceSubdomainToRootDomain($domain);
 
             // ドメインが空または無効な場合はスキップ
             if (empty($domain) || !filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
