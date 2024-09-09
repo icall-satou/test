@@ -29,22 +29,6 @@ class CommonSettingController extends Controller
         // client_idに紐づく顧客コードデータを取得
         $client_code_data = $this->M_ClientCode_repository->getClientCodeData($client_id);
 
-        // sort_orderの重複をチェック
-        $sort_orders = $client_code_data->pluck('sort_order')->toArray();
-        $unique_sort_orders = array_unique($sort_orders);
-
-        if (count($sort_orders) !== count($unique_sort_orders)) {
-            // 重複がある場合、sort_orderを再設定
-            $max_order = 0;
-            foreach ($client_code_data as $data) {
-                if ($data->sort_order <= $max_order) {
-                    // 重複または不正な値の場合、新しい値を設定
-                    $data->sort_order = $max_order + 1;
-                }
-                $max_order = $data->sort_order;
-            }
-        }
-
         return view('common_setting.index', compact('client_code_data'));
     }
 
