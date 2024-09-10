@@ -455,7 +455,7 @@ return [
                 ],
         ],
         'filter295' => [
-            'ben' => [
+            'dc3' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.98',
                 'port' => '27017',
