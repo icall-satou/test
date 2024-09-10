@@ -3,7 +3,7 @@
 @section('title', 'ダッシュボード')
 
 @section('content_header')
-    <h1>ダッシュボード</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
@@ -22,9 +22,9 @@
         {{-- 成功 --}}
     </div>
 
-    <div class="container mml-lg-0" style="max-width: 100%;">
+    <div class="container col-12 mx-0 px-0 pt-3">
         {{-- 管理コード（クライアントコード） --}}
-        <div id="dashboard-client-code" class="card card-primary">
+        <div id="dashboard-client-code" class="card">
             <div class="card-header">
                 <div class="card-title">
                     <i class="fas fa-building mr-1"></i>
@@ -52,7 +52,7 @@
             @can('usage_check')
                 {{-- CHECK+利用時表示 --}}
                 <div class="col-md-6">
-                    <div class="card card-primary" id="line-chart-check">
+                    <div class="card" id="line-chart-check">
                         <div class="card-header">
                             <div class="card-title">
                                 <i class="far fa-chart-bar mr-1">
@@ -92,9 +92,8 @@
                 @if ($opt_code_flag)
                     {{-- OPT+利用時表示 --}}
                     <div class="col-md-6">
-                        <div class="card card-primary" id="line-chart-opt">
+                        <div class="card" id="line-chart-opt">
                             <div class="card-header">
-
                                 <div class="card-title">
                                     <i class="far fa-chart-bar mr-1">
                                     </i>
