@@ -39,12 +39,13 @@ interface M_ClientCodeRepositoryInterface
     public function makeClientCodeSel($client_id, $product_column = null);
 
     /**
-     * 顧客コードに紐づく設定名を更新する処理
+     * 管理コードのデータを一括更新する
      *
-     * @param   array   $data       更新するデータ
-     * @return  void
+     * @param   int     $client_id          顧客ID
+     * @param   array   $data               管理コード名の配列
+     * @return  bool                       更新に成功したかどうか
      */
-    public function updateClientCodeName($data);
+    public function updateClientCode($client_id, $data);
 
     /**
      * 顧客コードを指定してAWSクリーニングを使用するかどうかのフラグを取得する
