@@ -11,7 +11,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container col-12 col-xl-10 mx-0 px-0 pt-3">
+    <div class="container col-12 col-xl-8 mx-0 px-0 pt-3">
         {{ Form::open(['route' => 'setting.index']) }}
 
         <div class="card">
@@ -63,7 +63,7 @@
                 <div class="row mb-4">
                     <div class="col-12 col-xl-7">
                         <div class="col-form-label font-weight-bold text-dark mb-3">
-                            基本設定
+                            通知設定
                         </div>
                         <div class="form-group m-0 mb-3">
                             <div class="row align-items-center">
@@ -170,17 +170,20 @@
                     </div>
 
                     <div class="col-12 col-xl-5 mt-4 mt-xl-0">
-                        <div class="form-group m-0 mb-3">
+                        <div class="col-form-label font-weight-bold text-dark mb-3">
+                            通知基準設定
+                        </div>
+                        <div class="form-group m-0 mb-3 border border-secondary border-top-0 border-left-0 border-right-0">
                             <div class="row input-group">
                                 <div class="col-3">
-                                    {{ Form::label('carrier_list', 'キャリア', ['class' => 'col-form-label text-dark mb-0']) }}
+                                    {{ Form::label('carrier_list', 'キャリア', ['class' => 'col-form-label font-weight-normal text-secondary mb-0']) }}
                                 </div>
-                                <div class="col-6 d-flex align-items-center">
-                                    {{ Form::label('rate_list', '着弾成功率', ['class' => 'col-form-label text-dark mb-0']) }}
+                                <div class="col-6 col-xl-5 d-flex align-items-center">
+                                    {{ Form::label('rate_list', '着弾成功率', ['class' => 'col-form-label font-weight-normal text-secondary mb-0']) }}
                                     <i class="fas fa-info-circle text-secondary ml-1" data-tooltip="着弾成功率の設定値以下になった場合、<br>通知先メールアドレスへ通知されます。<br>着弾成功率が空の場合通知されません。"></i>
                                 </div>
-                                <div class="col-3">
-                                    {{ Form::label('spam', '迷惑メール', ['class' => 'col-form-label text-dark mb-0']) }}
+                                <div class="col-3 col-xl-4">
+                                    {{ Form::label('spam', '迷惑メール', ['class' => 'col-form-label font-weight-normal text-secondary mb-0']) }}
                                 </div>
                             </div>
                         </div>
@@ -190,11 +193,11 @@
                                     <div class="col-3">
                                         {{ Form::label('rate', $value, ['class' => 'col-form-label font-weight-normal']) }}
                                     </div>
-                                    <div class="col-6">
+                                    <div class="col-6 col-xl-5">
                                         @php $value = CommonStringClass::replacePeriodToUnderscore($value); @endphp
                                         {{ Form::text("rate[$value]", old("rate[$value]", !empty($rate[$value]) ? number_format($rate[$value], 1) : ''), ['class' => 'form-control', 'placeholder' => '0～99.9で入力']) }}
                                     </div>
-                                    <div class="col-3">
+                                    <div class="col-3 col-xl-4">
                                         @if (in_array($value, config('const.setting.SPAM_DECISION_CARRIER_LIST')))
                                             <div class="d-flex custom-control custom-switch">
                                                 @php

@@ -12,7 +12,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container col-12 col-xl-10 mx-0 px-0 pt-3">
+    <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
         {{ Form::open(['route' => 'setting_opt.index']) }}
 
         {{-- 管理コード（クライアントコード） --}}
@@ -83,7 +83,7 @@
                         @if ($view_sel_ses_instance_list_flag)
                             {{ Form::label('from_domain_setting', 'Fromドメイン設定', ['class' => 'col-form-label font-weight-bold text-dark mb-3']) }}
 
-                            <div class="form-group m-0 mb-4">
+                            <div class="form-group m-0 mb-3">
                                 <div class="row input-group">
                                     <div class="col-2">
                                         {{ Form::label('sel_ses_instance', '指定回線', ['class' => 'col-form-label font-weight-normal']) }}
@@ -97,15 +97,15 @@
                             {{ Form::hidden('sel_ses_instance', $select_ses_instance) }}
                         @endif
 
-                        <div class="form-group m-0 mb-3">
+                        <div class="form-group m-0 mb-3 border border-secondary border-top-0 border-left-0 border-right-0">
                             <div class="row input-group">
                                 <div class="col-2">
-                                    <div class="col-form-label font-weight-normal font-weight-bold text-dark">
+                                    <div class="col-form-label font-weight-normal text-secondary">
                                         キャリア
                                     </div>
                                 </div>
                                 <div class="col-10">
-                                    <div class="col-form-label font-weight-normal font-weight-bold text-dark">
+                                    <div class="col-form-label font-weight-normal text-secondary">
                                         FROMドメイン
                                     </div>
                                </div>
