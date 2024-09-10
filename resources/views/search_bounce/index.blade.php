@@ -40,7 +40,7 @@
                 </div>
 
                 {{-- 検索フォーム --}}
-                @if ($search_flag)
+                @if ($search_form_close_flag)
                     <div class="card collapsed-card">
                 @else
                     <div class="card">
@@ -54,7 +54,7 @@
                         <div class="card-tools">
                             {{-- 最小化ボタン --}}
                             <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
-                                @if ($search_flag)
+                                @if ($search_form_close_flag)
                                     <i class="fas fa-la fa-plus">
                                 @else
                                     <i class="fas fa-la fa-minus">
@@ -64,7 +64,7 @@
                         </div>
                     </div>
 
-                    @if ($search_flag)
+                    @if ($search_form_close_flag)
                         <div class="card-body" style="display: none;">
                     @else
                         <div class="card-body" style="display: block;">
@@ -332,7 +332,7 @@
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             oClientCodeSelectElement.addEventListener('change', function() {
                 var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = "/search_bounce/" + sClientCode
+                var sUrl = `/search_bounce/${sClientCode}/?clientCodeSelector=1`;
                 window.location.href = sUrl;
             });
 

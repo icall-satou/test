@@ -37,8 +37,8 @@ class IndexController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;
 
-        //検索条件を指定しているかのフラグ
-        $search_flag = false;
+        //検索フォームを折り畳むかのフラグ(trueで畳む)
+        $search_form_close_flag = false;
 
         //検索フォームで入力した条件
         $carrier = "";                          // キャリア
@@ -66,8 +66,8 @@ class IndexController extends Controller
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_check_search');
                 if (!empty($session)) {
-                    //検索条件を指定しているかのフラグ
-                    $search_flag = true;
+                    //検索フォームを折り畳むかのフラグ(trueで畳む)
+                    $search_form_close_flag = true;
 
                     $carrier = $session['carrier'];
                     $msg_date = $session['msg_date'];
@@ -109,8 +109,8 @@ class IndexController extends Controller
 
         // 検索
         } elseif ($method == "POST") {
-            //検索条件を指定しているかのフラグ
-            $search_flag = true;
+            //検索フォームを折り畳むかのフラグ(trueで畳む)
+            $search_form_close_flag = true;
 
             // フォームから検索条件を取得
             $carrier = $request->carrier;
@@ -148,6 +148,13 @@ class IndexController extends Controller
                 'from_domain_group' => $from_domain_group,
                 'client_code' => $client_code,
             ]);
+        }
+
+        // 管理コードが選択された場合
+        if (intval($request->clientCodeSelector) === 1) {
+            // 検索条件を指定しているかのフラグ
+            // ※falseで検索フォームを開いたままにする
+            $search_form_close_flag = false;
         }
 
         // getLatestDataBySearchFormに渡す検索フォームの条件
@@ -211,7 +218,7 @@ class IndexController extends Controller
             'from_domain_group',
             'client_code_data_sel',
             'client_code',
-            'search_flag'
+            'search_form_close_flag'
         ));
     }
 }

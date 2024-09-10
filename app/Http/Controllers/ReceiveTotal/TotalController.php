@@ -44,8 +44,8 @@ class TotalController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;  // 顧客id
 
-        //検索条件を指定しているかのフラグ
-        $search_flag = false;
+        //検索フォームを折り畳むかのフラグ(trueで畳む)
+        $search_form_close_flag = false;
 
         //検索フォームで入力した条件
         $search_type = self::SEARCH_TYPE_BY_TIME;                           // 検索タイプ(デフォルトで時間別を指定する)
@@ -70,8 +70,8 @@ class TotalController extends Controller
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_total_search');
                 if (!empty($session)) {
-                    //検索条件を指定しているかのフラグ
-                    $search_flag = true;
+                    //検索フォームを折り畳むかのフラグ(trueで畳む)
+                    $search_form_close_flag = true;
 
                     $from_domain_group = $session['from_domain_group'];
                     $from_domain = $session['from_domain'];
@@ -108,8 +108,8 @@ class TotalController extends Controller
             }
         // 検索
         } elseif ($method == "POST") {
-            //検索条件を指定しているかのフラグ
-            $search_flag = true;
+            //検索フォームを折り畳むかのフラグ(trueで畳む)
+            $search_form_close_flag = true;
 
             // フォームから検索条件を取得
             $from_domain_group = $request->from_domain_group;   // FROMドメイングループ
@@ -137,6 +137,13 @@ class TotalController extends Controller
                 'spam_flag' => $spam_flag,
                 'client_code' => $client_code,
             ]);
+        }
+
+        // 管理コードが選択された場合
+        if (intval($request->clientCodeSelector) === 1) {
+            // 検索条件を指定しているかのフラグ
+            // ※falseで検索フォームを開いたままにする
+            $search_form_close_flag = false;
         }
 
         // 検索日の指定が無い場合、今日の日付を検索条件にしてデータを表示する
@@ -311,7 +318,7 @@ class TotalController extends Controller
             'client_code',
             'spam_flag',
             'spam_flag_list',
-            'search_flag'
+            'search_form_close_flag'
         ));
     }
 }

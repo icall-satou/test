@@ -28,8 +28,8 @@ class IndexOptController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;          // 顧客ID
 
-        //検索条件を指定しているかのフラグ
-        $search_flag = false;
+        //検索フォームを折り畳むかのフラグ(trueで畳む)
+        $search_form_close_flag = false;
 
         //検索フォームで入力した条件
         $mail_address = "";                     // メールアドレス
@@ -60,8 +60,8 @@ class IndexOptController extends Controller
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_opt_search');
                 if (!empty($session)) {
-                    //検索条件を指定しているかのフラグ
-                    $search_flag = true;
+                    //検索フォームを折り畳むかのフラグ(trueで畳む)
+                    $search_form_close_flag = true;
 
                     $mail_address = $session['mail_address'];
                     $replace_domain = $session['replace_domain'];
@@ -97,8 +97,8 @@ class IndexOptController extends Controller
             }
         } elseif ($method == self::METHOD_MODE_POST) {
             if ($request->btn_search) {
-                //検索条件を指定しているかのフラグ
-                $search_flag = true;
+                //検索フォームを折り畳むかのフラグ(trueで畳む)
+                $search_form_close_flag = true;
 
                 // 「検索」ボタン押下時
                 // フォームから検索条件を取得
@@ -155,6 +155,13 @@ class IndexOptController extends Controller
             }
         }
 
+        // 管理コードが選択された場合
+        if (intval($request->clientCodeSelector) === 1) {
+            // 検索条件を指定しているかのフラグ
+            // ※falseで検索フォームを開いたままにする
+            $search_form_close_flag = false;
+        }
+
         // getOptDataBySearchFormに渡す検索フォームの条件
         $where_param = [];
         $where_param['mail_address'] = $mail_address;
@@ -184,7 +191,7 @@ class IndexOptController extends Controller
             'opt_out_date',
             'client_code_data_sel',
             'client_code',
-            'search_flag'
+            'search_form_close_flag'
         ));
     }
 

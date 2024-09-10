@@ -43,7 +43,7 @@
         </div>
 
         {{-- 検索フォーム --}}
-        @if ($search_flag)
+        @if ($search_form_close_flag)
             <div class="card collapsed-card">
         @else
             <div class="card">
@@ -58,7 +58,7 @@
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
                     <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
-                        @if ($search_flag)
+                        @if ($search_form_close_flag)
                             <i class="fas fa-la fa-plus">
                         @else
                             <i class="fas fa-la fa-minus">
@@ -68,7 +68,7 @@
                 </div>
             </div>
 
-            @if ($search_flag)
+            @if ($search_form_close_flag)
                 <div class="card-body" style="display: none;">
             @else
                 <div class="card-body" style="display: block;">
@@ -234,7 +234,7 @@
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
             oClientCodeSelectElement.addEventListener('change', function() {
                 var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = "/receive_opt/" + sClientCode;
+                var sUrl = `/receive_opt/${sClientCode}/?clientCodeSelector=1`;
                 window.location.href = sUrl;
             });
 
