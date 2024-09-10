@@ -43,7 +43,11 @@ class M_ClientRepository implements M_ClientRepositoryInterface
      */
     public function getClientInfo($client_id)
     {
-        return M_Client::with('client_code')->find($client_id);
+        return M_Client::with(['client_code' => function ($query) {
+            // リレーションで取得した管理コードをソート
+            $query->orderBy('sort_order', 'asc')
+                ->orderBy('client_code', 'asc');
+        }])->find($client_id);
     }
 
     /**
