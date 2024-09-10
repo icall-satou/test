@@ -307,7 +307,7 @@
                         @can('auth_additional_update', 'CLEAN')
                             {{-- 追加/更新権限のある顧客に表示 --}}
                             <td>
-                                <button class="btn btn-block bg-gradient-info btn-xs mb-2" type="button"
+                                <button class="btn btn-block bg-gradient-dark btn-xs mb-2" type="button"
                                     onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
                                     @disabled(
                                         $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
@@ -317,7 +317,7 @@
                                 </button>
 
                                 @if ($data['pause'] === config('const.csv_cleaning.PAUSE_NO'))
-                                    <button class="btn btn-block bg-gradient-info btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}"
+                                    <button class="btn btn-block bg-gradient-dark btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}"
                                         type="button"
                                         onclick="cleaningPause({{ $data['log_id'] }}, '{{ $client_code }}')"
                                         @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
@@ -325,7 +325,7 @@
                                     </button>
                                     {{ Form::hidden('pause_type', 0, ['id' => 'pause_type' . $data['log_id']]) }}
                                 @else
-                                    <button class="btn btn-block bg-gradient-info btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}"
+                                    <button class="btn btn-block bg-gradient-dark btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}"
                                         type="button"
                                         onclick="cleaningPause({{ $data['log_id'] }}, '{{ $client_code }}')"
                                         @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
@@ -343,7 +343,7 @@
                         @else
                             {{-- 権限がなければdisabled化 --}}
                             <td>
-                                <button class="btn btn-block bg-gradient-info btn-xs mb-2" type="button"
+                                <button class="btn btn-block bg-gradient-dark btn-xs mb-2" type="button"
                                     onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
                                     @disabled(
                                         $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
@@ -353,12 +353,12 @@
                                 </button>
 
                                 @if ($data['pause'] === config('const.csv_cleaning.PAUSE_NO'))
-                                    <button class="btn btn-block bg-gradient-info btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
+                                    <button class="btn btn-block bg-gradient-dark btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
                                         一時停止
                                     </button>
                                     {{ Form::hidden('pause_type', 0, ['id' => 'pause_type' . $data['log_id']]) }}
                                 @else
-                                    <button class="btn btn-block bg-gradient-info btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
+                                    <button class="btn btn-block bg-gradient-dark btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
                                         再開
                                     </button>
                                     {{ Form::hidden('pause_type', 1, ['id' => 'pause_type' . $data['log_id']]) }}

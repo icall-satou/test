@@ -110,10 +110,10 @@
                                     @can('auth_additional_update', 'CHECK')
                                         {{-- 削除権限がある顧客に表示 --}}
                                         <a href={{ route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code]) }}
-                                            class="btn bg-gradient-info">編集</a>
+                                            class="btn bg-gradient-dark">編集</a>
                                         {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
                                     @else
-                                        {{ Form::button('編集', ['class' => 'btn bg-gradient-info', 'id' => $data->id, 'disabled']) }}
+                                        {{ Form::button('編集', ['class' => 'btn bg-gradient-dark', 'id' => $data->id, 'disabled']) }}
                                         {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'disabled']) }}
                                     @endcan
                                 </td>

@@ -106,13 +106,13 @@
                             <td width="200">
                                 <div class="d-flex justify-content-center">
                                     @can('auth_delete', 'OTHER')
-                                        {{ Form::submit('設定', ['class' => 'col-4 btn bg-gradient-info btn-block btn-xs m-2', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
+                                        {{ Form::submit('設定', ['class' => 'col-4 btn bg-gradient-dark btn-block btn-xs m-2', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
                                         {{ Form::button('削除', ['class' => 'col-4 btn bg-gradient-danger btn-block btn-xs m-2', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
                                     @elsecan('auth_additional_update', 'OTHER')
-                                        {{ Form::submit('設定', ['class' => 'col-4 btn bg-gradient-info btn-block btn-xs m-2', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
+                                        {{ Form::submit('設定', ['class' => 'col-4 btn bg-gradient-dark btn-block btn-xs m-2', 'data-id' => $data->id, 'onclick' => 'return actionUpdate(this)']) }}
                                         {{ Form::button('削除', ['class' => 'col-4 btn bg-gradient-danger btn-block btn-xs m-2', 'disabled']) }}
                                     @else
-                                        {{ Form::button('設定', ['class' => 'col-4 btn bg-gradient-info btn-block btn-xs m-2', 'disabled']) }}
+                                        {{ Form::button('設定', ['class' => 'col-4 btn bg-gradient-dark btn-block btn-xs m-2', 'disabled']) }}
                                         {{ Form::button('削除', ['class' => 'col-4 btn bg-gradient-danger btn-block btn-xs m-2', 'disabled']) }}
                                     @endcan
                                 </div>
