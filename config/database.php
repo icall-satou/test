@@ -454,7 +454,7 @@ return [
                 'password' => 'Epx3YbjhMoijrS9',
                 ],
         ],
-        'filter295' => [
+        'filter5' => [
             'dc3' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.98',
