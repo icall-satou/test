@@ -97,15 +97,15 @@
                             {{ Form::hidden('sel_ses_instance', $select_ses_instance) }}
                         @endif
 
-                        <div class="form-group m-0 mb-3 border border-secondary border-top-0 border-left-0 border-right-0">
+                        <div class="form-group m-0 mb-3 border border-top-0 border-left-0 border-right-0" style="border-color: #c5c5c5;">
                             <div class="row input-group">
                                 <div class="col-2">
-                                    <div class="col-form-label font-weight-normal text-secondary">
+                                    <div class="col-form-label font-weight-normal" style="color: #c5c5c5;">
                                         キャリア
                                     </div>
                                 </div>
                                 <div class="col-10">
-                                    <div class="col-form-label font-weight-normal text-secondary">
+                                    <div class="col-form-label font-weight-normal" style="color: #c5c5c5;">
                                         FROMドメイン
                                     </div>
                                </div>

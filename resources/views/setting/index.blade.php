@@ -173,17 +173,17 @@
                         <div class="col-form-label font-weight-bold text-dark mb-3">
                             通知基準設定
                         </div>
-                        <div class="form-group m-0 mb-3 border border-secondary border-top-0 border-left-0 border-right-0">
+                        <div class="form-group m-0 mb-3 border border-top-0 border-left-0 border-right-0" style="border-color: #c5c5c5;">
                             <div class="row input-group">
                                 <div class="col-3">
-                                    {{ Form::label('carrier_list', 'キャリア', ['class' => 'col-form-label font-weight-normal text-secondary mb-0']) }}
+                                    {{ Form::label('carrier_list', 'キャリア', ['class' => 'col-form-label font-weight-normal mb-0', 'style' => 'color: #c5c5c5;']) }}
                                 </div>
                                 <div class="col-6 col-xl-5 d-flex align-items-center">
-                                    {{ Form::label('rate_list', '着弾成功率', ['class' => 'col-form-label font-weight-normal text-secondary mb-0']) }}
-                                    <i class="fas fa-info-circle text-secondary ml-1" data-tooltip="着弾成功率の設定値以下になった場合、<br>通知先メールアドレスへ通知されます。<br>着弾成功率が空の場合通知されません。"></i>
+                                    {{ Form::label('rate_list', '着弾成功率', ['class' => 'col-form-label font-weight-normal mb-0', 'style' => 'color: #c5c5c5;']) }}
+                                    <i class="fas fa-info-circle ml-1" style="color: #c5c5c5;" data-tooltip="着弾成功率の設定値以下になった場合、<br>通知先メールアドレスへ通知されます。<br>着弾成功率が空の場合通知されません。"></i>
                                 </div>
                                 <div class="col-3 col-xl-4">
-                                    {{ Form::label('spam', '迷惑メール', ['class' => 'col-form-label font-weight-normal text-secondary mb-0']) }}
+                                    {{ Form::label('spam', '迷惑メール', ['class' => 'col-form-label font-weight-normal mb-0', 'style' => 'color: #c5c5c5;']) }}
                                 </div>
                             </div>
                         </div>
