@@ -10,7 +10,7 @@
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
-    <div class="container ml-lg-0 alert-text">
+    <div class="container mx-0 px-0 pt-3 alert-text">
         {{-- エラー --}}
         @if (count($errors) > 0)
             <div class="alert alert-danger" role="alert">
@@ -22,7 +22,7 @@
         {{-- 成功 --}}
     </div>
 
-    <div class="container col-12 mx-0 px-0 pt-3">
+    <div class="container col-12 mx-0 px-0">
         {{-- 管理コード（クライアントコード） --}}
         <div id="dashboard-client-code" class="card">
             <div class="card-header">
@@ -51,7 +51,7 @@
         <div class="row">
             @can('usage_check')
                 {{-- CHECK+利用時表示 --}}
-                <div class="col-md-6">
+                <div class="col-12 col-xl-6">
                     <div class="card" id="line-chart-check">
                         <div class="card-header">
                             <div class="card-title">
@@ -91,7 +91,7 @@
             @can('usage_opt')
                 @if ($opt_code_flag)
                     {{-- OPT+利用時表示 --}}
-                    <div class="col-md-6">
+                    <div class="col-12 col-xl-6">
                         <div class="card" id="line-chart-opt">
                             <div class="card-header">
                                 <div class="card-title">
