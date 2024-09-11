@@ -15,7 +15,7 @@
                 <div class="card-title">管理者通知</div>
             </div>
             <div class="card-body">
-                {{ Form::textarea('client_message', $client_data['message'] ?? '', ['class' => 'form-control', 'rows' => 5, 'placeholder' => '5,000字以内で入力してください']) }}
+                {{ Form::textarea('client_message', $client_data['message'] ?? '', ['class' => 'form-control', 'rows' => 10, 'placeholder' => '5,000字以内で入力してください']) }}
                 @if (isset($client_data['id']))
                     <button type="button" class="btn bg-gradient-dark btn-block col-3 mx-auto mt-4 update-btn"
                         value={{ $client_data['id'] ?? 0 }}>更新</button>

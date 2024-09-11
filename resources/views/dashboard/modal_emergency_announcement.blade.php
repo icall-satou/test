@@ -15,7 +15,7 @@
                 <div class="card-title">緊急連絡事項</div>
             </div>
             <div class="card-body">
-                {{ Form::textarea('emergency_message', $emergency_data['message'] ?? '', ['class' => 'form-control', 'rows' => 5, 'placeholder' => '1万字以内で入力してください']) }}
+                {{ Form::textarea('emergency_message', $emergency_data['message'] ?? '', ['class' => 'form-control', 'rows' => 10, 'placeholder' => '1万字以内で入力してください']) }}
                 @can('manage_auth')
                     @if (isset($emergency_data['id']))
                         <button type="button" class="btn bg-gradient-dark btn-block col-3 mx-auto mt-4 update-btn"
