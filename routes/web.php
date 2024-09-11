@@ -117,7 +117,7 @@ Route::group(['middleware' => 'auth'], function () {
         // 以下、大項目「その他」
         // 「共通設定」画面
         Route::get('/common_setting', 'CommonSetting\CommonSettingController@index')->name('common_setting.index');
-        Route::post('/common_setting', 'CommonSetting\CommonSettingController@update')->name('common_setting.index');
+        Route::post('/common_setting/update', 'CommonSetting\CommonSettingController@update')->name('common_setting.update');
 
         // 以下、管理者の権限IDを持っている顧客に表示する画面
         Route::middleware('check_role_manage')->group(function () {
