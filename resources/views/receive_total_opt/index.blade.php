@@ -278,9 +278,9 @@
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
             oClientCodeSelectElement.addEventListener('change', function() {
                 var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = `/receive_total_opt/${sClientCode}/?clientCodeSelector=1`;
+                var sUrl = `/receive_total_opt/${sClientCode}`;
                 if ("{{ $search_date }}") {
-                    sUrl += "/{{ $search_type }}/{{ $search_date }}";
+                    sUrl += "/{{ $search_type }}/{{ $search_date }}?clientCodeSelector=1";
                 }
                 window.location.href = sUrl;
             });
