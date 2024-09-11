@@ -168,19 +168,36 @@
                     <div class="col form-group">
                         <div class="row pr-xl-2 d-flex align-items-center">
                             <div class="col-3 col-xl-4 text-right">
-                                {{ Form::label('dlkey_input_type', 'DLKey入力', ['class' => 'col-form-label font-weight-normal']) }}
+                                <div class='col-form-label font-weight-normal'>
+                                    DLKey入力
+                                </div>
                             </div>
                             <div class="col-9 col-xl-8">
-                                @foreach (config('const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST') as $key => $value)
-                                    <label class="radio-button form-check-label mr-3">
-                                        @if ((int) $input_data['dlkey_input_type'] === $key)
-                                            {{ Form::radio('dlkey_input_type', $key, true) }}
-                                        @else
-                                            {{ Form::radio('dlkey_input_type', $key, false) }}
-                                        @endif
-                                        <span>{{ $value }}</span>
+                                <div class="d-flex custom-control custom-switch">
+                                    @php
+                                        $toggle_on = 1;  //トグルをONにした時の値
+                                        $toggle_off = 0; //トグルをOFFにした時の値
+                                        $toggle_id = 'dlkey_input_type'; //トグルのID
+                                        $checkbox_name = $toggle_id; //input(hidden,チェックボックス)のname
+                                        //チェック有無のデフォルト状態
+                                        $check_default = true;
+                                    @endphp
+                                    {{ Form::hidden($checkbox_name, $toggle_off) }}
+                                    {{ Form::checkbox($checkbox_name, $toggle_on, $check_default, [ 'id' => $toggle_id, 'class' => 'custom-control-input']) }}
+                                    <label for="{{ $toggle_id }}" class="custom-control-label">
+                                        @foreach (config('const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST') as $key => $value)
+                                            @php
+                                                $toggle_text_id = $toggle_id.'_unchecked';
+                                                if ($key == $toggle_on){
+                                                    $toggle_text_id = $toggle_id.'_checked';
+                                                }
+                                            @endphp
+                                            <span id="{{ $toggle_text_id }}" class="d-none">
+                                                {{ $value }}
+                                            </span>
+                                        @endforeach
                                     </label>
-                                @endforeach
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -592,6 +609,21 @@
                 $('#div_from_address').show();
             }
         });
+
+        // トグルボタン横のテキストを切り替え
+        function toggleTextChange(toggle_id) {
+            let input = 'input[type="checkbox"][id="' + toggle_id + '"]';
+            if ($(input).prop('checked')) {
+                $(`#${toggle_id}_checked`).removeClass('d-none');
+            } else {
+                $(`#${toggle_id}_unchecked`).removeClass('d-none');
+            }
+            $('label[for="' + toggle_id + '"]').on('click', function() {
+                $(this).children('span').toggleClass('d-none');
+            });
+        }
+        // DLkey入力のトグル切り替え時実行
+        toggleTextChange('dlkey_input_type');
 
         // コピーボタン押下時の処理
         $('#btn_sfpcopy').click(function() {
