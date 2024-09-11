@@ -73,7 +73,7 @@
     </div>
 
     {{-- 検索結果 --}}
-    <div class="mt-5">
+    <div class="container col-12 col-xl-7 mx-0 mt-5 px-0">
         <div class="d-flex align-items-center mb-2">
             <h5 class="m-0">
                 登録済み一覧
