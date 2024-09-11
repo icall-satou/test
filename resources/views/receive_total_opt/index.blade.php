@@ -76,10 +76,10 @@
                         <div class="card-body" style="display: block;">
                     @endif
                         <div class="row row-cols-1">
-                            <div class="col form-group">
+                            <div class="form-group">
                                 <div class="col-xl-6 row pr-xl-2 align-items-center">
                                     <label for="search_type"
-                                        class="col-form-label col-2 col-xl-2 text-right font-weight-normal">検索日</label>
+                                        class="col-form-label col-2 col-xl-2 font-weight-normal">検索日</label>
                                     <div class="col-9 col-xl-10">
                                         @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
                                             <label class="radio-button form-check-label mr-3">
@@ -99,7 +99,7 @@
                             <div class="col form-group">
                                 <div class="row pr-xl-2 align-items-center">
                                     <label for="search_date"
-                                        class="col-form-label col-2 col-xl-2 text-right font-weight-normal">集計日時</label>
+                                        class="col-form-label col-2 col-xl-2 font-weight-normal">集計日時</label>
                                     <div class="col-9 col-xl-10">
                                         {{-- コンポーネントのカレンダーを表示する --}}
                                         <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')"
@@ -110,7 +110,7 @@
                             <div class="col form-group">
                                 <div class="row pr-xl-2 align-items-center">
                                     <label for="search_date"
-                                        class="col-form-label col-2 col-xl-2 text-right font-weight-normal">送信種別</label>
+                                        class="col-form-label col-2 col-xl-2 font-weight-normal">送信種別</label>
                                     <div class="col-9 col-xl-10">
                                         {{ Form::select('send_type', config('const.receive_total_opt.SEND_TYPE_SELECT_LIST'), $send_type ?? 0, ['class' => 'form-control ', 'id' => 'send_type']) }}
                                     </div>

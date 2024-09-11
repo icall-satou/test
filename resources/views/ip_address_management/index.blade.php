@@ -42,7 +42,7 @@
 
             <div class="card-body" style="display: block;">
                 <div class="row form-group align-items-center">
-                    {{ Form::label('carrier', '許可IPアドレス', ['class' => 'col-2 col-form-label text-right font-weight-normal']) }}
+                    {{ Form::label('carrier', '許可IPアドレス', ['class' => 'col-2 col-form-label font-weight-normal']) }}
                     <div class="col-10 input-group">
                         <div class="input-group-prepend">
                             <span class="input-group-text"><i class="fas fa-laptop"></i></span>
@@ -52,7 +52,7 @@
                 </div>
 
                 <div class="row form-group">
-                    {{ Form::label('send_type', 'メモ', ['class' => 'col-2 col-form-label text-right font-weight-normal']) }}
+                    {{ Form::label('send_type', 'メモ', ['class' => 'col-2 col-form-label font-weight-normal']) }}
                     <div class="col-10 input-group">
                         {{ Form::text('txt_Comment', old('txt_Comment', ''), ['class' => 'form-control ', 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
                     </div>

@@ -78,7 +78,7 @@
                     <div class="col form-group">
                         <div class="row pr-xl-2">
                             {{-- 送信日時 --}}
-                            {{ Form::label('msg_send_date', '送信日時', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('msg_send_date', '送信日時', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9 d-flex align-items-center">
                                 {{-- コンポーネントのカレンダーを表示する --}}
                                 <x-calendar name="msg_send_date[from]" id="msg_send_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$msg_send_date['from']" />
@@ -93,7 +93,7 @@
                     <div class="col form-group">
                         <div class="row pl-xl-2">
                             {{-- 受信日時 --}}
-                            {{ Form::label('msg_date', '受信日時', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('msg_date', '受信日時', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9 d-flex align-items-center">
                                 {{-- コンポーネントのカレンダーを表示する --}}
                                 <x-calendar name="msg_date[from]" id="msg_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$msg_date['from']" />
@@ -108,7 +108,7 @@
                     <div class="col form-group">
                         <div class="row pr-xl-2">
                             {{-- キャリア --}}
-                            {{ Form::label('carrier', 'キャリア', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('carrier', 'キャリア', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9">
                                 {{ Form::select('carrier', $carrier_list, $carrier, ['class' => 'form-control']) }}
                             </div>
@@ -117,7 +117,7 @@
                     <div class="col form-group">
                         <div class="row pl-xl-2">
                             {{-- SPAM判定 --}}
-                            {{ Form::label('spam', 'SPAM判定', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('spam', 'SPAM判定', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9">
                                 {{ Form::select('spam', $spam_list, $spam, ['class' => 'form-control']) }}
                             </div>
@@ -126,7 +126,7 @@
                     <div class="col form-group">
                         <div class="row pr-xl-2">
                             {{-- 送信種別 --}}
-                            {{ Form::label('send_type', '送信種別', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('send_type', '送信種別', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9">
                                 {{ Form::select('send_type', config('const.SEND_TYPE_LIST.name'), $send_type, ['class' => 'form-control']) }}
                             </div>
@@ -135,7 +135,7 @@
                     <div class="col form-group">
                         <div class="row pl-xl-2">
                             {{-- 着弾状況 --}}
-                            {{ Form::label('mail_status', '着弾状況', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('mail_status', '着弾状況', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9">
                                 {{ Form::select('mail_status', config('const.MAIL_STATUS_LIST'), $mail_status, ['class' => 'form-control']) }}
                             </div>
@@ -144,7 +144,7 @@
                     <div class="col form-group">
                         <div class="row pr-xl-2">
                             {{-- FROMドメイングループ --}}
-                            <label for="from_domain_group" class="col-form-label col-2 col-xl-3 text-right font-weight-normal">FROMドメイン<br>グループ</label>
+                            <label for="from_domain_group" class="col-form-label col-2 col-xl-3 font-weight-normal">FROMドメイン<br>グループ</label>
                             <div class="col-10 col-xl-9">
                                 {{ Form::select('from_domain_group[]', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control', 'multiple' => 'multiple', 'size' => 5]) }}
                             </div>
@@ -153,7 +153,7 @@
                     <div class="col form-group">
                         <div class="row pl-xl-2">
                             {{-- FROMドメイン --}}
-                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9">
                                 {{ Form::textarea('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control', 'rows' => 5, 'placeholder' => 'test.com' . "\n" . 'test.jp']) }}
                             </div>

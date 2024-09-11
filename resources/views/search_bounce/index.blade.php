@@ -72,7 +72,7 @@
                         <div class="row">
                             <div class="col-12 col-xl-5 form-group">
                                 <div class="row">
-                                    {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-3 col-xl-4 text-right font-weight-normal']) }}
+                                    {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-3 col-xl-4 font-weight-normal']) }}
                                     <div class="col-8 col-xl-8">
                                         {{ Form::text('mail_address', old('mail_address') ?? $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com　※部分一致検索可']) }}
                                     </div>
@@ -81,7 +81,7 @@
 
                             <div class="col-12 col-xl-7 form-group">
                                 <div class="row">
-                                    {{ Form::label('send_date', 'バウンス判定日時', ['class' => 'col-form-label col-3 col-xl-3 text-right font-weight-normal']) }}
+                                    {{ Form::label('send_date', 'バウンス判定日時', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
                                     <div class="col-8 col-xl-9">
                                         <div class="d-flex">
                                             {{-- コンポーネントのカレンダーを表示する --}}
@@ -100,7 +100,7 @@
 
                             <div class="col-12 col-xl-5 form-group">
                                 <div class="row">
-                                    {{ Form::label('type', 'バウンスタイプ', ['class' => 'col-form-label col-3 col-xl-4 text-right font-weight-normal']) }}
+                                    {{ Form::label('type', 'バウンスタイプ', ['class' => 'col-form-label col-3 col-xl-4 font-weight-normal']) }}
                                     <div class="col-8 col-xl-8">
                                         {{ Form::select('type', $type_list, $type, ['class' => 'form-control', 'id' => 'type']) }}
                                     </div>
@@ -109,7 +109,7 @@
 
                             <div class="col-12 col-xl-7 form-group">
                                 <div class="row">
-                                    {{ Form::label('sub_type', 'ステータス', ['class' => 'col-form-label col-3 col-xl-3 text-right font-weight-normal']) }}
+                                    {{ Form::label('sub_type', 'ステータス', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
                                     <div class="col-8 col-xl-4">
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_PERMANENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_permanent']) }}
                                         {{ Form::select('sub_type', config('const.search_bounce.SUB_TYPE_TRANSIENT_LIST'), $sub_type, ['class' => 'form-control', 'id' => 'sub_type_transient']) }}
@@ -120,7 +120,7 @@
 
                             <div class="col-12 col-xl-5 form-group">
                                 <div class="row">
-                                    {{ Form::label('type', '送信管理', ['class' => 'col-form-label col-3 col-xl-4 text-right font-weight-normal']) }}
+                                    {{ Form::label('type', '送信管理', ['class' => 'col-form-label col-3 col-xl-4 font-weight-normal']) }}
                                     <div class="col-8 col-xl-8">
                                         {{ Form::select('simple_error', config('const.search_bounce.SIMPLE_ERROR_LIST'), $simple_error, ['class' => 'form-control', 'id' => 'simple_error']) }}
                                     </div>

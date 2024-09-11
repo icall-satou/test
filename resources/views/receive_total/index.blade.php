@@ -77,7 +77,7 @@
                     <div class="col col-12 col-xl-6 form-group">
                         <div class="row pr-xl-2">
                             <label for="from_domain_group"
-                                class="col-form-label col-2 col-xl-3 text-right font-weight-normal">FROMドメイン<br>グループ</label>
+                                class="col-form-label col-2 col-xl-3 font-weight-normal">FROMドメイン<br>グループ</label>
                             <div class="col-10 col-xl-9">
                                 {{ Form::select('from_domain_group[]', $from_domain_group_list, old('from_domain_group', $from_domain_group), ['class' => 'form-control', 'multiple' => 'multiple', 'size' => 6]) }}
                             </div>
@@ -85,7 +85,7 @@
                     </div>
                     <div class="col col-12 col-xl-6 form-group">
                         <div class="row pl-xl-2">
-                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('from_domain', 'FROMドメイン', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9">
                                 {{ Form::textarea('from_domain', $from_domain, ['id' => 'from_domain', 'class' => 'form-control', 'rows' => 5, 'placeholder' => 'test.com' . "\n" . 'test.jp']) }}
                             </div>
@@ -93,7 +93,7 @@
                     </div>
                     <div class="col col-12 col-xl-6 form-group">
                         <div class="row pr-xl-2 d-flex align-items-center">
-                            {{ Form::label('search_type', '検索結果種別', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('search_type', '検索結果種別', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9">
                                 @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
                                     <label class="radio-button form-check-label mr-3">
@@ -110,7 +110,7 @@
                     </div>
                     <div class="col col-12 col-xl-6 form-group">
                         <div class="row pl-xl-2 d-flex align-items-center">
-                            {{ Form::label('spam_flag', '検索形式', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('spam_flag', '検索形式', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9">
                                 @foreach ($spam_flag_list as $key => $value)
                                     <label class="radio-button form-check-label mr-3">
@@ -123,7 +123,7 @@
                     </div>
                     <div class="col col-12 col-xl-6 form-group">
                         <div class="row pr-xl-2">
-                            {{ Form::label('search_date', '検索日', ['class' => 'col-form-label col-2 col-xl-3 text-right font-weight-normal']) }}
+                            {{ Form::label('search_date', '検索日', ['class' => 'col-form-label col-2 col-xl-3 font-weight-normal']) }}
                             <div class="col-10 col-xl-9">
                                 {{-- コンポーネントのカレンダーを表示する --}}
                                 <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')" :post_data="$search_date" />

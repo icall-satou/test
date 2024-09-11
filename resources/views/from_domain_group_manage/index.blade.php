@@ -43,7 +43,7 @@
 
                 <div class="form-group">
                     <div class="row">
-                        {{ Form::label('group_name', 'グループ名', ['class' => 'col-form-label col-2 text-right font-weight-normal']) }}
+                        {{ Form::label('group_name', 'グループ名', ['class' => 'col-form-label col-2 font-weight-normal']) }}
                         <div class="col-10">
                             {{ Form::text('group_name', $group_name, ['id' => 'group_name', 'class' => 'form-control', 'placeholder' => 'test']) }}
                         </div>
@@ -51,7 +51,7 @@
                 </div>
                 <div class="form-group">
                     <div class="row">
-                        {{ Form::label('from_domain_list_text', 'FROMドメイン', ['class' => 'col-form-label col-2 text-right font-weight-normal']) }}
+                        {{ Form::label('from_domain_list_text', 'FROMドメイン', ['class' => 'col-form-label col-2 font-weight-normal']) }}
                         <div class="col-10">
                             {{ Form::textarea('from_domain_list_text', $from_domain_list_text, ['id' => 'from_domain_list_text', 'class' => 'form-control', 'placeholder' => 'test.com' . "\n" . 'test.jp']) }}
                         </div>
