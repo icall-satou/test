@@ -207,7 +207,7 @@
                                                     $checkbox_name = 'without_spam_flag[' . $value . ']'; //input(hidden,チェックボックス)のname
                                                     //チェック有無のデフォルト状態
                                                     $check_default = true;
-                                                    if(old($checkbox_name, $without_spam_flag[$value]) == $toggle_off){
+                                                    if(old('without_spam_flag['.$value.']', $without_spam_flag[$value]) == $toggle_off){
                                                         $check_default = false;
                                                     }
                                                 @endphp
