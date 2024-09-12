@@ -79,14 +79,17 @@
                                             $toggle_off = 0; //トグルをOFFにした時の値
                                             $toggle_id = 'email_notification'; //トグルのID
                                             $checkbox_name = $toggle_id; //input(hidden,チェックボックス)のname
-                                            //チェック有無のデフォルト状態
+                                            $old = old($checkbox_name, $email_notification);
+
+                                            //デフォルトのチェック状態
                                             $check_default = true;
-                                            if(old("email_notification", $email_notification) == $toggle_off){
+                                            //チェック外されたらOFFにする
+                                            if($old == $toggle_off){
                                                 $check_default = false;
                                             }
                                         @endphp
-                                        {{ Form::hidden($checkbox_name, $toggle_off) }}
-                                        {{ Form::checkbox($checkbox_name, $toggle_on, $check_default, [ 'id' => $toggle_id, 'class' => 'custom-control-input']) }}
+                                        <input type="hidden" name="{{ $checkbox_name }}" value="{{ $toggle_off }}">
+                                        <input type="checkbox" name="{{ $checkbox_name }}" id="{{ $toggle_id }}" class="custom-control-input" value="{{ $toggle_on }}" @if($check_default) checked="checked" @endif>
                                         <label for="{{ $toggle_id }}" class="custom-control-label">
                                             @foreach (config('const.setting.MAIL_NOTIFICATION') as $key => $value)
                                                 @php
@@ -205,14 +208,17 @@
                                                     $toggle_off = config('const.setting.WITHOUT_SPAM_FLAG_ID'); //トグルをOFFにした時の値
                                                     $toggle_id = 'hdn_CheckContainSpam_' . $value; //トグルのID
                                                     $checkbox_name = 'without_spam_flag[' . $value . ']'; //input(hidden,チェックボックス)のname
-                                                    //チェック有無のデフォルト状態
+                                                    $old = old("without_spam_flag.$value", $without_spam_flag[$value]);
+
+                                                    //デフォルトのチェック状態
                                                     $check_default = true;
-                                                    if(old('without_spam_flag['.$value.']', $without_spam_flag[$value]) == $toggle_off){
+                                                    //チェック外されたらOFFにする
+                                                    if($old == $toggle_off){
                                                         $check_default = false;
                                                     }
                                                 @endphp
-                                                {{ Form::hidden($checkbox_name, $toggle_off) }}
-                                                {{ Form::checkbox($checkbox_name, $toggle_on, $check_default, [ 'id' => $toggle_id, 'class' => 'custom-control-input']) }}
+                                                <input type="hidden" name="{{ $checkbox_name }}" value="{{ $toggle_off }}">
+                                                <input type="checkbox" name="{{ $checkbox_name }}" id="{{ $toggle_id }}" class="custom-control-input" value="{{ $toggle_on }}" @if($check_default) checked="checked" @endif>
                                                 <label for="{{ $toggle_id }}" class="custom-control-label">
                                                     @foreach (config('const.setting.SPAM_DECISION_TEXT') as $key => $value)
                                                         @php

@@ -179,14 +179,17 @@
                                         $toggle_off = 0; //トグルをOFFにした時の値
                                         $toggle_id = 'dlkey_input_type'; //トグルのID
                                         $checkbox_name = $toggle_id; //input(hidden,チェックボックス)のname
-                                        //チェック有無のデフォルト状態
+                                        $old = old($checkbox_name,$toggle_on);
+
+                                        //デフォルトのチェック状態
                                         $check_default = true;
-                                        if(old($checkbox_name,$toggle_on) == $toggle_off){
+                                        //チェック外されたらOFFにする
+                                        if($old == $toggle_off){
                                             $check_default = false;
                                         }
                                     @endphp
-                                    {{ Form::hidden($checkbox_name, $toggle_off) }}
-                                    {{ Form::checkbox($checkbox_name, $toggle_on, $check_default, [ 'id' => $toggle_id, 'class' => 'custom-control-input']) }}
+                                    <input type="hidden" name="{{ $checkbox_name }}" value="{{ $toggle_off }}">
+                                    <input type="checkbox" name="{{ $checkbox_name }}" id="{{ $toggle_id }}" class="custom-control-input" value="{{ $toggle_on }}" @if($check_default) checked="checked" @endif>
                                     <label for="{{ $toggle_id }}" class="custom-control-label">
                                         @foreach (config('const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST') as $key => $value)
                                             @php
