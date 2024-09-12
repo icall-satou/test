@@ -167,17 +167,12 @@
                             @endcan
                         </div>
 
-                        @php( $col_class = 'col-12' )
-                        @can('manage_auth')
-                            @php( $col_class = 'col-10' )
-                        @endcan
-
                         {{-- 緊急連絡 --}}
                         <div id="dashboard-emergency-list" class="category" data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}">
                             @foreach ($emergency_data as $key => $data)
                                 <div class="card anouncement" data-id="{{ $data->id }}" data-delete-title="{{ $emergency_date[$key]['ins_date'] ?? '' }}  {{ $data->message }}">
                                     <div class="card-header d-flex px-3 pr-1">
-                                        <div class="{{ $col_class }} p-0 card-title text-dark">
+                                        <div class="flex-fill p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
                                                     <div class="px-1 text-white bg-danger mb-1 text-center" style="font-size: 0.75rem;">
@@ -191,11 +186,11 @@
                                             </div>
                                         </div>
                                         @can('manage_auth')
-                                            <div class="col flex-fill p-0 pr-0 pl-2 card-tools">
-                                                <button type="button" class="btn btn-dark my-1 btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/emergency-announcement/{{ $data->id }}")'>
+                                            <div class="p-0 pl-2 pr-4 card-tools">
+                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/emergency-announcement/{{ $data->id }}")'>
                                                     編集
                                                 </button>
-                                                <button type="button" class="btn btn-danger my-1 btn-sm action-btn delete-btn" value="{{ $data->id }}">
+                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
                                                     削除
                                                 </button>
                                             </div>
@@ -210,7 +205,7 @@
                             @foreach ($announcement_data as $key => $data)
                                 <div id="announcement-{{ $data->id }}" class="card collapsed-card anouncement" data-id="{{ $data->id }}" data-delete-title="{{ $announce_date[$key]['ins_date'] ?? '' }} {{ $data->title }}">
                                     <div class="card-header d-flex px-3 pr-1">
-                                        <div class="{{ $col_class }} p-0 card-title text-dark">
+                                        <div class="flex-fill p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
                                                     {{ $announce_date[$key]['ins_date'] ?? '' }}
@@ -220,16 +215,16 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col flex-fill p-0 pr-0 pl-2 card-tools">
+                                        <div class="p-0 pl-2 card-tools">
                                             @can('manage_auth')
-                                                <button type="button" class="btn btn-dark my-1 btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/announcement/{{ $data->id }}")'>
+                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/announcement/{{ $data->id }}")'>
                                                     編集
                                                 </button>
-                                                <button type="button" class="btn btn-danger my-1 btn-sm action-btn delete-btn" value="{{ $data->id }}">
+                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
                                                     削除
                                                 </button>
                                             @endcan
-                                            <button type="button" class="btn btn-tool my-1 ml-1 p-0" data-card-widget="collapse">
+                                            <button type="button" class="btn btn-tool m-1 p-0" data-card-widget="collapse">
                                                 <i class="fas fa-la fa-plus">
                                                 </i>
                                             </button>
@@ -277,11 +272,11 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col flex-fill p-0 pr-0 card-tools text-right">
-                                            <button type="button" class="btn btn-dark my-1 btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/client-announcement/{{ $data->id }}")'>
+                                        <div class="p-0 pr-0 card-tools text-right">
+                                            <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/client-announcement/{{ $data->id }}")'>
                                                 編集
                                             </button>
-                                            <button type="button" class="btn btn-danger my-1 btn-sm action-btn delete-btn" value="{{ $data->id }}">
+                                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
                                                 削除
                                             </button>
                                         </div>
@@ -829,11 +824,7 @@
                             element = `
                                 <div class="card anouncement" data-id="${response.id}" data-delete-title="${to_date} ${data.emergency_message}">
                                     <div class="card-header d-flex px-3 pr-1">
-                                        @php( $col_class = 'col-12' )
-                                        @can('manage_auth')
-                                            @php( $col_class = 'col-10' )
-                                        @endcan
-                                        <div class="{{ $col_class }} p-0 card-title text-dark">
+                                        <div class="flex-fill p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
                                                     <div class="px-1 text-white bg-danger mb-1 text-center" style="font-size: 0.75rem;">
@@ -849,11 +840,11 @@
                                             </div>
                                         </div>
                                         @can('manage_auth')
-                                            <div class="col flex-fill p-0 pr-0 pl-2 card-tools">
-                                                <button type="button" class="btn btn-dark my-1 btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/emergency-announcement/${response.id}")'>
+                                            <div class="p-0 pl-2 pr-4 card-tools">
+                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/emergency-announcement/${response.id}")'>
                                                     編集
                                                 </button>
-                                                <button type="button" class="btn btn-danger my-1 btn-sm action-btn delete-btn" value="${response.id}">
+                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
                                                     削除
                                                 </button>
                                             </div>
@@ -875,11 +866,7 @@
                             element = `
                                 <div id="announcement-${response.id}" class="card collapsed-card anouncement" data-id="${response.id}" data-delete-title="${to_date} ${data.announcement_title}">
                                     <div class="card-header d-flex px-3 pr-1">
-                                        @php( $col_class = 'col-12' )
-                                        @can('manage_auth')
-                                            @php( $col_class = 'col-10' )
-                                        @endcan
-                                        <div class="{{ $col_class }} p-0 card-title text-dark">
+                                        <div class="flex-fill p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
                                                     ${to_date}
@@ -891,16 +878,16 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col flex-fill p-0 pr-0 pl-2 card-tools">
+                                        <div class="p-0 pl-2 card-tools">
                                             @can('manage_auth')
-                                                <button type="button" class="btn btn-dark my-1 btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/announcement/${response.id}")'>
+                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/announcement/${response.id}")'>
                                                     編集
                                                 </button>
-                                                <button type="button" class="btn btn-danger my-1 btn-sm action-btn delete-btn" value="${response.id}">
+                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
                                                     削除
                                                 </button>
                                             @endcan
-                                            <button type="button" class="btn btn-tool my-1 ml-1 p-0" data-card-widget="collapse">
+                                            <button type="button" class="btn btn-tool m-1 p-0" data-card-widget="collapse">
                                                 <i class="fas fa-la fa-plus">
                                                 </i>
                                             </button>
@@ -945,11 +932,11 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col flex-fill p-0 pr-0 card-tools text-right">
-                                            <button type="button" class="btn btn-dark my-1 btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/client-announcement/${response.id}")'>
+                                        <div class="p-0 pr-0 card-tools text-right">
+                                            <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/client-announcement/${response.id}")'>
                                                 編集
                                             </button>
-                                            <button type="button" class="btn btn-danger my-1 btn-sm action-btn delete-btn" value="${response.id}">
+                                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
                                                 削除
                                             </button>
                                         </div>
