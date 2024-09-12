@@ -178,7 +178,7 @@
                                                     <div class="px-1 text-white bg-danger mb-1 text-center" style="font-size: 0.75rem;">
                                                         緊急連絡
                                                     </div>
-                                                    {{ $emergency_date[$key]['ins_date'] ?? '' }}
+                                                    <span class="date">{{ $emergency_date[$key]['ins_date'] ?? '' }}</span>
                                                 </div>
                                                 <div class="text flex-grow-1" style="max-height: 300px; min-height: 100%; overflow-y: scroll; font-size: 0.9rem; word-break: break-all;">
                                                     {!! $data->message !!}
@@ -208,7 +208,7 @@
                                         <div class="flex-fill p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
-                                                    {{ $announce_date[$key]['ins_date'] ?? '' }}
+                                                    <span class="date">{{ $announce_date[$key]['ins_date'] ?? '' }}</span>
                                                 </div>
                                                 <div class="announcement-title" style="font-size: 0.9rem; word-break: break-all;">
                                                     {!! $data->title !!}
@@ -265,7 +265,7 @@
                                         <div class="col-10 p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
-                                                    {{ $client_date[$key]['ins_date'] ?? '' }}
+                                                    <span class="date">{{ $client_date[$key]['ins_date'] ?? '' }}</span>
                                                 </div>
                                                 <div class="text flex-grow-1" style="max-height: 300px; min-height: 100%; overflow-y: scroll; font-size: 0.9rem; word-break: break-all;">
                                                     {!! $data->message !!}
@@ -627,7 +627,7 @@
                     action = 'delete';
 
                     // 削除確認
-                    if (!confirm('下記を削除します。よろしいでしょうか？\n\n' + $(this).closest('.anouncement').data('delete-title'))) {
+                    if (!confirm('下記を削除します。よろしいでしょうか？\n\n' + $(this).closest('.anouncement').attr('data-delete-title'))) {
                         return;
                     }
                 } else if ($(this).hasClass('store-btn')) {
@@ -813,8 +813,7 @@
                         .remove();
                     closeModal();
                 } else {
-                    let update_element = $('.category[data-category-id="' + category_id + '"] div[data-id="' + id +
-                        '"] .text');
+                    let update_element = $('.category[data-category-id="' + category_id + '"] div[data-id="' + id + '"]');
                     let store_element = $('.category[data-category-id="' + category_id + '"]');
                     let element = '';
 
@@ -830,7 +829,7 @@
                                                     <div class="px-1 text-white bg-danger mb-1 text-center" style="font-size: 0.75rem;">
                                                         緊急連絡
                                                     </div>
-                                                    ${to_date}
+                                                    <span class="date">${to_date}</span>
                                                 </div>
                                                 <div class="text flex-grow-1" style="max-height: 300px; min-height: 100%; overflow-y: scroll; font-size: 0.9rem; word-break: break-all;">
                             ` +
@@ -857,7 +856,9 @@
                             $('.anouncement-none').remove();
                         } else if (action === 'update') {
                             // 緊急連絡を更新
-                            update_element.html(data.emergency_message.replace(/\n/g, '<br>'));
+                            let data_date = update_element.find('.date').text();
+                            update_element.attr('data-delete-title', data_date + ' ' + data.emergency_message);
+                            update_element.find('.text').html(data.emergency_message.replace(/\n/g, '<br>'));
                         }
 
                     } else if (category_name === 'announcement') {
@@ -869,7 +870,7 @@
                                         <div class="flex-fill p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
-                                                    ${to_date}
+                                                    <span class="date">${to_date}</span>
                                                 </div>
                                                 <div class="announcement-title" style="font-size: 0.9rem; word-break: break-all;">
                             ` +
@@ -907,10 +908,9 @@
                             $('.anouncement-none').remove();
                         } else if (action === 'update') {
                             // お知らせを更新
-                            update_element = $('.category[data-category-id="' + category_id + '"] div[data-id="' +
-                                id + '"]');
-                            update_element.find('.announcement-title').html(data.announcement_title.replace(/\n/g,
-                                '<br>'));
+                            let data_date = update_element.find('.date').text();
+                            update_element.attr('data-delete-title', data_date + ' ' + data.announcement_title);
+                            update_element.find('.announcement-title').html(data.announcement_title.replace(/\n/g,'<br>'));
                             update_element.find('.text').html(data.announcement_message.replace(/\n/g, '<br>'));
                         }
 
@@ -923,7 +923,7 @@
                                         <div class="col-10 p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
-                                                    ${to_date}
+                                                    <span class="date">${to_date}</span>
                                                 </div>
                                                 <div class="text flex-grow-1" style="max-height: 300px; min-height: 100%; overflow-y: scroll; font-size: 0.9rem; word-break: break-all;">
                             ` +
@@ -948,7 +948,9 @@
                             $('.client-anouncement-none').remove();
                         } else if (action === 'update') {
                             // 管理者通知を更新
-                            update_element.html(data.client_message.replace(/\n/g, '<br>'));
+                            let data_date = update_element.find('.date').text();
+                            update_element.attr('data-delete-title', data_date + ' ' + data.client_message);
+                            update_element.find('.text').html(data.client_message.replace(/\n/g, '<br>'));
                         }
                     }
                     closeModal();
