@@ -300,21 +300,19 @@
 
         function setModalContents(data, id, type) {
             $('#modalTarget').html('');
-
-            $('#modalTarget').append(getDetailPageLink(id, type));
             $('#modalTarget').append(data);
         }
 
         function getDetailPageLink(id, type) {
-            return '<p><a href="/receive_check/detail/' + id + '/' + type +
-                '" class="btn bg-gradient-dark btn-xs" target="_blank">ページで表示</a></p>';
+            return '<div class="p-4 pt-0"><a href="/receive_check/detail/' + id + '/' + type +
+                '" class="btn bg-gradient-dark btn-block col-3 mx-auto" target="_blank">ページで表示</a></div>';
         }
+
         //detailを取る通信
         async function getDetail(id, type) {
             // modalを開く
             $('#modalTarget').html('');
-            $('#modalTarget').append(getDetailPageLink(id, type));
-            $('#modalTarget').append("取得中" + id);
+            $('#modalTarget').append('<div class="w-100 h-100 d-flex align-items-center justify-content-center">取得中: ' + id + '</div>');
             openModal();
 
             // データ取得
@@ -333,13 +331,14 @@
                     const doc = parser.parseFromString(data, "text/html");
                     if (doc.getElementById("mail_detail")) {
                         const message = doc.getElementById("mail_detail").outerHTML;
-                        setModalContents(message, id, type);
+                        setModalContents('<div class="p-4">' + message + '</div>', id, type);
+                        $('#modalTarget').append(getDetailPageLink(id, type));
                     } else {
-                        setModalContents($('<p>取得に失敗しました</p>'), id, type);
+                        setModalContents($('<div class="w-100 h-100 d-flex align-items-center justify-content-center">取得に失敗しました</div>'), id, type);
                     }
                 })
                 .catch(error => {
-                    setModalContents($('<p>取得に失敗しました</p>'), id, type);
+                    setModalContents($('<div class="w-100 h-100 d-flex align-items-center justify-content-center">取得に失敗しました</div>'), id, type);
                 });
         }
     </script>
