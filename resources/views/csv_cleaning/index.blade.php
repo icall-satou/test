@@ -181,6 +181,9 @@
                                         $checkbox_name = $toggle_id; //input(hidden,チェックボックス)のname
                                         //チェック有無のデフォルト状態
                                         $check_default = true;
+                                        if(old($checkbox_name,$toggle_on) == $toggle_off){
+                                            $check_default = false;
+                                        }
                                     @endphp
                                     {{ Form::hidden($checkbox_name, $toggle_off) }}
                                     {{ Form::checkbox($checkbox_name, $toggle_on, $check_default, [ 'id' => $toggle_id, 'class' => 'custom-control-input']) }}
