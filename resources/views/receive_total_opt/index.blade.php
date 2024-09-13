@@ -280,9 +280,9 @@
                 var sClientCode = oClientCodeSelectElement.value;
                 var sUrl = `/receive_total_opt/${sClientCode}`;
                 if ("{{ $search_date }}") {
-                    sUrl += "/{{ $search_type }}/{{ $search_date }}?clientCodeSelector=1";
+                    sUrl += "/{{ $search_type }}/{{ $search_date }}";
                 }
-                window.location.href = sUrl;
+                window.location.href = sUrl + "?clientCodeSelector=1";
             });
 
             // 各キャリアの着弾成功率のグラフを表示する処理（LineChart）
