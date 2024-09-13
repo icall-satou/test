@@ -304,8 +304,8 @@
         }
 
         function getDetailPageLink(id, type) {
-            return '<div class="p-4 pt-0"><a href="/receive_check/detail/' + id + '/' + type +
-                '" class="btn bg-gradient-dark btn-block col-3 mx-auto" target="_blank">ページで表示</a></div>';
+            return '<div class="pt-4 px-4 pb-0"><a href="/receive_check/detail/' + id + '/' + type +
+                '" class="btn bg-gradient-dark btn-xs px-2" target="_blank">ページで表示</a></div>';
         }
 
         //detailを取る通信
@@ -331,8 +331,7 @@
                     const doc = parser.parseFromString(data, "text/html");
                     if (doc.getElementById("mail_detail")) {
                         const message = doc.getElementById("mail_detail").outerHTML;
-                        setModalContents('<div class="p-4">' + message + '</div>', id, type);
-                        $('#modalTarget').append(getDetailPageLink(id, type));
+                        setModalContents($(getDetailPageLink(id, type) + '<div class="p-4">' + message + '</div>'), id, type);
                     } else {
                         setModalContents($('<div class="w-100 h-100 d-flex align-items-center justify-content-center">取得に失敗しました</div>'), id, type);
                     }
