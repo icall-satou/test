@@ -262,7 +262,7 @@
                             @forelse ($client_data as $key => $data)
                                 <div class="card anouncement" data-id="{{ $data->id }}" data-delete-title="{{ $client_date[$key]['ins_date'] ?? '' }} {{ $data->message }}">
                                     <div class="card-header d-flex px-3">
-                                        <div class="col-10 p-0 card-title text-dark">
+                                        <div class="flex-fill p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
                                                     <span class="date">{{ $client_date[$key]['ins_date'] ?? '' }}</span>
@@ -272,7 +272,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="p-0 pr-0 card-tools text-right">
+                                        <div class="p-0 pl-2 card-tools text-right">
                                             <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/client-announcement/{{ $data->id }}")'>
                                                 編集
                                             </button>
@@ -920,7 +920,7 @@
                             element = `
                                 <div class="card anouncement" data-id="${response.id}" data-delete-title="${to_date} ${data.client_message}">
                                     <div class="card-header d-flex px-3">
-                                        <div class="col-10 p-0 card-title text-dark">
+                                        <div class="flex-fill p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
                                                     <span class="date">${to_date}</span>
@@ -932,7 +932,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="p-0 pr-0 card-tools text-right">
+                                        <div class="p-0 pl-2 card-tools text-right">
                                             <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/client-announcement/${response.id}")'>
                                                 編集
                                             </button>
