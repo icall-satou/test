@@ -188,6 +188,7 @@
                                             $check_default = false;
                                         }
                                     @endphp
+                                    {{-- こちらのhidden要素はファサードでの記載を避けてください。valueでoldの値を参照してしまうので。参考: https://qiita.com/snbk/items/e8f3399f9285945b7868 --}}
                                     <input type="hidden" name="{{ $checkbox_name }}" value="{{ $toggle_off }}">
                                     <input type="checkbox" name="{{ $checkbox_name }}" id="{{ $toggle_id }}" class="custom-control-input" value="{{ $toggle_on }}" @if($check_default) checked="checked" @endif>
                                     <label for="{{ $toggle_id }}" class="custom-control-label">

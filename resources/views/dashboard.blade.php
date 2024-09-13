@@ -148,7 +148,7 @@
             </div>
             <div class="card-body">
                 <div class="row">
-                    {{-- 緊急連絡・ お知らせ --}}
+                    {{-- 緊急連絡・ お知らせ (アイコールでのみ追加・編集・削除可能) --}}
                     <div class="col-12 col-xl-6 mb-4 mb-xl-0 pr-xl-3">
                         <div class="d-flex align-items-center mb-4"> 
                             <div class="font-weight-bold mr-3 text-danger" style="letter-spacing: 1px;">
@@ -246,7 +246,7 @@
                         </div>
                     </div>
 
-                    {{-- 管理者通知 --}}
+                    {{-- 管理者通知 (お客様側で利用) --}}
                     <div class="col-12 col-xl-6 pl-xl-3">
                         <div class="d-flex align-items-center mb-4">
                             <div class="font-weight-bold mr-3" style="color: #008CFF; letter-spacing: 1px;">
