@@ -463,7 +463,7 @@
         function switchSearchDateDisplay(p_sSearch_type) {
             switch (p_sSearch_type) {
                 case "by_time":
-                    $('input[name="search_date"]').prop('placeholder','2000-01-01');
+                    $('input[name="search_date"]').prop('placeholder', '{{ config('const.CALENDAR_PLACEHOLDER.DAY') }}');
 
                     // inputmaskの設定
                     $('.datetimepicker-input').inputmask('option', {
@@ -474,11 +474,10 @@
                     // 時間別（年月日の表示）
                     $('#search_date').datetimepicker('dayViewHeaderFormat', 'YYYY-MM-DD');
                     $('#search_date').datetimepicker('format', 'YYYY-MM-DD');
-                    $('input[name="search_date"]').attr('placeholder','2000-01-01');
                     break;
 
                 case "daily":
-                    $('input[name="search_date"]').prop('placeholder','2000-01');
+                    $('input[name="search_date"]').prop('placeholder', '{{ config('const.CALENDAR_PLACEHOLDER.MONTH') }}');
 
                     // inputmaskの設定
                     $('.datetimepicker-input').inputmask('option', {
