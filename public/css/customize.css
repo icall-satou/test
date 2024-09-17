@@ -10,6 +10,38 @@
 .card-header {
     color: slategray;
 }
+/* 閉じるボタンの押下範囲をヘッダー全体にする */
+.card-header > .card-tools:has(button[data-card-widget="collapse"]){
+    padding-right: 26px !important;
+}
+.card-header > .card-tools > *{
+    position: relative;
+    z-index: 1;
+}
+.card-header >  .card-tools > button[data-card-widget="collapse"]{
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    text-align: right;
+    margin: 0;
+    padding: 0;
+    z-index: 0;
+    transition: color 0.2s, background 0.2s;
+}
+.card-header >  .card-tools > button[data-card-widget="collapse"] > i{
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    font-size: 14px;
+}
+.card-header >  .card-tools > button[data-card-widget="collapse"]:hover{
+    color: rgba(173, 181, 189, 0.6);
+    background: rgba(255,255,255,0.4);
+}
+
 /* フォームのラベル */
 .col-form-label{
     color: slategray;

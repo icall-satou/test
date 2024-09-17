@@ -32,7 +32,7 @@
                 </div>
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
@@ -60,7 +60,7 @@
                                 CHECK+：着弾率
                             </div>
                             <div class="card-tools">
-                                <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                                <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                     <i class="fas fa-la fa-minus">
                                     </i>
                                 </button>
@@ -100,7 +100,7 @@
                                     OPT+：デイリー送信数
                                 </div>
                                 <div class="card-tools">
-                                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                         <i class="fas fa-la fa-minus">
                                         </i>
                                     </button>
@@ -140,7 +140,7 @@
                     連絡事項・通知
                 </div>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
@@ -204,7 +204,7 @@
                         <div id="dashboard-announcement-list" class="category" data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.ANNOUNCEMENT') }}">
                             @foreach ($announcement_data as $key => $data)
                                 <div id="announcement-{{ $data->id }}" class="card collapsed-card anouncement" data-id="{{ $data->id }}" data-delete-title="{{ $announce_date[$key]['ins_date'] ?? '' }} {{ $data->title }}">
-                                    <div class="card-header d-flex px-3 pr-1">
+                                    <div class="card-header d-flex align-items-center px-3 pr-1">
                                         <div class="w-100 p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
@@ -224,7 +224,7 @@
                                                     削除
                                                 </button>
                                             @endcan
-                                            <button type="button" class="btn btn-tool m-1 p-0" data-card-widget="collapse">
+                                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                                 <i class="fas fa-la fa-plus">
                                                 </i>
                                             </button>
@@ -866,7 +866,7 @@
                             // お知らせを登録
                             element = `
                                 <div id="announcement-${response.id}" class="card collapsed-card anouncement" data-id="${response.id}" data-delete-title="${to_date} ${data.announcement_title}">
-                                    <div class="card-header d-flex px-3 pr-1">
+                                    <div class="card-header d-flex align-items-center px-3 pr-1">
                                         <div class="w-100 p-0 card-title text-dark">
                                             <div class="d-flex h-100">
                                                 <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
@@ -888,7 +888,7 @@
                                                     削除
                                                 </button>
                                             @endcan
-                                            <button type="button" class="btn btn-tool m-1 p-0" data-card-widget="collapse">
+                                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                                 <i class="fas fa-la fa-plus">
                                                 </i>
                                             </button>

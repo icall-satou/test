@@ -24,7 +24,7 @@
                         </div>
                         <div class="card-tools">
                             {{-- 最小化ボタン --}}
-                            <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
+                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                 <i class="fas fa-la fa-minus">
                                 </i>
                             </button>
@@ -53,7 +53,7 @@
                         </div>
                         <div class="card-tools">
                             {{-- 最小化ボタン --}}
-                            <button type="button" class="btn btn-tool my-0 py-0" data-card-widget="collapse">
+                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                 @if ($search_form_close_flag)
                                     <i class="fas fa-la fa-plus">
                                 @else
