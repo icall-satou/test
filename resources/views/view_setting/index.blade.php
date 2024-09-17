@@ -3,22 +3,22 @@
 @section('title', '閲覧設定')
 
 @section('content_header')
-    <h1>閲覧設定</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0">
+    {{-- tableが常にcontainerの幅一杯になるのをd-flexで防止 --}}
+    <div class="container mx-0 px-0 pt-3 d-flex flex-column align-items-start">
         {{ Form::open(['route' => 'view_setting.update']) }}
-        <div class="card card-success">
+        <div class="card">
             <div class="card-header">
-                <div class="card-title
-                    col-form-label">
+                <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
                     閲覧設定（顧客名：{{ $client_data->client_name ?? '' }}）
                 </div>
             </div>
             <div class="card-body">
-                <table id="client_code_data" class="table table-bordered table-striped text-nowrap table-responsive"
+                <table id="client_code_data" class="table table-bordered table-striped text-nowrap table-responsive mb-3"
                     style="word-break: keep-all;text-align:center;">
                     <thead>
                         <th>&nbsp;</th>
@@ -76,9 +76,9 @@
                         @endforeach
                     </tbody>
                 </table>
-            </div>
-            <div class="card-footer">
-                <input type="submit" class='btn btn-success' id = 'editSet' value = '設定'>
+                <div class="text-center">
+                    <input type="submit" class="btn bg-gradient-info col-3" id ="editSet" value ="設定">
+                </div>
             </div>
         </div>
         {{ Form::close() }}

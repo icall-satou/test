@@ -3,72 +3,91 @@
 @section('title', 'FROMドメイングループ管理')
 
 @section('content_header')
-    <h1>FROMドメイングループ管理</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0">
-        <x-adminlte-card title="FROMドメイングループ登録" theme="success" icon="fas fa-lg fa-edit" collapsible>
-            {{-- エラー --}}
-            @if (count($errors) > 0)
-                <div class="alert alert-danger" role="alert">
-                    @foreach ($errors->all() as $error)
-                        <strong>{{ $error }}</strong><br>
-                    @endforeach
+    <div class="container col-12 col-xl-7 mx-0 px-0 pt-3">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-edit mr-1"></i>
+                    FROMドメイングループ登録
                 </div>
-            @endif
-            {{-- 成功 --}}
-            @if (session('message'))
-                <div class="alert alert-success">
-                    <strong>{{ session('message') }}</strong>
+                <div class="card-tools">
+                    {{-- 最小化ボタン --}}
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-la fa-minus">
+                        </i>
+                    </button>
                 </div>
-            @endif
+            </div>
 
-            {{ Form::open(['url' => $route_name]) }}
-            <div class="row row-cols-1 row-cols-sm-2">
-                <div class="col col-sm-12 col-md-6 form-group">
-                    <div class="row pr-md-2">
-                        {{ Form::label('group_name', 'グループ名', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                        <div class="col-6 col-md-7 col-xl-9">
+            <div class="card-body" style="display: block;">
+                {{-- エラー --}}
+                @if (count($errors) > 0)
+                    <div class="alert alert-danger" role="alert">
+                        @foreach ($errors->all() as $error)
+                            <strong>{{ $error }}</strong><br>
+                        @endforeach
+                    </div>
+                @endif
+                {{-- 成功 --}}
+                @if (session('message'))
+                    <div class="alert alert-success">
+                        <strong>{{ session('message') }}</strong>
+                    </div>
+                @endif
+
+                {{ Form::open(['url' => $route_name]) }}
+
+                <div class="form-group">
+                    <div class="row">
+                        {{ Form::label('group_name', 'グループ名', ['class' => 'col-form-label col-2 font-weight-normal']) }}
+                        <div class="col-10">
                             {{ Form::text('group_name', $group_name, ['id' => 'group_name', 'class' => 'form-control', 'placeholder' => 'test']) }}
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="row row-cols-1 row-cols-sm-2">
-                <div class="col col-sm-12 col-md-6 form-group">
-                    <div class="row pr-md-2">
-                        {{ Form::label('from_domain_list_text', 'FROMドメイン', ['class' => 'col-form-label col-6 col-md-5 col-xl-3 px-xl-0']) }}
-                        <div class="col-6 col-md-7 col-xl-9">
+                <div class="form-group">
+                    <div class="row">
+                        {{ Form::label('from_domain_list_text', 'FROMドメイン', ['class' => 'col-form-label col-2 font-weight-normal']) }}
+                        <div class="col-10">
                             {{ Form::textarea('from_domain_list_text', $from_domain_list_text, ['id' => 'from_domain_list_text', 'class' => 'form-control', 'placeholder' => 'test.com' . "\n" . 'test.jp']) }}
                         </div>
                     </div>
                 </div>
-            </div>
-            <x-slot name="footerSlot">
+                <div class="text-center">
                     @can('auth_additional_update', 'CHECK')
                         {{-- 削除権限がある顧客に表示 --}}
-                        {{ Form::submit($op_name, ['class' => 'btn btn-success']) }}
+                        {{ Form::submit($op_name, ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{-- 権限がなければdisabled化 --}}
-                        {{ Form::button($op_name, ['class' => 'btn btn-success', 'disabled']) }}
+                        {{ Form::button($op_name, ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
-                    <a href={{ route('from_domain_group_manage.index', ['client_code' => $client_code]) }}
-                        class="btn btn-secondary float-right">クリア</a>
-            </x-slot>
+                </div>
 
-            {{ Form::close() }}
-        </x-adminlte-card>
+                {{ Form::close() }}
+            </div>
+        </div>
+    </div>
 
-        <x-adminlte-card title="登録済み一覧" body-class="table-responsive p-0">
+    {{-- 検索結果 --}}
+    <div class="container col-12 col-xl-7 mx-0 mt-5 px-0">
+        <div class="d-flex align-items-center mb-2">
+            <h5 class="m-0">
+                登録済み一覧
+            </h5>
+        </div>
+        <div class="overflow-auto mw-100">
             {{ Form::open(['route' => 'from_domain_group_manage.delete', 'id' => 'form']) }}
             {{ Form::hidden('id', '', ['id' => 'id']) }}
             {{ Form::hidden('client_code', $client_code, ['id' => 'client_code']) }}
             <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
                 <thead>
-                    <th>グループ名</th>
-                    <th>FROMドメイン</th>
-                    <th></th>
+                    <th class="bg-white font-weight-normal">グループ名</th>
+                    <th class="bg-white font-weight-normal">FROMドメイン</th>
+                    <th class="bg-white font-weight-normal"></th>
                 </thead>
                 <tbody>
                     @if (!empty($from_domain_group_list))
@@ -91,11 +110,11 @@
                                     @can('auth_additional_update', 'CHECK')
                                         {{-- 削除権限がある顧客に表示 --}}
                                         <a href={{ route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code]) }}
-                                            class="btn btn-info">編集</a>
-                                        {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
+                                            class="btn bg-gradient-dark">編集</a>
+                                        {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
                                     @else
-                                        {{ Form::button('編集', ['class' => 'btn btn-info', 'id' => $data->id, 'disabled']) }}
-                                        {{ Form::button('削除', ['class' => 'btn btn-danger', 'data-id' => $data->id, 'disabled']) }}
+                                        {{ Form::button('編集', ['class' => 'btn bg-gradient-dark', 'id' => $data->id, 'disabled']) }}
+                                        {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'disabled']) }}
                                     @endcan
                                 </td>
                             </tr>
@@ -105,10 +124,24 @@
             </table>
             {{ Form::close() }}
             @if (false)
-                {{ $from_domain_group_list->links() }}
-            @endif
-        </x-adminlte-card>
+                <div class="d-flex justify-content-center align-items-center">
+                    <div class="mb-3 mr-3">
+                        <span class="text-black-50">
+                            検索結果
+                        </span>
+                        <span class="font-weight-bold">
+                            {{ number_format($from_domain_group_list->total()) }}
+                        </span>
+                        <span class="text-black-50">
+                            件
+                        </span>
+                    </div>
 
+                    {{-- ページネーション --}}
+                    {{ $from_domain_group_list->links() }}
+                </div>
+            @endif
+        </div>
     </div>
     <style>
         .from_domain_list {

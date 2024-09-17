@@ -304,6 +304,12 @@ return [
         'DAY' => 1,
         'MINUTE' => 2,
     ],
+    // カレンダーのプレースホルダー
+    'CALENDAR_PLACEHOLDER' => [
+        'MONTH' => '2000-01',
+        'DAY' => '2000-01-01',
+        'MINUTE' => '2000-01-01 00:00',
+    ],
 
     // opt_setting_ses_domainコレクションで、同様の内容で更新するキャリア
     'OPT_SETTING_SES_DOMAIN_UPDATE' => [

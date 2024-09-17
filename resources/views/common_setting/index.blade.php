@@ -3,21 +3,21 @@
 @section('title', '共通設定')
 
 @section('content_header')
-    <h1>共通設定</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="overflow-auto mw-100">
+    <div class="container col-12 col-xl-7 mx-0 px-0 pt-3">
         {{ Form::open(['route' => 'common_setting.update']) }}
         <div class="card">
-            <div class="card-header bg-success">
-                <div class="card-title col-form-label">
+            <div class="card-header">
+                <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
                     共通設定
                 </div>
             </div>
             <div class="card-body">
-                <table class="table table-bordered table-striped" style="word-break: keep-all;">
+                <table class="table table-bordered table-striped mb-3" style="word-break: keep-all;">
                     <thead>
                         <th style="width: 5%">順序入替</th>
                         <th style="width: 5%">表示順序</th>
@@ -51,15 +51,13 @@
                         @endforeach
                     </tbody>
                 </table>
-            </div>
-            <div class="card-footer">
-                <th colspan="2" style="text-align:center;">
+                <div class="text-center">
                     @can('auth_additional_update', 'OTHER')
-                        {{ Form::submit('設定', ['class' => 'btn btn-success']) }}
+                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
-                        {{ Form::button('設定', ['class' => 'btn btn-success', 'disabled']) }}
+                        {{ Form::button('設定', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
-                </th>
+                </div>
             </div>
         </div>
         {{ Form::close() }}
