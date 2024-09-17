@@ -618,9 +618,14 @@
             }
         });
 
-        // トグルボタン横のテキストを切り替え
-        // DLkey入力のトグル切り替え時実行
-        toggleTextChange('dlkey_input_type');
+        // DLkey入力
+        let toggle_id = 'dlkey_input_type';
+        // トグルボタン横のテキストを表示
+        setToggleText(toggle_id);
+        // トグルボタンクリック時にチェックボックスの値切替
+        $('label[for="' + toggle_id + '"]').on('click', function() {
+            changeToggleText(toggle_id);
+        });
 
         // コピーボタン押下時の処理
         $('#btn_sfpcopy').click(function() {

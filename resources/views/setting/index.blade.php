@@ -337,13 +337,24 @@
                     $('#tooltip').hide();
                 });
 
-                // トグルボタン横のテキストを切り替え
                 // メール通知
-                toggleTextChange('email_notification');
+                let toggle_id = 'email_notification';
+                // トグルボタン横のテキストを表示
+                setToggleText(toggle_id);
+                // トグルボタンクリック時にチェックボックスの値切替
+                $('label[for="' + toggle_id + '"]').on('click', function() {
+                    changeToggleText(toggle_id);
+                });
+
                 // 迷惑メール設定
                 const carriers = ['docomo', 'gmail', 'yahoo', 'other'];
                 carriers.forEach(function(carrier) {
-                    toggleTextChange('hdn_CheckContainSpam_' + carrier);
+                    // トグルボタン横のテキストを表示
+                    setToggleText('hdn_CheckContainSpam_' + carrier);
+                    // トグルボタンクリック時にチェックボックスの値切替
+                    $('label[for="hdn_CheckContainSpam_' + carrier + '"]').on('click', function() {
+                        changeToggleText('hdn_CheckContainSpam_' + carrier);
+                    });
                 });
             });
         </script>
