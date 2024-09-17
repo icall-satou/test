@@ -1,3 +1,4 @@
+{{-- 2024/9/12 現在この画面は使用されていません--}}
 @extends('adminlte::page')
 
 @section('title', 'ステータス変更画面')

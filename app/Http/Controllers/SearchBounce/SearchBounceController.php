@@ -44,6 +44,9 @@ class SearchBounceController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;          // 顧客ID
 
+        //検索フォームを折り畳むかのフラグ(trueで畳む)
+        $search_form_close_flag = false;
+
         //検索フォームで入力した条件
         $client_code = $request->client_code;   // 顧客コード
         $mail_address = "";                     // メールアドレス
@@ -103,6 +106,9 @@ class SearchBounceController extends Controller
                 // セッションから検索条件を取得
                 $session = $request->session()->get('search_bounce');
                 if (!empty($session)) {
+                    //検索フォームを折り畳むかのフラグ(trueで畳む)
+                    $search_form_close_flag = true;
+
                     $mail_address = $session['mail_address'];
                     $send_date = $session['send_date'];
                     $type = $session['type'];
@@ -132,6 +138,9 @@ class SearchBounceController extends Controller
         } elseif ($method == self::METHOD_MODE_POST) {
             if ($request->btn_search) {
                 // 「検索」ボタン押下時
+                //検索フォームを折り畳むかのフラグ(trueで畳む)
+                $search_form_close_flag = true;
+
                 // フォームから検索条件を取得
                 $mail_address = $request->mail_address;
                 $send_date = $request->send_date;
@@ -167,6 +176,13 @@ class SearchBounceController extends Controller
                     $simple_error = $session['simple_error'];
                 }
             }
+        }
+
+        // 管理コードが選択された場合
+        if (intval($request->clientCodeSelector) === 1) {
+            // 検索条件を指定しているかのフラグ
+            // ※falseで検索フォームを開いたままにする
+            $search_form_close_flag = false;
         }
 
         // getOptDataBySearchFormに渡す検索フォームの条件
@@ -208,6 +224,7 @@ class SearchBounceController extends Controller
             'yesterday',
             'bounce_rate',
             'bulk_delete_count',
+            'search_form_close_flag'
         ));
     }
 

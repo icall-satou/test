@@ -72,6 +72,19 @@ class TotalOptController extends Controller
             abort(403);
         }
 
+        //検索フォームを折り畳むかのフラグ(trueで畳む)
+        $search_form_close_flag = false;
+        if (!empty($request->send_type) || !empty($request->search_type) || !empty($request->search_date) ) {
+            $search_form_close_flag = true;
+        }
+
+        // 管理コードが選択された場合
+        if (intval($request->clientCodeSelector) === 1) {
+            // 検索条件を指定しているかのフラグ
+            // ※falseで検索フォームを開いたままにする
+            $search_form_close_flag = false;
+        }
+
         //検索フォームで入力した条件、またはボタン（1日前、今日、1日後）の内容を取得
         if (!empty($request->search_type)) {
             $search_type = $request->search_type;
@@ -205,7 +218,8 @@ class TotalOptController extends Controller
             'client_code_data_sel',
             'client_code',
             'before_date_label',
-            'now_date_label'
+            'now_date_label',
+            'search_form_close_flag'
         ));
     }
 
