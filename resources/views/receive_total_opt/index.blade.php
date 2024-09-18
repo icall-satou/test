@@ -398,11 +398,7 @@
 
         });
 
-        $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
-            position: 'absolute',
-            display: 'none',
-            opacity: 0.8
-        }).appendTo('body');
+        $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').appendTo('body');
 
         // 時間（日）毎の小さい〇にマウスオーバーした際の処理
         $('#line-chart').bind('plothover', function(event, pos, item) {

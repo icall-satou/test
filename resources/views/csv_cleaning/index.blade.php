@@ -423,7 +423,7 @@
 @stop
 
 @section('js')
-    <script src="{{ asset('js/customize.js') }}"></script>
+    <script src="{{ asset('js/toggle.js') }}"></script>
     <script>
         $(function() {
             // 顧客コードのselect要素を取得

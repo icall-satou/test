@@ -36,7 +36,7 @@
                                 @foreach ($client_list as $value)
                                     <div class="flex-grow-1 text-center">
                                         @if ($data['usage_status'][$value])
-                                            <i class="{{ config('const.CLIENT_ICON_LIST')[$value] }}"
+                                            <i class="tooltip-target {{ config('const.CLIENT_ICON_LIST')[$value] }}"
                                                 data-tooltip="{{ $value }}"></i>
                                         @else
                                             {{-- 透明のアイコン --}}
@@ -83,6 +83,7 @@
 
 @section('js')
     <script src="{{ asset('js/modal.js') }}"></script>
+    <script src="{{ asset('js/tooltip.js') }}"></script>
     <script>
         $(function() {
             // 成功・エラーメッセージ表示
@@ -97,28 +98,6 @@
                 // }
                 toastr.success('{{ session('message') }}');
             @endif
-
-            // 商材名のツールチップを表示
-            $('<div class="tooltip-inner" id="tooltip"></div>').css({
-                position: 'absolute',
-                display: 'none',
-                opacity: 0.8
-            }).appendTo('body');
-            $('i[data-tooltip]').hover(function(event) {
-                // ツールチップに表示する内容を設定
-                let tooltipContent = $(this).data('tooltip'); // data-tooltip属性から内容を取得
-
-                // ツールチップを表示
-                $('#tooltip').html(tooltipContent)
-                    .css({
-                        top: event.pageY, // マウスの位置に応じて調整し、少し下にずらす
-                        left: event.pageX, // マウスの位置に応じて調整し、少し右にずらす
-                    })
-                    .fadeIn(200);
-            }, function() {
-                // マウスアウト時にツールチップを非表示にする
-                $('#tooltip').hide();
-            });
         });
 
         // modalを閉じる時の処理
