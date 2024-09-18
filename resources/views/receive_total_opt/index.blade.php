@@ -261,8 +261,10 @@
     </div>
 @stop
 @section('js')
+    <script src="{{ asset('js/tooltip.js') }}"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
+
     <script>
         $(function() {
             // 検索日の指定方法の変更によって、検索日選択の表示を切り替える
@@ -398,31 +400,15 @@
 
         });
 
-        $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').appendTo('body');
-
-        // 時間（日）毎の小さい〇にマウスオーバーした際の処理
-        $('#line-chart').bind('plothover', function(event, pos, item) {
-            if (item) {
-                let x = item.datapoint[0]
-                y = item.datapoint[1].toLocaleString()
-                carrier = item.series.lavel
-                sXAxisUnit = ""
-
-                @if ($search_type === 'by_time' || $search_type === '')
-                    sXAxisUnit = "時";
-                @elseif ($search_type === 'daily')
-                    sXAxisUnit = "日";
-                @endif
-
-                $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '件')
-                    .css({
-                        top: item.pageY,
-                        left: item.pageX
-                    })
-                    .fadeIn(200)
-            } else {
-                $('#line-chart-tooltip').hide()
-            }
+        // 時間（日）毎の小さい〇にマウスオーバーした際のツールチップ表示処理
+        $('#line-chart').bind('plothover', function (event, pos, item) {
+            let sXAxisUnit = "";
+            @if ($search_type === 'by_time' || $search_type === '')
+                sXAxisUnit = "時";
+            @elseif ($search_type === 'daily')
+                sXAxisUnit = "日";
+            @endif
+            setReceiveTotalOptTooltip(item, sXAxisUnit);
         });
 
         // 時間別・日別によって検索日選択の表示を切り替える
