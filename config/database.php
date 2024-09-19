@@ -484,6 +484,16 @@ return [
                 'password' => 'QYPa5w7DI4x4OI3',
                 ],
         ],
+        'filter24' => [
+            'tdh' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.101',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'whxTLeZm7KV2n5Z',
+                ],
+        ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
         // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
