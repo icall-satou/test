@@ -509,8 +509,6 @@
                 updateGraphAndStorage(storage_opt, datasets_opt, user_id, client_code, 'line-chart-opt');
             });
 
-            $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').appendTo('body');
-
             // 時間（日）毎の小さい〇にマウスオーバーした際のツールチップ表示処理
             // CHECK+集計
             $('#line-chart-check').bind('plothover', function(event, pos, item) {
