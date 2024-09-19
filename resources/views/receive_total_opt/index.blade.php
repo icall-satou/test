@@ -187,7 +187,7 @@
                         </div>
                     @endforeach
                 </div>
-                <div id="line-chart" style="height: 300px;"></div>
+                <div id="line-chart" class="graph-tooltip-target" style="height: 300px;" data-graph-x-unit="{{ $search_type }}" data-graph-y-unit="number"></div>
             </div>
         </div>
     </div>
@@ -398,17 +398,6 @@
                 updateGraphAndStorage(receive_total_carrier, datasets, user_id, client_code);
             });
 
-        });
-
-        // 時間（日）毎の小さい〇にマウスオーバーした際のツールチップ表示処理
-        $('#line-chart').bind('plothover', function (event, pos, item) {
-            let sXAxisUnit = "";
-            @if ($search_type === 'by_time' || $search_type === '')
-                sXAxisUnit = "時";
-            @elseif ($search_type === 'daily')
-                sXAxisUnit = "日";
-            @endif
-            setReceiveTotalOptTooltip(item, sXAxisUnit);
         });
 
         // 時間別・日別によって検索日選択の表示を切り替える

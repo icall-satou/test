@@ -52,7 +52,7 @@
             @can('usage_check')
                 {{-- CHECK+利用時表示 --}}
                 <div class="col-12 col-xl-6">
-                    <div class="card" id="line-chart-check">
+                    <div class="card graph-tooltip-target" id="line-chart-check" data-graph-y-unit="ratio">
                         <div class="card-header">
                             <div class="card-title">
                                 <i class="far fa-chart-bar mr-1">
@@ -92,7 +92,7 @@
                 @if ($opt_code_flag)
                     {{-- OPT+利用時表示 --}}
                     <div class="col-12 col-xl-6">
-                        <div class="card" id="line-chart-opt">
+                        <div class="card graph-tooltip-target" id="line-chart-opt" data-graph-x-unit="daily" data-graph-y-unit="number">
                             <div class="card-header">
                                 <div class="card-title">
                                     <i class="far fa-chart-bar mr-1">
@@ -507,17 +507,6 @@
             // チェックボックスの変更時にグラフを再生成 & ローカルストレージに選択したキャリアを保存
             $("#line-chart-opt input[type='checkbox']").change(function() {
                 updateGraphAndStorage(storage_opt, datasets_opt, user_id, client_code, 'line-chart-opt');
-            });
-
-            // 時間（日）毎の小さい〇にマウスオーバーした際のツールチップ表示処理
-            // CHECK+集計
-            $('#line-chart-check').bind('plothover', function(event, pos, item) {
-                setReceiveTotalTooltip(item);
-            });
-            // OPT+集計
-            $('#line-chart-opt').bind('plothover', function(event, pos, item) {
-                let sXAxisUnit = "日";
-                setReceiveTotalOptTooltip(item, sXAxisUnit);
             });
 
             // 閉じるボタンを押した際の処理

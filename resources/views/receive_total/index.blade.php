@@ -171,7 +171,7 @@
                         </div>
                     @endforeach
                 </div>
-                <div id="line-chart" style="height: 300px;"></div>
+                <div id="line-chart" class="graph-tooltip-target" style="height: 300px;" data-graph-x-unit="{{ $search_type }}" data-graph-y-unit="ratio"></div>
             </div>
         </div>
     </div>
@@ -271,17 +271,6 @@
 
             // 画面アクセス時や切替時に、年月日か年月かの表示を切り替える
             window.onload = switchSearchDateDisplay("{{ $search_type }}");
-
-            // 時間（日）毎の小さい〇にマウスオーバーした際のツールチップ表示処理
-            $('#line-chart').bind('plothover', function (event, pos, item) {
-                let sXAxisUnit = "";
-                @if ($search_type === 'by_time' || $search_type === '')
-                    sXAxisUnit = "時";
-                @elseif ($search_type === 'daily')
-                    sXAxisUnit = "日";
-                @endif
-                setReceiveTotalTooltip(item, sXAxisUnit);
-            });
 
             // 顧客コードのselect要素を取得
             let oClientCodeSelectElement = document.querySelector("select[name=client_code]");
