@@ -171,7 +171,7 @@
                         </div>
                     @endforeach
                 </div>
-                <div id="line-chart" style="height: 300px;"></div>
+                <div id="line-chart" class="graph-tooltip-target" style="height: 300px;" data-graph-x-unit="{{ $search_type }}" data-graph-y-unit="ratio"></div>
             </div>
         </div>
     </div>
@@ -256,8 +256,10 @@
 @stop
 
 @section('js')
+    <script src="{{ asset('js/tooltip.js') }}"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
+
     <script>
         $(function() {
 
@@ -269,41 +271,6 @@
 
             // 画面アクセス時や切替時に、年月日か年月かの表示を切り替える
             window.onload = switchSearchDateDisplay("{{ $search_type }}");
-
-            $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
-                position: 'absolute',
-                display: 'none',
-                opacity: 0.8
-            }).appendTo('body');
-
-            // 時間（日）毎の小さい〇にマウスオーバーした際の処理
-            $('#line-chart').bind('plothover', function(event, pos, item) {
-                if (item) {
-                    let x = item.datapoint[0]
-                    y = item.datapoint[1]
-                    carrier = item.series.lavel
-                    sXAxisUnit = ""
-
-                    @if ($search_type === 'by_time' || $search_type === '')
-                        sXAxisUnit = "時";
-                    @elseif ($search_type === 'daily')
-                        sXAxisUnit = "日";
-                    @endif
-
-                    // 小数点第一位が0の数値は整数になっているので、小数点が表示されるように変換
-                    if (Number.isInteger(y)) {
-                        y = y + ".0";
-                    }
-                    $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '%')
-                        .css({
-                            top: item.pageY,
-                            left: item.pageX
-                        })
-                        .fadeIn(200)
-                } else {
-                    $('#line-chart-tooltip').hide()
-                }
-            });
 
             // 顧客コードのselect要素を取得
             let oClientCodeSelectElement = document.querySelector("select[name=client_code]");

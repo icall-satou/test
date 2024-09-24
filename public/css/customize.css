@@ -48,3 +48,15 @@
     letter-spacing: 2px;
     font-size: 0.8rem !important;
 }
+
+/* ツールチップ ※この後読み込まれるadminlte.min.cssによる上書き回避のためbody配下で指定 */
+body .tooltip-inner{
+    display: none;
+    position: absolute;
+    max-width: none;
+    z-index: 1;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    text-align: left;
+    background-color: rgba(0,0,0,0.8);
+}

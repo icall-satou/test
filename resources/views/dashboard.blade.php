@@ -52,7 +52,7 @@
             @can('usage_check')
                 {{-- CHECK+利用時表示 --}}
                 <div class="col-12 col-xl-6">
-                    <div class="card" id="line-chart-check">
+                    <div class="card graph-tooltip-target" id="line-chart-check" data-graph-y-unit="ratio">
                         <div class="card-header">
                             <div class="card-title">
                                 <i class="far fa-chart-bar mr-1">
@@ -92,7 +92,7 @@
                 @if ($opt_code_flag)
                     {{-- OPT+利用時表示 --}}
                     <div class="col-12 col-xl-6">
-                        <div class="card" id="line-chart-opt">
+                        <div class="card graph-tooltip-target" id="line-chart-opt" data-graph-x-unit="daily" data-graph-y-unit="number">
                             <div class="card-header">
                                 <div class="card-title">
                                     <i class="far fa-chart-bar mr-1">
@@ -297,6 +297,7 @@
 
 @section('js')
     <script src="{{ asset('js/modal.js') }}"></script>
+    <script src="{{ asset('js/tooltip.js') }}"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
     <script>
@@ -507,54 +508,6 @@
             $("#line-chart-opt input[type='checkbox']").change(function() {
                 updateGraphAndStorage(storage_opt, datasets_opt, user_id, client_code, 'line-chart-opt');
             });
-
-            $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
-                position: 'absolute',
-                display: 'none',
-                opacity: 0.8
-            }).appendTo('body');
-
-            // 時間（日）毎の小さい〇にマウスオーバーした際の処理
-            $('#line-chart-check').bind('plothover', function(event, pos, item) {
-                if (item) {
-                    let x = new Date(item.datapoint[0] * 1000).toLocaleDateString()
-                    y = item.datapoint[1].toLocaleString()
-                    carrier = item.series.lavel
-
-                    // 小数点第一位が0の数値は整数になっているので、小数点が表示されるように変換
-                    if (Number.isInteger(y)) {
-                        y = y + ".0";
-                    }
-                    $('#line-chart-tooltip').html(carrier + ' ' + x + ' ' + y + '%')
-                        .css({
-                            top: item.pageY,
-                            left: item.pageX
-                        })
-                        .fadeIn(200)
-                } else {
-                    $('#line-chart-tooltip').hide()
-                }
-            });
-
-            // 時間（日）毎の小さい〇にマウスオーバーした際の処理
-            $('#line-chart-opt').bind('plothover', function(event, pos, item) {
-                if (item) {
-                    let x = item.datapoint[0]
-                    y = item.datapoint[1].toLocaleString()
-                    carrier = item.series.lavel
-                    sXAxisUnit = "日";
-
-                    $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '件')
-                        .css({
-                            top: item.pageY,
-                            left: item.pageX
-                        })
-                        .fadeIn(200)
-                } else {
-                    $('#line-chart-tooltip').hide()
-                }
-            });
-
 
             // 閉じるボタンを押した際の処理
             $('#line-chart-check .btn.btn-tool').click(function() {
