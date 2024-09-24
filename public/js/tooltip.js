@@ -60,41 +60,32 @@ function hideTooltip() {
 
 // 集計グラフ用ツールチップの文面作成関数
 function setGraphTooltipText(item, xUnit, yUnit) {
-    // キャリア
-    let carrier = item.series.lavel;
+    let carrier = item.series.lavel; // キャリア
+    let x = item.datapoint[0]; // X軸の値
+    let xUnitString = ''; // X軸の単位表示
+    let y = item.datapoint[1]; // Y軸の値
+    let yUnitString = ''; // Y軸の単位表示
 
-    // X軸の値
-    let x = item.datapoint[0];
-    if (!xUnit) {
-        // 単位なしならYYYY/MM/DD形式で表示
-        x = new Date(item.datapoint[0] * 1000).toLocaleDateString();
-    }
-
-    // X軸の単位
-    let xUnitString = '';
+    // X軸の単位によって分岐
     if (xUnit === 'by_time') {
         xUnitString = '時';
     } else if (xUnit === 'daily') {
         xUnitString = '日';
+    } else {
+        // 単位なしならYYYY/MM/DD形式で表示
+        x = new Date(item.datapoint[0] * 1000).toLocaleDateString();
     }
 
-    // Y軸の値
-    let y = item.datapoint[1];
+    // Y軸の単位によって分岐
     if (yUnit === 'ratio') {
         // 小数点第一位が0の数値は整数になっているので、小数点が表示されるように変換
         if (Number.isInteger(y)) {
             y = y + '.0';
         }
-    } else if (yUnit === 'number') {
-        // 文字列化
-        y = y.toLocaleString();
-    }
-
-    // Y軸の単位
-    let yUnitString = '';
-    if (yUnit === 'ratio') {
         yUnitString = '%';
     } else if (yUnit === 'number') {
+        // 数値を文字列化
+        y = y.toLocaleString();
         yUnitString = '件';
     }
 
