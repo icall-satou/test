@@ -184,7 +184,7 @@
                                 </div>
                                 <div class="col-6 col-xl-5 d-flex align-items-center">
                                     {{ Form::label('rate_list', '着弾成功率', ['class' => 'col-form-label font-weight-normal mb-0', 'style' => 'color: #c5c5c5;']) }}
-                                    <i class="fas fa-info-circle ml-1" style="color: #c5c5c5;" data-tooltip="着弾成功率の設定値以下になった場合、<br>通知先メールアドレスへ通知されます。<br>着弾成功率が空の場合通知されません。"></i>
+                                    <i class="tooltip-target fas fa-info-circle ml-1" style="color: #c5c5c5;" data-tooltip="着弾成功率の設定値以下になった場合、<br>通知先メールアドレスへ通知されます。<br>着弾成功率が空の場合通知されません。"></i>
                                 </div>
                                 <div class="col-3 col-xl-4">
                                     {{ Form::label('spam', '迷惑メール', ['class' => 'col-form-label font-weight-normal mb-0', 'style' => 'color: #c5c5c5;']) }}
@@ -257,7 +257,8 @@
     @stop
 
     @section('js')
-        <script src="{{ asset('js/customize.js') }}"></script>
+        <script src="{{ asset('js/toggle.js') }}"></script>
+        <script src="{{ asset('js/tooltip.js') }}"></script>
         <script>
             $(function() {
                 // メールアドレス入力欄数
@@ -309,32 +310,6 @@
                     var sClientCode = oClientCodeSelectElement.value;
                     var sUrl = "/setting/" + sClientCode;
                     window.location.href = sUrl;
-                });
-
-                // ツールチップを表示
-                $('<div class="tooltip-inner" id="tooltip"></div>').css({
-                    position: 'absolute',
-                    display: 'none',
-                    opacity: 0.8
-                }).appendTo('body');
-                $('i[data-tooltip]').hover(function(event) {
-                    // ツールチップに表示する内容を設定
-                    let tooltipContent = $(this).data('tooltip'); // data-tooltip属性から内容を取得
-
-                    // ツールチップを表示
-                    $('#tooltip').html(tooltipContent)
-                        .css({
-                            top: event.pageY, // マウスの位置に応じて調整し、少し下にずらす
-                            left: event.pageX, // マウスの位置に応じて調整し、少し右にずらす
-                            maxWidth: 'none', //max-width無効化
-                            zIndex: '1', // 他UIより前に出す
-                            fontSize: '0.8rem', // fontサイズ縮小
-                            textAlign: 'left', //左寄せ
-                        })
-                        .fadeIn(200);
-                }, function() {
-                    // マウスアウト時にツールチップを非表示にする
-                    $('#tooltip').hide();
                 });
 
                 // メール通知
