@@ -27,8 +27,8 @@ $('.tooltip-target').each(function() {
 // ■使用方法
 // マウスオーバー時にツールチップを表示させたいグラフに以下を指定
 // クラス: graph-tooltip-target
-// data属性: graph-type  → X軸の単位  by_time(時間別) or daily(日別) or 空白(この場合、YYYY/MM/DD形式で表示される)
-// data属性: graph-unit  → Y軸の単位  ratio(%) または  number(件)
+// data属性: graph-x-unit  → X軸の単位  by_time(時間別) or daily(日別) or 空白(この場合、YYYY/MM/DD形式で表示される)
+// data属性: graph-y-unit  → Y軸の単位  ratio(%) または  number(件)
 $('.graph-tooltip-target').bind('plothover', function (event, pos, item) {
     if (item) {
         let xUnit = $(this).data('graph-x-unit');
