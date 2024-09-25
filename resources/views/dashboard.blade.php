@@ -663,7 +663,6 @@
                 options.yaxes = [{
                     show: true,
                     min: 0,
-                    max: 100,
                 }];
 
                 options.xaxes = [{

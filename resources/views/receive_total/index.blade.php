@@ -484,7 +484,6 @@
                 yaxis: {
                     show: true,
                     min: 0,
-                    max: 120,
                 },
                 xaxis: {
                     show: true,
