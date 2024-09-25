@@ -259,6 +259,8 @@
     <script src="{{ asset('js/tooltip.js') }}"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
+    {{-- jqueryUI「flot」で作られた集計グラフのカスタマイズ用 --}}
+    <script src="{{ asset('js/flot_customize.js') }}"></script>
 
     <script>
         $(function() {
@@ -491,6 +493,9 @@
                     max: {{ $end_of_heading }},
                 }
             });
+
+            // Y軸の数値の表示位置調整
+            slideFlotYaxis('line-chart');
         }
 
         // チェック状態のグラフ表示 & ローカルストレージに選択したキャリアを保存
@@ -526,7 +531,4 @@
             createLineChart(select_data);
         }
     </script>
-
-    {{-- jqueryUI「flot」で作られた集計グラフのカスタマイズ用。最後に実行 --}}
-    <script src="{{ asset('js/flot_customize.js') }}"></script>
 @stop

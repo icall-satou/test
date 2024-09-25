@@ -5,14 +5,14 @@
 
 //Y軸の数値の左端が特定の状況で見切れるため、数値の座標を強制的にずらして対応
 //例: 1000,800,600といった最大値になってから桁数が変わるY軸だと、先頭の1が見切れて000,800,600といった表示になる
-$(document).ready(function() {
+function slideFlotYaxis(graph_id) {
     // Y軸の数字の数だけ実行
     $('.flot-svg .flot-y-axis text').each(function() {
         // 各数値の座標情報（x属性）を取得
-        let currentX = parseFloat($(this).attr('x')) || 0; // デフォルト値は0
+        let currentX = parseFloat($('#'+graph_id).attr('x')) || 0; // デフォルト値は0
         // x属性を1文字分ずらす
         let newX = currentX + 6.9521484375;
         // 新しいx属性として設定
         $(this).attr('x', newX);
     });
-});
+}
