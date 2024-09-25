@@ -504,4 +504,7 @@
             createLineChart(select_data);
         }
     </script>
+
+    {{-- jqueryUI「flot」で作られた集計グラフのカスタマイズ用。最後に実行 --}}
+    <script src="{{ asset('js/flot_customize.js') }}"></script>
 @stop
