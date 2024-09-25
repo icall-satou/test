@@ -457,6 +457,7 @@
                 },
                 yaxis: {
                     show: true,
+                    minTickSize: 1,// 1刻みで目盛りを表示（少数点発生を防止）
                     min: 0,
                     max: 120,
                     tickFormatter: function(val, axis) {

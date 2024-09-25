@@ -678,6 +678,7 @@
                 options.yaxes = [{
                     show: true,
                     min: 0,
+                    minTickSize: 1, // 1刻みで目盛りを表示
                     tickFormatter: function(val, axis) {
                         return val.toLocaleString(); // 数値をカンマ区切りの文字列に変換
                     }
