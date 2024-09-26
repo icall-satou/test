@@ -264,6 +264,8 @@
     <script src="{{ asset('js/tooltip.js') }}"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
+    {{-- jqueryUI「flot」で作られた集計グラフのカスタマイズ用 --}}
+    <script src="{{ asset('js/flot_customize.js') }}"></script>
 
     <script>
         $(function() {
@@ -457,8 +459,8 @@
                 },
                 yaxis: {
                     show: true,
+                    minTickSize: 1,// 1刻みで目盛りを表示（少数点発生を防止）
                     min: 0,
-                    max: 120,
                     tickFormatter: function(val, axis) {
                         return val.toLocaleString(); // 数値をカンマ区切りの文字列に変換
                     }
@@ -469,6 +471,9 @@
                     max: {{ $end_of_heading }},
                 }
             });
+
+            // Y軸の数値の表示位置調整
+            slideFlotYaxis('line-chart');
         }
 
         // チェック状態のグラフ表示 & ローカルストレージに選択したキャリアを保存
