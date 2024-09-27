@@ -11,7 +11,7 @@ function slideFlotYaxis(graph_id) {
         // 各数値の座標情報（x属性）を取得
         let currentX = parseFloat($(this).attr('x')) || 0; // デフォルト値は0
         // x属性を1文字分ずらす
-        let newX = currentX + 6.9521484375;
+        let newx = currentX + 6.9521484375;
         // 新しいx属性として設定
         $(this).attr('x', newX);
     });
