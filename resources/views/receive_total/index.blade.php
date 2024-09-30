@@ -215,9 +215,15 @@
                     <th class="bg-white" style="text-align: right;">合計</th>
                     @foreach ($carrier_list as $carrier)
                         <td class="bg-white" style="text-align: right;">
-                            {{ $result_carrier_total_data[$carrier]['total_receive'] }} /
-                            {{ $result_carrier_total_data[$carrier]['total_send'] }}
-                            ({{ number_format($result_carrier_total_data[$carrier]['send_success_rate'], 1) }}%)
+                            <div class="row">
+                                <div class="col-6">
+                                    {{ $result_carrier_total_data[$carrier]['total_receive'] }} /
+                                    {{ $result_carrier_total_data[$carrier]['total_send'] }}
+                                </div>
+                                <div class="col-6">
+                                    ({{ number_format($result_carrier_total_data[$carrier]['send_success_rate'], 1) }}%)
+                                </div>
+                            </div>
                         </td>
                     @endforeach
                 </tfoot>
@@ -228,9 +234,15 @@
                                 <th style="text-align: right;">{{ $time }}</th>
                                 @foreach ($carrier_list as $carrier)
                                     <td style="text-align: right;">
-                                        {{ $result_total_data[$time][$carrier]['total_receive'] }} /
-                                        {{ $result_total_data[$time][$carrier]['total_send'] }}
-                                        ({{ number_format($result_total_data[$time][$carrier]['send_success_rate'], 1) }}%)
+                                        <div class="row">
+                                            <div class="col-6">
+                                                {{ $result_total_data[$time][$carrier]['total_receive'] }} /
+                                                {{ $result_total_data[$time][$carrier]['total_send'] }}
+                                            </div>
+                                            <div class="col-6">
+                                                ({{ number_format($result_total_data[$time][$carrier]['send_success_rate'], 1) }}%)
+                                            </div>
+                                        </div>
                                     </td>
                                 @endforeach
                             </tr>
@@ -241,9 +253,15 @@
                                 <th style="text-align: right;">{{ $day }}</th>
                                 @foreach ($carrier_list as $carrier)
                                     <td style="text-align: right;">
-                                        {{ $result_total_data[$day][$carrier]['total_receive'] }} /
-                                        {{ $result_total_data[$day][$carrier]['total_send'] }}
-                                        ({{ number_format($result_total_data[$day][$carrier]['send_success_rate'], 1) }}%)
+                                        <div class="row">
+                                            <div class="col-6">
+                                                {{ $result_total_data[$day][$carrier]['total_receive'] }} /
+                                                {{ $result_total_data[$day][$carrier]['total_send'] }}
+                                            </div>
+                                            <div class="col-6">
+                                                ({{ number_format($result_total_data[$day][$carrier]['send_success_rate'], 1) }}%)
+                                            </div>
+                                        </div>
                                     </td>
                                 @endforeach
                             </tr>
