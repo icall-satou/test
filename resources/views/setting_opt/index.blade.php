@@ -81,13 +81,9 @@
                     </div>
                     <div class="col-12 col-xl-8 pl-xl-5">
                         @if ($view_sel_ses_instance_list_flag)
-                            {{ Form::label('from_domain_setting', 'Fromドメイン設定', ['class' => 'col-form-label font-weight-bold text-dark mb-3']) }}
-
+                            {{ Form::label('sel_ses_instance', '指定回線', ['class' => 'col-form-label font-weight-bold text-dark mb-3']) }}
                             <div class="form-group m-0 mb-3">
                                 <div class="row input-group">
-                                    <div class="col-2">
-                                        {{ Form::label('sel_ses_instance', '指定回線', ['class' => 'col-form-label font-weight-normal']) }}
-                                    </div>
                                     <div class="col-4">
                                         {{ Form::select('sel_ses_instance', $sel_ses_instance_list, old('sel_ses_instance', $select_ses_instance), ['class' => 'form-control sel_ses_instance_list']) }}
                                     </div>
@@ -97,6 +93,9 @@
                             {{ Form::hidden('sel_ses_instance', $select_ses_instance) }}
                         @endif
 
+                        <div class="col-form-label font-weight-bold text-dark mb-2">
+                            FROMドメイン設定
+                        </div>
                         <div class="form-group m-0 mb-3 border border-top-0 border-left-0 border-right-0" style="border-color: #c5c5c5;">
                             <div class="row input-group">
                                 <div class="col-2">
