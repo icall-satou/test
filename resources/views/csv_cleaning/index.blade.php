@@ -124,17 +124,6 @@
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pr-xl-2 align-items-center">
-                            <div class="col-3 col-xl-4">
-                                {{ Form::label('mailaddress_column', 'メールアドレス記載列', ['class' => 'col-form-label font-weight-normal']) }}
-                            </div>
-                            <div class="col-3 col-xl-4">
-                                {{ Form::text('mailaddress_column', $input_data['mailaddress_column'], ['id' => 'mailaddress_column', 'class' => 'form-control', 'size' => 7, 'placeholder' => '※数値を入力']) }}
-                            </div>
-                            列目
-                        </div>
-                    </div>
-                    <div class="col form-group">
                         <div class="row pr-xl-2">
                             <div class="col-3 col-xl-4">
                                 {{ Form::label('csvfile_upload[]', 'ファイルアップロード', ['class' => 'col-form-label font-weight-normal']) }}
@@ -144,6 +133,17 @@
                                 <div class="invalid-feedback" id="file_error" style="display: none;"></div>
                                 <div id="file_name"></div>
                             </div>
+                        </div>
+                    </div>
+                    <div class="col form-group">
+                        <div class="row pr-xl-2 align-items-center">
+                            <div class="col-3 col-xl-4">
+                                {{ Form::label('mailaddress_column', 'メールアドレス記載列', ['class' => 'col-form-label font-weight-normal']) }}
+                            </div>
+                            <div class="col-3 col-xl-4">
+                                {{ Form::text('mailaddress_column', $input_data['mailaddress_column'], ['id' => 'mailaddress_column', 'class' => 'form-control', 'size' => 7, 'placeholder' => '※数値を入力']) }}
+                            </div>
+                            列目
                         </div>
                     </div>
                     <div class="col form-group">
