@@ -186,9 +186,9 @@ return [
         'biglobe' => [
             'kfdafoiufasdfa@kde.biglobe.ne.jp',
         ],
-        'hotmail' => [
-            'xsender-typex@hotmail.com',
-        ],
+//        'hotmail' => [
+//            'xsender-typex@hotmail.com',
+//        ],
         'ocn' => [
             'bamiyan@snow.ocn.ne.jp',
         ],
@@ -316,7 +316,7 @@ return [
         'other' => [
             'icloud',
             'rakuten',
-            'hotmail',
+//            'hotmail',
             'ocn',
             'biglobe',
             'ymobile',
