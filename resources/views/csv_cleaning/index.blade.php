@@ -108,7 +108,6 @@
                                 </div>
                                 <div class="col-9 col-xl-8">
                                     {{ Form::textarea('from_address', $input_data['from_address'], ['class' => 'form-control', 'id' => 'from_address', 'rows' => '3', 'placeholder' => 'test@test.com' . "\n" . 'test@test.jp']) }}
-                                    <div class="text-danger" style="font-size: 0.8rem;">※SPFが正常に登録されていない場合、正常に判定が行われませんのでご注意ください</div>
                                 </div>
                             </div>
                         </div>
