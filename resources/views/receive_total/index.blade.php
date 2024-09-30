@@ -212,9 +212,9 @@
                     @endforeach
                 </thead>
                 <tfoot>
-                    <th style="text-align: right;">合計</th>
+                    <th class="bg-white" style="text-align: right;">合計</th>
                     @foreach ($carrier_list as $carrier)
-                        <td style="text-align: right;">
+                        <td class="bg-white" style="text-align: right;">
                             {{ $result_carrier_total_data[$carrier]['total_receive'] }} /
                             {{ $result_carrier_total_data[$carrier]['total_send'] }}
                             ({{ number_format($result_carrier_total_data[$carrier]['send_success_rate'], 1) }}%)

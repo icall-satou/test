@@ -230,13 +230,13 @@
                     <th class="bg-white font-weight-normal">総送信数</th>
                 </thead>
                 <tfoot>
-                    <th style="text-align: right;">合計</th>
+                    <th class="bg-white" style="text-align: right;">合計</th>
                     @foreach (config('const.CARRIER_LIST') as $carrier)
-                        <td style="text-align: right;">
+                        <td class="bg-white" style="text-align: right;">
                             {{ number_format($carrier_total_data[$carrier] ?? 0) }}
                         </td>
                     @endforeach
-                    <td style="text-align: right;">
+                    <td class="bg-white" style="text-align: right;">
                         {{ number_format($all_total_data ?? 0) }}
                     </td>
                 </tfoot>
