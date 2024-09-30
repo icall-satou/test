@@ -256,8 +256,8 @@
                     <th class="bg-white font-weight-normal">DL状況</th>
                     <th class="bg-white font-weight-normal">完了日時</th>
                     <th class="bg-white font-weight-normal">結果通知先アドレス</th>
-                    <th class="bg-white font-weight-normal">&nbsp;</th>
-                    <th class="bg-white font-weight-normal">&nbsp;</th>
+                    <th class="bg-white font-weight-normal">処理完了データ</th>
+                    <th class="bg-white font-weight-normal">操作</th>
                 </tr>
                 @foreach ($upload_csv_show_data as $data)
                     <tr>
