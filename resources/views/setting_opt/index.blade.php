@@ -71,9 +71,9 @@
                                 {{ $value }}
                                 <div class="mt-1 pl-3 text-secondary" style="font-size: 0.8rem;">
                                     @if ($key === config('const.setting_opt.OPT_OUT_METHOD_DOUBLE_ID'))
-                                        ユーザーがオプトアウトURLへアクセスし、その画面内の配信停止ボタンを押下する事で、オプトアウトユーザーになります。
+                                        ユーザーがオプトアウトURLにアクセスし、画面内の配信停止ボタンを押すことで、オプトアウトが完了します。
                                     @else
-                                        ユーザーがオプトアウトURLへアクセスした瞬間にオプトアウトユーザーになります。
+                                        ユーザーがオプトアウトURLにアクセスした時点で、オプトアウトが完了します。
                                     @endif
                                 </div>
                             </label>
