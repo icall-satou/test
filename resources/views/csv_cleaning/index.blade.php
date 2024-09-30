@@ -211,6 +211,7 @@
                         <div class="row pr-xl-2 d-flex">
                             <div class="col-3 col-xl-4">
                                 {{ Form::label('csvdata_duplication_allowtype', 'CSV重複データ', ['class' => 'col-form-label font-weight-normal']) }}
+                                <i class="tooltip-target fas fa-exclamation-circle ml-1 text-danger" data-tooltip="「削除しない」を選択すると、処理に時間がかかる場合があります。"></i>
                             </div>
                             <div class="col-9 col-xl-8 mt-1">
                                 @foreach (config('const.csv_cleaning.CSVDATA_DUPLICATION_ALLOWTYPE_RADIO_LIST') as $key => $value)
@@ -223,9 +224,6 @@
                                         <span class="radio-button__icon">{{ $value }}</span>
                                     </label>
                                 @endforeach
-                                <div class="text-danger" style="font-size: 0.8rem;">
-                                    ※「削除しない」を選択すると処理が遅くなります。
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -423,6 +421,7 @@
 
 @section('js')
     <script src="{{ asset('js/toggle.js') }}"></script>
+    <script src="{{ asset('js/tooltip.js') }}"></script>
     <script>
         $(function() {
             // 顧客コードのselect要素を取得
