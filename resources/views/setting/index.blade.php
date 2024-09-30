@@ -132,7 +132,7 @@
                                         @endif
                                     </div>
                                     <div class="col-6 col-xl-6">
-                                        {{ Form::text("mail_address[$key]", old("mail_address.$key", $value), ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com']) }}
+                                        {{ Form::text("mail_address[$key]", old("mail_address.$key", $value), ['id' => 'mail_address', 'class' => 'form-control']) }}
                                     </div>
                                     <div class="col-3 col-xl-2 d-flex align-items-center">
                                         {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-block bg-gradient-dark add m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}

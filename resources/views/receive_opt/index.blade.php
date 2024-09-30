@@ -87,7 +87,7 @@
                         <div class="row pr-xl-2">
                             {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
                             <div class="col-9 col-xl-9">
-                                {{ Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com　※部分一致検索可']) }}
+                                {{ Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => '※部分一致検索可']) }}
                             </div>
                         </div>
                     </div>
@@ -95,7 +95,7 @@
                         <div class="row pl-xl-2">
                             {{ Form::label('replace_domain', 'FROMドメイン', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
                             <div class="col-9 col-xl-9">
-                                {{ Form::text('replace_domain', $replace_domain, ['id' => 'replace_domain', 'class' => 'form-control', 'placeholder' => 'test.com　※部分一致検索可']) }}
+                                {{ Form::text('replace_domain', $replace_domain, ['id' => 'replace_domain', 'class' => 'form-control', 'placeholder' => '※部分一致検索可']) }}
                             </div>
                         </div>
                     </div>
