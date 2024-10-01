@@ -12,7 +12,6 @@ use App\Libs\CommonMongoDBClass;
 class UsersRepository implements UsersRepositoryInterface
 {
     protected $client_role_repository;
-    const DEFAULT_WILDCARD_SYMBOL = '*'; // ワイルドカード記号のデフォルト値
 
     public function __construct(D_ClientRoleRepositoryInterface $client_role_repository)
     {
@@ -30,7 +29,7 @@ class UsersRepository implements UsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-        $wildcard_symbol = config('const.OPT_SYMBOL_MASK')[$client_id] ?? self::DEFAULT_WILDCARD_SYMBOL; // OPTのマスク記号
+        $wildcard_symbol = config('const.OPT_SYMBOL_MASK')[$client_id] ?? config('const.DEFAULT_WILDCARD_SYMBOL'); // OPTのマスク記号
 
         // ロールデータの、wildcard_countを取得
         $role_data = $this->client_role_repository->getClientRole($user->id);

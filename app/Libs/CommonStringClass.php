@@ -4,8 +4,6 @@ namespace App\Libs;
 
 class CommonStringClass
 {
-    const DEFAULT_WILDCARD_SYMBOL = '*';
-
     /**
      * ピリオド「.」をアンダーバー「_」に変換する関数
      *
@@ -30,7 +28,7 @@ class CommonStringClass
     {
         if ($wildcard_symbol === null) {
             // ワイルドカード記号が指定されていない場合は、*を設定
-            $wildcard_symbol = self::DEFAULT_WILDCARD_SYMBOL;
+            $wildcard_symbol = config('const.DEFAULT_WILDCARD_SYMBOL');
         }
 
         if ($count <= 0) {
@@ -64,7 +62,7 @@ class CommonStringClass
     {
         if ($wildcard_symbol === null) {
             // ワイルドカード記号が指定されていない場合は、*を設定
-            $wildcard_symbol = self::DEFAULT_WILDCARD_SYMBOL;
+            $wildcard_symbol = config('const.DEFAULT_WILDCARD_SYMBOL');
         }
 
         $wildcard_part = substr($search_mail_address, 0, $wildcard_count);  // 先頭から$wildcard_count分の文字を切り取る

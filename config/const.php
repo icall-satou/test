@@ -251,6 +251,9 @@ return [
         //'4' => '=',
     ],
 
+    // 任意記号のデフォルト値
+    'DEFAULT_WILDCARD_SYMBOL' => '*',
+
     // OPT+配信タイプ
     'OPT_MAIL_SEND_TYPE' => [
         'IN'  => 0      //オプトインURL付きメール送信
