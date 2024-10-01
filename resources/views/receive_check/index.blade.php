@@ -244,7 +244,7 @@
             // エラーメッセージ表示
             @if (count($errors) > 0)
                 @foreach (array_unique($errors->all()) as $error)
-                    toastr.error({{ $error }});
+                    toastr.error('{{ $error }}');
                 @endforeach
             @endif
 
