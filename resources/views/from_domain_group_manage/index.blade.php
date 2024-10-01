@@ -24,21 +24,6 @@
             </div>
 
             <div class="card-body" style="display: block;">
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach ($errors->all() as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
-                {{-- 成功 --}}
-                @if (session('message'))
-                    <div class="alert alert-success">
-                        <strong>{{ session('message') }}</strong>
-                    </div>
-                @endif
-
                 {{ Form::open(['url' => $route_name]) }}
 
                 <div class="form-group">
@@ -162,6 +147,17 @@
 
 @section('js')
     <script>
+        // エラーメッセージ表示
+        @if (count($errors) > 0)
+            @foreach (array_unique($errors->all()) as $error)
+                toastr.error({{ $error }});
+            @endforeach
+        @endif
+        // 成功メッセージ表示
+        @if (session('message'))
+            toastr.success('{{ session('message') }}');
+        @endif
+
         //FROMドメインの「もっと見る」のトグル処理
         $('.hidden_item').toggle();
         $('.accordion').click(function() {

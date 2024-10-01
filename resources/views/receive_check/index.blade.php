@@ -65,15 +65,6 @@
             @else
                 <div class="card-body" style="display: block;">
             @endif
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach ($errors->all() as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
-
                 <div class="row row-cols-1 row-cols-xl-2">
                     <div class="col form-group">
                         <div class="row pr-xl-2">
@@ -250,6 +241,13 @@
 @section('js')
     <script>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error({{ $error }});
+                @endforeach
+            @endif
+
             // カレンダー
             $("#msg_date_from").on("change.datetimepicker", function(e) {
                 $('#msg_date_to').datetimepicker('minDate', e.date);

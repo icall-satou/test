@@ -47,21 +47,6 @@
                 </div>
             </div>
             <div class="card-body">
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach (array_unique($errors->all()) as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
-                {{-- 成功 --}}
-                @if (session('message'))
-                    <div class="alert alert-success">
-                        <strong>{{ session('message') }}</strong>
-                    </div>
-                @endif
-
                 <div class="row mb-4">
                     <div class="col-12 col-xl-4 mb-4">
                         {{ Form::label('opt_out_method', 'オプトアウト形式', ['class' => 'd-block col-form-label font-weight-bold text-dark mb-3']) }}
@@ -168,6 +153,17 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
     <script>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error({{ $error }});
+                @endforeach
+            @endif
+            // 成功メッセージ表示
+            @if (session('message'))
+                toastr.success('{{ session('message') }}');
+            @endif
+
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
             oClientCodeSelectElement.addEventListener('change', function() {

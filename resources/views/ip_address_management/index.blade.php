@@ -9,22 +9,6 @@
 @section('content')
 
     <div class="container col-12 col-xl-7 mx-0 px-0 pt-3">
-        {{-- エラー --}}
-        @if (count($errors) > 0)
-            <div class="alert alert-danger" role="alert">
-                @foreach ($errors->all() as $error)
-                    <strong>{{ $error }}</strong><br>
-                @endforeach
-            </div>
-        @endif
-
-        {{-- 処理メッセージ --}}
-        @if (session('message') && session('message_type'))
-            <div class="alert alert-{{ session('message_type') }}">
-                <strong>{{ session('message') }}</strong>
-            </div>
-        @endif
-
         {{ Form::open(['route' => 'ip_address_management.insert']) }}
         <div class="card">
             <div class="card-header">
@@ -136,6 +120,21 @@
     <script src="{{ asset('/js/jquery.inputmask.min.js') }}" type="text/javascript"></script>
     <script type='text/javascript'>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error({{ $error }});
+                @endforeach
+            @endif
+            // 成功メッセージ表示
+            @if (session('message') && session('message_type'))
+                @if (session('message_type') === 'danger')
+                    toastr.error('{{ session('message') }}');
+                @else
+                    toastr.success('{{ session('message') }}');
+                @endif
+            @endif
+
             // 入力欄補助機能
             $(":input").inputmask();
         });

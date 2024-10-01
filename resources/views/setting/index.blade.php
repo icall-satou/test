@@ -46,20 +46,6 @@
                 </div>
             </div>
             <div class="card-body">
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach (array_unique($errors->all()) as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
-                {{-- 成功 --}}
-                @if (session('message'))
-                    <div class="alert alert-success">
-                        <strong>{{ session('message') }}</strong>
-                    </div>
-                @endif
                 <div class="row mb-4">
                     <div class="col-12 col-xl-7">
                         <div class="col-form-label font-weight-bold text-dark mb-3">
@@ -261,6 +247,17 @@
         <script src="{{ asset('js/tooltip.js') }}"></script>
         <script>
             $(function() {
+                // エラーメッセージ表示
+                @if (count($errors) > 0)
+                    @foreach (array_unique($errors->all()) as $error)
+                        toastr.error({{ $error }});
+                    @endforeach
+                @endif
+                // 成功メッセージ表示
+                @if (session('message'))
+                    toastr.success('{{ session('message') }}');
+                @endif
+
                 // メールアドレス入力欄数
                 var mail_counter = {{ count(old('mail_address', $mail_address)) }};
 

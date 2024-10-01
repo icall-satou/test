@@ -64,15 +64,6 @@
             @else
                 <div class="card-body" style="display: block;">
             @endif
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach ($errors->all() as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
-
                 <div class="row row-cols-1 row-cols-xl-2">
                     <div class="col col-12 col-xl-6 form-group">
                         <div class="row pr-xl-2">
@@ -282,6 +273,12 @@
 
     <script>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error({{ $error }});
+                @endforeach
+            @endif
 
             // 検索日の指定方法の変更によって、検索日選択の表示を切り替える
             $('input[name="search_type"]:radio').on('change', function() {

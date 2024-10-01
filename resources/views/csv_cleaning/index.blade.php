@@ -38,14 +38,6 @@
         </div>
 
         <div class="card">
-            {{-- エラー --}}
-            @if (count($errors) > 0)
-                <div class="alert alert-danger" role="alert">
-                    @foreach (array_unique($errors->all()) as $error)
-                        <strong>{{ $error }}</strong><br>
-                    @endforeach
-                </div>
-            @endif
             <div class="card-header">
                 <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
@@ -436,6 +428,13 @@
     <script src="{{ asset('js/tooltip.js') }}"></script>
     <script>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error({{ $error }});
+                @endforeach
+            @endif
+
             // modalを閉じる時の処理
             $('.js-modal-close').on('click', function() {
                 closeModal();

@@ -8,15 +8,6 @@
 
 @section('content')
     <div class="overflow-auto mw-100 p-4" id="mail_detail">
-        {{-- エラー --}}
-        @if (count($errors) > 0)
-            <div class="alert alert-danger mb-4" role="alert">
-                @foreach (array_unique($errors->all()) as $error)
-                    <strong>{{ $error }}</strong><br>
-                @endforeach
-            </div>
-        @endif
-
         <div class="mb-4 text-center text-danger">
             下記のデータを対象に削除します。<br>
             よろしければ一括削除ボタンを押してください。
@@ -86,4 +77,15 @@
         @endif
         {{ Form::close() }}
     </div>
+@stop
+
+@section('js')
+    <script>
+        // エラーメッセージ表示
+        @if (count($errors) > 0)
+            @foreach (array_unique($errors->all()) as $error)
+                toastr.error({{ $error }});
+            @endforeach
+        @endif
+    </script>
 @stop
