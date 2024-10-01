@@ -377,4 +377,16 @@ class CsvCleaningController extends Controller
 
         return $status_display;
     }
+
+    /**
+     * SPF情報コピー完了通知 モーダルで表示
+     *
+     * @param CsvCleaning $request URLパラメータ
+     * @return \Illuminate\View\View
+     */
+    public function modalSpfCopy(CsvCleaning $request)
+    {
+        $spf_info = urldecode($request->spf_info);
+        return view('csv_cleaning.modal_spf_copy', compact('spf_info'));
+    }
 }

@@ -7,6 +7,9 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
+    {{-- モーダルウィンドウ表示用HTML読込み --}}
+    @include('util.modal')
+
     {{ Form::open(['route' => ['csv_cleaning.index'], 'files' => true, 'name' => 'upload', 'id' => 'upload']) }}
     @csrf
     <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
@@ -103,7 +106,12 @@
                             <div class="row pr-xl-2">
                                 <div class="col-3 col-xl-4">
                                     {{ Form::label('from_address', 'Fromアドレス', ['class' => 'col-form-label font-weight-normal']) }}<br>
-                                    {{ Form::button('SPF情報コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn bg-gradient-dark btn-xs px-2']) }}
+                                    {{ Form::button('SPF情報コピー', [
+                                        'id' => 'btn_spfcopy',
+                                        'class' => 'btn bg-gradient-dark btn-xs px-2',
+                                        'data-toggle' => 'modal',
+                                        'onclick' => 'getDetail("/csv_cleaning/spf_copy/' . urlencode($set_sfp_copy_str) . '")',
+                                    ])}}
                                     {{ Form::hidden('set_sfp_copy_str', $set_sfp_copy_str, ['id' => 'set_sfp_copy_str']) }}
                                 </div>
                                 <div class="col-9 col-xl-8">
@@ -420,10 +428,16 @@
 @stop
 
 @section('js')
+    <script src="{{ asset('js/modal.js') }}"></script>
     <script src="{{ asset('js/toggle.js') }}"></script>
     <script src="{{ asset('js/tooltip.js') }}"></script>
     <script>
         $(function() {
+            // modalを閉じる時の処理
+            $('.js-modal-close').on('click', function() {
+                closeModal();
+            });
+
             // 顧客コードのselect要素を取得
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             var client_code = oClientCodeSelectElement.value;
@@ -626,7 +640,7 @@
         });
 
         // コピーボタン押下時の処理
-        $('#btn_sfpcopy').click(function() {
+        $('#btn_spfcopy').click(function() {
             // コピー文字を取得
             var sfp_copy_str = $('#set_sfp_copy_str').val();
             $textarea = $('<textarea></textarea>');
@@ -638,11 +652,6 @@
             document.execCommand('copy');
 
             $textarea.remove();
-            var show_alert = "下記の内容でコピーしました。\n";
-            show_alert += "------------------------------\n";
-            show_alert += sfp_copy_str;
-            // コピー完了メッセージの表示
-            alert(show_alert);
         });
 
         // [クリーニング方法]のラジオボタン変更]時の処理
