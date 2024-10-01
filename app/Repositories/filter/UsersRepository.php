@@ -7,10 +7,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepositoryInterface;
 use App\Libs\CommonStringClass;
+use App\Libs\CommonMongoDBClass;
 
 class UsersRepository implements UsersRepositoryInterface
 {
     protected $client_role_repository;
+    const DEFAULT_WILDCARD_SYMBOL = '*'; // ワイルドカード記号のデフォルト値
 
     public function __construct(D_ClientRoleRepositoryInterface $client_role_repository)
     {
@@ -28,6 +30,7 @@ class UsersRepository implements UsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
+        $wildcard_symbol = config('const.OPT_SYMBOL_MASK')[$client_id] ?? self::DEFAULT_WILDCARD_SYMBOL; // OPTのマスク記号
 
         // ロールデータの、wildcard_countを取得
         $role_data = $this->client_role_repository->getClientRole($user->id);
@@ -36,10 +39,8 @@ class UsersRepository implements UsersRepositoryInterface
 
         $db_connection_name = config('database.filter') . $client_id . "." . $where_param["client_code"];
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.' . $db_connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
-        }
+        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
+
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
 
@@ -48,7 +49,7 @@ class UsersRepository implements UsersRepositoryInterface
             $search_term = $where_param['mail_address'];
 
             $is_not_opt_auth = !Gate::allows('auth_view', 'OPT');
-            $has_wildcard = strpos($search_term, '*') !== false;
+            $has_wildcard = strpos($search_term, $wildcard_symbol) !== false;
             $is_wildcard_enabled = $wildcard_flag && $wildcard_count > 0;
 
             if ($is_not_opt_auth && $has_wildcard && $is_wildcard_enabled) {
@@ -56,7 +57,7 @@ class UsersRepository implements UsersRepositoryInterface
                 // 上記全てを満たす場合、マスク化有の前方一致検索を行う
 
                 // 正規表現を構築 前方一致検索
-                $regex_pattern = CommonStringClass::replaceWildcardToRegex($search_term, $wildcard_count);
+                $regex_pattern = CommonStringClass::replaceWildcardToRegex($search_term, $wildcard_count, $wildcard_symbol);
 
                 // mongoDBの正規表現検索
                 $query->where('mail_address', 'regexp', new \MongoDB\BSON\Regex($regex_pattern, 'i')); // i: 大文字・小文字を区別しない
@@ -120,9 +121,9 @@ class UsersRepository implements UsersRepositoryInterface
         // mail_addressカラムにreplaceStringToAsterisk関数を適用
         if (!Gate::allows('auth_view', 'OPT') && $wildcard_flag) {
             // 情報表示権限が無効 かつ wildcard_flagがtrueの場合
-            $result->transform(function ($item) use ($wildcard_count) {
+            $result->transform(function ($item) use ($wildcard_count, $wildcard_symbol) {
                 if (isset($item['mail_address'])) {
-                    $item['mail_address'] = CommonStringClass::replaceStringToAsterisk($item['mail_address'], $wildcard_count);
+                    $item['mail_address'] = CommonStringClass::replaceStringToAsterisk($item['mail_address'], $wildcard_count, $wildcard_symbol);
                 } else {
                     $item['mail_address'] = ''; // または適切なデフォルト値を設定
                 }
