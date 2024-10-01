@@ -9,13 +9,6 @@
 @section('content')
 
     <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
-        {{-- 削除成功 --}}
-        @if (session('delete_message'))
-            <div class="alert alert-success">
-                <strong>{{ session('delete_message') }}</strong>
-            </div>
-        @endif
-
         {{ Form::open(['route' => 'receive_opt.index']) }}
 
         {{-- 管理コード（クライアントコード） --}}
@@ -222,6 +215,11 @@
     <script src="{{ asset('js/modal.js') }}"></script>
     <script>
         $(function() {
+            // 成功メッセージ表示
+            @if (session('delete_message'))
+                toastr.success('{{ session('delete_message') }}');
+            @endif
+
             $("#opt_out_date_from").on("change.datetimepicker", function(e) {
                 $('#opt_out_date_to').datetimepicker('minDate', e.date);
             });
