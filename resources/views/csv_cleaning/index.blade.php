@@ -133,12 +133,15 @@
                     <div class="col form-group">
                         <div class="row pr-xl-2">
                             <div class="col-3 col-xl-4">
-                                {{ Form::label('csvfile_upload[]', 'ファイルアップロード', ['class' => 'col-form-label font-weight-normal']) }}
+                                <div class='col-form-label font-weight-normal'>
+                                    ファイルアップロード
+                                </div>
                             </div>
                             <div class="col-9 col-xl-8">
-                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'multiple' => 'multiple']) }}
+                                {{ Form::label('csvfile_upload', 'ファイルを選択', ['class' => 'btn bg-gradient-dark font-weight-normal m-0 mb-1', 'style' => 'font-size: 0.8rem;']) }}
+                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'class' => 'd-none', 'multiple' => 'multiple']) }}
                                 <div class="invalid-feedback" id="file_error" style="display: none;"></div>
-                                <div id="file_name"></div>
+                                <div id="file_name" style="font-size: 0.8rem;"></div>
                             </div>
                         </div>
                     </div>
