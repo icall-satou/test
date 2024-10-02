@@ -29,7 +29,7 @@
 @push('js')
     <script>
         $(function() {
-            var client_id = {{ $attributes->get('client_id') }};
+            var client_id = "{{ $attributes->get('client_id') }}";
             var client_code = "{{ $attributes->get('client_code') }}";
             var check_dialog_flag = JSON.parse(localStorage.getItem('check_dialog_flag')) || {};
             var show_modal = false;
