@@ -12,6 +12,7 @@ use App\Repositories\filter\SesStatisticsRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class SearchBounceController extends Controller
 {
@@ -284,7 +285,8 @@ class SearchBounceController extends Controller
             $this->BounceUsers_repository->deleteRelationBounceData($client_code, $mail_address);
             return redirect()->route('search_bounce.show', ['client_code' => $client_code])->with('message', '削除しました');
         } catch (\Exception $e) {
-            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->withErrors(['errors' => $e->getMessage()]);
+            Log::error($e);
+            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->withErrors(['errors' => '削除に失敗しました']);
         }
     }
 

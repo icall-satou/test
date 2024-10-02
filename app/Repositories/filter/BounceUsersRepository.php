@@ -150,6 +150,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
 
     /**
      * 「bounce_users」「bounce_users_detail」「awsサプレッションリスト」から指定のメールアドレスのデータを削除する
+     *  エラーハンドリングは行っていないため、コントローラー側でtry-catchを行う想定
      * @param  string   $client_code        顧客コード
      * @param  string   $mail_address       メールアドレス
      * @param  string   $instance_name      インスタンス名
@@ -201,23 +202,14 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
             throw new \Exception('該当のメールアドレスが存在しません');
         } else {
             // 片方・両方コレクションに該当のメールアドレスのデータが存在する場合
+            // サプレッションリストから該当のメールアドレスを削除
+            $ses_v2_client->deleteSuppressedDestination(['EmailAddress' => $mail_address]);
+
             // 「bounce_users」コレクションから該当のメールアドレスのデータを削除
             $user->delete();
 
             // 「bounce_users_detail」コレクションから該当のメールアドレスのデータを削除
             $user_detail->delete();
-
-            // 「awsサプレッションリスト」から該当のメールアドレスのデータを削除
-            $list = $ses_v2_client->listSuppressedDestinations();
-            $address_list = $list['SuppressedDestinationSummaries'];
-
-            // メールアドレスをキーにした連想配列に変換
-            $address_list = array_flip(array_column($address_list, 'EmailAddress'));
-
-            if (isset($address_list[$mail_address])) {
-                // サプレッションリストから該当のメールアドレスを削除
-                $ses_v2_client->deleteSuppressedDestination(['EmailAddress' => $mail_address]);
-            }
         }
     }
 
