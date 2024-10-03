@@ -707,6 +707,8 @@
         });
 
         $('#check_dialog').on('dialog.skip dialog.confirm', function() {
+            // dialog.skip：チェックを入れ、確認ダイアログを非表示にした後のイベント定義
+            // dialog.confirm：確認ダイアログの「はい」ボタン押下時のイベント定義
             $('#upload').submit();
         });
 

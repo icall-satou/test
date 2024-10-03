@@ -16,8 +16,8 @@
                 <button type="button" class="btn bg-gradient-dark" data-dismiss="modal">いいえ</button>
             </div>
             <div class="p-4">
-                <label for="hide_modal" class="d-flex align-items-center">
-                    {{ Form::checkbox('hide_modal', 'hide_modal', old('hide_modal', false), ['id' => 'hide_modal', 'class' => 'remember-checkbox']) }}
+                <label for="hide_modal_{{ $id }}" class="d-flex align-items-center">
+                    {{ Form::checkbox('hide_modal_' . $id, 'hide_modal', old('hide_modal', false), ['id' => 'hide_modal_' . $id, 'class' => 'remember-checkbox']) }}
                     <span class="ml-2">今後この確認を表示しない</span>
                 </label>
             </div>
@@ -28,15 +28,19 @@
 @push('js')
     <script>
         $(function() {
-            var client_id = "{{ $attributes->get('client_id') }}";
-            var client_code = "{{ $attributes->get('client_code') }}";
-            var storage_key = 'check_dialog_flag_{{ $id }}' + client_id + '_' + client_code;
-            var check_dialog_flag = JSON.parse(localStorage.getItem(storage_key)) || false;
-            var show_modal = false;
+            let client_id = "{{ $attributes->get('client_id') }}";
+            let client_code = "{{ $attributes->get('client_code') }}";
+            let storage_key = 'check_dialog_flag_{{ $id }}_' + client_id + '_' + client_code;
 
             // モーダルが表示された際に呼ばれるイベント
             $('#{{ $id }}').on('show.bs.modal', function(e) {
+                let check_dialog_flag = JSON.parse(localStorage.getItem(storage_key)) || false;
+
                 show_modal = $(this).triggerHandler('dialog.show');
+                if (show_modal === undefined) {
+                    // indexにdialog.showイベント未定義の場合、デフォルトでモーダルを表示
+                    show_modal = true;
+                }
 
                 if (!show_modal || check_dialog_flag === true) {
                     e.preventDefault(); // モーダルの表示を防止
@@ -47,7 +51,7 @@
 
             // モーダル内の「はい」ボタンをクリックしたときの処理
             $('#yes_btn_{{ $id }}').on('click', function() {
-                if ($('#hide_modal').is(':checked')) {
+                if ($('#hide_modal_{{ $id }}').is(':checked')) {
                     // チェックボックスがチェックされている場合、ローカルストレージに保存
                     localStorage.setItem(storage_key, JSON.stringify(true));
                 }
