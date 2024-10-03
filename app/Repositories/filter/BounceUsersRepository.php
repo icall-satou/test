@@ -47,6 +47,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
+        $wildcard_symbol = config('const.OPT_SYMBOL_MASK')[$client_id] ?? config('const.DEFAULT_WILDCARD_SYMBOL'); // OPTのマスク記号
 
         // ロールデータの、wildcard_countを取得
         $role_data = $this->client_role_repository->getClientRole($user->id);
@@ -70,15 +71,15 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
             $search_term = $where_param['mail_address'];
 
             $is_not_opt_auth = !Gate::allows('auth_view', 'OPT');
-            $has_wildcard = strpos($search_term, '*') !== false;
+            $has_wildcard = strpos($search_term, $wildcard_symbol) !== false;
             $is_wildcard_enabled = $wildcard_flag && $wildcard_count > 0;
 
             if ($is_not_opt_auth && $has_wildcard && $is_wildcard_enabled) {
-                // OPT+の情報表示権限が無効、検索内容に「*」が含まれている、マスク化フラグが有効、ワイルドカード数が1以上
+                // OPT+の情報表示権限が無効、検索内容に 顧客指定のワイルドカード が含まれている、マスク化フラグが有効、ワイルドカード数が1以上
                 // 上記全てを満たす場合、マスク化有の前方一致検索を行う
 
                 // 正規表現を構築 前方一致検索
-                $regex_pattern = CommonStringClass::replaceWildcardToRegex($search_term, $wildcard_count);
+                $regex_pattern = CommonStringClass::replaceWildcardToRegex($search_term, $wildcard_count, $wildcard_symbol);
 
                 // mongoDBの正規表現検索
                 $query->where('mail_address', 'regexp', new \MongoDB\BSON\Regex($regex_pattern, 'i')); // i: 大文字・小文字を区別しない
@@ -134,9 +135,9 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
         // mail_addressカラムにreplaceStringToAsterisk関数を適用
         if (!Gate::allows('auth_view', 'OPT') && $wildcard_flag) {
             // 情報表示権限が無効 かつ wildcard_flagがtrueの場合
-            $result->transform(function ($item) use ($wildcard_count) {
+            $result->transform(function ($item) use ($wildcard_count, $wildcard_symbol) {
                 if (isset($item['mail_address'])) {
-                    $item['mail_address'] = CommonStringClass::replaceStringToAsterisk($item['mail_address'], $wildcard_count);
+                    $item['mail_address'] = CommonStringClass::replaceStringToAsterisk($item['mail_address'], $wildcard_count, $wildcard_symbol);
                 } else {
                     $item['mail_address'] = ''; // または適切なデフォルト値を設定
                 }
