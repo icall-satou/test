@@ -233,8 +233,8 @@
                 </div>
 
                 {{-- コンポーネントの確認ダイアログを表示する --}}
-                <x-check-dialog-button id="check_dialog" yes_btn_id="yes_btn" client_id="{{ Auth::user()->client_id }}"
-                    client_code="{{ $client_code }}" />
+                <x-check-dialog-button id="check_dialog" client_id="{{ Auth::user()->client_id }}"
+                    client_code="{{ $client_code }}" title_text="「結果通知先アドレス」が 空欄 です" text="完了メールが送信されませんが、よろしいですか？" />
 
                 <div class="text-center">
                     @can('auth_additional_update', 'CLEAN')
