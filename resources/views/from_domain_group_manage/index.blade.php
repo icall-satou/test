@@ -38,7 +38,7 @@
                     <div class="row">
                         {{ Form::label('from_domain_list_text', 'FROMドメイン', ['class' => 'col-form-label col-2 font-weight-normal']) }}
                         <div class="col-10">
-                            {{ Form::textarea('from_domain_list_text', $from_domain_list_text, ['id' => 'from_domain_list_text', 'class' => 'form-control', 'placeholder' => 'test.com' . "\n" . 'test.jp']) }}
+                            {{ Form::textarea('from_domain_list_text', $from_domain_list_text, ['id' => 'from_domain_list_text', 'class' => 'form-control']) }}
                         </div>
                     </div>
                 </div>
