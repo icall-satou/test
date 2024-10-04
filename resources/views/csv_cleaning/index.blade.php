@@ -232,12 +232,16 @@
                     </div>
                 </div>
 
+                {{-- コンポーネントの確認ダイアログを表示する --}}
+                <x-check-dialog-button id="check_dialog" client_id="{{ Auth::user()->client_id }}"
+                    client_code="{{ $client_code }}" title_text="「結果通知先アドレス」が 空欄 です" text="完了メールが送信されませんが、よろしいですか？" />
+
                 <div class="text-center">
                     @can('auth_additional_update', 'CLEAN')
                         {{-- 追加/更新権限のある顧客に表示 --}}
-                        {{ Form::submit('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3']) }}
+                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3', 'data-toggle' => 'modal', 'data-target' => '#check_dialog']) }}
                     @else
-                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3', 'disabled']) }}
+                        {{ Form::button('アップロード', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
                 </div>
             </div>
@@ -470,7 +474,7 @@
                 var file_name_element = document.getElementById('file_name');
                 var file_name = [];
                 // アップロードボタン
-                var upload_button = document.querySelector('input[type="submit"]');
+                var upload_button = document.getElementById('btn_upload');
                 // エラーフラグ
                 var error_flag_single = false;
                 var error_flag_total = false;
@@ -699,6 +703,23 @@
                     $('#action_no').val('1');
                 });
         }
+
+        // 結果通知先アドレスが空 かつ dlkey入力がオフ かどうかを判定
+        $('#check_dialog').on('dialog.show', function() {
+            // dlkey_input_typeのidを取得
+            let dlkey_input_type_id = "{{ $toggle_id }}";
+
+            if ($('#resultnotice_address').val() === '' && !$('#' + dlkey_input_type_id).prop('checked')) {
+                return true;
+            }
+            return false;
+        });
+
+        $('#check_dialog').on('dialog.skip dialog.confirm', function() {
+            // dialog.skip：チェックを入れ、確認ダイアログを非表示にした後のイベント定義
+            // dialog.confirm：確認ダイアログの「はい」ボタン押下時のイベント定義
+            $('#upload').submit();
+        });
 
         //----------------------------------------------------------
         //#概要    「結果CSV DL」ボタン押下時の処理

@@ -179,7 +179,7 @@ class AuthServiceProvider extends ServiceProvider
             return false;
         });
 
-        //情報表示権限がなく、伏字フラグ「wildcard_flag」が1の場合
+        //情報表示権限がなく、伏字フラグ「wildcard_flag」が1 「wildcard_count」が1以上の場合
         Gate::define('auth_view_wildcard', function ($user) {
             $id = $user->id;
             $role = D_ClientRoleRepository::getClientRole($id);
@@ -188,7 +188,7 @@ class AuthServiceProvider extends ServiceProvider
                 return false;
             }
 
-            if ($role->wildcard_flag === self::TRUE) {
+            if ($role->wildcard_flag === self::TRUE && $role->wildcard_count > 0) {
                 return true;
             }
             return false;
