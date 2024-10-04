@@ -30,7 +30,7 @@
                     <div class="row">
                         {{ Form::label('group_name', 'グループ名', ['class' => 'col-form-label col-2 font-weight-normal']) }}
                         <div class="col-10">
-                            {{ Form::text('group_name', $group_name, ['id' => 'group_name', 'class' => 'form-control', 'placeholder' => 'test']) }}
+                            {{ Form::text('group_name', $group_name, ['id' => 'group_name', 'class' => 'form-control']) }}
                         </div>
                     </div>
                 </div>
