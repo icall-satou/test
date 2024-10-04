@@ -15,7 +15,7 @@
             @php ($action = '登録')
         @endif
 
-        <h5 class="text-center mb-4">緊急連絡事項を{{ $action }}</h5>
+        <h5 class="text-center mb-4">緊急連絡を{{ $action }}</h5>
         <div class="alert-text"></div>
         {{ Form::textarea('emergency_message', $emergency_data['message'] ?? '', ['class' => 'form-control', 'rows' => 10, 'placeholder' => '1万字以内で入力してください']) }}
 
