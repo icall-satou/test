@@ -37,7 +37,7 @@ class EmergencyRequest extends FormRequest
         $messages = [
             'emergency_message.required' => '「緊急連絡」のメッセージを入力してください',
             'emergency_message.string' => '「緊急連絡」のメッセージは文字列で入力してください',
-            'emergency_message.max' => '「緊急連絡」のメッセージは1万字以内で入力してください',
+            'emergency_message.max' => '「緊急連絡」のメッセージは10,000字以内で入力してください',
         ];
 
         return $messages;

@@ -52,7 +52,7 @@ class IpAddressManagementRequest extends FormRequest
         $messages = [
             "txt_AllowIpAddress.required" => "許可IPアドレス：未入力です。",
             "txt_AllowIpAddress.ip" => "許可IPアドレス：IPアドレスを入力してください。",
-            'txt_Comment.max' => "メモ：40文字以下に設定してください。"
+            'txt_Comment.max' => "メモ：40字以下に設定してください。"
         ];
 
         return $messages;

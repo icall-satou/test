@@ -38,7 +38,7 @@
                 <div class="row form-group">
                     {{ Form::label('send_type', 'メモ', ['class' => 'col-2 col-form-label font-weight-normal']) }}
                     <div class="col-10 input-group">
-                        {{ Form::text('txt_Comment', old('txt_Comment', ''), ['class' => 'form-control ', 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
+                        {{ Form::text('txt_Comment', old('txt_Comment', ''), ['class' => 'form-control ', 'autocomplete' => 'off', 'placeholder' => '40字まで']) }}
                     </div>
                 </div>
 
@@ -85,7 +85,7 @@
                                 </div>
                             </td>
                             <td>
-                                {{ Form::text('txt_Comment' . $data->id, old('txt_Comment' . $data->id, $data->comment), ['class' => 'form-control ', 'id' => 'txt_Comment' . $data->id, 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
+                                {{ Form::text('txt_Comment' . $data->id, old('txt_Comment' . $data->id, $data->comment), ['class' => 'form-control ', 'id' => 'txt_Comment' . $data->id, 'autocomplete' => 'off', 'placeholder' => '40字まで']) }}
                             </td>
                             <td width="200">
                                 <div class="d-flex justify-content-center">

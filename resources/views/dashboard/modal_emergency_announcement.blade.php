@@ -17,7 +17,7 @@
 
         <h5 class="text-center mb-4">緊急連絡を{{ $action }}</h5>
         <div class="alert-text"></div>
-        {{ Form::textarea('emergency_message', $emergency_data['message'] ?? '', ['class' => 'form-control', 'rows' => 10, 'placeholder' => '1万字以内で入力してください']) }}
+        {{ Form::textarea('emergency_message', $emergency_data['message'] ?? '', ['class' => 'form-control', 'rows' => 10, 'placeholder' => '10,000字以内で入力してください']) }}
 
         @can('manage_auth')
             @if (isset($emergency_data['id']))
