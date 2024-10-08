@@ -336,16 +336,6 @@ return [
                 'password' => 'l8adRLf33HvnPId',
             ],
         ],
-        'filter260' => [
-            'gd2' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.89',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'AOlsfENVSi34DrP',
-            ],
-        ],
         'filter157' => [
             'phb' => [
                 'driver' => 'mongodb',
