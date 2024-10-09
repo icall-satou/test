@@ -73,9 +73,11 @@ function readyModalEvent(p_sDataUrl = '', p_nSessionMessage = '') {
 //#戻り値　無し
 //----------------------------------------------------------
 async function getDetail(p_sDataUrl, toastr_message = '') {
+	const message_class = 'd-flex flex-column justify-content-center h-100 p-4 text-center';
+
 	// modalを開く
 	$('#modalTarget').html('');
-	$('#modalTarget').append("取得中");
+	$('#modalTarget').append('<div class="' + message_class + '">処理中</div>');
 	openModal();
 
 	// データ取得
@@ -94,11 +96,11 @@ async function getDetail(p_sDataUrl, toastr_message = '') {
 				const message = doc.getElementById("mail_detail").outerHTML;
 				setModalContents(message, toastr_message);
 			} else {
-				setModalContents($('<p>取得に失敗しました</p>'), toastr_message);
+				setModalContents($('<div class="' + message_class + '">処理に失敗しました</div>'), toastr_message);
 			}
 		})
 		.catch(error => {
-			setModalContents($('<p>取得に失敗しました</p>'), toastr_message);
+			setModalContents($('<div class="' + message_class + '">処理に失敗しました</div>'), toastr_message);
 		});
 }
 
@@ -111,9 +113,11 @@ async function getDetail(p_sDataUrl, toastr_message = '') {
 //#戻り値　無し
 //----------------------------------------------------------
 async function postDetail(p_sDataUrl, data = [], toastr_message = '') {
+	const message_class = 'd-flex flex-column justify-content-center h-100 p-4 text-center';
+
 	// modalを開く
 	$('#modalTarget').html('');
-	$('#modalTarget').append("取得中");
+	$('#modalTarget').append('<div class="' + message_class + '">処理中</div>');
 	openModal();
 
 	// データ取得
@@ -143,11 +147,11 @@ async function postDetail(p_sDataUrl, data = [], toastr_message = '') {
 				const message = doc.getElementById("mail_detail").outerHTML;
 				setModalContents(message, toastr_message);
 			} else {
-				setModalContents($('<p>取得に失敗しました</p>'), toastr_message);
+				setModalContents($('<div class="' + message_class + '">処理に失敗しました</div>'), toastr_message);
 			}
 		})
 		.catch(error => {
-			const errorMessage = error.message || '取得に失敗しました';
-			setModalContents($('<p>' + errorMessage + '</p>'), toastr_message);
+			const errorMessage = error.message || '処理に失敗しました';
+			setModalContents($('<div class="' + message_class + '">' + errorMessage + '</div>'), toastr_message);
 		});
 }
