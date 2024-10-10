@@ -58,11 +58,6 @@ function setModalContents(data, toastr_message = "") {
 //#戻り値　無し
 //----------------------------------------------------------
 function readyModalEvent(p_sDataUrl = '', p_nSessionMessage = '') {
-	// modalを閉じる時の処理
-	$('.js-modal-close').on('click', function () {
-		closeModal();
-	});
-
 	// データを更新してsessionにメッセージが存在している場合、該当データのモーダルウィンドウを開く
 	if (p_sDataUrl !== "" && p_nSessionMessage !== "") {
 		getDetail(p_sDataUrl, p_nSessionMessage);
