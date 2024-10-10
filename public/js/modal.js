@@ -27,6 +27,10 @@ function closeModal() {
 	$('#modalWrap').css('display', 'none');
 	$('body').css({ 'overflow': '', 'padding-right': '' });
 }
+// modalを閉じる時の共通処理
+$('.js-modal-close').on('click', function() {
+	closeModal();
+});
 
 //----------------------------------------------------------
 //#概要　　モーダルウィンドウに表示する内容を設定する処理

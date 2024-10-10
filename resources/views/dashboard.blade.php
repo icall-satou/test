@@ -553,12 +553,6 @@
                 localStorage.setItem('dashboard_card', JSON.stringify(dashboard_card)); // ローカルストレージに保存
             });
 
-
-            // modalを閉じる時の処理
-            $('.js-modal-close').on('click', function() {
-                closeModal();
-            });
-
             // actionボタンクリック時の処理
             $('#modalTarget,.category').on('click', 'button', function() {
                 let id = $(this).val();

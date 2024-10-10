@@ -344,11 +344,6 @@
                 changeSubTypeSelDisplay(sType, sOldType);
                 sOldType = sType;
             });
-
-            // modalを閉じる時の処理
-            $('.js-modal-close').on('click', function() {
-                closeModal();
-            });
         });
 
         //----------------------------------------------------------

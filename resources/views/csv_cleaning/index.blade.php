@@ -439,11 +439,6 @@
                 @endforeach
             @endif
 
-            // modalを閉じる時の処理
-            $('.js-modal-close').on('click', function() {
-                closeModal();
-            });
-
             // 顧客コードのselect要素を取得
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             var client_code = oClientCodeSelectElement.value;

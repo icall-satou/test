@@ -100,11 +100,6 @@
             @endif
         });
 
-        // modalを閉じる時の処理
-        $('.js-modal-close').on('click', function() {
-            closeModal();
-        });
-
         // ログイン
         function customerLogin(account_id) {
             window.open('/client_manage/login/' + account_id);
