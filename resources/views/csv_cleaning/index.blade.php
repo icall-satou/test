@@ -7,6 +7,9 @@
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
+    {{-- モーダルウィンドウ表示用HTML読込み --}}
+    @include('util.modal')
+
     {{ Form::open(['route' => ['csv_cleaning.index'], 'files' => true, 'name' => 'upload', 'id' => 'upload']) }}
     @csrf
     <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
@@ -35,14 +38,6 @@
         </div>
 
         <div class="card">
-            {{-- エラー --}}
-            @if (count($errors) > 0)
-                <div class="alert alert-danger" role="alert">
-                    @foreach (array_unique($errors->all()) as $error)
-                        <strong>{{ $error }}</strong><br>
-                    @endforeach
-                </div>
-            @endif
             <div class="card-header">
                 <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
@@ -103,12 +98,16 @@
                             <div class="row pr-xl-2">
                                 <div class="col-3 col-xl-4">
                                     {{ Form::label('from_address', 'Fromアドレス', ['class' => 'col-form-label font-weight-normal']) }}<br>
-                                    {{ Form::button('SPF情報コピー', ['id' => 'btn_sfpcopy', 'class' => 'btn bg-gradient-dark btn-xs px-2']) }}
+                                    {{ Form::button('SPF情報コピー', [
+                                        'id' => 'btn_spfcopy',
+                                        'class' => 'btn bg-gradient-dark btn-xs px-2',
+                                        'data-toggle' => 'modal',
+                                        'onclick' => 'getDetail("/csv_cleaning/spf_copy/' . urlencode($set_sfp_copy_str) . '")',
+                                    ])}}
                                     {{ Form::hidden('set_sfp_copy_str', $set_sfp_copy_str, ['id' => 'set_sfp_copy_str']) }}
                                 </div>
                                 <div class="col-9 col-xl-8">
-                                    {{ Form::textarea('from_address', $input_data['from_address'], ['class' => 'form-control', 'id' => 'from_address', 'rows' => '3', 'placeholder' => 'test@test.com' . "\n" . 'test@test.jp']) }}
-                                    <div class="text-danger" style="font-size: 0.8rem;">※SPFが正常に登録されていない場合、正常に判定が行われませんのでご注意ください</div>
+                                    {{ Form::textarea('from_address', $input_data['from_address'], ['class' => 'form-control', 'id' => 'from_address', 'rows' => '3']) }}
                                 </div>
                             </div>
                         </div>
@@ -119,7 +118,22 @@
                                 {{ Form::label('resultnotice_address', '結果通知先アドレス', ['class' => 'col-form-label font-weight-normal']) }}
                             </div>
                             <div class="col-9 col-xl-8">
-                                {{ Form::textarea('resultnotice_address', $input_data['resultnotice_address'], ['class' => 'form-control', 'id' => 'resultnotice_address', 'rows' => '3', 'placeholder' => 'test@test.com' . "\n" . 'test@test.jp']) }}
+                                {{ Form::textarea('resultnotice_address', $input_data['resultnotice_address'], ['class' => 'form-control', 'id' => 'resultnotice_address', 'rows' => '3']) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col form-group">
+                        <div class="row pr-xl-2">
+                            <div class="col-3 col-xl-4">
+                                <div class='col-form-label font-weight-normal'>
+                                    ファイルアップロード
+                                </div>
+                            </div>
+                            <div class="col-9 col-xl-8">
+                                {{ Form::label('csvfile_upload', 'ファイルを選択', ['class' => 'btn bg-gradient-dark font-weight-normal m-0 mb-1', 'style' => 'font-size: 0.8rem;']) }}
+                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'class' => 'd-none', 'multiple' => 'multiple']) }}
+                                <div class="invalid-feedback" id="file_error" style="display: none;"></div>
+                                <div id="file_name" style="font-size: 0.8rem;"></div>
                             </div>
                         </div>
                     </div>
@@ -132,18 +146,6 @@
                                 {{ Form::text('mailaddress_column', $input_data['mailaddress_column'], ['id' => 'mailaddress_column', 'class' => 'form-control', 'size' => 7, 'placeholder' => '※数値を入力']) }}
                             </div>
                             列目
-                        </div>
-                    </div>
-                    <div class="col form-group">
-                        <div class="row pr-xl-2">
-                            <div class="col-3 col-xl-4">
-                                {{ Form::label('csvfile_upload[]', 'ファイルアップロード', ['class' => 'col-form-label font-weight-normal']) }}
-                            </div>
-                            <div class="col-9 col-xl-8">
-                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'multiple' => 'multiple']) }}
-                                <div class="invalid-feedback" id="file_error" style="display: none;"></div>
-                                <div id="file_name"></div>
-                            </div>
                         </div>
                     </div>
                     <div class="col form-group">
@@ -212,6 +214,7 @@
                         <div class="row pr-xl-2 d-flex">
                             <div class="col-3 col-xl-4">
                                 {{ Form::label('csvdata_duplication_allowtype', 'CSV重複データ', ['class' => 'col-form-label font-weight-normal']) }}
+                                <i class="tooltip-target fas fa-exclamation-circle ml-1 text-danger" data-tooltip="「削除しない」を選択すると、処理に時間がかかる場合があります。"></i>
                             </div>
                             <div class="col-9 col-xl-8 mt-1">
                                 @foreach (config('const.csv_cleaning.CSVDATA_DUPLICATION_ALLOWTYPE_RADIO_LIST') as $key => $value)
@@ -224,9 +227,6 @@
                                         <span class="radio-button__icon">{{ $value }}</span>
                                     </label>
                                 @endforeach
-                                <div class="text-danger" style="font-size: 0.8rem;">
-                                    ※「削除しない」を選択すると処理が遅くなります。
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -263,8 +263,8 @@
                     <th class="bg-white font-weight-normal">DL状況</th>
                     <th class="bg-white font-weight-normal">完了日時</th>
                     <th class="bg-white font-weight-normal">結果通知先アドレス</th>
-                    <th class="bg-white font-weight-normal">&nbsp;</th>
-                    <th class="bg-white font-weight-normal">&nbsp;</th>
+                    <th class="bg-white font-weight-normal">処理完了データ</th>
+                    <th class="bg-white font-weight-normal">操作</th>
                 </tr>
                 @foreach ($upload_csv_show_data as $data)
                     <tr>
@@ -427,9 +427,18 @@
 @stop
 
 @section('js')
+    <script src="{{ asset('js/modal.js') }}"></script>
     <script src="{{ asset('js/toggle.js') }}"></script>
+    <script src="{{ asset('js/tooltip.js') }}"></script>
     <script>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error('{{ $error }}');
+                @endforeach
+            @endif
+
             // 顧客コードのselect要素を取得
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             var client_code = oClientCodeSelectElement.value;
@@ -632,7 +641,7 @@
         });
 
         // コピーボタン押下時の処理
-        $('#btn_sfpcopy').click(function() {
+        $('#btn_spfcopy').click(function() {
             // コピー文字を取得
             var sfp_copy_str = $('#set_sfp_copy_str').val();
             $textarea = $('<textarea></textarea>');
@@ -644,11 +653,6 @@
             document.execCommand('copy');
 
             $textarea.remove();
-            var show_alert = "下記の内容でコピーしました。\n";
-            show_alert += "------------------------------\n";
-            show_alert += sfp_copy_str;
-            // コピー完了メッセージの表示
-            alert(show_alert);
         });
 
         // [クリーニング方法]のラジオボタン変更]時の処理

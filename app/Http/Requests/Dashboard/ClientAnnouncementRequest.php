@@ -37,7 +37,7 @@ class ClientAnnouncementRequest extends FormRequest
         $messages = [
             'client_message.required' => '「管理者通知」のメッセージを入力してください',
             'client_message.string' => '「管理者通知」のメッセージは文字列で入力してください',
-            'client_message.max' => '「管理者通知」のメッセージは5,00文字以内で入力してください',
+            'client_message.max' => '「管理者通知」のメッセージは5,000字以内で入力してください',
         ];
 
         return $messages;

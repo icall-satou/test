@@ -39,8 +39,8 @@ class TotalOptRequest extends FormRequest
     {
 
         $messages = [
-            "search_type.*" => "検索タイプ：不正な入力です。",
-            "search_date.*" => "検索日：不正な入力です。",
+            "search_type.*" => "検索日：不正な入力です。",
+            "search_date.*" => "集計日時：不正な入力です。",
             "send_type.*" => "送信種別：不正な入力です。",
         ];
 

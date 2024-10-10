@@ -52,7 +52,7 @@ class IpAddressManagementUpdateRequest extends FormRequest
         $messages = [
             "hdn_AllowIpAddress.required" => "許可IPアドレス：未入力です。",
             "hdn_AllowIpAddress.ip" => "許可IPアドレス：IPアドレスを入力してください。",
-            'hdn_Comment.max' => "メモ：40文字以下に設定してください。"
+            'hdn_Comment.max' => "メモ：40字以下に設定してください。"
         ];
 
         return $messages;

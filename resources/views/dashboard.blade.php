@@ -10,19 +10,7 @@
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
-    <div class="container mx-0 px-0 pt-3 alert-text">
-        {{-- エラー --}}
-        @if (count($errors) > 0)
-            <div class="alert alert-danger" role="alert">
-                @foreach (array_unique($errors->all()) as $error)
-                    <strong>{{ $error }}</strong><br>
-                @endforeach
-            </div>
-        @endif
-        {{-- 成功 --}}
-    </div>
-
-    <div class="container col-12 mx-0 px-0">
+    <div class="container col-12 mx-0 px-0 pt-3">
         {{-- 管理コード（クライアントコード） --}}
         <div id="dashboard-client-code" class="card">
             <div class="card-header">
@@ -306,6 +294,13 @@
     <script>
         const to_date = "{{ date('Y/m/d') }}";
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error('{{ $error }}');
+                @endforeach
+            @endif
+
             // 顧客コードのselect要素を取得
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
@@ -558,12 +553,6 @@
                 localStorage.setItem('dashboard_card', JSON.stringify(dashboard_card)); // ローカルストレージに保存
             });
 
-
-            // modalを閉じる時の処理
-            $('.js-modal-close').on('click', function() {
-                closeModal();
-            });
-
             // actionボタンクリック時の処理
             $('#modalTarget,.category').on('click', 'button', function() {
                 let id = $(this).val();
@@ -573,12 +562,10 @@
                 let data = {};
                 let message = '';
                 let title = '';
-                let modal_flag = false;
 
                 // ボタンのクラスによって処理を分岐
                 if ($(this).hasClass('update-btn')) {
                     action = 'update';
-                    modal_flag = true;
                 } else if ($(this).hasClass('delete-btn')) {
                     action = 'delete';
 
@@ -588,7 +575,6 @@
                     }
                 } else if ($(this).hasClass('store-btn')) {
                     action = 'store';
-                    modal_flag = true;
                 } else {
                     return;
                 }
@@ -619,17 +605,8 @@
                         break;
 
                     default:
-                        if (modal_flag) {
-                            // モーダル内にエラー表示
-                            $('#modalTarget .alert-text').html(
-                                '<div class="alert alert-danger"><strong> 操作に失敗しました </strong></div>');
-                            break;
-                        } else {
-                            // モーダル外にエラー表示
-                            $('.alert-text').html(
-                                '<div class="alert alert-danger"><strong> 操作に失敗しました </strong></div>');
-                            break;
-                        }
+                        toastr.error('操作に失敗しました。');
+                        break;
                 }
                 // 非同期の登録/更新/削除処理
                 handleCategoryAction(action, id, category_id, category_name, data);
@@ -918,20 +895,9 @@
             }).fail(function(jqXHR, textStatus, errorThrown) {
                 // modalにエラーメッセージを表示
                 let obj = jqXHR.responseJSON;
-                if (action === 'delete') {
-                    // 削除時のエラーメッセージ
-                    $.each(obj.errors, function(key, value) {
-                        toastr.error(value);
-                    });
-                } else {
-                    // 登録/更新時のエラーメッセージ
-                    $('#modalTarget .alert-text').html('');
-                    $.each(obj.errors, function(key, value) {
-                        $('#modalTarget .alert-text').prepend(
-                            '<div class="alert alert-danger"><strong> ' + value + ' </strong></div>'
-                        );
-                    });
-                }
+                $.each(obj.errors, function(key, value) {
+                    toastr.error(value);
+                });
             });
         }
     </script>

@@ -18,11 +18,6 @@
         @cannot('usage_product') {{-- 契約商材がない場合 --}}
             <p style="color: red;">ご契約中の商材がありません</p>
         @else
-            @if ($request->input('result'))
-                <div class="alert alert-success">
-                    <strong>{{ $message }}</strong>
-                </div>
-            @endif
             {{ Form::open(['route' => 'role_manage.index']) }}
             <div class="card">
                 <div class="card-header">
@@ -167,6 +162,11 @@
 
 @section('js')
     <script>
+        // 成功メッセージ表示
+        @if ($request->input('result'))
+            toastr.success('{{ $message }}');
+        @endif
+
         // 押したチェックボックスの権限によって、他のチェックボックスを連動させる関数
         function CheckBoxSelect(thisCheck, auth) {
             const ROLE_VIEW_FLAG = 1; // 情報表示権限に対するフラグ

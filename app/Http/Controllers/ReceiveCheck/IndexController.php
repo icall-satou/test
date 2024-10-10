@@ -193,6 +193,16 @@ class IndexController extends Controller
 
         // 検索フォームの条件で送信時刻の新しい順に着弾メールデータを取得
         $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code, config('const.receive_check.GET_LIST_LIMIT_CNT'), $where_param);
+        // 日付にミリ秒を含まないよう変換
+        foreach ($mail_log_list as $mail_log) {
+            if (!empty($mail_log['send_date'])) {
+                $mail_log['send_date'] = Carbon::parse($mail_log['send_date'])->format('Y-m-d H:i:s');
+            }
+            if (!empty($mail_log['received_date'])) {
+                $mail_log['received_date'] = Carbon::parse($mail_log['received_date'])->format('Y-m-d H:i:s');
+            }
+        }
+
         // キャリア一覧リストに「全キャリア」を追加してテンプレートにアサイン
         $carrier_list = collect(config('const.CARRIER_LIST'))->prepend('全キャリア', '');
         // SPAM判定の選択肢に「全て」を追加して、更に受信・迷惑の選択名にBOXを付けてテンプレートにアサイン

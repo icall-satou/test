@@ -18,7 +18,7 @@
         <h5 class="text-center mb-4">お知らせを{{ $action }}</h5>
         <div class="alert-text"></div>
         {{ Form::text('announcement_title', $announcement_data['title'] ?? '', ['id' => 'announcement_title', 'class' => 'form-control mb-2', 'placeholder' => 'タイトル  50字以内で入力してください']) }}
-        {{ Form::textarea('announcement_message', $announcement_data['message'] ?? '', ['id' => 'announcement_message', 'class' => 'form-control', 'placeholder' => '内容  1万字以内で入力してください']) }}
+        {{ Form::textarea('announcement_message', $announcement_data['message'] ?? '', ['id' => 'announcement_message', 'class' => 'form-control', 'placeholder' => '内容  10,000字以内で入力してください']) }}
 
         @can('manage_auth')
             @if (isset($announcement_data['id']))
