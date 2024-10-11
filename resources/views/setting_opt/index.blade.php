@@ -47,21 +47,6 @@
                 </div>
             </div>
             <div class="card-body">
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach (array_unique($errors->all()) as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
-                {{-- 成功 --}}
-                @if (session('message'))
-                    <div class="alert alert-success">
-                        <strong>{{ session('message') }}</strong>
-                    </div>
-                @endif
-
                 <div class="row mb-4">
                     <div class="col-12 col-xl-4 mb-4">
                         {{ Form::label('opt_out_method', 'オプトアウト形式', ['class' => 'd-block col-form-label font-weight-bold text-dark mb-3']) }}
@@ -71,9 +56,9 @@
                                 {{ $value }}
                                 <div class="mt-1 pl-3 text-secondary" style="font-size: 0.8rem;">
                                     @if ($key === config('const.setting_opt.OPT_OUT_METHOD_DOUBLE_ID'))
-                                        ユーザーがオプトアウトURLへアクセスし、その画面内の配信停止ボタンを押下する事で、オプトアウトユーザーになります。
+                                        ユーザーがオプトアウトURLにアクセスし、画面内の配信停止ボタンを押すことで、オプトアウトが完了します。
                                     @else
-                                        ユーザーがオプトアウトURLへアクセスした瞬間にオプトアウトユーザーになります。
+                                        ユーザーがオプトアウトURLにアクセスした時点で、オプトアウトが完了します。
                                     @endif
                                 </div>
                             </label>
@@ -81,13 +66,9 @@
                     </div>
                     <div class="col-12 col-xl-8 pl-xl-5">
                         @if ($view_sel_ses_instance_list_flag)
-                            {{ Form::label('from_domain_setting', 'Fromドメイン設定', ['class' => 'col-form-label font-weight-bold text-dark mb-3']) }}
-
+                            {{ Form::label('sel_ses_instance', '指定回線', ['class' => 'col-form-label font-weight-bold text-dark mb-3']) }}
                             <div class="form-group m-0 mb-3">
                                 <div class="row input-group">
-                                    <div class="col-2">
-                                        {{ Form::label('sel_ses_instance', '指定回線', ['class' => 'col-form-label font-weight-normal']) }}
-                                    </div>
                                     <div class="col-4">
                                         {{ Form::select('sel_ses_instance', $sel_ses_instance_list, old('sel_ses_instance', $select_ses_instance), ['class' => 'form-control sel_ses_instance_list']) }}
                                     </div>
@@ -97,6 +78,9 @@
                             {{ Form::hidden('sel_ses_instance', $select_ses_instance) }}
                         @endif
 
+                        <div class="col-form-label font-weight-bold text-dark mb-2">
+                            FROMドメイン設定
+                        </div>
                         <div class="form-group m-0 mb-3 border border-top-0 border-left-0 border-right-0" style="border-color: #c5c5c5;">
                             <div class="row input-group">
                                 <div class="col-2">
@@ -169,6 +153,17 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
     <script>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error('{{ $error }}');
+                @endforeach
+            @endif
+            // 成功メッセージ表示
+            @if (session('message'))
+                toastr.success('{{ session('message') }}');
+            @endif
+
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
             oClientCodeSelectElement.addEventListener('change', function() {

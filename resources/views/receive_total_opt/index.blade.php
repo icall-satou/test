@@ -44,14 +44,6 @@
                 @else
                     <div class="card">
                 @endif
-                    {{-- エラー --}}
-                    @if (count($errors) > 0)
-                        <div class="alert alert-danger" role="alert">
-                            @foreach ($errors->all() as $error)
-                                <strong>{{ $error }}</strong><br>
-                            @endforeach
-                        </div>
-                    @endif
                     <div class="card-header">
                         <div class="card-tools">
                             {{-- 最小化ボタン --}}
@@ -230,13 +222,13 @@
                     <th class="bg-white font-weight-normal">総送信数</th>
                 </thead>
                 <tfoot>
-                    <th style="text-align: right;">合計</th>
+                    <th class="bg-white" style="text-align: right;">合計</th>
                     @foreach (config('const.CARRIER_LIST') as $carrier)
-                        <td style="text-align: right;">
+                        <td class="bg-white" style="text-align: right;">
                             {{ number_format($carrier_total_data[$carrier] ?? 0) }}
                         </td>
                     @endforeach
-                    <td style="text-align: right;">
+                    <td class="bg-white" style="text-align: right;">
                         {{ number_format($all_total_data ?? 0) }}
                     </td>
                 </tfoot>
@@ -269,6 +261,13 @@
 
     <script>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error('{{ $error }}');
+                @endforeach
+            @endif
+
             // 検索日の指定方法の変更によって、検索日選択の表示を切り替える
             $('input[name="search_type"]:radio').on('change', function() {
                 var search_type = $(this).val();

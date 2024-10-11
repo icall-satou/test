@@ -110,6 +110,7 @@ Route::group(['middleware' => 'auth'], function () {
             // 「CSVクリーニング」画面
             Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
             Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+            Route::get('/csv_cleaning/spf_copy/{spf_info}', 'CsvCleaning\CsvCleaningController@modalSpfCopy')->name('csv_cleaning.modal_spf_copy'); //SPF情報コピー完了通知 モーダルで表示
             Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
             Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
         });

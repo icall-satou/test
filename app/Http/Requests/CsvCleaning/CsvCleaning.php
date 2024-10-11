@@ -21,9 +21,7 @@ class CsvCleaning extends FormRequest
         return true;
     }
 
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     /**
      * Get the validation rules that apply to the request.
@@ -32,13 +30,22 @@ class CsvCleaning extends FormRequest
      */
     public function rules()
     {
-        $rule = ['array']; // 配列チェック
-        $from_address_rule = ['array']; // 配列チェック
+        $csvfile_rule = ['array']; // csvファイルのチェック
+        $from_address_rule = ['array']; // FROMアドレスのチェック
+        $resultnotice_address_rule = ['array']; // 結果通知アドレスのチェック
         $mail_address_size = config("const.csv_cleaning.CLEANING_CSV_MAILADDRESS_SIZE"); // アドレスの最大文字数
 
         if (empty($this->input('action_no')) && $this->isMethod('post')) {
             // post送信の場合、必須チェックを追加
-            array_unshift($rule, 'required');
+            array_unshift($csvfile_rule, 'required');
+
+            if ($this->input('dlkey_input_type') ?? '' === (string)config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON')) {
+                // DLKey入力がオンの場合
+                array_unshift($resultnotice_address_rule, 'required');
+            } else {
+                // DLKey入力がオフの場合
+                array_unshift($resultnotice_address_rule, 'nullable');
+            }
 
             // FROMアドレスの必須チェック 「DB照合のみ」以外の場合
             if ($this->input('cleaning_processtype') && $this->input('cleaning_processtype') !== (string)config('const.csv_cleaning.CLEANING_PROCESSTYPE_LIST_DBONLY')) {
@@ -56,10 +63,10 @@ class CsvCleaning extends FormRequest
                 new TXTrecordRule($this->input('client_code')), // TXTレコードのチェック
             ]),
             'mailaddress_column' => ['integer', 'min:1', 'max:999'],
-            'csvfile_upload' => $rule,
+            'csvfile_upload' => $csvfile_rule,
             'csvfile_upload.*' => ['file', 'mimes:csv,txt'],
             'resultnotice_address_size' => ['max:' . $mail_address_size],
-            'resultnotice_address' =>  array_merge($rule, [new MultipleEmailAddressRule("結果通知先アドレス")]),
+            'resultnotice_address' =>  array_merge($resultnotice_address_rule, [new MultipleEmailAddressRule("結果通知先アドレス")]),
             'dlkey_input_type' => ['nullable', 'integer', Rule::in(array_keys(config("const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST")))],
         ];
     }

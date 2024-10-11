@@ -27,40 +27,27 @@ function closeModal() {
 	$('#modalWrap').css('display', 'none');
 	$('body').css({ 'overflow': '', 'padding-right': '' });
 }
+// modalを閉じる時の共通処理
+$('.js-modal-close').on('click', function() {
+	closeModal();
+});
 
 //----------------------------------------------------------
 //#概要　　モーダルウィンドウに表示する内容を設定する処理
-//#ＩＮ　　data			： モーダルウィンドウに表示する画面データ
-//#　　　　top_message	： モーダルウィンドウ上部に表示するメッセージ内容（空の場合は表示されません）
+//#ＩＮ　　data			 ： モーダルウィンドウに表示する画面データ
+//#　　　　toastr_message： トーストの通知で表示するメッセージ内容（空の場合は表示されません）
 //#ＯＵＴ　無し
 //#戻り値　無し
 //----------------------------------------------------------
-function setModalContents(data, top_message = "") {
+function setModalContents(data, toastr_message = "") {
 	// モーダルウィンドウの内容を初期化
 	$('#modalTarget').html('');
-
-	if (top_message !== "") {
-		// 画面上部に表示するメッセージを追加
-		var sMessage = setModalTopSuccessMessage(top_message);
-		data = sMessage + data;
-	}
-
 	// モーダルウィンドウに表示する内容をセット
 	$('#modalTarget').append(data);
-}
-
-//----------------------------------------------------------
-//#概要　　モーダルウィンドウの画面上部に表示する成功メッセージを設定
-//#ＩＮ　　p_sTopMessage	： 表示したいメッセージ
-//#ＯＵＴ　無し
-//#戻り値　sMessageHtml		： メッセージを表示するHTML
-//----------------------------------------------------------
-function setModalTopSuccessMessage(p_sTopMessage) {
-	var sMessageHtml = '<div class="alert alert-success">';
-	sMessageHtml += '<strong>' + p_sTopMessage + '</strong>';
-	sMessageHtml += '</div>';
-
-	return sMessageHtml;
+	// トーストの通知を表示
+	if(toastr_message !== "") {
+		toastr.success(toastr_message);
+	}
 }
 
 //----------------------------------------------------------
@@ -71,11 +58,6 @@ function setModalTopSuccessMessage(p_sTopMessage) {
 //#戻り値　無し
 //----------------------------------------------------------
 function readyModalEvent(p_sDataUrl = '', p_nSessionMessage = '') {
-	// modalを閉じる時の処理
-	$('.js-modal-close').on('click', function () {
-		closeModal();
-	});
-
 	// データを更新してsessionにメッセージが存在している場合、該当データのモーダルウィンドウを開く
 	if (p_sDataUrl !== "" && p_nSessionMessage !== "") {
 		getDetail(p_sDataUrl, p_nSessionMessage);
@@ -85,14 +67,16 @@ function readyModalEvent(p_sDataUrl = '', p_nSessionMessage = '') {
 //----------------------------------------------------------
 //#概要　　detailを取る通信
 //#ＩＮ　　p_sDataUrl		： モーダルウィンドウに表示するデータを取得する対象URL（bladeファイルなど指定）
-//#　　　　p_sTopMessage	： モーダルウィンドウ上部に表示するメッセージ
+//#　　　　toastr_message   ： トーストの通知で表示するメッセージ内容（空の場合は表示されません）
 //#ＯＵＴ　無し
 //#戻り値　無し
 //----------------------------------------------------------
-async function getDetail(p_sDataUrl, p_sTopMessage = '') {
+async function getDetail(p_sDataUrl, toastr_message = '') {
+	const message_class = 'd-flex flex-column justify-content-center h-100 p-4 text-center';
+
 	// modalを開く
 	$('#modalTarget').html('');
-	$('#modalTarget').append("取得中");
+	$('#modalTarget').append('<div class="' + message_class + '">処理中</div>');
 	openModal();
 
 	// データ取得
@@ -109,13 +93,13 @@ async function getDetail(p_sDataUrl, p_sTopMessage = '') {
 			const doc = parser.parseFromString(data, "text/html");
 			if (doc.getElementById("mail_detail")) {
 				const message = doc.getElementById("mail_detail").outerHTML;
-				setModalContents(message, p_sTopMessage);
+				setModalContents(message, toastr_message);
 			} else {
-				setModalContents($('<p>取得に失敗しました</p>'), p_sTopMessage);
+				setModalContents($('<div class="' + message_class + '">処理に失敗しました</div>'), toastr_message);
 			}
 		})
 		.catch(error => {
-			setModalContents($('<p>取得に失敗しました</p>'), p_sTopMessage);
+			setModalContents($('<div class="' + message_class + '">処理に失敗しました</div>'), toastr_message);
 		});
 }
 
@@ -123,14 +107,16 @@ async function getDetail(p_sDataUrl, p_sTopMessage = '') {
 //#概要　　detailを取るpost通信
 //#ＩＮ　　p_sDataUrl		： モーダルウィンドウに表示するデータを取得する対象URL（bladeファイルなど指定）
 //#　　　　data			： モーダルウィンドウに表示するデータを取得する際に使用するデータ
-//#　　　　p_sTopMessage	： モーダルウィンドウ上部に表示するメッセージ
+//#　　　　toastr_message   ： トーストの通知で表示するメッセージ内容（空の場合は表示されません）
 //#ＯＵＴ　無し
 //#戻り値　無し
 //----------------------------------------------------------
-async function postDetail(p_sDataUrl, data = [], p_sTopMessage = '') {
+async function postDetail(p_sDataUrl, data = [], toastr_message = '') {
+	const message_class = 'd-flex flex-column justify-content-center h-100 p-4 text-center';
+
 	// modalを開く
 	$('#modalTarget').html('');
-	$('#modalTarget').append("取得中");
+	$('#modalTarget').append('<div class="' + message_class + '">処理中</div>');
 	openModal();
 
 	// データ取得
@@ -158,13 +144,13 @@ async function postDetail(p_sDataUrl, data = [], p_sTopMessage = '') {
 			const doc = parser.parseFromString(data, "text/html");
 			if (doc.getElementById("mail_detail")) {
 				const message = doc.getElementById("mail_detail").outerHTML;
-				setModalContents(message, p_sTopMessage);
+				setModalContents(message, toastr_message);
 			} else {
-				setModalContents($('<p>取得に失敗しました</p>'), p_sTopMessage);
+				setModalContents($('<div class="' + message_class + '">処理に失敗しました</div>'), toastr_message);
 			}
 		})
 		.catch(error => {
-			const errorMessage = error.message || '取得に失敗しました';
-			setModalContents($('<p>' + errorMessage + '</p>'), p_sTopMessage);
+			const errorMessage = error.message || '処理に失敗しました';
+			setModalContents($('<div class="' + message_class + '">' + errorMessage + '</div>'), toastr_message);
 		});
 }

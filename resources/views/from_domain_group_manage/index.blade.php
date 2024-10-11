@@ -24,28 +24,13 @@
             </div>
 
             <div class="card-body" style="display: block;">
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach ($errors->all() as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
-                {{-- 成功 --}}
-                @if (session('message'))
-                    <div class="alert alert-success">
-                        <strong>{{ session('message') }}</strong>
-                    </div>
-                @endif
-
                 {{ Form::open(['url' => $route_name]) }}
 
                 <div class="form-group">
                     <div class="row">
                         {{ Form::label('group_name', 'グループ名', ['class' => 'col-form-label col-2 font-weight-normal']) }}
                         <div class="col-10">
-                            {{ Form::text('group_name', $group_name, ['id' => 'group_name', 'class' => 'form-control', 'placeholder' => 'test']) }}
+                            {{ Form::text('group_name', $group_name, ['id' => 'group_name', 'class' => 'form-control']) }}
                         </div>
                     </div>
                 </div>
@@ -53,7 +38,7 @@
                     <div class="row">
                         {{ Form::label('from_domain_list_text', 'FROMドメイン', ['class' => 'col-form-label col-2 font-weight-normal']) }}
                         <div class="col-10">
-                            {{ Form::textarea('from_domain_list_text', $from_domain_list_text, ['id' => 'from_domain_list_text', 'class' => 'form-control', 'placeholder' => 'test.com' . "\n" . 'test.jp']) }}
+                            {{ Form::textarea('from_domain_list_text', $from_domain_list_text, ['id' => 'from_domain_list_text', 'class' => 'form-control']) }}
                         </div>
                     </div>
                 </div>
@@ -162,6 +147,17 @@
 
 @section('js')
     <script>
+        // エラーメッセージ表示
+        @if (count($errors) > 0)
+            @foreach (array_unique($errors->all()) as $error)
+                toastr.error('{{ $error }}');
+            @endforeach
+        @endif
+        // 成功メッセージ表示
+        @if (session('message'))
+            toastr.success('{{ session('message') }}');
+        @endif
+
         //FROMドメインの「もっと見る」のトグル処理
         $('.hidden_item').toggle();
         $('.accordion').click(function() {

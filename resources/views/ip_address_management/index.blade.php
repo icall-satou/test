@@ -9,22 +9,6 @@
 @section('content')
 
     <div class="container col-12 col-xl-7 mx-0 px-0 pt-3">
-        {{-- エラー --}}
-        @if (count($errors) > 0)
-            <div class="alert alert-danger" role="alert">
-                @foreach ($errors->all() as $error)
-                    <strong>{{ $error }}</strong><br>
-                @endforeach
-            </div>
-        @endif
-
-        {{-- 処理メッセージ --}}
-        @if (session('message') && session('message_type'))
-            <div class="alert alert-{{ session('message_type') }}">
-                <strong>{{ session('message') }}</strong>
-            </div>
-        @endif
-
         {{ Form::open(['route' => 'ip_address_management.insert']) }}
         <div class="card">
             <div class="card-header">
@@ -54,7 +38,7 @@
                 <div class="row form-group">
                     {{ Form::label('send_type', 'メモ', ['class' => 'col-2 col-form-label font-weight-normal']) }}
                     <div class="col-10 input-group">
-                        {{ Form::text('txt_Comment', old('txt_Comment', ''), ['class' => 'form-control ', 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
+                        {{ Form::text('txt_Comment', old('txt_Comment', ''), ['class' => 'form-control ', 'autocomplete' => 'off', 'placeholder' => '40字まで']) }}
                     </div>
                 </div>
 
@@ -101,7 +85,7 @@
                                 </div>
                             </td>
                             <td>
-                                {{ Form::text('txt_Comment' . $data->id, old('txt_Comment' . $data->id, $data->comment), ['class' => 'form-control ', 'id' => 'txt_Comment' . $data->id, 'autocomplete' => 'off', 'placeholder' => '40文字まで']) }}
+                                {{ Form::text('txt_Comment' . $data->id, old('txt_Comment' . $data->id, $data->comment), ['class' => 'form-control ', 'id' => 'txt_Comment' . $data->id, 'autocomplete' => 'off', 'placeholder' => '40字まで']) }}
                             </td>
                             <td width="200">
                                 <div class="d-flex justify-content-center">
@@ -136,6 +120,21 @@
     <script src="{{ asset('/js/jquery.inputmask.min.js') }}" type="text/javascript"></script>
     <script type='text/javascript'>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error('{{ $error }}');
+                @endforeach
+            @endif
+            // 成功メッセージ表示
+            @if (session('message') && session('message_type'))
+                @if (session('message_type') === 'danger')
+                    toastr.error('{{ session('message') }}');
+                @else
+                    toastr.success('{{ session('message') }}');
+                @endif
+            @endif
+
             // 入力欄補助機能
             $(":input").inputmask();
         });

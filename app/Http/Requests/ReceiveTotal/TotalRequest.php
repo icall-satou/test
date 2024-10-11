@@ -43,9 +43,9 @@ class TotalRequest extends FormRequest
         $messages = [
             "from_domain_group.*" => "FROMドメイングループ：不正な入力です。",
             "from_domain.*" => "FROMドメイン：不正な入力です。",
-            "search_type.*" => "検索タイプ：不正な入力です。",
+            "search_type.*" => "検索結果種別：不正な入力です。",
             "search_date.*" => "検索日：不正な入力です。",
-            "spam_flag.*" => "迷惑メール判定：不正な入力です"
+            "spam_flag.*" => "検索形式：不正な入力です"
         ];
 
         return $messages;
