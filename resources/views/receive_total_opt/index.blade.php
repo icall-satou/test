@@ -153,7 +153,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="far fa-chart-bar mr-1">
+                    <i class="far fa-lg fa-chart-bar mr-1">
                     </i>
                     各キャリアの送信数
                 </div>

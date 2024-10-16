@@ -43,7 +43,7 @@
                     <div class="card graph-tooltip-target" id="line-chart-check" data-graph-y-unit="ratio">
                         <div class="card-header">
                             <div class="card-title">
-                                <i class="far fa-chart-bar mr-1">
+                                <i class="far fa-lg fa-chart-bar mr-1">
                                 </i>
                                 CHECK+：着弾率
                             </div>
@@ -83,7 +83,7 @@
                         <div class="card graph-tooltip-target" id="line-chart-opt" data-graph-x-unit="daily" data-graph-y-unit="number">
                             <div class="card-header">
                                 <div class="card-title">
-                                    <i class="far fa-chart-bar mr-1">
+                                    <i class="far fa-lg fa-chart-bar mr-1">
                                     </i>
                                     OPT+：デイリー送信数
                                 </div>
