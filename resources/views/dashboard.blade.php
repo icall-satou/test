@@ -124,7 +124,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="fas fa-bell mr-1"></i>
+                    <i class="fas fa-lg fa-bell mr-1"></i>
                     連絡事項・通知
                 </div>
                 <div class="card-tools">
