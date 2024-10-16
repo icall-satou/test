@@ -111,6 +111,14 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepository::class,
         );
         $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientPageCheckRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientPageCheckRepository::class,
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_AccountPageRoleRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_AccountPageRoleRepository::class,
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAllowIPRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAllowIPRepository::class,
         );

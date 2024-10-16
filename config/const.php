@@ -2,17 +2,19 @@
 
 return [
     // 各商材定数
-    'CHECK+' => 0,
-    'OPT+' => 1,
-    'CLEAN' => 2,
-    'CLEAN+' => 3,
+    // ※ 契約商材リストと一致している必要があり、要素はproduct_idとして管理する
+    'CHECK+' => 1,
+    'OPT+' => 2,
+    'CLEAN' => 3,
+    'CLEAN+' => 4,
 
     // 契約商材リスト
+    // キーはproduct_id
     'CLIENT_LIST' => [
-        'CHECK+',
-        'OPT+',
-        'CLEAN',
-        'CLEAN+',
+        1 => 'CHECK+',
+        2 => 'OPT+',
+        3 => 'CLEAN',
+        4 => 'CLEAN+',
     ],
 
     // 商材アイコンの要素リスト
@@ -21,6 +23,94 @@ return [
         'OPT+' => 'fas fa-envelope-open-text fa-lg',
         'CLEAN' => 'far fa-calendar-plus fa-lg',
         'CLEAN+' => 'fas fa-calendar-plus fa-lg',
+    ],
+
+    // ページリスト
+    // receive_check 等は一意の文字列で、page_nameとして管理する
+    // 利用テーブル D_AccountPageRole
+    'PAGE_LIST' => [
+        // 'CHECK+' => [
+        //     'receive_check' => '着弾メール確認',
+        //     'receive_total' => '着弾集計',
+        //     'setting' => 'CHECK+設定',
+        // ],
+        'OPT+' => [
+            // 'receive_opt' => 'オプトデータ管理',
+            // 'receive_total_opt' => '配信集計',
+            // 'search_bounce' => 'バウンスデータ検索',
+            'setting_opt' => 'OPT+設定',
+        ],
+        // 'CLEAN' => [
+        //     'csv_cleaning' => 'CSVクリーニング',
+        // ],
+        // 'other' => [
+        //     'common_setting' => '共通設定',
+        //     'role_manage' => 'ロール管理',
+        //     'ip_address_management' => 'IPアドレス管理',
+        // ],
+        // 'icall' => [
+        //     'client_manage' => '顧客管理',
+        //     'view_setting' => '閲覧設定',
+        // ],
+    ],
+
+    // 権限リスト
+    // キーは一意の文字列で、role_typeとして管理する
+    // 利用テーブル D_AccountPageRole
+    'ROLE_TYPE_LIST' => [
+        // 'CHECK+' => [
+        //     'receive_check' => [
+        //         'auth_view' => '情報表示',
+        //         'auth_add_update' => '追加/更新',
+        //         'auth_delete' => '削除',
+        //     ],
+        //     'receive_total_check' => [
+        //         'auth_view' => '情報表示',
+        //         'auth_add_update' => '追加/更新',
+        //         'auth_delete' => '削除',
+        //     ],
+        //     'setting_check' => [
+        //         'auth_view' => '情報表示',
+        //         'auth_add_update' => '追加/更新',
+        //         'auth_delete' => '削除',
+        //     ],
+        // ],
+        'OPT+' => [
+            // 'receive_opt' => [
+            //     'auth_view' => '情報表示',
+            //     'auth_add_update' => '追加/更新',
+            //     'auth_delete' => '削除',
+            // ],
+            // 'receive_total_opt' => [
+            //     'auth_view' => '情報表示',
+            //     'auth_add_update' => '追加/更新',
+            // ],
+            // 'search_bounce' => [
+            //     'auth_view' => '情報表示',
+            //     'auth_add_update' => '追加/更新',
+            //     'auth_delete' => '削除',
+            // ],
+            'setting_opt' => [
+                //'auth_view' => '情報表示',
+                'auth_add_update' => '追加/更新',
+                //'auth_delete' => '削除',
+            ],
+        ],
+        // 'CLEAN' => [
+        //     'csv_cleaning' => [
+        //         'auth_view' => '情報表示',
+        //         'auth_add_update' => '追加/更新',
+        //         'auth_delete' => '削除',
+        //     ],
+        // ],
+    ],
+
+    // 顧客ごとにページロールを適用するかのフラグカラムリスト
+    // キーはproduct_id  利用テーブル D_ClientPageCheck
+    'CLIENT_PAGE_CHECK_FLAG_COLUMN_LIST' => [
+        1 => 'checkplus_flag',
+        2 => 'optplus_flag',
+        3 => 'clean_flag',
     ],
 
     // アイコール権限(root権限)を持たせる顧客ID
@@ -257,9 +347,12 @@ return [
     // OPT+配信タイプ
     'OPT_MAIL_SEND_TYPE' => [
         'IN'  => 0      //オプトインURL付きメール送信
-        , 'OUT' => 1    //オプトアウトURL付きメール送信
-        , 'NONE'  => 2  //未送信
-        , 'VIP' => 10   //VIP配信
+        ,
+        'OUT' => 1    //オプトアウトURL付きメール送信
+        ,
+        'NONE'  => 2  //未送信
+        ,
+        'VIP' => 10   //VIP配信
     ],
 
     // オプトアウトURLメール送信の管理日数
