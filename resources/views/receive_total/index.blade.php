@@ -42,7 +42,7 @@
         @endif
             <div class="card-header">
                 <div class="card-title">
-                    <i class="fas fa-search mr-1">
+                    <i class="fas fa-lg fa-search mr-1">
                     </i>
                     検索フォーム
                 </div>

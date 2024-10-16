@@ -44,7 +44,7 @@
             <div class="card-header">
                 <div class="card-title">
                     {{-- 見出し --}}
-                    <i class="fas fa-search mr-1"></i>
+                    <i class="fas fa-lg fa-search mr-1"></i>
                     検索フォーム
                 </div>
                 <div class="card-tools">
