@@ -15,7 +15,7 @@
         <div id="dashboard-client-code" class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="fas fa-building mr-1"></i>
+                    <i class="fas fa-lg fa-building mr-1"></i>
                     管理コード
                 </div>
                 <div class="card-tools">
