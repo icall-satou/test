@@ -14,7 +14,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="fas fa-building mr-1"></i>
+                    <i class="fas fa-lg fa-building mr-1"></i>
                     管理コード
                 </div>
                 <div class="card-tools">
@@ -42,7 +42,7 @@
         @endif
             <div class="card-header">
                 <div class="card-title">
-                    <i class="fas fa-search mr-1">
+                    <i class="fas fa-lg fa-search mr-1">
                     </i>
                     検索フォーム
                 </div>
@@ -136,7 +136,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="far fa-chart-bar mr-1">
+                    <i class="far fa-lg fa-chart-bar mr-1">
                     </i>
                     各キャリアの着弾成功率
                 </div>
