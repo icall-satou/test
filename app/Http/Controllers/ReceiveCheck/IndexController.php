@@ -37,6 +37,9 @@ class IndexController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;
 
+        //検索フォームを折り畳むかのフラグ(trueで畳む)
+        $search_form_close_flag = false;
+
         //検索フォームで入力した条件
         $carrier = "";                          // キャリア
         $msg_date = [];                         // 受信日時
@@ -63,6 +66,9 @@ class IndexController extends Controller
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_check_search');
                 if (!empty($session)) {
+                    //検索フォームを折り畳むかのフラグ(trueで畳む)
+                    $search_form_close_flag = true;
+
                     $carrier = $session['carrier'];
                     $msg_date = $session['msg_date'];
                     $msg_send_date = $session['msg_send_date'];
@@ -103,6 +109,9 @@ class IndexController extends Controller
 
         // 検索
         } elseif ($method == "POST") {
+            //検索フォームを折り畳むかのフラグ(trueで畳む)
+            $search_form_close_flag = true;
+
             // フォームから検索条件を取得
             $carrier = $request->carrier;
             $msg_date = $request->msg_date;
@@ -141,6 +150,13 @@ class IndexController extends Controller
             ]);
         }
 
+        // 管理コードが選択された場合
+        if (intval($request->clientCodeSelector) === 1) {
+            // 検索条件を指定しているかのフラグ
+            // ※falseで検索フォームを開いたままにする
+            $search_form_close_flag = false;
+        }
+
         // getLatestDataBySearchFormに渡す検索フォームの条件
         $where_param = [];
         $where_param['carrier'] = config('const.CARRIER_LIST.'.$carrier);
@@ -177,6 +193,16 @@ class IndexController extends Controller
 
         // 検索フォームの条件で送信時刻の新しい順に着弾メールデータを取得
         $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code, config('const.receive_check.GET_LIST_LIMIT_CNT'), $where_param);
+        // 日付にミリ秒を含まないよう変換
+        foreach ($mail_log_list as $mail_log) {
+            if (!empty($mail_log['send_date'])) {
+                $mail_log['send_date'] = Carbon::parse($mail_log['send_date'])->format('Y-m-d H:i:s');
+            }
+            if (!empty($mail_log['received_date'])) {
+                $mail_log['received_date'] = Carbon::parse($mail_log['received_date'])->format('Y-m-d H:i:s');
+            }
+        }
+
         // キャリア一覧リストに「全キャリア」を追加してテンプレートにアサイン
         $carrier_list = collect(config('const.CARRIER_LIST'))->prepend('全キャリア', '');
         // SPAM判定の選択肢に「全て」を追加して、更に受信・迷惑の選択名にBOXを付けてテンプレートにアサイン
@@ -201,7 +227,8 @@ class IndexController extends Controller
             'from_domain_group_list',
             'from_domain_group',
             'client_code_data_sel',
-            'client_code'
+            'client_code',
+            'search_form_close_flag'
         ));
     }
 }

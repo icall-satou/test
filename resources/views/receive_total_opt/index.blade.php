@@ -1,85 +1,125 @@
 @extends('adminlte::page')
 
+<link rel="stylesheet" href="{{ asset('/css/receive_total_opt/receive_total_opt.css') }}">
+
 @section('title', '配信集計')
 
 @section('content_header')
-    <link rel="stylesheet" href="{{ asset('/css/receive_total_opt/receive_total_opt.css') }}">
-    <h1>配信集計</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
-    <div class="container ml-lg-0 mw-100">
+    <div class="container col-12 mx-0 pt-3">
         <div class="row align-items-start">
-            <div class="col-8 pl-0">
-                <div class="container ml-lg-0">
-                    <div class="card card-primary">
-                        {{-- エラー --}}
-                        @if (count($errors) > 0)
-                            <div class="alert alert-danger" role="alert">
-                                @foreach ($errors->all() as $error)
-                                    <strong>{{ $error }}</strong><br>
-                                @endforeach
-                            </div>
-                        @endif
-                        <div class="card-header">
-                            {{ Form::open(['route' => 'receive_total_opt.index']) }}
-                            <div class="card-title">
-                                <i class="fas fa-lg fa-search mr-1"></i>
-                                {{ Form::label('search_type', '検索日', ['class' => 'col-form-label px-xl-0']) }}
-                                @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
-                                    <label class="radio-button form-check-label">
-                                        @if ($key === 'by_time')
-                                            {{ Form::radio('search_type', $key, old('search_type', $search_type === '' ? true : old('search_type', $search_type === $key ? true : false))) }}
-                                        @else
-                                            {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false)) }}
-                                        @endif
-                                        <span class="radio-button__icon">{{ $value }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                            <div class="row pl-sm-1">
-                                <div class="col-12">
-                                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                                </div>
-                            </div>
-                        </div>
+            <div class="col-12 col-xl-8 p-0">
+                {{ Form::open(['route' => 'receive_total_opt.index']) }}
 
-                        <div class="card-body" style="display: block;">
-                            <div class="row row-cols-1 row-cols-sm-2">
-                                <div class="col col-sm-12 col-md-6 form-group">
-                                    <div class="row pr-md-2">
-                                        <label for="search_date"
-                                            class="col-form-label col-6 col-md-5 col-xl-3 px-xl-0">集計日時</label>
-                                        <div class="col-12 col-xl-9">
-                                            {{-- コンポーネントのカレンダーを表示する --}}
-                                            <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')"
-                                                :post_data="$search_date" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col col-sm-12 col-md-6 form-group">
-                                    <div class="row pr-md-2">
-                                        <label for="search_date"
-                                            class="col-form-label col-6 col-md-5 col-xl-3 px-xl-0">送信種別</label>
-                                        <div class="col-12 col-xl-9">
-                                            {{ Form::select('send_type', config('const.receive_total_opt.SEND_TYPE_SELECT_LIST'), $send_type ?? 0, ['class' => 'form-control ', 'id' => 'send_type']) }}
-                                        </div>
-                                    </div>
+                {{-- 管理コード（クライアントコード） --}}
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-lg fa-building mr-1"></i>
+                            管理コード
+                        </div>
+                        <div class="card-tools">
+                            {{-- 最小化ボタン --}}
+                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                <i class="fas fa-la fa-minus">
+                                </i>
+                            </button>
+                        </div>
+                    </div>
 
-                                </div>
-                            </div>
+                    <div class="card-body" style="display: block;">
+                        <div class="col-4">
+                            {{-- クライアントコードのプルダウン --}}
+                            {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
                         </div>
-                        <div class="card-footer">
-                            {{ Form::submit('検索', ['class' => 'btn btn-primary']) }}
-                            {{ Form::button('クリア', ['class' => 'btn btn-secondary clear-button float-right']) }}
-                        </div>
-                        {{ Form::close() }}
                     </div>
                 </div>
+
+                {{-- 検索フォーム --}}
+                @if ($search_form_close_flag)
+                    <div class="card collapsed-card">
+                @else
+                    <div class="card">
+                @endif
+                    <div class="card-header">
+                        <div class="card-tools">
+                            {{-- 最小化ボタン --}}
+                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                @if ($search_form_close_flag)
+                                    <i class="fas fa-la fa-plus">
+                                @else
+                                    <i class="fas fa-la fa-minus">
+                                @endif
+                                </i>
+                            </button>
+                        </div>
+                        <div class="card-title">
+                            <i class="fas fa-lg fa-search mr-1"></i>
+                            検索フォーム
+                        </div>
+                    </div>
+
+                    @if ($search_form_close_flag)
+                        <div class="card-body" style="display: none;">
+                    @else
+                        <div class="card-body" style="display: block;">
+                    @endif
+                        <div class="row row-cols-1">
+                            <div class="form-group">
+                                <div class="col-xl-6 row pr-xl-2 align-items-center">
+                                    <label for="search_type"
+                                        class="col-form-label col-2 col-xl-2 font-weight-normal">検索日</label>
+                                    <div class="col-9 col-xl-10">
+                                        @foreach (config('const.receive_total.SEARCH_TYPE_RADIO_LIST') as $key => $value)
+                                            <label class="radio-button form-check-label mr-3">
+                                                @if ($key === 'by_time')
+                                                    {{ Form::radio('search_type', $key, old('search_type', $search_type === '' ? true : old('search_type', $search_type === $key ? true : false))) }}
+                                                @else
+                                                    {{ Form::radio('search_type', $key, old('search_type', $search_type === $key ? true : false)) }}
+                                                @endif
+                                                <span class="radio-button__icon">{{ $value }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row row-cols-1 row-cols-xl-2">
+                            <div class="col form-group">
+                                <div class="row pr-xl-2 align-items-center">
+                                    <label for="search_date"
+                                        class="col-form-label col-2 col-xl-2 font-weight-normal">集計日時</label>
+                                    <div class="col-9 col-xl-10">
+                                        {{-- コンポーネントのカレンダーを表示する --}}
+                                        <x-calendar name="search_date" id="search_date" :calendar_type="$search_type === 'by_time' ? config('const.CALENDAR_TYPE.DAY') : config('const.CALENDAR_TYPE.MONTH')"
+                                            :post_data="$search_date" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col form-group">
+                                <div class="row pr-xl-2 align-items-center">
+                                    <label for="search_date"
+                                        class="col-form-label col-2 col-xl-2 font-weight-normal">送信種別</label>
+                                    <div class="col-9 col-xl-10">
+                                        {{ Form::select('send_type', config('const.receive_total_opt.SEND_TYPE_SELECT_LIST'), $send_type ?? 0, ['class' => 'form-control ', 'id' => 'send_type']) }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            {{ Form::submit('検索', ['class' => 'btn bg-gradient-info col-3']) }}
+                        </div>
+                    </div>
+                </div>
+                {{ Form::close() }}
             </div>
 
-            <div class="col-4">
-                <div class="card card-primary ml-5">
+            <div class="col-12 col-xl-4 p-0 pl-xl-3">
+                <div class="card">
                     <div class="card-header">
                         <div class="card-title">
                             直近24時間 送信集計
@@ -109,12 +149,11 @@
         </div>
     </div>
 
-
-    <div class="container ml-lg-0 mw-100">
-        <div class="card card-primary">
+    <div class="container col-12 col-xl-8 mx-0 px-0">
+        <div class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="far fa-chart-bar mr-1">
+                    <i class="far fa-lg fa-chart-bar mr-1">
                     </i>
                     各キャリアの送信数
                 </div>
@@ -140,89 +179,95 @@
                         </div>
                     @endforeach
                 </div>
-                <div id="line-chart" style="height: 300px;"></div>
+                <div id="line-chart" class="graph-tooltip-target" style="height: 300px;" data-graph-x-unit="{{ $search_type }}" data-graph-y-unit="number"></div>
             </div>
         </div>
     </div>
 
+    {{-- 検索結果 --}}
+    <div class="mt-5">
+        <div class="d-flex align-items-center mb-2">
+            <h5 class="m-0 mr-4">
+                {{ $display_date }}の配信
+            </h5>
+            @if ($search_type === 'by_time')
+                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $previous_result_date]) }}
+                    type="button" class="btn bg-gradient-dark mr-2">1日前</button></a>
+                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $now_date]) }}
+                    type="button" class="btn bg-gradient-dark mr-2">今日</button></a>
+                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $next_result_date]) }}
+                    type="button" class="btn bg-gradient-dark">1日後</button></a>
+            @elseif($search_type === 'daily')
+                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $previous_result_date]) }}
+                    type="button" class="btn bg-gradient-dark mr-2">先月</button></a>
+                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $now_date]) }}
+                    type="button" class="btn bg-gradient-dark mr-2">今月</button></a>
+                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $next_result_date]) }}
+                    type="button" class="btn bg-gradient-dark">来月</button></a>
+            @endif
+        </div>
 
-    <p>
-        {{ $display_date }}の配信
-    </p>
-
-    <div>
-        @if ($search_type === 'by_time')
-            <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $previous_result_date]) }}
-                type="button" class="btn btn-info">1日前</button></a>
-            <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $now_date]) }}
-                type="button" class="btn btn-info">今日</button></a>
-            <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $next_result_date]) }}
-                type="button" class="btn btn-info">1日後</button></a>
-        @elseif($search_type === 'daily')
-            <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $previous_result_date]) }}
-                type="button" class="btn btn-info">先月</button></a>
-            <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $now_date]) }}
-                type="button" class="btn btn-info">今月</button></a>
-            <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $next_result_date]) }}
-                type="button" class="btn btn-info">来月</button></a>
-        @endif
-    </div>
-    <br>
-
-    <div class="overflow-auto mw-100">
-        <div class="card">
-            <div class="card-body">
-                <table id="mail_log_list" class="table table-bordered table-striped mail_log"
-                    style="table-layout: fixed; width: 100%;">
-                    <thead>
-                        @if ($search_type === 'by_time')
-                            <th>時間(時)</th>
-                        @elseif($search_type === 'daily')
-                            <th>日付(日)</th>
-                        @endif
-                        @foreach (config('const.CARRIER_LIST') as $value)
-                            <th>{{ $value }}</th>
-                        @endforeach
-                        <th>総送信数</th>
-                    </thead>
-                    <tfoot>
-                        <th>合計</th>
-                        @foreach (config('const.CARRIER_LIST') as $carrier)
-                            <td style="text-align: right;">
-                                {{ number_format($carrier_total_data[$carrier] ?? 0) }}
-                            </td>
-                        @endforeach
-                        <td style="text-align: right;">
-                            {{ number_format($all_total_data ?? 0) }}
+        <div class="overflow-auto mw-100">
+            <table id="mail_log_list" class="table table-bordered table-striped mail_log"
+                style="table-layout: fixed; width: 100%;">
+                <thead>
+                    @if ($search_type === 'by_time')
+                        <th class="bg-white font-weight-normal">時間(時)</th>
+                    @elseif($search_type === 'daily')
+                        <th class="bg-white font-weight-normal">日付(日)</th>
+                    @endif
+                    @foreach (config('const.CARRIER_LIST') as $value)
+                        <th class="bg-white font-weight-normal">{{ $value }}</th>
+                    @endforeach
+                    <th class="bg-white font-weight-normal">総送信数</th>
+                </thead>
+                <tfoot>
+                    <th class="bg-white" style="text-align: right;">合計</th>
+                    @foreach (config('const.CARRIER_LIST') as $carrier)
+                        <td class="bg-white" style="text-align: right;">
+                            {{ number_format($carrier_total_data[$carrier] ?? 0) }}
                         </td>
-                    </tfoot>
-                    <tbody>
-                        @for ($period = $start_of_heading; $period <= $end_of_heading; $period++)
-                            <tr>
-                                <th style="text-align: right;">{{ $period }}</th>
+                    @endforeach
+                    <td class="bg-white" style="text-align: right;">
+                        {{ number_format($all_total_data ?? 0) }}
+                    </td>
+                </tfoot>
+                <tbody>
+                    @for ($period = $start_of_heading; $period <= $end_of_heading; $period++)
+                        <tr>
+                            <th style="text-align: right;">{{ $period }}</th>
 
-                                @foreach (config('const.CARRIER_LIST') as $carrier)
-                                    <td style="text-align: right;">
-                                        {{ number_format($aggregate_data[$period][$carrier] ?? 0) }}
-                                    </td>
-                                @endforeach
+                            @foreach (config('const.CARRIER_LIST') as $carrier)
                                 <td style="text-align: right;">
-                                    {{ number_format($time_total_data[$period] ?? 0) }}
+                                    {{ number_format($aggregate_data[$period][$carrier] ?? 0) }}
                                 </td>
-                            </tr>
-                        @endfor
-                    </tbody>
-                </table>
-            </div>
+                            @endforeach
+                            <td style="text-align: right;">
+                                {{ number_format($time_total_data[$period] ?? 0) }}
+                            </td>
+                        </tr>
+                    @endfor
+                </tbody>
+            </table>
         </div>
     </div>
-
 @stop
 @section('js')
+    <script src="{{ asset('js/tooltip.js') }}"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
+    {{-- jqueryUI「flot」で作られた集計グラフのカスタマイズ用 --}}
+    <script src="{{ asset('js/flot_customize.js') }}"></script>
+
     <script>
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error('{{ $error }}');
+                @endforeach
+            @endif
+
             // 検索日の指定方法の変更によって、検索日選択の表示を切り替える
             $('input[name="search_type"]:radio').on('change', function() {
                 var search_type = $(this).val();
@@ -232,20 +277,15 @@
             // 画面アクセス時又は検索時に、検索タイプの指定に応じて、日時指定テキストボックスに入力できるフォーマットを切り替える
             window.onload = switchSearchDateDisplay("{{ $search_type }}");
 
-            // クリアボタン押下時の処理
-            $(".clear-button").on("click", function() {
-                clearForm(this.form);
-            });
-
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
             oClientCodeSelectElement.addEventListener('change', function() {
                 var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = "/receive_total_opt/" + sClientCode
+                var sUrl = `/receive_total_opt/${sClientCode}`;
                 if ("{{ $search_date }}") {
                     sUrl += "/{{ $search_type }}/{{ $search_date }}";
                 }
-                window.location.href = sUrl;
+                window.location.href = sUrl + "?clientCodeSelector=1";
             });
 
             // 各キャリアの着弾成功率のグラフを表示する処理（LineChart）
@@ -361,46 +401,16 @@
 
         });
 
-        $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
-            position: 'absolute',
-            display: 'none',
-            opacity: 0.8
-        }).appendTo('body');
-
-        // 時間（日）毎の小さい〇にマウスオーバーした際の処理
-        $('#line-chart').bind('plothover', function(event, pos, item) {
-            if (item) {
-                let x = item.datapoint[0]
-                y = item.datapoint[1].toLocaleString()
-                carrier = item.series.lavel
-                sXAxisUnit = ""
-
-                @if ($search_type === 'by_time' || $search_type === '')
-                    sXAxisUnit = "時";
-                @elseif ($search_type === 'daily')
-                    sXAxisUnit = "日";
-                @endif
-
-                $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '件')
-                    .css({
-                        top: item.pageY,
-                        left: item.pageX
-                    })
-                    .fadeIn(200)
-            } else {
-                $('#line-chart-tooltip').hide()
-            }
-        });
-
         // 時間別・日別によって検索日選択の表示を切り替える
         function switchSearchDateDisplay(p_sSearch_type) {
             switch (p_sSearch_type) {
                 case "by_time":
+                    $('[name="search_date"]').prop('placeholder', '{{ config('const.CALENDAR_PLACEHOLDER.DAY') }}');
+
                     // inputmaskの設定
-                    $('.datetimepicker-input').inputmask('datetime', {
+                    $('.datetimepicker-input').inputmask('option', {
                         inputFormat: "yyyy-mm-dd",
-                        placeholder: "YYYY-MM-DD",
-                        clearIncomplete: true // 不完全な入力をクリア
+                        clearIncomplete: true, // 不完全な入力をクリア
                     });
 
                     // 時間別（年月日の表示）
@@ -409,11 +419,12 @@
                     break;
 
                 case "daily":
-                    // inputmaskの設定
-                    $('.datetimepicker-input').inputmask('datetime', {
+                    $('[name="search_date"]').prop('placeholder', '{{ config('const.CALENDAR_PLACEHOLDER.MONTH') }}');
+
+                    // inputmaskの設定を一部更新
+                    $('.datetimepicker-input').inputmask('option', {
                         inputFormat: "yyyy-mm",
-                        placeholder: "YYYY-MM",
-                        clearIncomplete: true // 不完全な入力をクリア
+                        clearIncomplete: true, // 不完全な入力をクリア
                     });
 
                     // 日別（年月の表示）
@@ -421,14 +432,6 @@
                     $('#search_date').datetimepicker('format', 'YYYY-MM');
                     break;
             }
-        }
-
-        // 「クリア」ボタン押下時の処理、検索日に入力した値を削除
-        function clearForm(oform) {
-            $(oform)
-                .find("input")
-                .not(":button, :submit, :hidden, :radio")
-                .val("");
         }
 
         // グラフ生成関数
@@ -455,8 +458,8 @@
                 },
                 yaxis: {
                     show: true,
+                    minTickSize: 1,// 1刻みで目盛りを表示（少数点発生を防止）
                     min: 0,
-                    max: 120,
                     tickFormatter: function(val, axis) {
                         return val.toLocaleString(); // 数値をカンマ区切りの文字列に変換
                     }
@@ -467,6 +470,9 @@
                     max: {{ $end_of_heading }},
                 }
             });
+
+            // Y軸の数値の表示位置調整
+            slideFlotYaxis('line-chart');
         }
 
         // チェック状態のグラフ表示 & ローカルストレージに選択したキャリアを保存

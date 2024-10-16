@@ -7,146 +7,220 @@
 @section('title', 'CHECK+設定')
 
 @section('content_header')
-    <h1>CHECK+設定</h1>
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container ml-lg-0">
+    <div class="container col-12 col-xl-8 mx-0 px-0 pt-3">
+        {{ Form::open(['route' => 'setting.index']) }}
+
         <div class="card">
-            {{ Form::open(['route' => 'setting.index']) }}
-            <div class="card-header bg-success">
-                <div class="card-title col-form-label">
-                    <i class="fas fa-lg fa-edit mr-1"></i>
-                    CHECK+設定
+            {{-- 管理コード（クライアントコード） --}}
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-lg fa-building mr-1"></i>
+                    管理コード
                 </div>
-                <div class="row pl-sm-1">
-                    <div class="col-12">
-                        {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control', 'id' => 'client_code']) }}
-                    </div>
+                <div class="card-tools">
+                    {{-- 最小化ボタン --}}
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-la fa-minus">
+                        </i>
+                    </button>
                 </div>
             </div>
 
-            <div class="card-body">
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach (array_unique($errors->all()) as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
-                {{-- 成功 --}}
-                @if (session('message'))
-                    <div class="alert alert-success">
-                        <strong>{{ session('message') }}</strong>
-                    </div>
-                @endif
-                <div class="callout callout-info">
-                    「着弾成功率」項目には、各キャリア 0～99.9 の数値を入力してください。<br>
-                    着弾成功率の設定値以下になった場合、通知先メールアドレスへ通知されます。<br>
-                    空の場合は、そのキャリアは通知されません。
+            <div class="card-body" style="display: block;">
+                <div class="col-4">
+                    {{-- クライアントコードのプルダウン --}}
+                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
                 </div>
-                <div class="row">
-                    <div class="col-md-7">
-                        <div class="form-group m-0 mb-2">
-                            <div class="row d-flex align-items-center">
-                                {{ Form::label('email_notification', 'メール通知', ['class' => 'col-form-label col-md-4']) }}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-lg fa-edit mr-1"></i>
+                    CHECK+設定
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-12 col-xl-7">
+                        <div class="col-form-label font-weight-bold text-dark mb-3">
+                            通知設定
+                        </div>
+                        <div class="form-group m-0 mb-3">
+                            <div class="row align-items-center">
+                                <div class="col-3 col-xl-4">
+                                    <div class='col-form-label font-weight-normal'>
+                                        メール通知
+                                    </div>
+                                </div>
                                 <div class="col-auto">
-                                    @foreach (config('const.setting.MAIL_NOTIFICATION') as $key => $value)
-                                        <label class="radio-button form-check-label">
-                                            @if ($key === 1)
-                                                {{ Form::radio('email_notification', $key, old('email_notification', $email_notification === '' ? true : old('email_notification', $email_notification === "$key" ? true : false))) }}
-                                            @else
-                                                {{ Form::radio('email_notification', $key, old('email_notification', $email_notification === "$key" ? true : false)) }}
-                                            @endif
-                                            {{ $value }}
+                                    <div class="d-flex custom-control custom-switch">
+                                        @php
+                                            $toggle_on = 1;  //トグルをONにした時の値
+                                            $toggle_off = 0; //トグルをOFFにした時の値
+                                            $toggle_id = 'email_notification'; //トグルのID
+                                            $checkbox_name = $toggle_id; //input(hidden,チェックボックス)のname
+                                            $old = old($checkbox_name, $email_notification);
+
+                                            //デフォルトのチェック状態
+                                            $check_default = true;
+                                            //チェック外されたらOFFにする
+                                            if($old == $toggle_off){
+                                                $check_default = false;
+                                            }
+                                        @endphp
+                                        {{-- こちらのhidden要素はファサードでの記載を避けてください。valueでoldの値を参照してしまうので。参考: https://qiita.com/snbk/items/e8f3399f9285945b7868 --}}
+                                        <input type="hidden" name="{{ $checkbox_name }}" value="{{ $toggle_off }}">
+                                        <input type="checkbox" name="{{ $checkbox_name }}" id="{{ $toggle_id }}" class="custom-control-input" value="{{ $toggle_on }}" @if($check_default) checked="checked" @endif>
+                                        <label for="{{ $toggle_id }}" class="custom-control-label">
+                                            @foreach (config('const.setting.MAIL_NOTIFICATION') as $key => $value)
+                                                @php
+                                                    $toggle_text_id = $toggle_id.'_unchecked';
+                                                    if ($key == $toggle_on){
+                                                        $toggle_text_id = $toggle_id.'_checked';
+                                                    }
+                                                @endphp
+                                                <span id="{{ $toggle_text_id }}" class="d-none">
+                                                    {{ $value }}
+                                                </span>
+                                            @endforeach
                                         </label>
-                                    @endforeach
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group m-0 mb-2">
-                            <div class="row input-group">
-                                {{ Form::label('rate_list', '通知対象送信数', ['class' => 'col-form-label col-md-4']) }}
-                                <div class="col-md-2">
+                        <div class="form-group m-0 mb-3">
+                            <div class="row input-group w-100">
+                                <div class="col-3 col-xl-4">
+                                    {{ Form::label('rate_list', '通知対象送信数', ['class' => 'col-form-label font-weight-normal']) }}
+                                </div>
+                                <div class="col-2">
                                     {{ Form::text('email_notification_threshold', old('email_notification_threshold', $email_notification_threshold), ['class' => 'form-control', 'placeholder' => '1']) }}
                                 </div>
-                                <div class="col-md-2 d-flex align-items-center">通以上</div>
+                                <div class="d-flex align-items-center">
+                                    通以上
+                                </div>
                             </div>
                         </div>
-
                         @foreach (old('mail_address', $mail_address) as $key => $value)
-                            <div class="form-group m-0 mb-2 mail_parent" id="register_mail">
-                                <div class="row input-group">
-                                    @if ($key === 0)
-                                        {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label col-md-4 mail_form_label']) }}
-                                    @else
-                                        {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label col-md-4 mail_form_label', 'style' => 'visibility:hidden']) }}
-                                    @endif
-                                    <div class="col-md-6">
-                                        {{ Form::text("mail_address[$key]", old("mail_address.$key", $value), ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => 'test@test.com']) }}
+                            <div class="form-group m-0 mb-3 mail_parent" id="register_mail">
+                                <div class="row input-group align-items-center">
+                                    <div class="col-3 col-xl-4">
+                                        @if ($key === 0)
+                                            {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label font-weight-normal']) }}
+                                        @else
+                                            {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label font-weight-normal', 'style' => 'visibility:hidden']) }}
+                                        @endif
                                     </div>
-                                    <div class="col-md-2">
-                                        {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-info add']) }}
-                                        {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-info del']) }}
+                                    <div class="col-6 col-xl-6">
+                                        {{ Form::text("mail_address[$key]", old("mail_address.$key", $value), ['id' => 'mail_address', 'class' => 'form-control']) }}
+                                    </div>
+                                    <div class="col-3 col-xl-2 d-flex align-items-center">
+                                        {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-block bg-gradient-dark add m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
+                                        {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-block bg-gradient-dark del m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
                                     </div>
                                 </div>
                             </div>
                         @endforeach
-                        <div class="form-group m-0 mb-2 mail_parent" id="add_mail" style="display: none;">
-                            <div class="row input-group">
-                                {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label col-md-4 mail_form_label', 'style' => 'visibility:hidden']) }}
-                                <div class="col-md-6">
+                        <div class="form-group m-0 mb-3 mail_parent" id="add_mail" style="display: none;">
+                            <div class="row input-group align-items-center">
+                                <div class="col-3 col-xl-4">
+                                    {{ Form::label('mail_address', '通知先メールアドレス', ['class' => 'col-form-label font-weight-normal', 'style' => 'visibility:hidden']) }}
+                                </div>
+                                <div class="col-6 col-xl-6">
                                     {{ Form::text('add_mail_address', '', ['id' => 'add_mail_address', 'class' => 'form-control']) }}
                                 </div>
-                                <div class="col-md-2">
-                                    {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-info add']) }}
-                                    {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-info del']) }}
+                                <div class="col-3 col-xl-2 d-flex align-items-center col-2">
+                                    {{ Form::button('＋', ['class' => 'btn rounded-circle btn-xs btn-block bg-gradient-dark add m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
+                                    {{ Form::button('－', ['class' => 'btn rounded-circle btn-xs btn-block bg-gradient-dark del m-0 mr-2 p-0 text-center', 'style' => 'width:22px; height:22px; line-height:22px;']) }}
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group m-0 mb-2">
-                            <div class="row">
-                                {{ Form::label('rate_list', 'FROMドメイングループ', ['class' => 'col-form-label col-md-4']) }}
-                                @can('auth_additional_update', 'CHECK')
-                                    {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                                    <a href={{ route('from_domain_group_manage.index', ['client_code' => $client_code]) }}
-                                        class="btn btn-info">編集</a>
-                                @else
-                                    {{ Form::button('編集', ['class' => 'btn btn-info', 'disabled']) }}
-                                @endcan
+                        <div class="form-group m-0 mb-3">
+                            <div class="row input-group align-items-center">
+                                <div class="col-3 col-xl-4">
+                                    {{ Form::label('rate_list', 'FROMドメイングループ', ['class' => 'col-form-label font-weight-normal']) }}
+                                </div>
+                                <div class="col-9 col-xl-8">
+                                    @can('auth_additional_update', 'CHECK')
+                                        {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                                        <a href={{ route('from_domain_group_manage.index', ['client_code' => $client_code]) }}
+                                            class="btn bg-gradient-dark">編集</a>
+                                    @else
+                                        {{ Form::button('編集', ['class' => 'btn bg-gradient-dark', 'disabled']) }}
+                                    @endcan
+                                </div>
                             </div>
                         </div>
-
                     </div>
 
-                    <div class="col-md-5">
-                        <div class="col form-group">
-                            <div class="row pr-sm-2">
-                                <div class="col-form-label col-md-3">
-                                    {{ Form::label('carrier_list', 'キャリア') }}
+                    <div class="col-12 col-xl-5 mt-4 mt-xl-0">
+                        <div class="col-form-label font-weight-bold text-dark mb-3">
+                            通知基準設定
+                        </div>
+                        <div class="form-group m-0 mb-3 border border-top-0 border-left-0 border-right-0" style="border-color: #c5c5c5;">
+                            <div class="row input-group">
+                                <div class="col-3">
+                                    {{ Form::label('carrier_list', 'キャリア', ['class' => 'col-form-label font-weight-normal mb-0', 'style' => 'color: #c5c5c5;']) }}
                                 </div>
-                                <div class="col-form-label col-4 col-sm-4 col-md-3 col-xl-5">
-                                    {{ Form::label('rate_list', '着弾成功率') }}
+                                <div class="col-6 col-xl-5 d-flex align-items-center">
+                                    {{ Form::label('rate_list', '着弾成功率', ['class' => 'col-form-label font-weight-normal mb-0', 'style' => 'color: #c5c5c5;']) }}
+                                    <i class="tooltip-target fas fa-info-circle ml-1" style="color: #c5c5c5;" data-tooltip="着弾成功率の設定値以下になった場合、<br>通知先メールアドレスへ通知されます。<br>着弾成功率が空の場合通知されません。"></i>
                                 </div>
-                                <div class="col-form-label col-1 col-sm-3 col-md-2 col-xl-4">
-                                    {{ Form::label('spam', '迷惑メール') }}
+                                <div class="col-3 col-xl-4">
+                                    {{ Form::label('spam', '迷惑メール', ['class' => 'col-form-label font-weight-normal mb-0', 'style' => 'color: #c5c5c5;']) }}
                                 </div>
                             </div>
                         </div>
                         @foreach (config('const.CARRIER_LIST') as $key => $value)
-                            <div class="col form-group">
-                                <div class="row pr-sm-2">
-                                    {{ Form::label('rate', $value, ['class' => 'col-form-label col-md-3']) }}
-                                    <div class="col-4 col-sm-4 col-md-3 col-xl-5">
-                                        @php $value = CommonStringClass::replacePeriodToUnderscore($value); @endphp
-                                        {{ Form::text("rate[$value]", old("rate[$value]", !empty($rate[$value]) ? number_format($rate[$value], 1) : ''), ['class' => 'form-control', 'placeholder' => '80.0']) }}
+                            <div class="form-group m-0 mb-3">
+                                <div class="row input-group align-items-center">
+                                    <div class="col-3">
+                                        {{ Form::label('rate', $value, ['class' => 'col-form-label font-weight-normal']) }}
                                     </div>
-                                    <div class="col-1 col-sm-3 col-md-2 col-xl-4">
+                                    <div class="col-6 col-xl-5">
+                                        @php $value = CommonStringClass::replacePeriodToUnderscore($value); @endphp
+                                        {{ Form::text("rate[$value]", old("rate[$value]", !empty($rate[$value]) ? number_format($rate[$value], 1) : ''), ['class' => 'form-control', 'placeholder' => '0～99.9で入力']) }}
+                                    </div>
+                                    <div class="col-3 col-xl-4">
                                         @if (in_array($value, config('const.setting.SPAM_DECISION_CARRIER_LIST')))
-                                            {{ Form::button(config('const.setting.SPAM_DECISION_TEXT.' . old("without_spam_flag.$value", $without_spam_flag[$value])), ['id' => 'btn_CheckContainSpam_' . $value, 'class' => 'btn btn-info btn_CheckContainSpam', 'data-carrier' => $value]) }}
-                                            {{ Form::hidden("without_spam_flag[$value]", old("without_spam_flag.$value", $without_spam_flag[$value]), ['id' => 'hdn_CheckContainSpam_' . $value]) }}
+                                            <div class="d-flex custom-control custom-switch">
+                                                @php
+                                                    $toggle_on = config('const.setting.CONTAIN_SPAM_FLAG_ID');  //トグルをONにした時の値
+                                                    $toggle_off = config('const.setting.WITHOUT_SPAM_FLAG_ID'); //トグルをOFFにした時の値
+                                                    $toggle_id = 'hdn_CheckContainSpam_' . $value; //トグルのID
+                                                    $checkbox_name = 'without_spam_flag[' . $value . ']'; //input(hidden,チェックボックス)のname
+                                                    $old = old("without_spam_flag.$value", $without_spam_flag[$value]);
+
+                                                    //デフォルトのチェック状態
+                                                    $check_default = true;
+                                                    //チェック外されたらOFFにする
+                                                    if($old == $toggle_off){
+                                                        $check_default = false;
+                                                    }
+                                                @endphp
+                                                {{-- こちらのhidden要素はファサードでの記載を避けてください。valueでoldの値を参照してしまうので。参考: https://qiita.com/snbk/items/e8f3399f9285945b7868 --}}
+                                                <input type="hidden" name="{{ $checkbox_name }}" value="{{ $toggle_off }}">
+                                                <input type="checkbox" name="{{ $checkbox_name }}" id="{{ $toggle_id }}" class="custom-control-input" value="{{ $toggle_on }}" @if($check_default) checked="checked" @endif>
+                                                <label for="{{ $toggle_id }}" class="custom-control-label">
+                                                    @foreach (config('const.setting.SPAM_DECISION_TEXT') as $key => $value)
+                                                        @php
+                                                            $toggle_text_id = $toggle_id.'_unchecked';
+                                                            if ($key == $toggle_on){
+                                                                $toggle_text_id = $toggle_id.'_checked';
+                                                            }
+                                                        @endphp
+                                                        <span id="{{ $toggle_text_id }}" class="d-none">
+                                                            {{ $value }}
+                                                        </span>
+                                                    @endforeach
+                                                </label>
+                                            </div>
                                         @endif
                                     </div>
                                 </div>
@@ -154,22 +228,36 @@
                         @endforeach
                     </div>
                 </div>
+                <div class="text-center">
+                    @can('auth_additional_update', 'CHECK')
+                        {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                        {{ Form::submit('設定', ['class' => 'btn bg-gradient-info col-3']) }}
+                    @else
+                        {{ Form::button('設定', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
+                    @endcan
+                </div>
             </div>
-            <div class="card-footer">
-                @can('auth_additional_update', 'CHECK')
-                    {{-- 顧客の権限が追加/更新権限以上の時 --}}
-                    {{ Form::submit('設定', ['class' => 'btn btn-success']) }}
-                @else
-                    {{ Form::button('設定', ['class' => 'btn btn-success', 'disabled']) }}
-                @endcan
-            </div>
-            {{ Form::close() }}
         </div>
+
+        {{ Form::close() }}
     @stop
 
     @section('js')
+        <script src="{{ asset('js/toggle.js') }}"></script>
+        <script src="{{ asset('js/tooltip.js') }}"></script>
         <script>
             $(function() {
+                // エラーメッセージ表示
+                @if (count($errors) > 0)
+                    @foreach (array_unique($errors->all()) as $error)
+                        toastr.error('{{ $error }}');
+                    @endforeach
+                @endif
+                // 成功メッセージ表示
+                @if (session('message'))
+                    toastr.success('{{ session('message') }}');
+                @endif
+
                 // メールアドレス入力欄数
                 var mail_counter = {{ count(old('mail_address', $mail_address)) }};
 
@@ -221,32 +309,24 @@
                     window.location.href = sUrl;
                 });
 
-                // 迷惑メール判定設定変更時
-                $(document).on("click", ".btn_CheckContainSpam", function() {
-                    var sButtonId = $(this).attr('id'); // 迷惑メール判定ボタンID
-                    var oElement = document.getElementById(sButtonId);
-                    var sCarrier = oElement.dataset.carrier; // 編集中のキャリア名
-                    var nValue = {{ config('const.setting.CONTAIN_SPAM_FLAG_ID') }}; // hdden要素に設定する値
+                // メール通知
+                let toggle_id = 'email_notification';
+                // トグルボタン横のテキストを表示
+                setToggleText(toggle_id);
+                // トグルボタンクリック時にチェックボックスの値切替
+                $('label[for="' + toggle_id + '"]').on('click', function() {
+                    changeToggleText(toggle_id);
+                });
 
-                    // ボタン内の表示文言変更
-                    if (oElement.textContent ===
-                        "{{ config('const.setting.SPAM_DECISION_TEXT.' . config('const.setting.CONTAIN_SPAM_FLAG_ID')) }}"
-                    ) {
-                        // 含む ⇒ 含まない
-                        oElement.textContent =
-                            "{{ config('const.setting.SPAM_DECISION_TEXT.' . config('const.setting.WITHOUT_SPAM_FLAG_ID')) }}";
-                        nValue = {{ config('const.setting.WITHOUT_SPAM_FLAG_ID') }};
-                    } else {
-                        // 含まない ⇒ 含む
-                        oElement.textContent =
-                            "{{ config('const.setting.SPAM_DECISION_TEXT.' . config('const.setting.CONTAIN_SPAM_FLAG_ID')) }}";
-                    }
-
-                    // 送信値変更
-                    var sHdnValueId = "hdn_CheckContainSpam_" + sCarrier;
-                    var oHdnValueElement = document.getElementById(sHdnValueId);
-                    oHdnValueElement.value = nValue;
-
+                // 迷惑メール設定
+                const carriers = ['docomo', 'gmail', 'yahoo', 'other'];
+                carriers.forEach(function(carrier) {
+                    // トグルボタン横のテキストを表示
+                    setToggleText('hdn_CheckContainSpam_' + carrier);
+                    // トグルボタンクリック時にチェックボックスの値切替
+                    $('label[for="hdn_CheckContainSpam_' + carrier + '"]').on('click', function() {
+                        changeToggleText('hdn_CheckContainSpam_' + carrier);
+                    });
                 });
             });
         </script>

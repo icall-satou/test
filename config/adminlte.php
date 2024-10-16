@@ -46,8 +46,8 @@ return [
     */
 
     'logo' => '<b>プラス管理画面</b>',
-    'logo_img' => 'vendor/adminlte/dist/img/AdminLTELogo.png',
-    'logo_img_class' => 'brand-image img-circle elevation-3',
+    'logo_img' => '/images/paper-plane-solid.svg',
+    'logo_img_class' => 'brand-image ml-0 my-0',
     'logo_img_xl' => null,
     'logo_img_xl_class' => 'brand-image-xs',
     'logo_img_alt' => 'プラス管理画面',
@@ -342,6 +342,11 @@ return [
                     'url'  => 'client_manage',
                     'can'  => 'manage_auth', //認可の設定
                 ],
+                [
+                    'text' => '閲覧設定',
+                    'url'  => 'view_setting',
+                    'can'  => 'manage_auth', //認可の設定
+                ],
             ]
         ],
 
@@ -496,6 +501,16 @@ return [
                 ],
             ],
         ],
+        'SidebarCustomize' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'css',
+                    'asset' => false,
+                    'location' => '/css/sidebar.css',
+                ],
+            ],
+        ],
         'Toastr' => [
             'active' => true,
             'files' => [
@@ -508,6 +523,16 @@ return [
                     'type' => 'js',
                     'asset' => false,
                     'location' => '//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js',
+                ],
+            ],
+        ],
+        'CSSCustomize' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'css',
+                    'asset' => false,
+                    'location' => '/css/customize.css',
                 ],
             ],
         ],

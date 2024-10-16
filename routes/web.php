@@ -110,6 +110,7 @@ Route::group(['middleware' => 'auth'], function () {
             // 「CSVクリーニング」画面
             Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
             Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
+            Route::get('/csv_cleaning/spf_copy/{spf_info}', 'CsvCleaning\CsvCleaningController@modalSpfCopy')->name('csv_cleaning.modal_spf_copy'); //SPF情報コピー完了通知 モーダルで表示
             Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
             Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
         });
@@ -117,7 +118,7 @@ Route::group(['middleware' => 'auth'], function () {
         // 以下、大項目「その他」
         // 「共通設定」画面
         Route::get('/common_setting', 'CommonSetting\CommonSettingController@index')->name('common_setting.index');
-        Route::post('/common_setting', 'CommonSetting\CommonSettingController@update')->name('common_setting.index');
+        Route::post('/common_setting/update', 'CommonSetting\CommonSettingController@update')->name('common_setting.update');
 
         // 以下、管理者の権限IDを持っている顧客に表示する画面
         Route::middleware('check_role_manage')->group(function () {
@@ -133,13 +134,20 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/ip_address_management/update', 'IpAddressManagement\IpAddressManagementController@update')->name('ip_address_management.update'); // 更新
         Route::post('/ip_address_management/delete', 'IpAddressManagement\IpAddressManagementController@delete')->name('ip_address_management.delete'); // 削除
 
-        // 「顧客管理」画面
+        // アイコール管理
         // アイコールIPのみアクセス可
         Route::middleware('check_adminip')->group(function () {
+            // 「顧客管理」画面
             Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
             Route::get('/client_manage/login/{account_id}', 'ClientManage\ClientManageController@login')->name('client_manage.login');
-            ROute::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@modalDelete')->name('client_manage.modal_index');
+            Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@modalDelete')->name('client_manage.modal_index');
             Route::delete('/client_manage/{account_id}', 'ClientManage\ClientManageController@delete')->name('client_manage.delete');
+            Route::get('/client_manage/IPlogin/{account_id}', 'ClientManage\ClientManageController@IPlogin')->name('client_manage.IPlogin');
+            Route::get('/client_manage/view_Setting/{account_id}', 'ClientManage\ClientManageController@viewSettingLogin')->name('client_manage.view_Setting');
+
+            // 「閲覧設定」画面
+            Route::get('/view_setting', 'ViewSetting\ViewSettingController@index')->name('view_setting.index');
+            Route::post('/view_setting/update', 'ViewSetting\ViewSettingController@update')->name('view_setting.update');
         });
     });
 });

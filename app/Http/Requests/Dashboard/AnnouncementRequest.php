@@ -38,10 +38,10 @@ class AnnouncementRequest extends FormRequest
         $messages = [
             'announcement_title.required' => 'お知らせタイトルを入力してください',
             'announcement_title.string' => 'お知らせタイトルは文字列で入力してください',
-            'announcement_title.max' => 'お知らせタイトルは50文字以内で入力してください',
+            'announcement_title.max' => 'お知らせタイトルは50字以内で入力してください',
             'announcement_message.required' => 'お知らせ内容を入力してください',
             'announcement_message.string' => 'お知らせ内容は文字列で入力してください',
-            'announcement_message.max' => 'お知らせ内容は10000文字以内で入力してください',
+            'announcement_message.max' => 'お知らせ内容は10,000字以内で入力してください',
         ];
 
         return $messages;

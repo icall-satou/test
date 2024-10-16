@@ -33,11 +33,11 @@
             @endif
             <tr>
                 <td colspan='2'>
-                    <button class="btn btn-primary" type="button" data-toggle="collapse" data-target="#collapse_mail_raw_data" aria-expanded="false" aria-controls="collapse_mail_raw_data">
+                    <button class="btn bg-gradient-dark btn-block col-3 mx-auto" type="button" data-toggle="collapse" data-target="#collapse_mail_raw_data" aria-expanded="false" aria-controls="collapse_mail_raw_data">
                         ソースを表示する
                     </button>
                     <div class="collapse" id="collapse_mail_raw_data">
-                        <div style="word-wrap: break-word; white-space: pre-wrap;">{!! $mail_raw_data !!}</div>
+                        <div class="pt-3" style="word-wrap: break-word; white-space: pre-wrap;">{!! $mail_raw_data !!}</div>
                     </div>
                 </td>
             </tr>

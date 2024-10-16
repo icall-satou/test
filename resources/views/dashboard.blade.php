@@ -3,36 +3,24 @@
 @section('title', 'ダッシュボード')
 
 @section('content_header')
-    <h1>ダッシュボード</h1>
+
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
-    <div class="container ml-lg-0 alert-text">
-        {{-- エラー --}}
-        @if (count($errors) > 0)
-            <div class="alert alert-danger" role="alert">
-                @foreach (array_unique($errors->all()) as $error)
-                    <strong>{{ $error }}</strong><br>
-                @endforeach
-            </div>
-        @endif
-        {{-- 成功 --}}
-    </div>
-
-    <div class="container mml-lg-0" style="max-width: 100%;">
+    <div class="container col-12 mx-0 px-0 pt-3">
         {{-- 管理コード（クライアントコード） --}}
-        <div id="dashboard-client-code" class="card card-primary">
+        <div id="dashboard-client-code" class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="fas fa-building mr-1"></i>
+                    <i class="fas fa-lg fa-building mr-1"></i>
                     管理コード
                 </div>
                 <div class="card-tools">
                     {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
@@ -51,16 +39,16 @@
         <div class="row">
             @can('usage_check')
                 {{-- CHECK+利用時表示 --}}
-                <div class="col-md-6">
-                    <div class="card card-primary" id="line-chart-check">
+                <div class="col-12 col-xl-6">
+                    <div class="card graph-tooltip-target" id="line-chart-check" data-graph-y-unit="ratio">
                         <div class="card-header">
                             <div class="card-title">
-                                <i class="far fa-chart-bar mr-1">
+                                <i class="far fa-lg fa-chart-bar mr-1">
                                 </i>
                                 CHECK+：着弾率
                             </div>
                             <div class="card-tools">
-                                <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                                <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                     <i class="fas fa-la fa-minus">
                                     </i>
                                 </button>
@@ -91,17 +79,16 @@
             @can('usage_opt')
                 @if ($opt_code_flag)
                     {{-- OPT+利用時表示 --}}
-                    <div class="col-md-6">
-                        <div class="card card-primary" id="line-chart-opt">
+                    <div class="col-12 col-xl-6">
+                        <div class="card graph-tooltip-target" id="line-chart-opt" data-graph-x-unit="daily" data-graph-y-unit="number">
                             <div class="card-header">
-
                                 <div class="card-title">
-                                    <i class="far fa-chart-bar mr-1">
+                                    <i class="far fa-lg fa-chart-bar mr-1">
                                     </i>
                                     OPT+：デイリー送信数
                                 </div>
                                 <div class="card-tools">
-                                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                         <i class="fas fa-la fa-minus">
                                         </i>
                                     </button>
@@ -132,203 +119,188 @@
         </div>
     </div>
 
-    @can('manage_auth')
-        <div class="container ml-lg-0 mt-5">
-            <div id="dashboard-emergency-list" class="card card-danger category"
-                data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}">
-                <div class="card-header">
-                    <div class="card-title">
-                        緊急連絡事項
-                    </div>
-                </div>
-                <div class="card-body">
-                    @foreach ($emergency_data as $key => $data)
-                        <div class="callout callout-danger d-flex align-items-center anouncement" data-id={{ $data->id }}>
-                            <div class="flex-grow-1">
-                                <div class="row"
-                                    data-delete-title='{{ $emergency_date[$key]['ins_date'] ?? '' }}  {{ $data->message }}'>
-                                    <div class="mr-3">
-                                        {{ $emergency_date[$key]['ins_date'] ?? '' }}
-                                    </div>
-                                    <div class="text">
-                                        {!! $data->message !!}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-end">
-                                <button type="button" class="btn btn-info mx-1 btn-sm btn-edit" value={{ $data->id }}
-                                    data-toggle="modal" onclick='getDetail("/emergency-announcement/{{ $data->id }}")'>
-                                    編集
-                                </button>
-                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn"
-                                    value={{ $data->id }}>
-                                    削除
-                                </button>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                <div class="card-footer">
-                    <button type="button" class="btn btn-success" data-toggle="modal"
-                        onclick='getDetail("/emergency-announcement/store")'>
-                        登録
-                    </button>
-                </div>
-            </div>
-        </div>
-    @else
-        @if (count($emergency_data) > 0)
-            <div class="container ml-lg-0 mt-5">
-                <div id="dashboard-emergency-list" class="card card-danger category"
-                    data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}">
-                    <div class="card-header">
-                        <div class="card-title">
-                            緊急連絡事項
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        @foreach ($emergency_data as $key => $data)
-                            <div class="callout callout-danger d-flex align-items-center" data-id={{ $data->id }}>
-                                <div class="flex-grow-1">
-                                    <div class="row">
-                                        <div class="mr-3">
-                                            {{ $emergency_date[$key]['ins_date'] ?? '' }}
-                                        </div>
-                                        <div class="text">
-                                            {!! $data->message !!}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        @endif
-    @endcan
-
-
-    <div class="container ml-lg-0 mt-5">
-        <div id="dashboard-client-list" class="card card-success category"
-            data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.CLIENT') }}">
+    {{-- 緊急連絡 / 管理者通知 / お知らせ --}}
+    <div class="container col-12 mx-0 px-0">
+        <div class="card">
             <div class="card-header">
-                <div class="card-title">管理者通知</div>
+                <div class="card-title">
+                    <i class="fas fa-lg fa-bell mr-1"></i>
+                    連絡事項・通知
+                </div>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
                         <i class="fas fa-la fa-minus">
                         </i>
                     </button>
                 </div>
             </div>
             <div class="card-body">
-                @foreach ($client_data as $key => $data)
-                    <div class="callout callout-success d-flex align-items-center anouncement"
-                        data-id="{{ $data->id }}">
-                        <div class="flex-grow-1">
-                            <div class="row"
-                                data-delete-title='{{ $client_date[$key]['ins_date'] ?? '' }} {{ $data->message }}'>
-                                <div class="mr-3">
-                                    {{ $client_date[$key]['ins_date'] ?? '' }}
-                                </div>
-                                <div class="text">
-                                    {!! $data->message !!}
-                                </div>
+                <div class="row">
+                    {{-- 緊急連絡・ お知らせ (アイコールでのみ追加・編集・削除可能) --}}
+                    <div class="col-12 col-xl-6 mb-4 mb-xl-0 pr-xl-3">
+                        <div class="d-flex align-items-center mb-4"> 
+                            <div class="font-weight-bold mr-3 text-danger" style="letter-spacing: 1px;">
+                                <i class="fas fa-exclamation-circle"></i>
+                                緊急連絡・ お知らせ
                             </div>
+                            @can('manage_auth')
+                                <button type="button" class="btn bg-gradient-dark mr-2" data-toggle="modal"
+                                    onclick='getDetail("/emergency-announcement/store")'>
+                                    緊急連絡登録
+                                </button>
+                                <button type="button" class="btn bg-gradient-dark" data-toggle="modal"
+                                    onclick='getDetail("/announcement/store")'>
+                                    お知らせ登録
+                                </button>
+                            @endcan
                         </div>
-                        <div class="d-flex justify-content-end">
-                            <button type="button" class="btn btn-info mx-1 btn-sm btn-edit" value="{{ $data->id }}"
-                                data-toggle="modal" onclick='getDetail("/client-announcement/{{ $data->id }}")'>
-                                編集
-                            </button>
-                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn"
-                                value={{ $data->id }}>
-                                削除
-                            </button>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-            <div class="card-footer">
-                <button type="button" class="btn btn-success" data-toggle="modal"
-                    onclick='getDetail("/client-announcement/store")'>
-                    登録
-                </button>
-            </div>
-        </div>
-    </div>
 
-    <div class="container ml-lg-0 mt-5">
-        <div id="dashboard-announcement-list" class="card card-warning category"
-            data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.ANNOUNCEMENT') }}">
-            <div class="card-header">
-                <div class="card-title">
-                    お知らせ
-                </div>
-                <div class="card-tools">
-                    <button type="button" class="btn btn-tool my-0" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-            <div id="announcement-list" class="card-body">
-                @foreach ($announcement_data as $key => $data)
-                    <div id="announcement-{{ $data->id }}" class="card card-warning collapsed-card anouncement"
-                        data-id="{{ $data->id }}">
-                        <div class="card-header">
-                            <div class="card-title">
-                                <div class="row"
-                                    data-delete-title='{{ $announce_date[$key]['ins_date'] ?? '' }} {{ $data->title }}'>
-                                    {{ $announce_date[$key]['ins_date'] ?? '' }}
-                                    <div class="announcement-title ml-3">
-                                        {!! $data->title !!}
+                        {{-- 緊急連絡 --}}
+                        <div id="dashboard-emergency-list" class="category" data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}">
+                            @foreach ($emergency_data as $key => $data)
+                                <div class="card anouncement" data-id="{{ $data->id }}" data-delete-title="{{ $emergency_date[$key]['ins_date'] ?? '' }}  {{ $data->message }}">
+                                    <div class="card-header d-flex px-3 pr-1">
+                                        <div class="w-100 p-0 card-title text-dark">
+                                            <div class="d-flex h-100">
+                                                <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
+                                                    <div class="px-1 text-white bg-danger mb-1 text-center" style="font-size: 0.75rem;">
+                                                        緊急連絡
+                                                    </div>
+                                                    <span class="date">{{ $emergency_date[$key]['ins_date'] ?? '' }}</span>
+                                                </div>
+                                                <div class="text flex-grow-1" style="max-height: 300px; min-height: 100%; overflow-y: scroll; font-size: 0.9rem; word-break: break-all;">
+                                                    {!! $data->message !!}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        @can('manage_auth')
+                                            <div class="p-0 pl-2 card-tools" style="width: 160px;">
+                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/emergency-announcement/{{ $data->id }}")'>
+                                                    編集
+                                                </button>
+                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
+                                                    削除
+                                                </button>
+                                            </div>
+                                        @endcan
                                     </div>
                                 </div>
-                            </div>
-                            <div class="card-tools">
-                                @can('manage_auth')
-                                    <button type="button" class="btn btn-info btn-sm btn-edit" value={{ $data->id }}
-                                        data-toggle="modal" onclick='getDetail("/announcement/{{ $data->id }}")'>
-                                        編集
-                                    </button>
-                                    <button type="button" class="btn btn-danger btn-sm action-btn delete-btn"
-                                        value={{ $data->id }}>
-                                        削除
-                                    </button>
-                                @endcan
-                                <button type="button" class="btn btn-tool my-0 float-right" data-card-widget="collapse">
-                                    <i class="fas fa-la fa-plus">
-                                    </i>
-                                </button>
-                            </div>
+                            @endforeach
                         </div>
-                        <div class="card-body">
-                            <div class="text">
-                                {!! $data->message !!}
-                            </div>
+
+                        {{-- お知らせ --}}
+                        <div id="dashboard-announcement-list" class="category" data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.ANNOUNCEMENT') }}">
+                            @foreach ($announcement_data as $key => $data)
+                                <div id="announcement-{{ $data->id }}" class="card collapsed-card anouncement" data-id="{{ $data->id }}" data-delete-title="{{ $announce_date[$key]['ins_date'] ?? '' }} {{ $data->title }}">
+                                    <div class="card-header d-flex align-items-center px-3 pr-1">
+                                        <div class="w-100 p-0 card-title text-dark">
+                                            <div class="d-flex h-100">
+                                                <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
+                                                    <span class="date">{{ $announce_date[$key]['ins_date'] ?? '' }}</span>
+                                                </div>
+                                                <div class="announcement-title" style="font-size: 0.9rem; word-break: break-all;">
+                                                    {!! $data->title !!}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="p-0 pl-2 card-tools" @can('manage_auth') style="width: 160px;" @endcan>
+                                            @can('manage_auth')
+                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/announcement/{{ $data->id }}")'>
+                                                    編集
+                                                </button>
+                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
+                                                    削除
+                                                </button>
+                                            @endcan
+                                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                                <i class="fas fa-la fa-plus">
+                                                </i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="text" style="font-size: 0.9rem; word-break: break-all;">
+                                            {!! $data->message !!}
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                            {{-- 登録がなかった場合 --}}
+                            @if( $emergency_data->isEmpty() && $announcement_data->isEmpty() )
+                                <div class="anouncement-none p-4 text-center">
+                                    登録がありません
+                                </div>
+                            @endif
                         </div>
                     </div>
-                @endforeach
-            </div>
-            @can('manage_auth')
-                <div class="card-footer">
-                    <button type="button" class="btn btn-success" data-toggle="modal"
-                        onclick='getDetail("/announcement/store")'>
-                        登録
-                    </button>
+
+                    {{-- 管理者通知 (お客様側で利用) --}}
+                    <div class="col-12 col-xl-6 pl-xl-3">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="font-weight-bold mr-3" style="color: #008CFF; letter-spacing: 1px;">
+                                <i class="fas fa-user-cog"></i>
+                                管理者通知
+                            </div>
+                            <button type="button" class="btn bg-gradient-dark" data-toggle="modal"
+                                onclick='getDetail("/client-announcement/store")'>
+                                管理者通知登録
+                            </button>
+                        </div>
+                        <div id="dashboard-client-list" class="category" data-category-id="{{ config('const.dashboard.ANNOUNCE_TYPE.CLIENT') }}">
+                            @forelse ($client_data as $key => $data)
+                                <div class="card anouncement" data-id="{{ $data->id }}" data-delete-title="{{ $client_date[$key]['ins_date'] ?? '' }} {{ $data->message }}">
+                                    <div class="card-header d-flex px-3">
+                                        <div class="w-100 p-0 card-title text-dark">
+                                            <div class="d-flex h-100">
+                                                <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
+                                                    <span class="date">{{ $client_date[$key]['ins_date'] ?? '' }}</span>
+                                                </div>
+                                                <div class="text flex-grow-1" style="max-height: 300px; min-height: 100%; overflow-y: scroll; font-size: 0.9rem; word-break: break-all;">
+                                                    {!! $data->message !!}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="p-0 pl-2 card-tools text-right" style="width: 120px;">
+                                            <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/client-announcement/{{ $data->id }}")'>
+                                                編集
+                                            </button>
+                                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
+                                                削除
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="client-anouncement-none p-4 text-center">
+                                    登録がありません
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
                 </div>
-            @endcan
+            </div>
         </div>
     </div>
 @stop
 
 @section('js')
     <script src="{{ asset('js/modal.js') }}"></script>
+    <script src="{{ asset('js/tooltip.js') }}"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/jquery.flot.js"></script>
     <script src="https://adminlte.io/themes/v3/plugins/flot/plugins/jquery.flot.resize.js"></script>
+    {{-- jqueryUI「flot」で作られた集計グラフのカスタマイズ用 --}}
+    <script src="{{ asset('js/flot_customize.js') }}"></script>
+
     <script>
         const to_date = "{{ date('Y/m/d') }}";
         $(function() {
+            // エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach (array_unique($errors->all()) as $error)
+                    toastr.error('{{ $error }}');
+                @endforeach
+            @endif
+
             // 顧客コードのselect要素を取得
             var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
@@ -535,54 +507,6 @@
                 updateGraphAndStorage(storage_opt, datasets_opt, user_id, client_code, 'line-chart-opt');
             });
 
-            $('<div class="tooltip-inner" id="line-chart-tooltip"></div>').css({
-                position: 'absolute',
-                display: 'none',
-                opacity: 0.8
-            }).appendTo('body');
-
-            // 時間（日）毎の小さい〇にマウスオーバーした際の処理
-            $('#line-chart-check').bind('plothover', function(event, pos, item) {
-                if (item) {
-                    let x = new Date(item.datapoint[0] * 1000).toLocaleDateString()
-                    y = item.datapoint[1].toLocaleString()
-                    carrier = item.series.lavel
-
-                    // 小数点第一位が0の数値は整数になっているので、小数点が表示されるように変換
-                    if (Number.isInteger(y)) {
-                        y = y + ".0";
-                    }
-                    $('#line-chart-tooltip').html(carrier + ' ' + x + ' ' + y + '%')
-                        .css({
-                            top: item.pageY,
-                            left: item.pageX
-                        })
-                        .fadeIn(200)
-                } else {
-                    $('#line-chart-tooltip').hide()
-                }
-            });
-
-            // 時間（日）毎の小さい〇にマウスオーバーした際の処理
-            $('#line-chart-opt').bind('plothover', function(event, pos, item) {
-                if (item) {
-                    let x = item.datapoint[0]
-                    y = item.datapoint[1].toLocaleString()
-                    carrier = item.series.lavel
-                    sXAxisUnit = "日";
-
-                    $('#line-chart-tooltip').html(carrier + ' ' + x + sXAxisUnit + ' ' + y + '件')
-                        .css({
-                            top: item.pageY,
-                            left: item.pageX
-                        })
-                        .fadeIn(200)
-                } else {
-                    $('#line-chart-tooltip').hide()
-                }
-            });
-
-
             // 閉じるボタンを押した際の処理
             $('#line-chart-check .btn.btn-tool').click(function() {
                 // アニメーションを待ってからグラフを再生成
@@ -629,12 +553,6 @@
                 localStorage.setItem('dashboard_card', JSON.stringify(dashboard_card)); // ローカルストレージに保存
             });
 
-
-            // modalを閉じる時の処理
-            $('.js-modal-close').on('click', function() {
-                closeModal();
-            });
-
             // actionボタンクリック時の処理
             $('#modalTarget,.category').on('click', 'button', function() {
                 let id = $(this).val();
@@ -644,23 +562,19 @@
                 let data = {};
                 let message = '';
                 let title = '';
-                let modal_flag = false;
 
                 // ボタンのクラスによって処理を分岐
                 if ($(this).hasClass('update-btn')) {
                     action = 'update';
-                    modal_flag = true;
                 } else if ($(this).hasClass('delete-btn')) {
                     action = 'delete';
 
                     // 削除確認
-                    if (!confirm($(this).closest('.anouncement').find('.row').data('delete-title') +
-                            '\n\n上記を削除します。よろしいでしょうか？')) {
+                    if (!confirm('下記を削除します。よろしいでしょうか？\n\n' + $(this).closest('.anouncement').attr('data-delete-title'))) {
                         return;
                     }
                 } else if ($(this).hasClass('store-btn')) {
                     action = 'store';
-                    modal_flag = true;
                 } else {
                     return;
                 }
@@ -691,17 +605,8 @@
                         break;
 
                     default:
-                        if (modal_flag) {
-                            // モーダル内にエラー表示
-                            $('#modalTarget .alert-text').html(
-                                '<div class="alert alert-danger"><strong> 操作に失敗しました </strong></div>');
-                            break;
-                        } else {
-                            // モーダル外にエラー表示
-                            $('.alert-text').html(
-                                '<div class="alert alert-danger"><strong> 操作に失敗しました </strong></div>');
-                            break;
-                        }
+                        toastr.error('操作に失敗しました。');
+                        break;
                 }
                 // 非同期の登録/更新/削除処理
                 handleCategoryAction(action, id, category_id, category_name, data);
@@ -738,7 +643,6 @@
                 options.yaxes = [{
                     show: true,
                     min: 0,
-                    max: 100,
                 }];
 
                 options.xaxes = [{
@@ -753,6 +657,7 @@
                 options.yaxes = [{
                     show: true,
                     min: 0,
+                    minTickSize: 1, // 1刻みで目盛りを表示
                     tickFormatter: function(val, axis) {
                         return val.toLocaleString(); // 数値をカンマ区切りの文字列に変換
                     }
@@ -766,6 +671,9 @@
             }
 
             $.plot('#show-' + place, data, options);
+
+            // Y軸の数値の表示位置調整
+            slideFlotYaxis(place);
         }
 
         // チェック状態のグラフ表示 & ローカルストレージに選択したキャリアを保存
@@ -841,98 +749,144 @@
                         .remove();
                     closeModal();
                 } else {
-                    let update_element = $('.category[data-category-id="' + category_id + '"] div[data-id="' + id +
-                        '"] .text');
-                    let store_element = $('.category[data-category-id="' + category_id + '"] .card-body');
+                    let update_element = $('.category[data-category-id="' + category_id + '"] div[data-id="' + id + '"]');
+                    let store_element = $('.category[data-category-id="' + category_id + '"]');
                     let element = '';
 
                     if (category_name === 'emergency-announcement') {
                         if (action === 'store') {
                             // 緊急連絡を登録
                             element = `
-                                <div class="callout callout-danger d-flex align-items-center anouncement" data-id="${response.id}">
-                                    <div class="flex-grow-1">
-                                    <div class="row" data-delete-title='${to_date} ${data.emergency_message}'>
-                                        <div class="mr-3">${to_date}</div>` +
-                                (`<div class="text">${data.emergency_message}</div>`).replace(/\n/g, '<br>') +
-                                `
+                                <div class="card anouncement" data-id="${response.id}" data-delete-title="${to_date} ${data.emergency_message}">
+                                    <div class="card-header d-flex px-3 pr-1">
+                                        <div class="w-100 p-0 card-title text-dark">
+                                            <div class="d-flex h-100">
+                                                <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
+                                                    <div class="px-1 text-white bg-danger mb-1 text-center" style="font-size: 0.75rem;">
+                                                        緊急連絡
+                                                    </div>
+                                                    <span class="date">${to_date}</span>
+                                                </div>
+                                                <div class="text flex-grow-1" style="max-height: 300px; min-height: 100%; overflow-y: scroll; font-size: 0.9rem; word-break: break-all;">
+                            ` +
+                                                    (`${data.emergency_message}`).replace(/\n/g, '<br>') +
+                            `
+                                                </div>
+                                            </div>
                                         </div>
+                                        @can('manage_auth')
+                                            <div class="p-0 pl-2 card-tools" style="width: 160px;">
+                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/emergency-announcement/${response.id}")'>
+                                                    編集
+                                                </button>
+                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
+                                                    削除
+                                                </button>
+                                            </div>
+                                        @endcan
+                                    </div>
+                                </div>
+                            `;
+                            store_element.prepend(element);
+                            // 0件時のメッセージ削除
+                            $('.anouncement-none').remove();
+                        } else if (action === 'update') {
+                            // 緊急連絡を更新
+                            let data_date = update_element.find('.date').text();
+                            update_element.attr('data-delete-title', data_date + ' ' + data.emergency_message);
+                            update_element.find('.text').html(data.emergency_message.replace(/\n/g, '<br>'));
+                        }
+
+                    } else if (category_name === 'announcement') {
+                        if (action === 'store') {
+                            // お知らせを登録
+                            element = `
+                                <div id="announcement-${response.id}" class="card collapsed-card anouncement" data-id="${response.id}" data-delete-title="${to_date} ${data.announcement_title}">
+                                    <div class="card-header d-flex align-items-center px-3 pr-1">
+                                        <div class="w-100 p-0 card-title text-dark">
+                                            <div class="d-flex h-100">
+                                                <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
+                                                    <span class="date">${to_date}</span>
+                                                </div>
+                                                <div class="announcement-title" style="font-size: 0.9rem; word-break: break-all;">
+                            ` +
+                                                    (`${data.announcement_title}`).replace(/\n/g, '<br>') +
+                            `
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div class="d-flex justify-content-end">
-                                            <button type="button" class="btn btn-info mx-1 btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick="getDetail('/emergency-announcement/${response.id}')">編集</button>
-                                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">削除</button>
+                                        <div class="p-0 pl-2 card-tools" @can('manage_auth') style="width: 160px;" @endcan>
+                                            @can('manage_auth')
+                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/announcement/${response.id}")'>
+                                                    編集
+                                                </button>
+                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
+                                                    削除
+                                                </button>
+                                            @endcan
+                                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                                <i class="fas fa-la fa-plus">
+                                                </i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="text" style="font-size: 0.9rem; word-break: break-all;">
+                            ` +
+                                            (`${data.announcement_message}`).replace(/\n/g, '<br>') +
+                            `
                                         </div>
                                     </div>
                                 </div>
                             `;
                             store_element.prepend(element);
+                            // 0件時のメッセージ削除
+                            $('.anouncement-none').remove();
                         } else if (action === 'update') {
-                            // 緊急連絡を更新
-                            update_element.html(data.emergency_message.replace(/\n/g, '<br>'));
+                            // お知らせを更新
+                            let data_date = update_element.find('.date').text();
+                            update_element.attr('data-delete-title', data_date + ' ' + data.announcement_title);
+                            update_element.find('.announcement-title').html(data.announcement_title.replace(/\n/g,'<br>'));
+                            update_element.find('.text').html(data.announcement_message.replace(/\n/g, '<br>'));
                         }
 
                     } else if (category_name === 'client-announcement') {
                         if (action === 'store') {
                             // 管理者通知を登録
                             element = `
-                                <div class="callout callout-success d-flex align-items-center anouncement" data-id="${response.id}">
-                                    <div class="flex-grow-1">
-                                    <div class="row" data-delete-title='${to_date} ${data.client_message}'>
-                                        <div class="mr-3">${to_date}</div>` +
-                                (`<div class="text">${data.client_message}</div>`).replace(/\n/g, '<br>') +
-                                `
+                                <div class="card anouncement" data-id="${response.id}" data-delete-title="${to_date} ${data.client_message}">
+                                    <div class="card-header d-flex px-3">
+                                        <div class="w-100 p-0 card-title text-dark">
+                                            <div class="d-flex h-100">
+                                                <div class="pr-3" style="font-size: 0.9rem; color: #9C9C9C;">
+                                                    <span class="date">${to_date}</span>
+                                                </div>
+                                                <div class="text flex-grow-1" style="max-height: 300px; min-height: 100%; overflow-y: scroll; font-size: 0.9rem; word-break: break-all;">
+                            ` +
+                                                    (`${data.client_message}`).replace(/\n/g, '<br>') +
+                            `
+                                                </div>
+                                            </div>
                                         </div>
-                                        </div>
-                                        <div class="d-flex justify-content-end">
-                                            <button type="button" class="btn btn-info mx-1 btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick="getDetail('/client-announcement/${response.id}')">編集</button>
-                                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">削除</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-                            store_element.prepend(element);
-                        } else if (action === 'update') {
-                            // 管理者通知を更新
-                            update_element.html(data.client_message.replace(/\n/g, '<br>'));
-                        }
-
-                    } else if (category_name === 'announcement') {
-                        if (action === 'store') {
-                            let existing_element = $('#announcement-' + response.id)
-
-                            // お知らせを登録
-                            element = `
-                                <div id="announcement-${response.id}" class="card card-warning collapsed-card anouncement" data-id="${response.id}">
-                                    <div class="card-header">
-                                        <div class="card-title">
-                                            <div class="row" data-delete-title='${to_date} ${data.announcement_title}'>
-                                                ${to_date}
-                                <div class="announcement-title ml-3">` +
-                                `${data.announcement_title}`.replace(/\n/g, '<br>') + `</div>` +
-                                `</div>
-                                    </div>
-                                        <div class="card-tools">
-                                            <button type="button" class="btn btn-info btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick="getDetail('/announcement/${response.id}')">編集</button>
-                                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">削除</button>
-                                            <button type="button" class="btn btn-tool my-0 float-right" data-card-widget="collapse">
-                                                <i class="fas fa-la fa-plus"></i>
+                                        <div class="p-0 pl-2 card-tools text-right" style="width: 120px;">
+                                            <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/client-announcement/${response.id}")'>
+                                                編集
+                                            </button>
+                                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
+                                                削除
                                             </button>
                                         </div>
                                     </div>
-                                    <div class="card-body">
-                                        <div class="text">` + `${data.announcement_message}`.replace(/\n/g, '<br>') + `</div>
-                                    </div>
                                 </div>
                             `;
-                            store_element = $('#announcement-list');
                             store_element.prepend(element);
+                            // 0件時のメッセージ削除
+                            $('.client-anouncement-none').remove();
                         } else if (action === 'update') {
-                            // お知らせを更新
-                            update_element = $('.category[data-category-id="' + category_id + '"] div[data-id="' +
-                                id + '"]');
-                            update_element.find('.announcement-title').html(data.announcement_title.replace(/\n/g,
-                                '<br>'));
-                            update_element.find('.text').html(data.announcement_message.replace(/\n/g, '<br>'));
+                            // 管理者通知を更新
+                            let data_date = update_element.find('.date').text();
+                            update_element.attr('data-delete-title', data_date + ' ' + data.client_message);
+                            update_element.find('.text').html(data.client_message.replace(/\n/g, '<br>'));
                         }
                     }
                     closeModal();
@@ -941,20 +895,9 @@
             }).fail(function(jqXHR, textStatus, errorThrown) {
                 // modalにエラーメッセージを表示
                 let obj = jqXHR.responseJSON;
-                if (action === 'delete') {
-                    // 削除時のエラーメッセージ
-                    $.each(obj.errors, function(key, value) {
-                        toastr.error(value);
-                    });
-                } else {
-                    // 登録/更新時のエラーメッセージ
-                    $('#modalTarget .alert-text').html('');
-                    $.each(obj.errors, function(key, value) {
-                        $('#modalTarget .alert-text').prepend(
-                            '<div class="alert alert-danger"><strong> ' + value + ' </strong></div>'
-                        );
-                    });
-                }
+                $.each(obj.errors, function(key, value) {
+                    toastr.error(value);
+                });
             });
         }
     </script>

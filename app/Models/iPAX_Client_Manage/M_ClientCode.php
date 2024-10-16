@@ -16,6 +16,7 @@ class M_ClientCode extends Base
         'sendmail_domain_list',
         'cleaning_server_name',
         'use_delete_bounce',
+        'sort_order',
     ];
 
     // 自動設定されるタイムスタンプカラムの有無
