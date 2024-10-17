@@ -125,6 +125,8 @@ Route::group(['middleware' => 'auth'], function () {
             // 「ロール管理」画面
             Route::get('/role_manage', 'RoleManage\RoleManageController@index')->name('role_manage.index');
             Route::post('/role_manage', 'RoleManage\RoleManageController@update')->name('role_manage.index');
+            Route::get('/role_manage/page_setting', 'RoleManage\RoleManageController@pageSetting')->name('role_manage.page_setting');
+            Route::post('/role_manage/page_setting', 'RoleManage\RoleManageController@pageSettingUpdate')->name('role_manage.page_setting_update');
         });
 
         // 「IPアドレス管理」画面

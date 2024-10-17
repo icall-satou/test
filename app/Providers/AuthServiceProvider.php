@@ -10,6 +10,8 @@ use App\Models\iPAX_Client_Manage\D_ClientRole;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepository;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepository;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepository;
+use App\Repositories\iPAX_Client_Manage\Client\D_ClientPageCheckRepository;
+use App\Repositories\iPAX_Client_Manage\Client\D_AccountPageRoleRepository;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -132,9 +134,34 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         //追加/更新権限と削除権限のある顧客に許可
-        Gate::define('auth_additional_update', function ($user, $product) {
+        Gate::define('auth_additional_update', function ($user, $product, $page_name = null) {
+            // @canで呼び出された場合、第3引数が無視されるため注意
             $id = $user->id;
+            $client_id = $user->client_id;
             $role = D_ClientRoleRepository::getClientRole($id);
+
+            if ($page_name) {
+                // ページ別ロールを利用する場合
+                $client_page_check = D_ClientPageCheckRepository::getByClientId($client_id);
+                if ($client_page_check) {
+                    // 下記`OPT+`の文字列はいずれ定数化する
+                    $product_id = array_search('OPT+', config('const.CLIENT_LIST')); // 商材IDを取得
+                    $client_page_check_flag_column = config('const.CLIENT_PAGE_CHECK_FLAG_COLUMN_LIST')[$product_id]; // フラグカラム名を取得
+
+                    if (($client_page_check->$client_page_check_flag_column ?? false) === self::TRUE) {
+                        // 顧客別ページロールチェックが有効な場合
+                        $account_page_role = D_AccountPageRoleRepository::getAccountPageRole($id, $page_name, 'auth_add_update');
+                        if (($account_page_role->role_flag ?? false) === self::TRUE) {
+                            return true;
+                        } else {
+                            // 顧客別ページロールチェックが有効で、ページ別ロールフラグが無効の場合
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            // 全商材ロール設定
             if (!$role) {
                 // データが存在しなければfalseを返す
                 return false;
@@ -152,6 +179,7 @@ class AuthServiceProvider extends ServiceProvider
                 // その他の権限が追加/更新権限以上あれば許可
                 return $role->client_role_other >= self::ROLE_ADD_UPDETE_FLAG;
             }
+
             return false;
         });
 
