@@ -1,5 +1,12 @@
 <?php
 
+const ROLE_TYPE_VIEW = 'auth_view';
+const ROLE_TYPE_VIEW_NAME = '情報表示';
+const ROLE_TYPE_ADD_UPDATE = 'auth_add_update';
+const ROLE_TYPE_ADD_UPDATE_NAME = '追加/更新';
+const ROLE_TYPE_DELETE = 'auth_delete';
+const ROLE_TYPE_DELETE_NAME = '削除';
+
 return [
     // 各商材定数
     // ※ 契約商材リストと一致している必要があり、要素はproduct_idとして管理する
@@ -60,47 +67,47 @@ return [
     'ROLE_TYPE_LIST' => [
         // 'CHECK+' => [
         //     'receive_check' => [
-        //         'auth_view' => '情報表示',
-        //         'auth_add_update' => '追加/更新',
-        //         'auth_delete' => '削除',
+        //         ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+        //         ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+        //         ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
         //     ],
         //     'receive_total_check' => [
-        //         'auth_view' => '情報表示',
-        //         'auth_add_update' => '追加/更新',
-        //         'auth_delete' => '削除',
+        //         ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+        //         ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+        //         ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
         //     ],
         //     'setting_check' => [
-        //         'auth_view' => '情報表示',
-        //         'auth_add_update' => '追加/更新',
-        //         'auth_delete' => '削除',
+        //         ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+        //         ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+        //         ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
         //     ],
         // ],
         'OPT+' => [
             // 'receive_opt' => [
-            //     'auth_view' => '情報表示',
-            //     'auth_add_update' => '追加/更新',
-            //     'auth_delete' => '削除',
+            //     ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+            //     ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+            //     ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
             // ],
             // 'receive_total_opt' => [
-            //     'auth_view' => '情報表示',
-            //     'auth_add_update' => '追加/更新',
+            //     ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+            //     ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
             // ],
             // 'search_bounce' => [
-            //     'auth_view' => '情報表示',
-            //     'auth_add_update' => '追加/更新',
-            //     'auth_delete' => '削除',
+            //     ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+            //     ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+            //     ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
             // ],
             'setting_opt' => [
-                //'auth_view' => '情報表示',
-                'auth_add_update' => '追加/更新',
-                //'auth_delete' => '削除',
+                //ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+                ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+                //ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
             ],
         ],
         // 'CLEAN' => [
         //     'csv_cleaning' => [
-        //         'auth_view' => '情報表示',
-        //         'auth_add_update' => '追加/更新',
-        //         'auth_delete' => '削除',
+        //         ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+        //         ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+        //         ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
         //     ],
         // ],
     ],
@@ -346,13 +353,10 @@ return [
 
     // OPT+配信タイプ
     'OPT_MAIL_SEND_TYPE' => [
-        'IN'  => 0      //オプトインURL付きメール送信
-        ,
-        'OUT' => 1    //オプトアウトURL付きメール送信
-        ,
-        'NONE'  => 2  //未送信
-        ,
-        'VIP' => 10   //VIP配信
+        'IN'  => 0,    //オプトインURL付きメール送信
+        'OUT' => 1,    //オプトアウトURL付きメール送信
+        'NONE'  => 2,  //未送信
+        'VIP' => 10,   //VIP配信
     ],
 
     // オプトアウトURLメール送信の管理日数

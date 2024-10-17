@@ -240,8 +240,6 @@ class RoleManageController extends Controller
             }
         }
 
-        //dd($result_page_data);
-
         return view('role_manage.page_setting', compact(
             'product_id',
             'product_page_data',
@@ -325,7 +323,6 @@ class RoleManageController extends Controller
         } catch (\Exception $e) {
             // ロールバック
             \DB::rollBack();
-            dd($e);
             // エラーメッセージを返す
             return redirect()->back()->withErrors(['errors' => '設定に失敗しました。']);
         }
