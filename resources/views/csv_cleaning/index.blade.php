@@ -242,7 +242,7 @@
                 <div class="text-center">
                     @can('auth_additional_update', 'CLEAN')
                         {{-- 追加/更新権限のある顧客に表示 --}}
-                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3', 'onclick' => 'checkBeforeSubmit()']) }}
+                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{ Form::button('アップロード', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
@@ -632,6 +632,11 @@
                 $('#from_address').prop('disabled', false);
                 $('#div_from_address').show();
             }
+
+            $("#btn_upload").on("click", function() {
+                // フォーム送信前に各確認モーダルを表示
+                checkBeforeSubmit();
+            });
         });
 
         // DLkey入力
