@@ -496,16 +496,6 @@ return [
                 'password' => 'h9Uz9HqIYOZGbQL',
                 ],
         ],
-        'filter299' => [
-            'dcc' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.106',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'R3nrFt4rrAll1k6',
-            ],
-        ],
         'filter94' => [
             'otk' => [
                 'driver' => 'mongodb',
