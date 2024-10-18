@@ -192,9 +192,12 @@ return [
         'ocn' => [
             'bamiyan@snow.ocn.ne.jp',
         ],
-        'rakuten' => [
-            'milliongod@rakuten.jp',
-        ],
+//          'rakuten' => [
+//              'milliongod@rakuten.jp',
+//          ],
+          'ymobile' => [
+              'tel07031921974@ymobile.ne.jp',
+          ],
         'other' => [
             'iphone6s_silver_call@icloud.com',
         ],
@@ -295,7 +298,7 @@ return [
         // otherのドメインを変更する場合は、下記キャリアも同様の内容で変更
         'other' => [
             'icloud',
-            'rakuten',
+//            'rakuten',
 //            'hotmail',
             'ocn',
             'biglobe',
