@@ -252,37 +252,37 @@ class CsvCleaningController extends Controller
                     }
                 }
                 //$file->storeAs($cleaning_csv_strage_path, $file_name);
-                if (!is_null($file_name) && ($session_filename === "" || ($session_filename !== "" && $filename_match_flg === false))) {
-                    //CSVクリーニングファイルのアップロード
-                    $path = Storage::disk($cleaning_server_name)->putFileAs(config('const.csv_cleaning.CLEANING_CSV_UPLOAD_DIRECTRY') . "/" . $client_code, $file, $file_savename);
-                    // DBクリーニング実行可否(デフォルトは実行する)
-                    $use_dbcleaning = config('const.csv_cleaning.CSVCLEANING_DBCHECK_YES');
-                    $use_insertawscleaning = $use_awscleaning;
-                    // CLEAN+の顧客の場合、クリーニング方法で「ステルスのみ」が選択された場合はDBクリーニング実行可否を「実行しない」に変更、「DB照合のみ」が選択された場合AWSクリーニング可否を「実行しない」に変更
-                    if ($use_awscleaning === config('const.csv_cleaning.CSVCLEANING_AWSCHECK_YES')) {
-                        if (intval($request->cleaning_processtype) === self::CLEANING_PROCESSTYPE_AWSONLY) {
-                            $use_dbcleaning = config('const.csv_cleaning.CSVCLEANING_DBCHECK_NO');
-                        } elseif (intval($request->cleaning_processtype) === self::CLEANING_PROCESSTYPE_DBONLY) {
-                            $use_insertawscleaning = config('const.csv_cleaning.CSVCLEANING_AWSCHECK_NO');
-                        }
-                    }
-                    //CSVクリーニングファイルのデータ登録
-                    $csv_insertdata['client_id'] = $client_id;
-                    $csv_insertdata['client_code'] = $client_code;
-                    $csv_insertdata['csvfile_name'] = $file_name;
-                    $csv_insertdata['csvfile_savename'] = $file_savename;
-                    $csv_insertdata['fromaddress'] = str_replace("\n", ",", $request->from_address);
-                    $csv_insertdata['mailaddress_column'] = $request->mailaddress_column;
-                    $csv_insertdata['resultnotice_address'] = str_replace("\n", ",", $request->resultnotice_address);
-                    $csv_insertdata['outputdata_item_type'] = $request->outputdata_item_type;
-                    $csv_insertdata['csvdata_duplication_allowtype'] = $request->csvdata_duplication_allowtype;
-                    $csv_insertdata['use_awscleaning'] = $use_insertawscleaning;
-                    $csv_insertdata['sendmail_domain_list'] = $sendmail_domain_list;
-                    $csv_insertdata['use_dbcleaning'] = $use_dbcleaning;
-                    $csv_insertdata['dlkey_input_type'] = intval($request->dlkey_input_type);
 
-                    $this->D_UploadCsvFileRepository->insertUploadCsvCleaning($csv_insertdata, $cleaning_server_id);
+                //CSVクリーニングファイルのアップロード
+                $path = Storage::disk($cleaning_server_name)->putFileAs(config('const.csv_cleaning.CLEANING_CSV_UPLOAD_DIRECTRY') . "/" . $client_code, $file, $file_savename);
+                // DBクリーニング実行可否(デフォルトは実行する)
+                $use_dbcleaning = config('const.csv_cleaning.CSVCLEANING_DBCHECK_YES');
+                $use_insertawscleaning = $use_awscleaning;
+                // CLEAN+の顧客の場合、クリーニング方法で「ステルスのみ」が選択された場合はDBクリーニング実行可否を「実行しない」に変更、「DB照合のみ」が選択された場合AWSクリーニング可否を「実行しない」に変更
+                if ($use_awscleaning === config('const.csv_cleaning.CSVCLEANING_AWSCHECK_YES')) {
+                    if (intval($request->cleaning_processtype) === self::CLEANING_PROCESSTYPE_AWSONLY) {
+                        $use_dbcleaning = config('const.csv_cleaning.CSVCLEANING_DBCHECK_NO');
+                    } elseif (intval($request->cleaning_processtype) === self::CLEANING_PROCESSTYPE_DBONLY) {
+                        $use_insertawscleaning = config('const.csv_cleaning.CSVCLEANING_AWSCHECK_NO');
+                    }
                 }
+                //CSVクリーニングファイルのデータ登録
+                $csv_insertdata['client_id'] = $client_id;
+                $csv_insertdata['client_code'] = $client_code;
+                $csv_insertdata['csvfile_name'] = $file_name;
+                $csv_insertdata['csvfile_savename'] = $file_savename;
+                $csv_insertdata['fromaddress'] = str_replace("\n", ",", $request->from_address);
+                $csv_insertdata['mailaddress_column'] = $request->mailaddress_column;
+                $csv_insertdata['resultnotice_address'] = str_replace("\n", ",", $request->resultnotice_address);
+                $csv_insertdata['outputdata_item_type'] = $request->outputdata_item_type;
+                $csv_insertdata['csvdata_duplication_allowtype'] = $request->csvdata_duplication_allowtype;
+                $csv_insertdata['use_awscleaning'] = $use_insertawscleaning;
+                $csv_insertdata['sendmail_domain_list'] = $sendmail_domain_list;
+                $csv_insertdata['use_dbcleaning'] = $use_dbcleaning;
+                $csv_insertdata['dlkey_input_type'] = intval($request->dlkey_input_type);
+
+                $this->D_UploadCsvFileRepository->insertUploadCsvCleaning($csv_insertdata, $cleaning_server_id);
+
                 if ($session_insert_filename !== "") {
                     $session_insert_filename .= "/";
                 }

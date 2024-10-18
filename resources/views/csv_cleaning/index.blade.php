@@ -234,12 +234,15 @@
 
                 {{-- コンポーネントの確認ダイアログを表示する --}}
                 <x-check-dialog-button id="check_dialog" client_id="{{ Auth::user()->client_id }}"
-                    client_code="{{ $client_code }}" title_text="「結果通知先アドレス」が 空欄 です" text="完了メールが送信されませんが、よろしいですか？" />
+                    client_code="{{ $client_code }}" title_text="「結果通知先アドレス」が 空欄 です" text="完了メールが送信されませんが、よろしいですか？" :use_check_box="true" />
+
+                {{-- コンポーネントの確認ダイアログを表示する --}}
+                <x-check-dialog-button id="check_same_name_file" title_text="連続で同名ファイルをセットしようとしています" text="セットしてよろしいですか？" />
 
                 <div class="text-center">
                     @can('auth_additional_update', 'CLEAN')
                         {{-- 追加/更新権限のある顧客に表示 --}}
-                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3', 'data-toggle' => 'modal', 'data-target' => '#check_dialog']) }}
+                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3', 'onclick' => 'checkBeforeSubmit()']) }}
                     @else
                         {{ Form::button('アップロード', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
@@ -699,22 +702,77 @@
                 });
         }
 
-        // 結果通知先アドレスが空 かつ dlkey入力がオフ かどうかを判定
-        $('#check_dialog').on('dialog.show', function() {
+        //----------------------------------------------------------
+        //#概要    「アップロード」ボタンクリック時の確認
+        //#引数    無し
+        //#返値    無し
+        //----------------------------------------------------------
+        function checkBeforeSubmit() {
             // dlkey_input_typeのidを取得
             let dlkey_input_type_id = "{{ $toggle_id }}";
+            // 結果通知先アドレスが空 かつ dlkey入力がオフ かどうかを判定
+            let show_check_dialog_flag = $('#resultnotice_address').val() === '' && !$('#' + dlkey_input_type_id).prop('checked');
+            // 連続同名ファイルチェック
+            let show_check_same_name_file_flag = checkSameNameFile();
 
-            if ($('#resultnotice_address').val() === '' && !$('#' + dlkey_input_type_id).prop('checked')) {
-                return true;
+            let showDialogs = async () => {
+                // 「結果通知先アドレス」が空欄で問題無いか確認
+                if (show_check_dialog_flag) {
+                    await new Promise(resolve => {
+                        // モーダル表示
+                        $('#check_dialog').modal('show');
+                        // スキップ or 確認ボタンクリック時にモーダル閉じる
+                        $('#check_dialog').one('dialog.skip dialog.confirm', resolve);
+                    });
+                }
+
+                // 連続で同名のファイルをアップロードしても良いか確認
+                if (show_check_same_name_file_flag) {
+                    await new Promise(resolve => {
+                        // モーダル表示
+                        $('#check_same_name_file').modal('show');
+                        // 確認ボタンクリック時にモーダル閉じる
+                        $('#check_same_name_file').one('dialog.confirm', resolve);
+                    });
+                }
+
+                // フォーム送信
+                $('#upload').submit();
+            };
+
+            showDialogs();
+        }
+
+        //----------------------------------------------------------
+        //#概要    連続で同名のファイルをアップロードしようとしているかチェック
+        //#引数    無し
+        //#返値    same_name_flag : 同名ファイルがあるかどうかのフラグ
+        //----------------------------------------------------------
+        function checkSameNameFile() {
+            let upload_files = document.getElementById('csvfile_upload').files; // アップロードされたファイル
+            let session_file_name = @json(session('csv_cleaning.csvfilename')); // セッションに保存されたファイル名
+            let same_name_flag = false;                                         // 同名ファイルがあるかどうかのフラグ
+            let upload_file_count = upload_files.length;                        // アップロードされたファイルの数
+
+            // ファイルがアップロードされていない時、又はセッションに保存されたファイル名がない時は処理しない
+            if (upload_file_count === 0 || session_file_name === null) {
+                return same_name_flag;
             }
-            return false;
-        });
 
-        $('#check_dialog').on('dialog.skip dialog.confirm', function() {
-            // dialog.skip：チェックを入れ、確認ダイアログを非表示にした後のイベント定義
-            // dialog.confirm：確認ダイアログの「はい」ボタン押下時のイベント定義
-            $('#upload').submit();
-        });
+            // 「/」で区切られたファイル名を配列に変換
+            session_file_name = session_file_name.split('/');
+            // アップロードしたファイルの名前を確認
+            for (let i = 0; i < upload_file_count; i++) {
+                // ファイル名とセッションに保存されたファイル名が一致するかチェック
+                if (session_file_name.includes(upload_files[i].name)) {
+                    // 一致したらループを抜ける
+                    same_name_flag = true;
+                    break;
+                }
+            }
+
+            return same_name_flag;
+        }
 
         //----------------------------------------------------------
         //#概要    「結果CSV DL」ボタン押下時の処理
