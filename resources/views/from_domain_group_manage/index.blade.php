@@ -11,7 +11,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="fas fa-edit mr-1"></i>
+                    <i class="fas fa-lg fa-edit mr-1"></i>
                     FROMドメイングループ登録
                 </div>
                 <div class="card-tools">

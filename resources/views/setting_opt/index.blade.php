@@ -19,7 +19,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <i class="fas fa-building mr-1"></i>
+                    <i class="fas fa-lg fa-building mr-1"></i>
                     管理コード
                 </div>
                 <div class="card-tools">
@@ -117,12 +117,12 @@
                 </div>
 
                 <div class="text-center">
-                    @can('auth_additional_update', 'OPT')
+                    @if(auth()->user()->can('auth_additional_update', ['OPT', str_replace('.index', '', Route::currentRouteName())]))
                         {{-- 顧客の権限が追加/更新権限以上の時 --}}
                         {{ Form::submit('設定', ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{ Form::button('設定', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
-                    @endcan
+                    @endif
                 </div>
             </div>
         </div>
