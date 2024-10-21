@@ -46,7 +46,7 @@ return [
 
         'ipax_select' => [
             'driver' => 'sqlsrv',
-#            'url' => env('DATABASE_URL'),
+            #            'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '1433'),
             'database' => env('DB_DATABASE_iPAX_SELECT', 'forge'),
@@ -61,7 +61,7 @@ return [
 
         'ipax_client_manage' => [
             'driver' => 'sqlsrv',
-#            'url' => env('DATABASE_URL'),
+            #            'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '1433'),
             'database' => env('DB_DATABASE', 'forge'),
@@ -388,32 +388,22 @@ return [
         ],
         'filter291' => [
             'uni' => [
-            'driver' => 'mongodb',
-            'host' => '172.17.4.93',
-            'port' => '27017',
-            'database' => 'filter',
-            'username' => 'worker',
-            'password' => 'LSydpZZPNTDZ3hn',
-            ],
-        ],
-        'filter292' => [
-            'des' => [
-            'driver' => 'mongodb',
-            'host' => '172.17.4.96',
-            'port' => '27017',
-            'database' => 'filter',
-            'username' => 'worker',
-            'password' => 'fApJEOwAdRaguHQ',
+                'driver' => 'mongodb',
+                'host' => '172.17.4.93',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'LSydpZZPNTDZ3hn',
             ],
         ],
         'filter293' => [
             'pri' => [
-            'driver' => 'mongodb',
-            'host' => '172.17.4.87',
-            'port' => '27017',
-            'database' => 'filter',
-            'username' => 'worker',
-            'password' => 'yqyj4u5BkuqJaor',
+                'driver' => 'mongodb',
+                'host' => '172.17.4.87',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'yqyj4u5BkuqJaor',
             ],
         ],
         'filter294' => [
@@ -424,7 +414,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'Epx3YbjhMoijrS9',
-                ],
+            ],
         ],
         'filter5' => [
             'dc3' => [
@@ -434,7 +424,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'pX6SldAtW5K5xrP',
-                ],
+            ],
         ],
         'filter93' => [
             'yn2' => [
@@ -444,7 +434,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'nnYsFBEZpzqn4Ki',
-                ],
+            ],
         ],
         'filter297' => [
             'gal' => [
@@ -454,7 +444,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'QYPa5w7DI4x4OI3',
-                ],
+            ],
         ],
         'filter24' => [
             'tdh' => [
@@ -464,7 +454,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'whxTLeZm7KV2n5Z',
-                ],
+            ],
         ],
         'filter196' => [
             'tva' => [
@@ -474,7 +464,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'DYyYGPrIqKpgZU3',
-                ],
+            ],
         ],
         'filter275' => [
             'atk' => [
@@ -484,7 +474,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '2APhbHeA4dzH6Y9',
-                ],
+            ],
         ],
         'filter143' => [
             'clo' => [
@@ -494,7 +484,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'h9Uz9HqIYOZGbQL',
-                ],
+            ],
         ],
         'filter94' => [
             'otk' => [
