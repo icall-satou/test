@@ -396,16 +396,6 @@ return [
                 'password' => 'LSydpZZPNTDZ3hn',
             ],
         ],
-        'filter293' => [
-            'pri' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.87',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'yqyj4u5BkuqJaor',
-            ],
-        ],
         'filter294' => [
             'ben' => [
                 'driver' => 'mongodb',
