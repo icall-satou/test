@@ -5,6 +5,16 @@
 @section('content_header')
 
 @stop
+
+@section('css')
+<style>
+    /* 画面アクセス時、全体を非表示に設定（JavaScript読込み後に表示） */
+    body {
+        display:none;
+    }
+</style>
+@stop
+
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
     {{-- モーダルウィンドウ表示用HTML読込み --}}
@@ -181,7 +191,7 @@
                                         $toggle_off = 0; //トグルをOFFにした時の値
                                         $toggle_id = 'dlkey_input_type'; //トグルのID
                                         $checkbox_name = $toggle_id; //input(hidden,チェックボックス)のname
-                                        $old = old($checkbox_name,$toggle_on);
+                                        $old = old($checkbox_name, $input_data['dlkey_input_type']);
 
                                         //デフォルトのチェック状態
                                         $check_default = true;
@@ -548,7 +558,11 @@
                     // CSV重複データ
                     input_data[user_id][client_code]['csvdata_duplication_allowtype'] = document.querySelector('input[name="csvdata_duplication_allowtype"]:checked').value;
                     // DLKey入力
-                    input_data[user_id][client_code]['dlkey_input_type'] = document.querySelector('input[name="dlkey_input_type"]:checked').value;
+                    input_data[user_id][client_code]['dlkey_input_type'] = 0;
+                    if (document.querySelector('input[name="dlkey_input_type"]:checked')) {
+                        // ONの場合
+                        input_data[user_id][client_code]['dlkey_input_type'] = document.querySelector('input[name="dlkey_input_type"]:checked').value;
+                    }
 
                     // クリーニング種別が「CLEAN+」の場合に表示される項目
                     @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
@@ -565,63 +579,67 @@
             // ローカルストレージから入力データを取得
             @if (count($errors) === 0)
                 var input_data = JSON.parse(localStorage.getItem('input_data')) || {};
+                var exist_user_client_data = input_data[user_id] && input_data[user_id][client_code];
 
-                if (!input_data[user_id] || !input_data[user_id][client_code]) {
-                    return;
-                }
-
-                // メールアドレス記載列
-                if (input_data[user_id][client_code]['mailaddress_column']) {
-                    document.getElementById('mailaddress_column').value = input_data[user_id][client_code]['mailaddress_column'];
-                }
-                // 結果通知先アドレス
-                if (input_data[user_id][client_code]['resultnotice_address']) {
-                    document.getElementById('resultnotice_address').value = input_data[user_id][client_code]['resultnotice_address'];
-                }
-                // 出力データ項目
-                if (input_data[user_id][client_code]['outputdata_item_type']) {
-                    var outputdata_item_type_select = document.querySelector(
-                        'input[name="outputdata_item_type"][value="' + input_data[user_id][client_code]['outputdata_item_type'] + '"]'
-                    );
-                    if (outputdata_item_type_select) {
-                        outputdata_item_type_select.checked = true;
+                if (exist_user_client_data) {
+                    // メールアドレス記載列
+                    if (input_data[user_id][client_code]['mailaddress_column']) {
+                        document.getElementById('mailaddress_column').value = input_data[user_id][client_code]['mailaddress_column'];
                     }
-                }
-                // CSV重複データ
-                if (input_data[user_id][client_code]['csvdata_duplication_allowtype']) {
-                    var csvdata_duplication_allowtype_select = document.querySelector(
-                        'input[name="csvdata_duplication_allowtype"][value="' + input_data[user_id][client_code]['csvdata_duplication_allowtype'] + '"]'
-                    );
-                    if (csvdata_duplication_allowtype_select) {
-                        csvdata_duplication_allowtype_select.checked = true;
+                    // 結果通知先アドレス
+                    if (input_data[user_id][client_code]['resultnotice_address']) {
+                        document.getElementById('resultnotice_address').value = input_data[user_id][client_code]['resultnotice_address'];
                     }
-                }
-                // DLKey入力
-                if (input_data[user_id][client_code]['dlkey_input_type']) {
-                    var dlkey_input_type_select = document.querySelector(
-                        'input[name="dlkey_input_type"][value="' + input_data[user_id][client_code]['dlkey_input_type'] + '"]'
-                    );
-                    if (dlkey_input_type_select) {
-                        dlkey_input_type_select.checked = true;
-                    }
-                }
-
-                // クリーニング種別が「CLEAN+」の場合に表示される項目
-                @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
-                    // クリーニング方法
-                    if (input_data[user_id][client_code]['cleaning_processtype']) {
-                        var cleaning_processtype_select = document.querySelector(
-                            'input[name="cleaning_processtype"][value="' + input_data[user_id][client_code]['cleaning_processtype'] + '"]'
+                    // 出力データ項目
+                    if (input_data[user_id][client_code]['outputdata_item_type']) {
+                        var outputdata_item_type_select = document.querySelector(
+                            'input[name="outputdata_item_type"][value="' + input_data[user_id][client_code]['outputdata_item_type'] + '"]'
                         );
-                        if (cleaning_processtype_select) {
-                            cleaning_processtype_select.checked = true;
+                        if (outputdata_item_type_select) {
+                            outputdata_item_type_select.checked = true;
                         }
                     }
-                    // Fromアドレス
-                    if (input_data[user_id][client_code]['from_address']) {
-                        document.getElementById('from_address').value = input_data[user_id][client_code]['from_address'];
+                    // CSV重複データ
+                    if (input_data[user_id][client_code]['csvdata_duplication_allowtype']) {
+                        var csvdata_duplication_allowtype_select = document.querySelector(
+                            'input[name="csvdata_duplication_allowtype"][value="' + input_data[user_id][client_code]['csvdata_duplication_allowtype'] + '"]'
+                        );
+                        if (csvdata_duplication_allowtype_select) {
+                            csvdata_duplication_allowtype_select.checked = true;
+                        }
                     }
-                @endif
+
+                    // DLKey入力（前回の入力がOFFの場合、各値を変更）
+                    if (!input_data[user_id][client_code]['dlkey_input_type']) {
+                        var toggle_id_name = 'dlkey_input_type';    // トグルのID
+                        var toggle_off = 0;                         // トグルをOFFにした時の値
+                        var dlkey_input_type_select = document.getElementById(toggle_id_name);   // チェックボックス要素
+                        var hidden_dlkey_input_type = document.querySelector('input[type="hidden"][name="' + toggle_id_name + '"]'); // hidden要素
+                        var toggle_on_text = document.getElementById(toggle_id_name + '_checked');       // ON状態のテキスト
+                        var toggle_off_text = document.getElementById(toggle_id_name + '_unchecked');    // OFF状態のテキスト
+                        dlkey_input_type_select.checked = false;    // チェックボックスをOFFにする
+                        hidden_dlkey_input_type.value = toggle_off; // hidden要素の値をOFFにする
+                        toggle_on_text.classList.add('d-none');     // ON状態のテキストを非表示
+                        toggle_off_text.classList.remove('d-none'); // OFF状態のテキストを表示
+                    }
+
+                    // クリーニング種別が「CLEAN+」の場合に表示される項目
+                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
+                        // クリーニング方法
+                        if (input_data[user_id][client_code]['cleaning_processtype']) {
+                            var cleaning_processtype_select = document.querySelector(
+                                'input[name="cleaning_processtype"][value="' + input_data[user_id][client_code]['cleaning_processtype'] + '"]'
+                            );
+                            if (cleaning_processtype_select) {
+                                cleaning_processtype_select.checked = true;
+                            }
+                        }
+                        // Fromアドレス
+                        if (input_data[user_id][client_code]['from_address']) {
+                            document.getElementById('from_address').value = input_data[user_id][client_code]['from_address'];
+                        }
+                    @endif
+                }
             @endif
 
             // CSVクリーニング方法の選択肢によってFROMアドレスの表示・非表示を切替
@@ -637,6 +655,9 @@
                 // フォーム送信前に各確認モーダルを表示
                 checkBeforeSubmit();
             });
+
+            // 画面を表示する
+            $('body').show();
         });
 
         // DLkey入力
