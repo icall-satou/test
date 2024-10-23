@@ -285,7 +285,7 @@ class SearchBounceController extends Controller
             $this->BounceUsers_repository->deleteRelationBounceData($client_code, $mail_address);
             return redirect()->route('search_bounce.show', ['client_code' => $client_code])->with('message', '削除しました');
         } catch (\Exception $e) {
-            Log::error($e);
+            Log::error($e->getMessage());
             return redirect()->route('search_bounce.show', ['client_code' => $client_code])->withErrors(['errors' => '削除に失敗しました']);
         }
     }
