@@ -416,16 +416,6 @@ return [
                 'password' => 'pX6SldAtW5K5xrP',
             ],
         ],
-        'filter93' => [
-            'yn2' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.99',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'nnYsFBEZpzqn4Ki',
-            ],
-        ],
         'filter297' => [
             'gal' => [
                 'driver' => 'mongodb',
