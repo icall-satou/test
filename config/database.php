@@ -85,6 +85,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'Wy6TPdCeZfzhQE4',
+                'wan_ip' => '59.106.219.68',
             ],
             // OPT+049：STG（ubuntu）
             //'ic' => [
@@ -104,6 +105,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'hwXvr5Eqxhhqhcq',
+                'wan_ip' => '163.43.195.65',
             ],
             'la4' => [
                 'driver' => 'mongodb',
@@ -112,6 +114,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'xGZz4cvieFpkyEe',
+                'wan_ip' => '59.106.210.14',
             ],
             'la6' => [
                 'driver' => 'mongodb',
@@ -120,6 +123,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'B6xgpabxPX5VHtD',
+                'wan_ip' => '59.106.223.127',
             ],
             'la8' => [
                 'driver' => 'mongodb',
@@ -128,6 +132,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '6YsTWpTDMjDRGVR',
+                'wan_ip' => '59.106.213.144',
             ],
         ],
         'filter181' => [
@@ -138,6 +143,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'gNfr5wPEpikRfGD',
+                'wan_ip' => '59.106.220.80',
             ],
         ],
         'filter191' => [
@@ -148,6 +154,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'UzpkKSJwr2Gx7df',
+                'wan_ip' => '163.43.103.152',
             ],
         ],
         'filter10' => [
@@ -158,6 +165,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '2fSRETmZR23jPXM',
+                'wan_ip' => '27.133.128.83',
             ],
         ],
         'filter194' => [
@@ -168,6 +176,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'xGZz4cvieFpkyEe',
+                'wan_ip' => '',
             ],
         ],
         'filter91' => [
@@ -178,6 +187,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'gdSQBW5Cx3tjaw9',
+                'wan_ip' => '27.133.153.36',
             ],
         ],
         'filter100' => [
@@ -188,6 +198,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'GMxuzRA8JXikhnB',
+                'wan_ip' => '163.43.195.72',
             ],
             'wi3' => [
                 'driver' => 'mongodb',
@@ -196,6 +207,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '7Bv21G4ikWg0KHk',
+                'wan_ip' => '59.106.214.215',
             ],
         ],
         'filter54' => [
@@ -206,6 +218,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '2aHqmAUU6ZJVDHwb',
+                'wan_ip' => '27.133.152.61',
             ],
         ],
         'filter147' => [
@@ -216,6 +229,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'burkXi3TpTLfyi8',
+                'wan_ip' => '',
             ],
         ],
         'filter89' => [
@@ -226,6 +240,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'sd4N2xiGGtSG9zQ',
+                'wan_ip' => '59.106.215.43',
             ],
         ],
         'filter81' => [
@@ -236,6 +251,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '57wLZ3hJVkudM57',
+                'wan_ip' => '27.133.154.12',
             ],
         ],
         'filter19' => [
@@ -246,6 +262,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'Uy4xGYHr',
+                'wan_ip' => '163.43.105.129',
             ],
         ],
         'filter248' => [
@@ -256,6 +273,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'PpqsH0iaWajJDDF',
+                'wan_ip' => '163.43.31.150',
             ],
         ],
         'filter15' => [
@@ -266,6 +284,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'DFK458U7mBDLThA',
+                'wan_ip' => '27.133.152.201',
             ],
         ],
         'filter78' => [
@@ -276,6 +295,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'jDTlAO4y7PGrzD8',
+                'wan_ip' => '163.43.104.205',
             ],
         ],
         'filter207' => [
@@ -286,6 +306,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'L4MMj3JP9HEkg5X',
+                'wan_ip' => '163.43.31.23',
             ],
         ],
         'filter128' => [
@@ -296,6 +317,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'ZGLTfX1izShq4FG',
+                'wan_ip' => '163.43.103.168',
             ],
         ],
         'filter262' => [
@@ -306,6 +328,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '7a47ymNxzQwf3Ax',
+                'wan_ip' => '27.133.130.245',
             ],
         ],
         'filter265' => [
@@ -316,6 +339,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'ex7qDfcCkGcG2hn',
+                'wan_ip' => '163.43.105.65',
             ],
         ],
         'filter224' => [
@@ -326,6 +350,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'fRFT7jGwnppqKln',
+                'wan_ip' => '',
             ],
             'ro3' => [
                 'driver' => 'mongodb',
@@ -334,6 +359,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'zzozyGp9EaO6uA3',
+                'wan_ip' => '163.43.114.199',
             ],
             'ro4' => [
                 'driver' => 'mongodb',
@@ -342,6 +368,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'zPUqOhJrtU8nnP9',
+                'wan_ip' => '59.106.211.184',
             ],
         ],
         'filter200' => [
@@ -352,6 +379,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'l8adRLf33HvnPId',
+                'wan_ip' => '59.106.220.94',
             ],
         ],
         'filter260' => [
@@ -362,6 +390,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'AOlsfENVSi34DrP',
+                'wan_ip' => '59.106.215.160',
             ],
         ],
         'filter157' => [
@@ -372,6 +401,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'eBIB599G0rfpBCT',
+                'wan_ip' => '153.125.239.227',
             ],
         ],
         'filter208' => [
@@ -382,6 +412,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'Diijhe4Mo43J3QZ',
+                'wan_ip' => '59.106.215.233',
             ],
         ],
         'filter16' => [
@@ -392,6 +423,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '4dQ0BYPkS8MY8MY',
+                'wan_ip' => '',
             ],
         ],
         'filter264' => [
@@ -402,6 +434,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '2LxlMy0Oa7J94yn',
+                'wan_ip' => '163.43.113.111',
             ],
         ],
         'filter287' => [
@@ -412,6 +445,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '6CNBpKbl2Muxxno',
+                'wan_ip' => '27.133.129.163',
             ],
         ],
         'filter289' => [
@@ -422,6 +456,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => '8D7quyb1tqptLrX',
+                'wan_ip' => '27.133.154.173',
             ],
         ],
         'filter290' => [
@@ -432,6 +467,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'BI7XxAJSi8B3GLY',
+                'wan_ip' => '27.133.132.172',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。

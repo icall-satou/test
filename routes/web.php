@@ -99,6 +99,13 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@delete')->name('search_bounce.delete');
             Route::delete('/search_bounce{client_code}', 'SearchBounce\SearchBounceController@bulkDelete')->name('search_bounce.bulk_delete');
 
+            // 「spool」画面
+            Route::get('/spool_check', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
+            Route::get('/spool_check/{client_code}', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
+            Route::get('/spool_check/{client_code}/{carrier}/{spool_count}', 'SpoolCheck\SpoolCheckController@modalDelete')->name('spool_check_modal.index');
+            Route::delete('/spool_check/{client_code}/{carrier}', 'SpoolCheck\SpoolCheckController@delete')->name('spool_check.delete');
+            Route::get('/spool_check/lock_check/{client_code}', 'SpoolCheck\SpoolCheckController@lockCheck')->name('spool_check.lock_check');
+
             // 「Opt+設定」画面
             Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
             Route::get('/setting_opt/{client_code}', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
