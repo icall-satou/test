@@ -50,25 +50,6 @@
                             <th class="bg-white font-weight-normal">スプール数</th>
                             <th class="bg-white font-weight-normal" style="width: 10%;">操作</th>
                         </thead>
-                        <tfoot>
-                            <th class="bg-white font-weight-normal">合計</th>
-                            <td class="bg-white" id="spool-count-all">
-                                {{ number_format($all_total_data) }}
-                            </td>
-                            <td class="bg-white text-center">
-                                @if (Gate::allows('auth_delete', 'OPT') && $all_total_data > 0 && empty($lock_carrier))
-                                    {{-- 削除権限があり、スプール件数が0より大きく、削除中でない場合 --}}
-                                    <button class="btn btn-block bg-gradient-danger btn-xs"
-                                        onclick="getDetail('/spool_check/{{ $client_code }}/all/{{ $all_total_data }}')">
-                                        一括削除
-                                    </button>
-                                @else
-                                    <button class="btn btn-block bg-gradient-danger btn-xs" disabled>
-                                        一括削除
-                                    </button>
-                                @endif
-                            </td>
-                        </tfoot>
                         <tbody>
                             @foreach ($display_data as $carrier)
                                 <tr>
@@ -97,6 +78,25 @@
                                 </tr>
                             @endforeach
                         </tbody>
+                        <tfoot>
+                            <th class="bg-white font-weight-normal">合計</th>
+                            <td class="bg-white" id="spool-count-all">
+                                {{ number_format($all_total_data) }}
+                            </td>
+                            <td class="bg-white text-center">
+                                @if (Gate::allows('auth_delete', 'OPT') && $all_total_data > 0 && empty($lock_carrier))
+                                    {{-- 削除権限があり、スプール件数が0より大きく、削除中でない場合 --}}
+                                    <button class="btn btn-block bg-gradient-danger btn-xs"
+                                        onclick="getDetail('/spool_check/{{ $client_code }}/all/{{ $all_total_data }}')">
+                                        一括削除
+                                    </button>
+                                @else
+                                    <button class="btn btn-block bg-gradient-danger btn-xs" disabled>
+                                        一括削除
+                                    </button>
+                                @endif
+                            </td>
+                        </tfoot>
                     </table>
                 </div>
             </div>
@@ -104,15 +104,7 @@
     </div>
 @stop
 
-@section('css')
-    {{-- select2用css  --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css">
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4.min.css">
-@stop
-
 @section('js')
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
     <script src="{{ asset('js/modal.js') }}"></script>
     <script>
         // PHP変数をJavaScriptに渡す

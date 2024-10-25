@@ -87,7 +87,6 @@ class OptSpoolRepository implements OptSpoolRepositoryInterface
                 throw new \Exception('APIリクエストが失敗しました');
             }
         } catch (\Exception $e) {
-            Log::error($e); // laravel.logへのエラーログ出力
             return null;
         }
     }
@@ -123,7 +122,6 @@ class OptSpoolRepository implements OptSpoolRepositoryInterface
                 throw new \Exception('APIリクエストが失敗しました');
             }
         } catch (\Exception $e) {
-            Log::error($e); // laravel.logへのエラーログ出力
             return false;
         }
     }

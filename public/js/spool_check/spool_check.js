@@ -24,7 +24,7 @@ $(function () {
     // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
     oClientCodeSelectElement.addEventListener('change', function () {
         var sClientCode = oClientCodeSelectElement.value;
-        var sUrl = `/spool_check/${sClientCode}/?clientCodeSelector=1`;
+        var sUrl = `/spool_check/${sClientCode}`;
         window.location.href = sUrl;
     });
 
@@ -69,14 +69,12 @@ function updateSpoolCounts(clientCode) {
     $.get("/spool_check/" + clientCode)
         .done(function (data) {
             if (data && data.spool_data) {
-                let total = 0;
                 // スプール件数を更新
                 // entriesはspool_dataのkeyとvalueを配列にしたもの
                 Object.entries(data.spool_data).forEach(([carrier, count]) => {
                     $("#spool-count-" + carrier).text(count.toLocaleString());
-                    total += count;
                 });
-                $("#spool-count-all").text(total.toLocaleString());
+                $("#spool-count-all").text(data.all_total_data.toLocaleString());
             } else {
                 location.reload(); // スプールデータが見つからない場合、ページをリロード
             }
