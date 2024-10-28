@@ -91,8 +91,8 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\OptSettingSesDomainListRepository::class
         );
         $this->app->bind(
-            \App\Repositories\iPAX_DBReference\D_Rcpt550RepositoryInterface::class,
-            \App\Repositories\iPAX_DBReference\D_Rcpt550Repository::class
+            \App\Repositories\opt_Api\OptSpoolRepositoryInterface::class,
+            \App\Repositories\opt_Api\OptSpoolRepository::class
         );
         $this->app->bind(
             \App\Repositories\iPAX_DBReference\D_UploadCsvFileRepositoryInterface::class,
