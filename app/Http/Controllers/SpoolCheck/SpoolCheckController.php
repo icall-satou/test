@@ -67,9 +67,9 @@ class SpoolCheckController extends Controller
             // 削除中ロックファイルが存在しない場合は、削除中のトーストを表示しない
             $lock_carrier = '';
 
-            if (session('lock_file_created')) {
+            if (session('lock_file_created_' . $client_code)) {
                 // ロックファイルが作成された場合は、メッセージを表示
-                session()->forget('lock_file_created');
+                session()->forget('lock_file_created_' . $client_code);
                 session()->flash('message', '削除が完了しました。');
             }
         }
@@ -140,7 +140,7 @@ class SpoolCheckController extends Controller
 
         if ($delete_result) {
             // セッションにロックファイルが作成されたことを保存
-            session(['lock_file_created' => true]);
+            session(['lock_file_created_' . $client_code => true]);
             return redirect()->route('spool_check.index', ['client_code' => $client_code]);
         } else {
             return redirect()->route('spool_check.index', ['client_code' => $client_code])->withErrors(['errors' => '削除に失敗しました']);

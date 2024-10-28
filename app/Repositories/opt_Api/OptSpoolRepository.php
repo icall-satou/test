@@ -31,7 +31,7 @@ class OptSpoolRepository implements OptSpoolRepositoryInterface
                     // 成功時の処理
                     $spool_data = $data['data'];
                 } else {
-                    throw new \Exception($data['message']);
+                    throw new \Exception($data['message'] ?? '例外');
                 }
             } else {
                 throw new \Exception('APIリクエストに失敗しました');

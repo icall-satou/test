@@ -72,7 +72,7 @@ function updateSpoolCounts(clientCode) {
                 // スプール件数を更新
                 // entriesはspool_dataのkeyとvalueを配列にしたもの
                 Object.entries(data.spool_data).forEach(([carrier, count]) => {
-                    $("#spool-count-" + carrier).text(count.toLocaleString());
+                    $("#spool-count-" + (carrier === 'i.softbank' ? 'i_softbank' : carrier)).text(count.toLocaleString());
                 });
                 $("#spool-count-all").text(data.all_total_data.toLocaleString());
             } else {

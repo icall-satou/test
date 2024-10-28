@@ -56,7 +56,7 @@
                                     <td>
                                         {{ $carrier }}
                                     </td>
-                                    <td id="spool-count-{{ $carrier }}">
+                                    <td id="spool-count-{{ $carrier === 'i.softbank' ? 'i_softbank' : $carrier }}">
                                         {{ number_format($spool_data[$carrier] ?? 0) }}
                                     </td>
                                     <td class="text-center">
