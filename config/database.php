@@ -339,11 +339,11 @@ return [
         'filter157' => [
             'phb' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.90',
+                'host' => '172.17.4.113',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'eBIB599G0rfpBCT',
+                'password' => 'VJTxbwto5BYjac9',
             ],
         ],
         'filter264' => [
