@@ -281,11 +281,11 @@ return [
         'filter128' => [
             'tnt' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.84',
+                'host' => '172.17.4.114',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'ZGLTfX1izShq4FG',
+                'password' => 'EKJBC6Z2LAoWNgI',
             ],
         ],
         'filter262' => [
