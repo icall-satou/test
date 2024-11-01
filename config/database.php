@@ -217,6 +217,14 @@ return [
                 'username' => 'worker',
                 'password' => 'sd4N2xiGGtSG9zQ',
             ],
+            'dm3' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.117',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'uTsYZwMx6aotwed',
+            ],
         ],
         'filter81' => [
             'acl' => [
