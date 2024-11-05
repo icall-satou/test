@@ -66,26 +66,8 @@ class UsersRepository implements UsersRepositoryInterface
             }
         }
 
-        // 検索条件：オプトステータス
         // デフォルトでオプトステータスがアウトのユーザーのみ表示
-        //$query->where('opt_in_flag', '=', true);
         $query->where('opt_out_flag', '=', true);
-
-        // 検索条件：オプト変更日時
-        // if (isset($where_param['opt_status_change_date']['from']) && !empty($where_param['opt_status_change_date']['from'])) {
-        //     $query->where('opt_status_change_date', '>=', $where_param['opt_status_change_date']['from']);
-        // }
-        // if (isset($where_param['opt_status_change_date']['to']) && !empty($where_param['opt_status_change_date']['to'])) {
-        //     $query->where('opt_status_change_date', '<=', $where_param['opt_status_change_date']['to']);
-        // }
-
-        // 検索条件：オプトイン時間
-        // if (isset($where_param['opt_in_date']['from']) && !empty($where_param['opt_in_date']['from'])) {
-        //     $query->where('opt_in_date ', '>=', $where_param['opt_in_date']['from']);
-        // }
-        // if (isset($where_param['opt_in_date']['to']) && !empty($where_param['opt_in_date']['to'])) {
-        //     $query->where('opt_in_date ', '<=', $where_param['opt_in_date']['to']);
-        // }
 
         // 検索条件：オプトアウト時間
         if (isset($where_param['opt_out_date']['from']) && !empty($where_param['opt_out_date']['from'])) {

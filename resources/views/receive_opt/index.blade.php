@@ -222,11 +222,6 @@
                 var sUrl = `/receive_opt/${sClientCode}`;
                 window.location.href = sUrl;
             });
-
-            // 更新時のモーダル用イベント
-            // var sDataUrl =
-            //     "/receive_opt/opt_status/{{ session('view_client_code') }}/{{ session('view_user_id') }}";
-            // readyModalEvent(sDataUrl, "{{ session('message') }}");
         });
     </script>
 @stop
