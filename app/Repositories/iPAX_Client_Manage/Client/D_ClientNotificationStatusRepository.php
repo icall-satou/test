@@ -7,6 +7,9 @@ use Carbon\Carbon;
 
 class D_ClientNotificationStatusRepository implements D_ClientNotificationStatusRepositoryInterface
 {
+    // 通知フラグ
+    const IS_CHECK_FLAG = 1;
+
     /**
      * OPT+からの禁止ワードチェック通知を受け取るかどうかの判定
      *
@@ -24,11 +27,11 @@ class D_ClientNotificationStatusRepository implements D_ClientNotificationStatus
         $query->where('M_Client.client_id', $client_id);
 
         // 通知フラグがONである
-        $query->where('M_Client.opt_ng_word_check_flag', 1);
+        $query->where('M_Client.opt_ng_word_check_flag', self::IS_CHECK_FLAG);
 
-        // テーブルBが存在しない（NULL）か、現在時刻が 実行日時 + 実行間隔 を超えていることを条件に追加
+        // 「D_ClientNotificationStatus」にレコードが存在しない（NULL）か、現在時刻が 実行日時 + 実行間隔 を超えていることを条件に追加
         $query->where(function ($subQuery) {
-            // テーブルBが存在しない（NULL、未通知）の場合
+            // 「D_ClientNotificationStatus」にレコードが存在しない（NULL、未通知）の場合
             $subQuery->whereNull('D_ClientNotificationStatus.opt_ng_word_check_date');
             // 通知可能時刻になっている場合
             $subQuery->orWhereRaw('GETDATE() > DATEADD(DAY, M_Client.opt_ng_word_check_term_day, D_ClientNotificationStatus.opt_ng_word_check_date)');
