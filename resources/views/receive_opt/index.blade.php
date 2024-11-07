@@ -85,14 +85,6 @@
                         </div>
                     </div>
                     <div class="col form-group">
-                        <div class="row pl-xl-2">
-                            {{ Form::label('replace_domain', 'FROMドメイン', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
-                            <div class="col-9 col-xl-9">
-                                {{ Form::text('replace_domain', $replace_domain, ['id' => 'replace_domain', 'class' => 'form-control', 'placeholder' => '※部分一致検索可']) }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col form-group">
                         <div class="row pr-xl-2">
                             {{ Form::label('opt_out_date', 'オプトアウト時間', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
                             <div class="col-9 col-xl-9">
@@ -148,11 +140,6 @@
                                     @endfor
                                 </td>
                             @endcan
-                            <td>
-                                @isset($mail_log['replace_domain'])
-                                    {{ $mail_log['replace_domain'] }}
-                                @endisset
-                            </td>
                             <td>
                                 @if ($mail_log['opt_in_flag'] && !$mail_log['opt_out_flag'])
                                     {{ config('const.receive_opt.OPT_STATUS_LIST.1') }}
@@ -232,14 +219,9 @@
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
             oClientCodeSelectElement.addEventListener('change', function() {
                 var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = `/receive_opt/${sClientCode}/?clientCodeSelector=1`;
+                var sUrl = `/receive_opt/${sClientCode}`;
                 window.location.href = sUrl;
             });
-
-            // 更新時のモーダル用イベント
-            var sDataUrl =
-                "/receive_opt/opt_status/{{ session('view_client_code') }}/{{ session('view_user_id') }}";
-            readyModalEvent(sDataUrl, "{{ session('message') }}");
         });
     </script>
 @stop

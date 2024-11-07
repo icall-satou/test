@@ -20,10 +20,6 @@
                     <td>{{ $user_data_list['mail_address'] }}</td>
                 </tr>
                 <tr>
-                    <th>Fromドメイン</th>
-                    <td>{{ $user_data_list['from_domain'] }}</td>
-                </tr>
-                <tr>
                     <th>オプトアウト日時</th>
                     <td>{{ $user_data_list['opt_out_date'] }}</td>
                 </tr>
