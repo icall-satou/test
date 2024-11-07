@@ -14,7 +14,7 @@ class D_ClientNotificationStatus extends Base
     const UPDATED_AT = 'updated_at';
 
     protected $fillable = [
-        "id",
+        "ID",
         "client_id",
         'opt_ng_word_check_date'
     ];
