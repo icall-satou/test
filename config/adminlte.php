@@ -287,6 +287,11 @@ return [
                     'url'  => 'search_bounce',
                     'can' => 'usage_opt',
                 ],
+                [
+                    'text' => 'スプール確認',
+                    'url'  => 'spool_check',
+                    'can' => 'usage_opt',
+                ],
                 // 「OPT+設定」画面
                 [
                     'text' => 'OPT+設定',

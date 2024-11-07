@@ -18,7 +18,6 @@
         @cannot('usage_product') {{-- 契約商材がない場合 --}}
             <p style="color: red;">ご契約中の商材がありません</p>
         @else
-            {{ Form::open(['route' => 'role_manage.index']) }}
             <div class="card">
                 <div class="card-header">
                     <div class="card-title">
@@ -26,7 +25,18 @@
                         ロール設定
                     </div>
                 </div>
-                <div class="card-body">
+                <div class="card-body" style="display: block;">
+                    {{ Form::open(['route' => 'role_manage.page_setting', 'method' => 'GET', 'id' => 'page_setting_form']) }}
+                    <div class="row form-group">
+                        <label for="product_page" class="col-form-label font-weight-normal">ページ別設定：</label>
+                        <div class="col-sm-4">
+                            {{-- 商材プルダウン --}}
+                            {{ Form::select('product_page', $product_page_data, $request->input('product_page'), ['class' => 'form-control', 'id' => 'product_page']) }}
+                        </div>
+                    </div>
+                    {{ Form::close() }}
+
+                    {{ Form::open(['route' => 'role_manage.index']) }}
                     <table id="client_code_data" class="table table-bordered text-nowrap table-responsive mb-3"
                         style="word-break: keep-all;text-align:center;">
                         <thead>
@@ -107,8 +117,7 @@
                                     {{-- もし該当商材、該当顧客で「情報表示」権限以上を有しているなら --}}
                                     <td @if (count($product_data) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
                                         <input class="OTHER{{ $client->client_account_id }}" type="checkbox"
-                                            id="{{ $client->client_account_id }}"
-                                            name="OTHER{{ $client->client_account_id }}"
+                                            id="{{ $client->client_account_id }}" name="OTHER{{ $client->client_account_id }}"
                                             onclick="CheckBoxSelect(this,{{ $role_view }})" value="情報表示"
                                             {{ $client->client_role_other >= $role_view ? 'checked' : '' }}>
                                     </td>
@@ -123,8 +132,7 @@
                                     <td
                                         @if (count($product_data) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
                                         <input class="OTHER{{ $client->client_account_id }}" type="checkbox"
-                                            id="{{ $client->client_account_id }}"
-                                            name="OTHER{{ $client->client_account_id }}"
+                                            id="{{ $client->client_account_id }}" name="OTHER{{ $client->client_account_id }}"
                                             onclick="CheckBoxSelect(this,{{ $role_add_update }})" value="追加/更新"
                                             {{ $client->client_role_other >= $role_add_update ? 'checked' : '' }}>
                                     </td>
@@ -139,8 +147,7 @@
                                     <td
                                         @if (count($product_data) % 2 == 0) style="background-color: rgba(0, 0, 0, .05);" @endif>
                                         <input class="OTHER{{ $client->client_account_id }}" type="checkbox"
-                                            id="{{ $client->client_account_id }}"
-                                            name="OTHER{{ $client->client_account_id }}"
+                                            id="{{ $client->client_account_id }}" name="OTHER{{ $client->client_account_id }}"
                                             onclick="CheckBoxSelect(this,{{ $role_delete }})" value="削除"
                                             {{ $client->client_role_other >= $role_delete ? 'checked' : '' }}>
                                     </td>
@@ -162,10 +169,17 @@
 
 @section('js')
     <script>
-        // 成功メッセージ表示
-        @if ($request->input('result'))
-            toastr.success('{{ $message }}');
-        @endif
+        $(function() {
+            // 成功メッセージ表示
+            @if ($request->input('result'))
+                toastr.success('{{ $message }}');
+            @endif
+
+            // 商材プルダウンの変更を検知してsubmit
+            $('#product_page').change(function() {
+                $('#page_setting_form').submit();
+            });
+        });
 
         // 押したチェックボックスの権限によって、他のチェックボックスを連動させる関数
         function CheckBoxSelect(thisCheck, auth) {

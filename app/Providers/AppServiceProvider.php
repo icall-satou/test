@@ -91,8 +91,8 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\OptSettingSesDomainListRepository::class
         );
         $this->app->bind(
-            \App\Repositories\iPAX_DBReference\D_Rcpt550RepositoryInterface::class,
-            \App\Repositories\iPAX_DBReference\D_Rcpt550Repository::class
+            \App\Repositories\opt_Api\OptSpoolRepositoryInterface::class,
+            \App\Repositories\opt_Api\OptSpoolRepository::class
         );
         $this->app->bind(
             \App\Repositories\iPAX_DBReference\D_UploadCsvFileRepositoryInterface::class,
@@ -111,8 +111,20 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepository::class,
         );
         $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientPageCheckRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientPageCheckRepository::class,
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_AccountPageRoleRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_AccountPageRoleRepository::class,
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAllowIPRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientAllowIPRepository::class,
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientNotificationStatusRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientNotificationStatusRepository::class,
         );
         $this->app->bind(
             \App\Repositories\filter\SesStatisticsRepositoryInterface::class,
