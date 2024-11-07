@@ -28,7 +28,9 @@ class M_Client extends Base
         'use_boost',
         'use_optout',
         'admin_ip_limit',
-        'use_cleanplus'
+        'use_cleanplus',
+        'opt_ng_word_check_flag',
+        'opt_ng_word_check_term_day'
     ];
 
     // 自動設定されるタイムスタンプカラムの有無
