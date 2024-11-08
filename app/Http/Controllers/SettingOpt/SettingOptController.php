@@ -54,7 +54,6 @@ class SettingOptController extends Controller
                 ->with('opt_out_method', '0')
                 ->with('view_sel_ses_instance_list_flag', false)
                 ->with('select_ses_instance', '')
-                ->with('sel_domain_list', [])
                 ->with('client_code', $client_code)
                 ->with('client_code_data_sel', $client_code_data_sel);
         }
