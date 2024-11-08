@@ -28,12 +28,6 @@ class CheckOptNgWordApi extends Controller
 
     public function main(Request $request)
     {
-        // 許可IPからの実行かどうかをチェック
-        if (!$this->checkAllowIp()) {
-            // 処理終了
-            return $this->resConversionJson(['result' => false, 'message' => "許可されていないIPからの実行"], 403);
-        }
-
         // リクエストパラメータのチェック
         if (!isset($request->client_id)) {
             // 処理終了
@@ -42,6 +36,12 @@ class CheckOptNgWordApi extends Controller
 
         // 顧客IDを取得
         $client_id = $request->client_id;
+
+        // 許可IPからの実行かどうかをチェック
+        if (!$this->checkAllowIp($client_id)) {
+            // 処理終了
+            return $this->resConversionJson(['result' => false, 'message' => "許可されていないIPからの実行"], 403);
+        }
 
         // 禁止ワードチェックの通知情報を取得
         if (!$this->client_notification_status_repository->isOptNgWordNotification($client_id)) {
@@ -61,21 +61,40 @@ class CheckOptNgWordApi extends Controller
     /**
      * 許可IPからの実行かどうかをチェック
      *
-     * @return bool : true:許可されている、false:許可されていない
+     * @param  string   $client_id      : 顧客ID
+     * @return boolean                  : true:許可されている、false:許可されていない
      */
-    private function checkAllowIp():bool
+    private function checkAllowIp(string $client_id):bool
     {
         // 実行元IPアドレスを取得
         if (!isset($_SERVER['REMOTE_ADDR'])) {
             return false;
         }
 
-        // IPが許可されていない場合、アクセスを拒否
-        if (!in_array($_SERVER['REMOTE_ADDR'], config('const.ALLOWED_API_IP_LIST'))) {
+        // 顧客IDから接続情報を取得
+        $client_data = config('database.connections.filter' . $client_id);
+        // データが存在市内場合は処理終了
+        if (empty($client_data)) {
             return false;
         }
 
-        return true;
+        // 許可IPであるかチェック
+        foreach ($client_data as $value) {
+            if (!is_array($value) || !isset($value["wan_ip"]) || empty($value["wan_ip"])) {
+                // wan_ipが設定されていない場合は、次の顧客コードをチェック
+                continue;
+            }
+
+            // wan_ipが配列でない場合、配列に変換
+            $wan_ips = is_array($value["wan_ip"]) ? $value["wan_ip"] : [$value["wan_ip"]];
+
+            // 登録済のIPアドレスの中に、実行元のIPアドレスがあれば許可
+            if (in_array($_SERVER['REMOTE_ADDR'], $wan_ips)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
