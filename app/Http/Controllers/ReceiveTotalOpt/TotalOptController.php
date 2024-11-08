@@ -63,18 +63,33 @@ class TotalOptController extends Controller
 
         // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
-        if (!$client_code) {
-            // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
-            reset($client_code_data_sel);
-            $client_code = key($client_code_data_sel);
-        } elseif (!in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客の配信集計データを閲覧しようとしている場合は403ページにリダイレクト
-            abort(403);
+
+        // ミドルウェアでエラーが発生した場合
+        // 管理コードチェック・MongoDB接続設定のエラー
+        if (session()->has('fatal_error')) {
+            // 他顧客のデータを閲覧しようとしている場合はエラートースト
+            return view('receive_total_opt.index')
+                ->withErrors(['errors' => '情報の取得に失敗しました。'])
+                ->with('search_type', self::SEARCH_TYPE_BY_TIME)
+                ->with('send_type', 0)
+                ->with('search_date', Carbon::now()->format('Y-m-d'))
+                ->with('display_date', Carbon::now()->format('Y年m月j日'))
+                ->with('aggregate_data', [])
+                ->with('total_daily', 0)
+                ->with('time_total_data', [])
+                ->with('carrier_total_data', [])
+                ->with('start_of_heading', self::START_TIME)
+                ->with('end_of_heading', self::END_TIME)
+                ->with('client_code_data_sel', $client_code_data_sel)
+                ->with('client_code', $client_code)
+                ->with('before_date_label', date("Y-m-d H:i:s", strtotime("-1 day")))
+                ->with('now_date_label', date("Y-m-d H:i:s"))
+                ->with('search_form_close_flag', false);
         }
 
         //検索フォームを折り畳むかのフラグ(trueで畳む)
         $search_form_close_flag = false;
-        if (!empty($request->send_type) || !empty($request->search_type) || !empty($request->search_date) ) {
+        if (!empty($request->send_type) || !empty($request->search_type) || !empty($request->search_date)) {
             $search_form_close_flag = true;
         }
 

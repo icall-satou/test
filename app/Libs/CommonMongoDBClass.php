@@ -18,8 +18,8 @@ class CommonMongoDBClass
     {
         // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
         if (empty(config('database.connections.' . $db_connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
+            // 接続設定が無い場合は致命的なエラー
+            throw new \Exception('接続設定がありません。');
         }
     }
 }

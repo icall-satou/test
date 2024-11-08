@@ -61,14 +61,9 @@ class SearchBounceController extends Controller
 
         // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
-        if (!$client_code) {
-            // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
-            reset($client_code_data_sel);
-            $client_code = key($client_code_data_sel);
-        } elseif (!in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客のデータを閲覧しようとしている場合は403ページにリダイレクト
-            abort(403);
-        }
+
+        // バウンスタイプ一覧リストに「全て」を追加してテンプレートにアサイン
+        $type_list = collect(config('const.search_bounce.TYPE_LIST'))->prepend('全て', '');
 
         // SESの統計に関する情報
         $now = Carbon::now();
@@ -77,6 +72,28 @@ class SearchBounceController extends Controller
         $bounce_count = 0; // バウンス数
         $bounce_rate = "0.00";  // バウンス率
         $decimal_point = 2; // 小数点以下の桁数
+
+        // ミドルウェアでエラーが発生した場合
+        // 管理コードチェック・MongoDB接続設定のエラー
+        if (session()->has('fatal_error')) {
+            return view('search_bounce.index')
+                ->withErrors(['errors' => '情報の取得に失敗しました。'])
+                ->with('opt_data_list', [])
+                ->with('mail_address', $mail_address)
+                ->with('send_date', $send_date)
+                ->with('type_list', $type_list)
+                ->with('type', $type)
+                ->with('sub_type', $sub_type)
+                ->with('simple_error', $simple_error)
+                ->with('yesterday', $yesterday)
+                ->with('now', $now)
+                ->with('bounce_rate', $bounce_rate)
+                ->with('bounce_data_list', [])
+                ->with('bulk_delete_count', 0)
+                ->with('client_code', $client_code)
+                ->with('client_code_data_sel', $client_code_data_sel)
+                ->with('search_form_close_flag', $search_form_close_flag);
+        }
 
         // SESの統計情報を取得
         $ses_data = $this->Ses_statistics_repository->getSesStatistics($client_id, $client_code, self::INSTANCE_NAME);
@@ -102,8 +119,13 @@ class SearchBounceController extends Controller
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
+            // 遷移前のURL(リファラー)を取得して、同じページ内での遷移かを判定
+            $referer = request()->headers->get('referer');
+            // リファラーに'/search_bounce'が含まれていれば同一ページからの遷移と判定
+            $is_same_page = $referer && strpos($referer, '/search_bounce') !== false;
+
             // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || !empty($request->client_code) || session('validation_failed')) {
+            if (!empty($request->page) || $is_same_page || session('validation_failed')) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('search_bounce');
                 if (!empty($session)) {
@@ -204,9 +226,6 @@ class SearchBounceController extends Controller
         // 一括削除用のデータを作成
         $bulk_delete_data = ['where_param' => $where_param, 'data_count' => $bounce_data_list->total()];
 
-        // バウンスタイプ一覧リストに「全て」を追加してテンプレートにアサイン
-        $type_list = collect(config('const.search_bounce.TYPE_LIST'))->prepend('全て', '');
-
         // 一括削除用のデータ数を取得
         $bulk_delete_count = $this->BounceUsers_repository->getBulkDeleteDataCount($client_code);
 
@@ -243,9 +262,11 @@ class SearchBounceController extends Controller
 
         // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
-        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
-            abort(403);
+
+        // ミドルウェアでエラーが発生した場合
+        // 管理コードチェック・MongoDB接続設定のエラー
+        if (session()->has('fatal_error')) {
+            return redirect()->back()->withErrors(['errors' => '削除に失敗しました']);
         }
 
         $where_param['id'] = $id;
@@ -275,9 +296,11 @@ class SearchBounceController extends Controller
 
         // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
-        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
-            abort(403);
+
+        // ミドルウェアでエラーが発生した場合
+        // 管理コードチェック・MongoDB接続設定のエラー
+        if (session()->has('fatal_error')) {
+            return redirect()->back()->withErrors(['errors' => '削除に失敗しました']);
         }
 
         try {
@@ -362,10 +385,10 @@ class SearchBounceController extends Controller
         $client_code = $request->client_code;
         $where_param = $request->where_param;
 
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
-        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
-            abort(403);
+        // ミドルウェアでエラーが発生した場合
+        // 管理コードチェック・MongoDB接続設定のエラー
+        if (session()->has('fatal_error')) {
+            return redirect()->back()->withErrors(['errors' => '削除に失敗しました']);
         }
 
         // バウンス判定日時を調整

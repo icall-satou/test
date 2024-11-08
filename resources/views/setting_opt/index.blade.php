@@ -117,8 +117,8 @@
                 </div>
 
                 <div class="text-center">
-                    @if(auth()->user()->can('auth_additional_update', ['OPT', str_replace('.index', '', Route::currentRouteName())]))
-                        {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                    @if(auth()->user()->can('auth_additional_update', ['OPT', str_replace('.index', '', Route::currentRouteName())]) && !session()->has('fatal_error'))
+                        {{-- 顧客の権限が追加/更新権限以上の時、かつfatalエラーでない時 --}}
                         {{ Form::submit('設定', ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{ Form::button('設定', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}

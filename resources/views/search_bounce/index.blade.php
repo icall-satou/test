@@ -128,13 +128,18 @@
                             </div>
                         </div>
                         <div class="text-center">
-                            {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3']) }}
-                            @can('auth_view', 'OPT')
-                                {{-- 情報表示権限のある顧客に表示 --}}
-                                {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
-                            @else
+                            @if (session()->has('fatal_error'))
+                                {{ Form::button('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3', 'disabled']) }}
                                 {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
-                            @endcan
+                            @else
+                                {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3']) }}
+                                @can('auth_view', 'OPT')
+                                    {{-- 情報表示権限のある顧客に表示 --}}
+                                    {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
+                                @else
+                                    {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
+                                @endcan
+                            @endif
                         </div>
                     </div>
                     {{ Form::close() }}
@@ -185,7 +190,11 @@
     {{-- 検索結果 --}}
     <div class="text-right">
         @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
-            @if ($bulk_delete_count > 0)
+            @if (session()->has('fatal_error'))
+                <button class="btn bg-gradient-danger btn-sm my-2 mx-0 px-4" disabled>
+                    一括削除
+                </button>
+            @elseif ($bulk_delete_count > 0)
                 {{-- 一括削除実行中 --}}
                 <button class="btn bg-gradient-danger btn-sm my-2 mx-0 px-4" disabled>
                     一括削除
@@ -274,7 +283,11 @@
                     検索結果
                 </span>
                 <span class="font-weight-bold">
-                    {{ number_format($bounce_data_list->total()) }}
+                    @if (session()->has('fatal_error'))
+                        {{ number_format(0) }}
+                    @else
+                        {{ number_format($bounce_data_list->total()) }}
+                    @endif
                 </span>
                 <span class="text-black-50">
                     件
@@ -282,7 +295,9 @@
             </div>
 
             {{-- ページネーション --}}
-            {{ $bounce_data_list->links() }}
+            @if (!session()->has('fatal_error'))
+                {{ $bounce_data_list->links() }}
+            @endif
         </div>
     </div>
 @stop
