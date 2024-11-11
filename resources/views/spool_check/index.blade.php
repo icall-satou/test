@@ -63,7 +63,8 @@
                                         @if (Gate::allows('auth_delete', 'OPT') &&
                                                 isset($spool_data[$carrier]) &&
                                                 $spool_data[$carrier] > 0 &&
-                                                empty($lock_carrier))
+                                                empty($lock_carrier) &&
+                                                !session()->has('fatal_error'))
                                             {{-- 削除権限があり、スプール数が0より大きく、削除中でない場合 --}}
                                             <button class="btn btn-block bg-gradient-danger btn-xs"
                                                 onclick="getDetail('/spool_check/{{ $client_code }}/{{ $carrier }}/{{ $spool_data[$carrier] }}')">

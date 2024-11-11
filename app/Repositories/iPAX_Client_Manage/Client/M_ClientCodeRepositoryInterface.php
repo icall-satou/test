@@ -30,7 +30,7 @@ interface M_ClientCodeRepositoryInterface
      *                                      M_ClientCodeの各商材契約フラグを管理しているカラム名を入れてください。
      * @return  array                       顧客コードプルダウンデータ
      */
-    public function makeClientCodeSel($client_id, $product_column = null);
+    public static function makeClientCodeSel($client_id, $product_column = null);
 
     /**
      * 管理コードのデータを一括更新する

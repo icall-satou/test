@@ -33,26 +33,35 @@ class SpoolCheckController extends Controller
     {
         $client_id = Auth::user()->client_id; // 顧客ID
         $client_code = $request->client_code; // 顧客コード
+        $carrier_list = config('const.CARRIER_LIST'); // キャリア一覧
 
         // 管理コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
-        if (!$client_code) {
-            // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
-            reset($client_code_data_sel);
-            $client_code = key($client_code_data_sel);
-        } elseif (!in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客のデータを閲覧しようとしている場合は403ページにリダイレクト
-            abort(403);
+
+        // ミドルウェアでエラーが発生した場合
+        // 管理コードチェック・MongoDB接続設定のエラー
+        if (session()->has('fatal_error')) {
+            return view('spool_check.index')
+                ->withErrors(['errors' => '情報の取得に失敗しました。'])
+                ->with('display_data', $carrier_list)
+                ->with('all_total_data', 0)
+                ->with('lock_carrier', '')
+                ->with('client_code', $client_code)
+                ->with('client_code_data_sel', $client_code_data_sel);
         }
 
         // 送信メールコマンドカウント
         $spool_data = $this->OptSpool_repository->getSendmailcmdCarrierCount($client_code);
         if (!is_array($spool_data)) {
-            // apiリクエストに失敗した場合403ページにリダイレクト
-            abort(403);
+            // apiリクエストに失敗した場合
+            return view('spool_check.index')
+                ->withErrors(['errors' => '情報の取得に失敗しました。'])
+                ->with('display_data', $carrier_list)
+                ->with('all_total_data', 0)
+                ->with('lock_carrier', '')
+                ->with('client_code', $client_code)
+                ->with('client_code_data_sel', $client_code_data_sel);
         }
-
-        $carrier_list = config('const.CARRIER_LIST');
 
         // 削除中ロックファイル存在チェック
         $delete_lock_file_carrier = $this->OptSpool_repository->checkDeleteLockFile($client_code);

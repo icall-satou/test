@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepositoryInterface;
-use App\Libs\CommonMongoDBClass;
 use App\Libs\CommonStringClass;
 use Aws\SesV2\SesV2Client;
 use Aws\Exception\AwsException;
@@ -55,10 +54,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
         $role_data = $this->client_role_repository->getClientRole($user->id);
         $wildcard_flag = $role_data->wildcard_flag ?? false;
         $wildcard_count = $role_data->wildcard_count ?? 0;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table(self::BOUNCE_USERS_CONNECTION);
@@ -168,8 +164,6 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
         }
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 「bounce_users」コレクションと「bounce_users_detail」コレクションに対して接続
         $bounce_users_query = DB::connection($db_connection_name)->table(self::BOUNCE_USERS_CONNECTION);
@@ -245,11 +239,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
     public function saveBulkDeleteData($client_code, array $mail_address_list): void
     {
         $client_id = Auth::user()->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
-
         $connection = DB::connection($db_connection_name);
 
         foreach ($mail_address_list as $mail_address) {
@@ -283,11 +273,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
     public function getBulkDeleteDataCount($client_code): int
     {
         $client_id = Auth::user()->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
-
         $connection = DB::connection($db_connection_name);
 
         // 失敗回数の上限値を取得

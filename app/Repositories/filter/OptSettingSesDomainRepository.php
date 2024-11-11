@@ -2,7 +2,6 @@
 
 namespace App\Repositories\filter;
 
-use App\Libs\CommonMongoDBClass;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -21,10 +20,7 @@ class OptSettingSesDomainRepository implements OptSettingSesDomainRepositoryInte
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table(self::MONGO_COL_OPT_SETTING_SES_DOMAIN);
@@ -54,10 +50,7 @@ class OptSettingSesDomainRepository implements OptSettingSesDomainRepositoryInte
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         foreach ($update_domain as $carrier => $domain) {
             // 顧客ID、顧客コードに合わせて新規DB接続

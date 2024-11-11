@@ -16,8 +16,7 @@ class OptDeleteController extends Controller
     public function __construct(
         SesSendCountRepositoryInterface $SesSendCount_repository,
         UsersRepositoryInterface $users_repository
-    )
-    {
+    ) {
         $this->SesSendCount_repository = $SesSendCount_repository;
         $this->users_repository = $users_repository;
     }
@@ -30,6 +29,12 @@ class OptDeleteController extends Controller
 
         $client_code = $request->client_code;   // 顧客コード
         $user_id = $request->user_id;           // usersコレクションのID
+
+        // ミドルウェアでエラーが発生した場合
+        // 管理コードチェック・MongoDB接続設定のエラー
+        if (session()->has('fatal_error')) {
+            return redirect()->back();
+        }
 
         // モーダルウィンドウに表示するオプトデータを取得
         $user_data_list = $this->users_repository->getOptDataByUserId($user_id, $client_code);
@@ -49,11 +54,17 @@ class OptDeleteController extends Controller
         $client_code = $request->client_code;           // 顧客コード
         $user_id = $request->user_id;                   // usersコレクションのID
 
+        // ミドルウェアでエラーが発生した場合
+        // 管理コードチェック・MongoDB接続設定のエラー
+        if (session()->has('fatal_error')) {
+            return redirect()->back();
+        }
+
         // 削除
         $this->users_repository->deleteOptData($user_id, $client_code);
 
         // 表示用メッセージをセット
-        session()->flash('delete_message', '対象データを削除しました。');
+        session()->flash('message', '対象データを削除しました。');
         return redirect()->back();
     }
 }

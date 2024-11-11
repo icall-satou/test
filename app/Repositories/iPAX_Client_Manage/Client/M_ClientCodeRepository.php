@@ -50,12 +50,14 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
      *                                      M_ClientCodeの各商材契約フラグを管理しているカラム名を入れてください。
      * @return  array                       管理コードプルダウンデータ
      */
-    public function makeClientCodeSel($client_id, $product_column = null)
+    public static function makeClientCodeSel($client_id, $product_column = null)
     {
+        $instance = new self(); // staticメソッド内でインスタンスメソッドを使用するため
+
         if ($product_column) {
-            $client_code_data = $this->getClientCodeDataOnToContractStatus($client_id, $product_column);
+            $client_code_data = $instance->getClientCodeDataOnToContractStatus($client_id, $product_column);
         } else {
-            $client_code_data = $this->getClientCodeData($client_id);
+            $client_code_data = $instance->getClientCodeData($client_id);
         }
 
         $client_code_data_sel = [];     // 管理コードのプルダウンデータ格納用配列

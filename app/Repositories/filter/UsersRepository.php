@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepositoryInterface;
 use App\Libs\CommonStringClass;
-use App\Libs\CommonMongoDBClass;
 
 class UsersRepository implements UsersRepositoryInterface
 {
@@ -35,10 +34,7 @@ class UsersRepository implements UsersRepositoryInterface
         $role_data = $this->client_role_repository->getClientRole($user->id);
         $wildcard_flag = $role_data->wildcard_flag ?? false;
         $wildcard_count = $role_data->wildcard_count ?? 0;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $where_param["client_code"];
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
@@ -120,13 +116,8 @@ class UsersRepository implements UsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.' . $db_connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
-        }
+
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
 
@@ -148,13 +139,8 @@ class UsersRepository implements UsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.' . $db_connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
-        }
+
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
 
@@ -173,13 +159,8 @@ class UsersRepository implements UsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.' . $db_connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
-        }
+
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
 

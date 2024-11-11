@@ -2,7 +2,6 @@
 
 namespace App\Repositories\filter;
 
-use App\Libs\CommonMongoDBClass;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Aws\Ses\SesClient;
@@ -24,10 +23,7 @@ class SesStatisticsRepository implements SesStatisticsRepositoryInterface
     {
         // 結果を格納する配列
         $result = [];
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせてDB接続
         $mongo_db = DB::connection($db_connection_name);

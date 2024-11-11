@@ -48,7 +48,6 @@ class OptSpoolRepository implements OptSpoolRepositoryInterface
             return $result;
         } catch (\Exception $e) {
             $error = $e->getMessage();
-            Log::error($e); // laravel.logへのエラーログ出力
             return $error;
         }
     }
