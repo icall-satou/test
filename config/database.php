@@ -297,7 +297,7 @@ return [
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'LGcbMp2RsuxV2Az',
+                'password' => 'u8f2gcYsG62u2l0',
             ],
         ],
         'filter207' => [
