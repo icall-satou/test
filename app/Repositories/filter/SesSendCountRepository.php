@@ -2,7 +2,6 @@
 
 namespace App\Repositories\filter;
 
-use App\Models\filter\ses_send_count;
 use Carbon\Carbon;
 
 class SesSendCountRepository implements SesSendCountRepositoryInterface
@@ -133,11 +132,6 @@ class SesSendCountRepository implements SesSendCountRepositoryInterface
     {
         // MongoDB接続設定取得
         $connection_name = config('database.filter').$client_id.".".$client_code;
-
-        if (empty(config('database.connections.'.$connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
-        }
 
         $mongo_auto_info = array(
             'username' =>config('database.connections.'.$connection_name.".username")

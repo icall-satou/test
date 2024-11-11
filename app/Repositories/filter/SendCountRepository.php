@@ -2,7 +2,6 @@
 
 namespace App\Repositories\filter;
 
-use App\Libs\CommonMongoDBClass;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -33,8 +32,6 @@ class SendCountRepository implements SendCountRepositoryInterface
         $include_aggregate_carrier_collection = collect(config('const.INCLUDE_AGGREGATE_CARRIER_LIST')); // 集計に加算するキャリア設定
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせてDB接続
         $mongo_db = DB::connection($db_connection_name);
@@ -105,8 +102,6 @@ class SendCountRepository implements SendCountRepositoryInterface
         $include_aggregate_carrier_collection = collect(config('const.INCLUDE_AGGREGATE_CARRIER_LIST')); // 集計に加算するキャリア設定
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせてDB接続
         $mongo_db = DB::connection($db_connection_name);
@@ -182,10 +177,7 @@ class SendCountRepository implements SendCountRepositoryInterface
         $yesterday = date('YmdH', strtotime('-1 day')); // 昨日の日付
         $today = date('YmdH');                          // 今日の日付
         $result_total = 0;                              // 昨日と今日のデータの合計
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせてDB接続
         $mongo_db = DB::connection($db_connection_name);
