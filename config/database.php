@@ -283,6 +283,14 @@ return [
                 'username' => 'worker',
                 'password' => 'gZEI0w5igdfQaQm',
             ],
+            'es4' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.120',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'tVD9kPyT8yPwdSo',
+            ],
         ],
         'filter207' => [
             'hob' => [
