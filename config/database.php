@@ -396,36 +396,6 @@ return [
                 'password' => '2LxlMy0Oa7J94yn',
             ],
         ],
-        'filter287' => [
-            'tkk' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.76',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => '6CNBpKbl2Muxxno',
-            ],
-        ],
-        'filter289' => [
-            'tk2' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.82',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => '8D7quyb1tqptLrX',
-            ],
-        ],
-        'filter290' => [
-            'tk3' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.2',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'BI7XxAJSi8B3GLY',
-            ],
-        ],
         'filter291' => [
             'uni' => [
                 'driver' => 'mongodb',
