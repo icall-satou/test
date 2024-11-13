@@ -299,6 +299,23 @@ return [
                 'username' => 'worker',
                 'password' => 'u8f2gcYsG62u2l0',
             ],
+            'es8' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.123',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'dZg24bXF8FeraLe',
+            ],
+            // TODO: mongodb 情報待ち
+            // 'es9' => [
+            //     'driver' => 'mongodb',
+            //     'host' => '172.17.4.121',
+            //     'port' => '27017',
+            //     'database' => 'filter',
+            //     'username' => 'worker',
+            //     'password' => 'u8f2gcYsG62u2l0',
+            // ],
             'esa' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.122',
