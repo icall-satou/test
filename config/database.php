@@ -526,16 +526,6 @@ return [
                 'password' => 'zW5lFdjffeHKFUe',
             ],
         ],
-        'filter301' => [
-            'for' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.112',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'QTUdRQNl3ecqYqH',
-            ],
-        ],
         'filter299' => [
             'gto' => [
                 'driver' => 'mongodb',
