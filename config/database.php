@@ -299,6 +299,22 @@ return [
                 'username' => 'worker',
                 'password' => 'u8f2gcYsG62u2l0',
             ],
+            'es8' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.123',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'dZg24bXF8FeraLe',
+            ],
+            'es9' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.124',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'eeeXZVYDwaEqKIv',
+            ],
             'esa' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.122',
