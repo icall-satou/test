@@ -392,6 +392,16 @@ return [
                 'password' => 'l8adRLf33HvnPId',
             ],
         ],
+        'filter222' => [
+            'gad' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.125',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'AEIGMGbycBeiifT',
+            ],
+        ],
         'filter157' => [
             'phb' => [
                 'driver' => 'mongodb',
