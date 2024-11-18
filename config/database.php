@@ -402,6 +402,16 @@ return [
                 'password' => 'AEIGMGbycBeiifT',
             ],
         ],
+        'filter241' => [
+            'tru' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.126',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'WFac4JUSS5Y1MH7',
+            ],
+        ],
         'filter157' => [
             'phb' => [
                 'driver' => 'mongodb',
