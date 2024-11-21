@@ -482,6 +482,16 @@ return [
                 'password' => 'whxTLeZm7KV2n5Z',
             ],
         ],
+        'filter21' => [
+            'uno' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.128',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'DRaUzIyNk0nK10y',
+            ],
+        ],
         'filter196' => [
             'tva' => [
                 'driver' => 'mongodb',
