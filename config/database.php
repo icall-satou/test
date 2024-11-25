@@ -562,16 +562,6 @@ return [
                 'password' => 'FH7aIx1RjohJMwl',
             ],
         ],
-        'filter270' => [
-            'dan' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.111',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'zW5lFdjffeHKFUe',
-            ],
-        ],
         'filter299' => [
             'gto' => [
                 'driver' => 'mongodb',
