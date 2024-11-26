@@ -600,16 +600,16 @@ return [
                 'password' => 'VcKeDrCbo7zU181',
             ],
         ],
-        // 'filter312' => [
-        //     'gra' => [
-        //         'driver' => 'mongodb',
-        //         'host' => '172.17.4.129',
-        //         'port' => '27017',
-        //         'database' => 'filter',
-        //         'username' => 'worker',
-        //         'password' => 'VcKeDrCbo7zU181',
-        //     ],
-        // ],
+        'filter312' => [
+            'gra' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.129',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'BWAir9U5IyexSNW',
+            ],
+        ],
         'filter247' => [
             'crs' => [
                 'driver' => 'mongodb',
