@@ -381,6 +381,14 @@ return [
                 'username' => 'worker',
                 'password' => 'zPUqOhJrtU8nnP9',
             ],
+            'ro5' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.131',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Mmmmmks6HFgoMiw',
+            ],
         ],
         'filter200' => [
             'tmg' => [
