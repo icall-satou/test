@@ -16,6 +16,17 @@
 
     {{-- Navbar right links --}}
     <ul class="navbar-nav ml-auto">
+        {{-- 管理コード（クライアントコード） --}}
+        @if (View::hasSection('client_code_setting'))
+            <div class="d-flex">
+                <label for="client_code" class="col-form-label">
+                    <i class="fas fa-lg fa-building mr-1"></i>
+                    管理コード
+                </label>
+                {{ Form::select('client_code', $client_code_data_sel, $client_code, ['form' => 'search_form', 'class' => 'col-4 form-control ', 'id' => 'client_code']) }}
+            </div>
+        @endif
+
         {{-- Custom right links --}}
         @yield('content_top_nav_right')
 

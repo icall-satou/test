@@ -3,37 +3,14 @@
 
 @section('title', '着弾メール確認')
 
+@section('client_code_setting', true)
 @section('content_header')
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
     <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
-        {{ Form::open(['route' => 'receive_check.index']) }}
-
-        {{-- 管理コード（クライアントコード） --}}
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-building mr-1"></i>
-                    管理コード
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-body" style="display: block;">
-                <div class="col-4">
-                    {{-- クライアントコードのプルダウン --}}
-                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                </div>
-            </div>
-        </div>
+        {{ Form::open(['id' => 'search_form', 'route' => 'receive_check.index']) }}
 
         {{-- 検索フォーム --}}
         @if ($search_form_close_flag)
