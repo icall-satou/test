@@ -246,16 +246,16 @@ return [
                 'password' => 'Uy4xGYHr',
             ],
         ],
-        'filter248' => [
-            'cab' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.80',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'PpqsH0iaWajJDDF',
-            ],
-        ],
+        // 'filter248' => [
+        //     'cab' => [
+        //         'driver' => 'mongodb',
+        //         'host' => '172.17.4.80',
+        //         'port' => '27017',
+        //         'database' => 'filter',
+        //         'username' => 'worker',
+        //         'password' => 'PpqsH0iaWajJDDF',
+        //     ],
+        // ],
         'filter15' => [
             'fut' => [
                 'driver' => 'mongodb',
@@ -548,16 +548,6 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'J1p70Q4QFycmogC',
-            ],
-        ],
-        'filter282' => [
-            'blv' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.109',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => '63YULUEHnbZAGfl',
             ],
         ],
         'filter300' => [
