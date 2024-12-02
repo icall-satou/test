@@ -561,14 +561,6 @@ return [
             ],
         ],
         'filter299' => [
-            'gto' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.115',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => '8IW79Fck2cyl4aq',
-            ],
             'ral' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.116',
