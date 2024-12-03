@@ -25,11 +25,6 @@ class OptSettingSesDomainListRepository implements OptSettingSesDomainListReposi
         $query = DB::connection($db_connection_name)->table(self::MONGO_COL_OPT_SETTING_SES_DOMAIN_LIST);
 
         // 「opt_setting_ses_domain_list」コレクションからドメインリストを取得する
-        $query->select(
-            'instance',
-            'domain_list',
-        );
-
         return $query->get();
     }
 
