@@ -420,16 +420,6 @@ return [
                 'password' => 'WFac4JUSS5Y1MH7',
             ],
         ],
-        'filter157' => [
-            'phb' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.113',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'VJTxbwto5BYjac9',
-            ],
-        ],
         'filter264' => [
             'zqt' => [
                 'driver' => 'mongodb',
