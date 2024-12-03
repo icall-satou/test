@@ -381,6 +381,12 @@ return [
         'DAY' => '2000-01-01',
         'MINUTE' => '2000-01-01 00:00',
     ],
+    // カレンダー（インプットマスク）のプレースホルダー
+    'CALENDAR_INPUT_MASK_PLACEHOLDER' => [
+        'MONTH' => '____-__',
+        'DAY' => '____-__-__',
+        'MINUTE' => '____-__-__ __:__',
+    ],
 
     // opt_setting_ses_domainコレクションで、同様の内容で更新するキャリア
     'OPT_SETTING_SES_DOMAIN_UPDATE' => [

@@ -3,14 +3,17 @@ switch ($attributes->get('calendar_type')) {
     case config('const.CALENDAR_TYPE.MONTH'):
         // 月指定の時
         $placeholder = config('const.CALENDAR_PLACEHOLDER.MONTH');
+        $input_mask_placeholder = config('const.CALENDAR_INPUT_MASK_PLACEHOLDER.MONTH');
         break;
     case config('const.CALENDAR_TYPE.DAY'):
         // 日付指定の時
         $placeholder = config('const.CALENDAR_PLACEHOLDER.DAY');
+        $input_mask_placeholder = config('const.CALENDAR_INPUT_MASK_PLACEHOLDER.DAY');
         break;
     case config('const.CALENDAR_TYPE.MINUTE'):
         // 時間指定の時
         $placeholder = config('const.CALENDAR_PLACEHOLDER.MINUTE');
+        $input_mask_placeholder = config('const.CALENDAR_INPUT_MASK_PLACEHOLDER.MINUTE');
         break;
 }
 @endphp
@@ -72,8 +75,9 @@ switch ($attributes->get('calendar_type')) {
         // 入力マスクの初期化
         $('.datetimepicker-input').inputmask('datetime', {
             inputFormat: "{{ $inputFormat }}",
-            placeholder: "{{ $placeholder }}",
+            placeholder : "{{ $input_mask_placeholder }}",
             clearIncomplete: true, // 不完全な入力をクリア
+            showMaskOnHover: false,
         });
     });
 </script>
