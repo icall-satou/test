@@ -559,6 +559,14 @@ return [
                 'username' => 'worker',
                 'password' => 'luFQ1SMOOKNNSHg',
             ],
+            'aie' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.131',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'U2gjJHVEA9IxAXJ',
+            ],
         ],
         'filter163' => [
             'all' => [
