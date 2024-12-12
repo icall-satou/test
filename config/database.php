@@ -150,6 +150,16 @@ return [
                 'password' => 'UzpkKSJwr2Gx7df',
             ],
         ],
+        'filter199' => [
+            'ntk' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.30',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'ltEAOFNzGDbuusL',
+            ],
+        ],
         'filter10' => [
             'gdl' => [
                 'driver' => 'mongodb',
