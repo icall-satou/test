@@ -196,7 +196,7 @@
                                     </div>
                                     <div class="col-8 col-xl-8">
                                         <div class="input-group">
-                                            {{ Form::select('role', ['1' => '管理者', '10' => 'ユーザー'], old('role', ''), [
+                                            {{ Form::select('role', config('const.ROLE_SELECT_LIST'), old('role', ''), [
                                                 'class' => 'form-control' . ($errors->has('role') ? ' is-invalid tooltip-input-target' : ''),
                                                 'placeholder' => '権限を選択してください',
                                                 'data-error-message' => $errors->first('role'),

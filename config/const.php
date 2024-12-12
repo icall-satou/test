@@ -131,6 +131,12 @@ return [
         'ROLE_USER' => 10,
     ],
 
+    // アカウント権限プルダウンリスト
+    'ROLE_SELECT_LIST' => [
+        1 => '管理者',
+        10 => '一般ユーザー',
+    ],
+
     // htmlspecialcharsがサポートする文字セット一覧
     // ※メール送信時に使われそうなものだけ抽出
     'HTMLSPECIALCHARS_SUPPORT_CHAR_SET_LIST' => [

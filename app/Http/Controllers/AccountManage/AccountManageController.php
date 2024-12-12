@@ -66,7 +66,7 @@ class AccountManageController extends Controller
     {
         try {
             // バリデーション済みのデータのみ配列として取得
-            // バリデーシ���ンを掛けているデータは全てアカウントのカラムデータなので、そのまま登録処理に渡す
+            // バリデーションを掛けているデータは全てアカウントのカラムデータなので、そのまま登録処理に渡す
             $account_data = $request->validated();
 
             $this->D_ClientAccount_repository->createAccount($account_data);
