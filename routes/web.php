@@ -149,6 +149,12 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('/client_manage/IPlogin/{account_id}', 'ClientManage\ClientManageController@IPlogin')->name('client_manage.IPlogin');
             Route::get('/client_manage/view_Setting/{account_id}', 'ClientManage\ClientManageController@viewSettingLogin')->name('client_manage.view_Setting');
 
+            // 「アカウント管理」画面
+            Route::get('/account_manage', 'AccountManage\AccountManageController@index')->name('account_manage.index');
+            Route::get('/account_manage/{account_id}', 'AccountManage\AccountManageController@modalUpdate')->name('account_manage.modal_index');
+            Route::post('/account_manage/store', 'AccountManage\AccountManageController@store')->name('account_manage.store');
+            Route::post('/account_manage/update', 'AccountManage\AccountManageController@update')->name('account_manage.update');
+
             // 「閲覧設定」画面
             Route::get('/view_setting', 'ViewSetting\ViewSettingController@index')->name('view_setting.index');
             Route::post('/view_setting/update', 'ViewSetting\ViewSettingController@update')->name('view_setting.update');

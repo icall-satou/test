@@ -22,6 +22,7 @@ class D_ClientAccount extends Authenticatable
         'password',
         'client_id',
         'role',
+        'memo',
     ];
     public $ip;     //アクセスIP
 

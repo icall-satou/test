@@ -348,6 +348,11 @@ return [
                     'can'  => 'manage_auth', //認可の設定
                 ],
                 [
+                    'text' => 'アカウント管理',
+                    'url'  => 'account_manage',
+                    'can'  => 'manage_auth', //認可の設定
+                ],
+                [
                     'text' => '閲覧設定',
                     'url'  => 'view_setting',
                     'can'  => 'manage_auth', //認可の設定
