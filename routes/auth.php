@@ -32,10 +32,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     // アイコール権限(root権限)のみアクセス可
     Route::middleware('check_root')->group(function () {
-        Route::get('register', [RegisteredUserController::class, 'create'])
-                ->name('register');
+        // Route::get('register', [RegisteredUserController::class, 'create'])
+        //         ->name('register');
 
-        Route::post('register', [RegisteredUserController::class, 'store']);
+        // Route::post('register', [RegisteredUserController::class, 'store']);
     });
 
     Route::get('verify-email', [EmailVerificationPromptController::class, '__invoke'])
