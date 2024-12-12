@@ -42,7 +42,7 @@ class AccountManageController extends Controller
                     'name' => $account->name,
                     'email' => $account->email,
                     'password' => $account->password,
-                    'memo' => $account->memo,
+                    'memo' => nl2br(e($account->memo)), // 改行を<br>に変換 & HTMLエスケープ
                 ];
             });
         }
