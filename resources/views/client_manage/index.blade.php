@@ -28,10 +28,10 @@
                         <td>
                             {{ $data['account_name'] }}
                         </td>
-                        <td>
+                        <td style="word-break: break-word;">
                             {{ $data['email'] }}
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" style="width: 10%;">
                             <div class="d-flex justify-content-between">
                                 @foreach ($client_list as $value)
                                     <div class="flex-grow-1 text-center">
@@ -46,7 +46,7 @@
                                 @endforeach
                             </div>
                         </td>
-                        <td>
+                        <td style="width: 20%;">
                             <div class="row">
                                 <div class="col-12 col-xl-3 p-1">
                                     <button class="btn btn-block bg-gradient-dark btn-xs"
