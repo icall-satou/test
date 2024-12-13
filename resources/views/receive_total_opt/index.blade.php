@@ -1,6 +1,8 @@
 @extends('adminlte::page')
 
+@section('css')
 <link rel="stylesheet" href="{{ asset('/css/receive_total_opt/receive_total_opt.css') }}">
+@stop
 
 @section('title', '配信集計')
 
