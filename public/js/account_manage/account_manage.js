@@ -1,7 +1,6 @@
 $(function () {
     initializeClientList();
     bindEventHandlers();
-    //initializeTooltips();
     initializeMessages();
 
     if (typeof clientId !== 'undefined' && clientId) {
@@ -77,27 +76,6 @@ function handleClientListChange() {
 
     // アカウント一覧を更新
     updateAccountList(selectedClientId);
-}
-
-/**
- * ツールチップを初期化
- */
-function initializeTooltips() {
-    $('.is-invalid').each(function () {
-        const $input = $(this);
-        const errorMessage = $input.data('error-message');
-
-        if (errorMessage) {
-            $input.on('mouseover', function (event) {
-                const inputRight = $input.offset().left + $input.outerWidth();
-                showTooltip({ pageX: inputRight, pageY: event.pageY }, errorMessage);
-                // ツールチップのz-indexを上書き
-                $('.tooltip-inner').css('z-index', '10000');
-            }).on('mouseout', function () {
-                hideTooltip();
-            });
-        }
-    });
 }
 
 /**
