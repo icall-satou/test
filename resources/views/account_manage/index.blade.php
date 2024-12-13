@@ -258,7 +258,7 @@
                     <th class="bg-white font-weight-normal">メールアドレス</th>
                     <th class="bg-white font-weight-normal">パスワード</th>
                     <th class="bg-white font-weight-normal">メモ</th>
-                    <th class="bg-white font-weight-normal">操作</th>
+                    <th class="bg-white font-weight-normal" style="width: 6%;">操作</th>
                 </tr>
             </thead>
             <tbody>

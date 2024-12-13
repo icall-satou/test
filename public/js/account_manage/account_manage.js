@@ -115,8 +115,8 @@ function updateAccountList(clientId) {
         row.append($('<td></td>').text(account.name || ''));
         row.append($('<td></td>').text(account.email || ''));
         row.append($('<td></td>').text(account.password || ''));
-        row.append($('<td></td>').html(account.memo || ''));
-        row.append($('<td class="text-center"></td>').html(
+        row.append($('<td style="word-break: break-word;"></td>').html(account.memo || ''));
+        row.append($('<td class="text-center align-middle"></td>').html(
             '<button class="btn btn-dark btn-sm btn-edit" onclick = "getDetail(\'/account_manage/' + account.id + '\')" > 編集</button > '
         ));
         tbody.append(row);

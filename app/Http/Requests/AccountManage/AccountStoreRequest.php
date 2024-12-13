@@ -63,7 +63,7 @@ class AccountStoreRequest extends FormRequest
             'client_id.*' => '顧客の選択にエラーがあります。',
             'role.required' => '権限は必須です。',
             'role.*' => '権限にエラーがあります。',
-            'memo.max' => 'メモは255文字以内で入力してください。',
+            'memo.max' => 'メモは150文字以内で入力してください。',
             'memo.*' => 'メモにエラーがあります。',
         ];
 
