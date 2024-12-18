@@ -142,8 +142,26 @@ class IndexOptController extends Controller
             $csv_data = $this->users_repository->getOptDataBySearchForm(0, $where_param);
             $this->createNowResultCsv($csv_data);
         }
+
+        // 表示件数
+        $display_count_array = config('const.DISPLAY_RESULT_COUNT');
+        $display_count_id = key($display_count_array); // デフォルトは100件
+        $display_count_list = array_map(function ($value) {
+            return number_format($value); // 数値をカンマ区切りにする
+        }, $display_count_array);
+
+        // セッションから表示件数を取得
+        $display_count_id = session()->get('receive_opt_display_count_' . $client_code, $display_count_id);
+
+        // display_countが選択されている場合は上書き
+        $display_count_id = $request->input('display_count', $display_count_id);
+        $display_count = config('const.DISPLAY_RESULT_COUNT.' . $display_count_id);
+
+        // セッションへの保存
+        $request->session()->put('receive_opt_display_count_' . $client_code, $display_count_id);
+
         // 検索フォームの条件でオプトデータを取得
-        $opt_data_list = $this->users_repository->getOptDataBySearchForm(config('const.receive_opt.GET_LIST_LIMIT_CNT'), $where_param);
+        $opt_data_list = $this->users_repository->getOptDataBySearchForm($display_count, $where_param);
 
         return view('receive_opt.index', compact(
             'opt_data_list',
@@ -151,7 +169,9 @@ class IndexOptController extends Controller
             'opt_out_date',
             'client_code_data_sel',
             'client_code',
-            'search_form_close_flag'
+            'search_form_close_flag',
+            'display_count_list',
+            'display_count_id'
         ));
     }
 

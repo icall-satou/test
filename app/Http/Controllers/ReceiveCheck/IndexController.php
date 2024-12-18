@@ -25,15 +25,15 @@ class IndexController extends Controller
         M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository,
         D_FromDomainGroupRepositoryInterface $D_FromDomainGroup_repository
-    )
-    {
+    ) {
         $this->M_Client_repository = $M_Client_repository;
         $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->L_ReplaceDomain_repository = $L_ReplaceDomain_repository;
         $this->D_FromDomainGroup_repository = $D_FromDomainGroup_repository;
     }
 
-    public function index(IndexRequest $request) {
+    public function index(IndexRequest $request)
+    {
         $user = Auth::user();
         $client_id = $user->client_id;
 
@@ -81,7 +81,7 @@ class IndexController extends Controller
                         $client_code = $session['client_code'];
                     }
                 }
-            // 初回アクセス
+                // 初回アクセス
             } else {
                 $request->session()->forget('receive_check_search');
                 $msg_date['from'] = "";
@@ -94,7 +94,7 @@ class IndexController extends Controller
                 $client_code = key($client_code_data_sel);
 
                 // セッションに検索条件を保存
-                $request ->session()->put('receive_check_search', [
+                $request->session()->put('receive_check_search', [
                     'carrier' => $carrier,
                     'msg_date' => $msg_date,
                     'msg_send_date' => $msg_send_date,
@@ -107,7 +107,7 @@ class IndexController extends Controller
                 ]);
             }
 
-        // 検索
+            // 検索
         } elseif ($method == "POST") {
             //検索フォームを折り畳むかのフラグ(trueで畳む)
             $search_form_close_flag = true;
@@ -137,7 +137,7 @@ class IndexController extends Controller
             }
 
             // セッションに検索条件を保存
-            $request ->session()->put('receive_check_search', [
+            $request->session()->put('receive_check_search', [
                 'carrier' => $carrier,
                 'msg_date' => $msg_date,
                 'msg_send_date' => $msg_send_date,
@@ -159,11 +159,11 @@ class IndexController extends Controller
 
         // getLatestDataBySearchFormに渡す検索フォームの条件
         $where_param = [];
-        $where_param['carrier'] = config('const.CARRIER_LIST.'.$carrier);
+        $where_param['carrier'] = config('const.CARRIER_LIST.' . $carrier);
         $where_param['msg_date'] = $msg_date;
         $where_param['msg_send_date'] = $msg_send_date;
-        $where_param['send_type'] = config('const.SEND_TYPE_LIST.name.'.$send_type);
-        $where_param['mail_status'] = config('const.MAIL_STATUS_LIST.'.$mail_status);
+        $where_param['send_type'] = config('const.SEND_TYPE_LIST.name.' . $send_type);
+        $where_param['mail_status'] = config('const.MAIL_STATUS_LIST.' . $mail_status);
         $where_param['spam'] = $spam;
 
         // FROMドメイングループ
@@ -191,8 +191,25 @@ class IndexController extends Controller
         }
         $where_param['from_domain_list'] = $from_domain_list;
 
+        // 表示件数
+        $display_count_array = config('const.DISPLAY_RESULT_COUNT');
+        $display_count_id = key($display_count_array); // デフォルトは100件
+        $display_count_list = array_map(function ($value) {
+            return number_format($value); // 数値をカンマ区切りにする
+        }, $display_count_array);
+
+        // セッションから表示件数を取得
+        $display_count_id = session()->get('receive_check_display_count_' . $client_code, $display_count_id);
+
+        // display_countが選択されている場合は上書き
+        $display_count_id = $request->input('display_count', $display_count_id);
+        $display_count = config('const.DISPLAY_RESULT_COUNT.' . $display_count_id);
+
+        // セッションへの保存
+        $request->session()->put('receive_check_display_count_' . $client_code, $display_count_id);
+
         // 検索フォームの条件で送信時刻の新しい順に着弾メールデータを取得
-        $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code, config('const.receive_check.GET_LIST_LIMIT_CNT'), $where_param);
+        $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code, $display_count, $where_param);
         // 日付にミリ秒を含まないよう変換
         foreach ($mail_log_list as $mail_log) {
             if (!empty($mail_log['send_date'])) {
@@ -208,7 +225,7 @@ class IndexController extends Controller
         // SPAM判定の選択肢に「全て」を追加して、更に受信・迷惑の選択名にBOXを付けてテンプレートにアサイン
         $spam_list[""] = '全て';
         foreach (collect(config('const.SPAM_LIST')) as $key => $value) {
-            $spam_list[$key] = $value."BOX";
+            $spam_list[$key] = $value . "BOX";
         }
         // 登録済みのFROMドメイングループリスト取得
         $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_code)->pluck('group_name', 'id');
@@ -228,7 +245,9 @@ class IndexController extends Controller
             'from_domain_group',
             'client_code_data_sel',
             'client_code',
-            'search_form_close_flag'
+            'search_form_close_flag',
+            'display_count_list',
+            'display_count_id'
         ));
     }
 }
