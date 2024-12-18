@@ -43,13 +43,13 @@
                     </div>
                 </div>
                 <div class="text-center">
-                    @can('auth_additional_update', 'CHECK')
+                    @if ($can_check_additional_update)
                         {{-- 削除権限がある顧客に表示 --}}
                         {{ Form::submit($op_name, ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{-- 権限がなければdisabled化 --}}
                         {{ Form::button($op_name, ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
-                    @endcan
+                    @endif
                 </div>
 
                 {{ Form::close() }}

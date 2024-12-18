@@ -90,7 +90,7 @@ class IndexOptController extends Controller
                 ]);
             }
         } elseif ($method == self::METHOD_MODE_POST) {
-            if ($request->btn_search) {
+            if ($request->btn_search || $request->display_count) {
                 //検索フォームを折り畳むかのフラグ(trueで畳む)
                 $search_form_close_flag = true;
 
