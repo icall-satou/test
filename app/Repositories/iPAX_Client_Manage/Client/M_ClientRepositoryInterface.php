@@ -44,4 +44,10 @@ interface M_ClientRepositoryInterface
      * @return object   M_Client, D_ClientAccount, D_AccountPageRole, D_ClientPageCheckのCollection
      */
     public function getAccountPageRole($client_id);
+
+    /**
+     * 全ての顧客と紐づくアカウントを取得する
+     * @return object   M_Client, D_ClientAccountのCollection
+     */
+    public function getClientAndAccount();
 }

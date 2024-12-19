@@ -10,15 +10,40 @@ $('<div class="tooltip-inner"></div>').appendTo('body');
 // マウスオーバー時にツールチップを表示させたい要素に以下を指定
 // クラス: tooltip-target
 // data属性: tooltip (値がツールチップ内の文言になります)
-$('.tooltip-target').each(function() {
-    $(this).hover(function(event) {
+$('.tooltip-target').each(function () {
+    $(this).hover(function (event) {
         // マウスオーバーでツールチップ表示
         showTooltip(event, $(this).data('tooltip'));
-    }, function() {
+    }, function () {
         // マウスアウトでツールチップ非表示
         hideTooltip();
     });
 });
+
+// ---------------------------------------------
+// ツールチップ表示処理（入力フォームエラー用）
+// ---------------------------------------------
+// ■使用方法
+// ほぼ汎用版と同じですが、文言を右端に表示するようにしています。
+// また、イベントの伝搬的にhoverではなく、mouseoverでイベントを拾っています。
+// クラス: tooltip-input-target
+// data属性: error-message (値がツールチップ内の文言になります)
+$('.tooltip-input-target').each(function () {
+    const $input = $(this);
+    const errorMessage = $input.data('error-message');
+
+    if (errorMessage) {
+        $input.mouseover(function (event) {
+            const inputRight = $input.offset().left + $input.outerWidth();
+            // マウスオーバーでツールチップ表示
+            showTooltip({ pageX: inputRight, pageY: event.pageY }, errorMessage);
+        }).mouseout(function () {
+            // マウスアウトでツールチップ非表示
+            hideTooltip();
+        });
+    }
+});
+
 
 // ---------------------------------------------
 // ツールチップ表示処理（集計グラフ用）
@@ -34,7 +59,7 @@ $('.graph-tooltip-target').bind('plothover', function (event, pos, item) {
         let xUnit = $(this).data('graph-x-unit');
         let yUnit = $(this).data('graph-y-unit');
         let content = setGraphTooltipText(item, xUnit, yUnit);
-        showTooltip(item,content);
+        showTooltip(item, content);
     } else {
         hideTooltip();
     }
@@ -48,7 +73,8 @@ function showTooltip(event, content) {
     $('.tooltip-inner').html(content)
         .css({
             top: event.pageY,
-            left: event.pageX
+            left: event.pageX,
+            zIndex: 10000 // モーダル内にツールチップがある場合は一番手前に表示
         })
         .fadeIn(200);
 }
