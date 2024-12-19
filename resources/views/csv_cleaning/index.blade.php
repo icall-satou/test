@@ -250,12 +250,12 @@
                 <x-check-dialog-button id="check_same_name_file" title_text="連続で同名ファイルをセットしようとしています" text="セットしてよろしいですか？" />
 
                 <div class="text-center">
-                    @can('auth_additional_update', 'CLEAN')
+                    @if ($can_clean_additional_update)
                         {{-- 追加/更新権限のある顧客に表示 --}}
                         {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{ Form::button('アップロード', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
-                    @endcan
+                    @endif
                 </div>
             </div>
         </div>
@@ -309,7 +309,7 @@
                                 @endif
                             @endforeach
                         </td>
-                        @can('auth_view', 'CLEAN')
+                        @if ($can_clean_view)
                             {{-- 情報表示権限のある顧客に表示 --}}
                             <td>
                                 <div class="d-flex">
@@ -343,9 +343,9 @@
                                     </button>
                                 </div>
                             </td>
-                        @endcan
+                        @endif
 
-                        @can('auth_additional_update', 'CLEAN')
+                        @if ($can_clean_additional_update)
                             {{-- 追加/更新権限のある顧客に表示 --}}
                             <td>
                                 <button class="btn btn-block bg-gradient-dark btn-xs mb-2" type="button"
@@ -409,7 +409,7 @@
                                     キャンセル
                                 </button>
                             </td>
-                        @endcan
+                        @endif
                         <input type="hidden" id="status_value{{ $data['log_id'] }}" value="{{$data['status_value']}}">
                     </tr>
                 @endforeach
