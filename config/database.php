@@ -285,6 +285,14 @@ return [
                 'username' => 'worker',
                 'password' => 'Kgic9Gyw2lSWOIz',
             ],
+            'es5' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.133',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'aXhKABJjbAUVrGX',
+            ],
         ],
         'filter207' => [
             'hob' => [
