@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 
 class SearchBounceController extends Controller
 {
@@ -49,7 +50,7 @@ class SearchBounceController extends Controller
         $search_form_close_flag = false;
 
         //検索フォームで入力した条件
-        $client_code = $request->client_code;   // 顧客コード
+        $client_code = $request->client_code;   // 顧客コード ミドルウェアでチェック済みのw値が入る
         $mail_address = "";                     // メールアドレス
         $send_date = [];                        // バウンス判定日時
         $send_date['from'] = "";
@@ -73,6 +74,9 @@ class SearchBounceController extends Controller
         $bounce_rate = "0.00";  // バウンス率
         $decimal_point = 2; // 小数点以下の桁数
 
+        // bounceデータ削除の権限を取得（ビューコンポーザーで未定義のため）
+        $bounce_delete_flag = Gate::allows('delete_bounce', $client_code);
+
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
         if (session()->has('fatal_error')) {
@@ -92,7 +96,8 @@ class SearchBounceController extends Controller
                 ->with('bulk_delete_count', 0)
                 ->with('client_code', $client_code)
                 ->with('client_code_data_sel', $client_code_data_sel)
-                ->with('search_form_close_flag', $search_form_close_flag);
+                ->with('search_form_close_flag', $search_form_close_flag)
+                ->with('bounce_delete_flag', $bounce_delete_flag);
         }
 
         // SESの統計情報を取得
@@ -159,7 +164,7 @@ class SearchBounceController extends Controller
                 ]);
             }
         } elseif ($method == self::METHOD_MODE_POST) {
-            if ($request->btn_search) {
+            if ($request->btn_search || $request->display_count) {
                 // 「検索」ボタン押下時
                 //検索フォームを折り畳むかのフラグ(trueで畳む)
                 $search_form_close_flag = true;
@@ -220,8 +225,26 @@ class SearchBounceController extends Controller
             $csv_data = $this->BounceUsers_repository->getOptBounceDataBySearchForm(0, $client_code, $where_param);
             $this->createNowResultCsv($csv_data);
         }
+
+        // 表示件数
+        $display_count_array = config('const.DISPLAY_RESULT_COUNT');
+        $display_count_id = key($display_count_array); // デフォルトは100件
+        $display_count_list = array_map(function ($value) {
+            return number_format($value); // 数値をカンマ区切りにする
+        }, $display_count_array);
+
+        // セッションから表示件数を取得
+        $display_count_id = session()->get('search_bounce_display_count_' . $client_code, $display_count_id);
+
+        // display_countが選択されている場合は上書き
+        $display_count_id = $request->input('display_count', $display_count_id);
+        $display_count = config('const.DISPLAY_RESULT_COUNT.' . $display_count_id);
+
+        // セッションへの保存
+        $request->session()->put('search_bounce_display_count_' . $client_code, $display_count_id);
+
         // 検索フォームの条件でバウンスデータを取得
-        $bounce_data_list = $this->BounceUsers_repository->getOptBounceDataBySearchForm(config('const.search_bounce.GET_LIST_LIMIT_CNT'), $client_code, $where_param);
+        $bounce_data_list = $this->BounceUsers_repository->getOptBounceDataBySearchForm($display_count, $client_code, $where_param);
 
         // 一括削除用のデータを作成
         $bulk_delete_data = ['where_param' => $where_param, 'data_count' => $bounce_data_list->total()];
@@ -244,7 +267,10 @@ class SearchBounceController extends Controller
             'yesterday',
             'bounce_rate',
             'bulk_delete_count',
-            'search_form_close_flag'
+            'search_form_close_flag',
+            'display_count_list',
+            'display_count_id',
+            'bounce_delete_flag'
         ));
     }
 

@@ -1,10 +1,6 @@
 <?php
 
 return [
-
-    // 着弾メール確認画面(/receive_check)で1ページに表示するデータ件数
-    'GET_LIST_LIMIT_CNT' => 100,
-
     // 着弾メールファイル取得先のベースURL
     'GET_MAIL_FILE_BASE_URL' => 'http://mail.ipaxcore.net:59630/mail_data/',
 

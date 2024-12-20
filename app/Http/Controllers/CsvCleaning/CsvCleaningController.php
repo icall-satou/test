@@ -103,7 +103,7 @@ class CsvCleaningController extends Controller
         }
 
         // 顧客コードからM_CinentCodeの情報を取得
-        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_code);
+        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_id, $client_code);
         // AWSクリーニングを使用するかどうかのフラグを取得する
         $use_awscleaning = intval($clientcode_info->use_awscleaning);
         // 利用するクリーニングサーバーIDを取得する
@@ -172,7 +172,7 @@ class CsvCleaningController extends Controller
         }
 
         // 顧客コードからM_CinentCodeの情報を取得
-        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_code);
+        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_id, $client_code);
         // AWSクリーニングを使用するかどうかのフラグを取得する
         $use_awscleaning = intval($clientcode_info->use_awscleaning);
         // 利用するクリーニングサーバーIDを取得する
