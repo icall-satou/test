@@ -41,10 +41,15 @@ class CheckOptNgWordApi extends Controller
             return $this->resConversionJson(['result' => false, 'message' => "許可されていないIPからの実行"], 403);
         }
 
+        if (!$this->M_Client_repository->getClient($client_id)->opt_ng_word_check_flag) {
+            // 通知フラグがOFFの場合、処理を終了する
+            return $this->resConversionJson(['result' => false, "message" => "対象顧客ID{$client_id}：通知フラグがOFFです"], 200);
+        }
+
         // 禁止ワードチェックの通知情報を取得
         if (!$this->client_notification_status_repository->isOptNgWordNotification($client_id)) {
-            // 通知フラグがOFF、又は通知時間では無い場合、処理を終了する
-            return $this->resConversionJson(['result' => false, "message" => "通知OFF又は通知時間ではない"], 200);
+            // 通知時間では無い場合、処理を終了する
+            return $this->resConversionJson(['result' => false, "message" => "対象顧客ID{$client_id}：通知時間ではありません"], 200);
         }
 
         // 禁止ワードチェックの通知を行う
@@ -53,7 +58,7 @@ class CheckOptNgWordApi extends Controller
         // 通知日時を更新する
         $this->client_notification_status_repository->updateOptNgWordNotification($client_id);
 
-        return $this->resConversionJson(['result' => true], 200);
+        return $this->resConversionJson(['result' => true, "message" => "対象顧客ID{$client_id}：通知に成功しました"], 200);
     }
 
     /**
