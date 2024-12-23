@@ -154,7 +154,6 @@ return [
             'shanxiazhengjun710@gmail.com',
             'tgyhuipool1187@gmail.com',
             'ujhpkpxaesy3a@gmail.com',
-            'votc5bmny@gmail.com',
             'yuantiankouichi2@gmail.com',
         ],
         'yahoo' => [
