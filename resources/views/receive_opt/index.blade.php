@@ -8,7 +8,7 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    {{ Form::open(['route' => 'receive_opt.index', 'class' => 'mb-0']) }}
+    {{ Form::open(['route' => 'receive_opt.index', 'class' => 'mb-0', 'id' => 'receive_opt_form']) }}
     <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
 
         {{-- 管理コード（クライアントコード） --}}
@@ -111,6 +111,7 @@
     </div>
     </div>
 
+    {{ Form::close() }}
 
     <div class="d-flex justify-content-between align-items-center mt-5">
         <!-- 左側のコンテンツ -->
@@ -120,7 +121,7 @@
                     表示件数
                 </span>
                 <div>
-                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control', 'id' => 'display_count']) }}
+                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count', 'form' => 'receive_opt_form']) }}
                 </div>
             </div>
 
@@ -145,12 +146,10 @@
         @endif
     </div>
 
-    {{ Form::close() }}
-
     {{-- 検索結果 --}}
 
     <div class="overflow-auto mw-100 @if (!$opt_data_list->hasPages()) mt-3 @endif">
-        <table id="opt_data_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+        <table id="opt_data_list" class="table table-bordered table-striped @if ($opt_data_list->hasPages()) mb-0 @endif" style="word-break: keep-all;">
             <thead>
                 @foreach (config('const.receive_opt.OPT_SEARCH_DATA_VIEW_ITEM') as $item)
                     <th class="bg-white font-weight-normal">{{ $item }}</th>
@@ -206,26 +205,37 @@
                 @endforeach
             </tbody>
         </table>
-        <div class="d-flex justify-content-center align-items-center">
-            <div class="mb-3 mr-3">
-                <span class="text-black-50">
-                    検索結果
-                </span>
-                <span class="font-weight-bold">
-                    @if (session()->has('fatal_error'))
-                        0
-                    @else
+
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- 左側のコンテンツ -->
+            <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-black-50 mr-2">
+                        表示件数
+                    </span>
+                    <div>
+                        {{ Form::select(null, $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'receive_opt_form']) }}
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-black-50">
+                        検索結果
+                    </span>
+                    <span class="font-weight-bold mx-1">
                         {{ number_format($opt_data_list->total()) }}
-                    @endif
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
+                    </span>
+                    <span class="text-black-50">
+                        件
+                    </span>
+                </div>
             </div>
 
-            {{-- ページネーション --}}
-            @if (!session()->has('fatal_error'))
-                {{ $opt_data_list->links() }}
+            @if ($opt_data_list->hasPages())
+                <!-- 右側のページネーション -->
+                <div class="mt-3">
+                    {{ $opt_data_list->links() }}
+                </div>
             @endif
         </div>
     </div>
@@ -268,8 +278,10 @@
             });
 
             // display_countのセレクト変更時にフォームを送信
-            $('#display_count').on('change', function() {
-                $(this).closest('form').submit();
+            $('.display_count').on('change', function() {
+                var selectedValue = $(this).val();
+                $('.display_count').not(this).val(selectedValue);
+                $('#receive_opt_form').submit();
             });
         });
     </script>
