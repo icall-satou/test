@@ -142,7 +142,7 @@ class SearchBounceController extends Controller
                     $type = $session['type'];
                     $sub_type = $session['sub_type'];
                     $simple_error = $session['simple_error'];
-                    if (empty($request->client_code)) {
+                    if (!empty($request->page)) {
                         $client_code = $session['client_code'];
                     }
                 }
