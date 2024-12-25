@@ -8,6 +8,9 @@ use App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepositoryInterfac
 use Illuminate\Http\Request;
 use App\Http\Requests\AccountManage\AccountStoreRequest;
 use App\Http\Requests\AccountManage\AccountUpdateRequest;
+use App\Models\iPAX_Client_Manage\D_ClientAccount;
+use App\Models\iPAX_Client_Manage\D_ClientRole;
+use Illuminate\Support\Facades\DB;
 
 class AccountManageController extends Controller
 {
@@ -42,6 +45,7 @@ class AccountManageController extends Controller
                     'name' => $account->name,
                     'email' => $account->email,
                     'password' => $account->password,
+                    'role' => $account->role,
                     'memo' => nl2br(e($account->memo)), // 改行を<br>に変換 & HTMLエスケープ
                 ];
             });
@@ -64,14 +68,32 @@ class AccountManageController extends Controller
      */
     public function store(AccountStoreRequest $request)
     {
+
+        $default_role = config('const.DEFAULT_ROLE'); // デフォルトのロール
+
         try {
             // バリデーション済みのデータのみ配列として取得
             // バリデーションを掛けているデータは全てアカウントのカラムデータなので、そのまま登録処理に渡す
             $account_data = $request->validated();
 
-            $this->D_ClientAccount_repository->createAccount($account_data);
+            DB::beginTransaction();
+
+            // アカウント登録
+            $createdAccount = D_ClientAccount::create($account_data);
+
+            // ロール登録
+            D_ClientRole::insert([
+                'client_account_id' => $createdAccount->id,
+                'client_role_check' => $default_role,
+                'client_role_opt' => $default_role,
+                'client_role_clean' => $default_role,
+                'client_role_other' => $default_role,
+            ]);
+
+            DB::commit();
         } catch (\Exception $e) {
-            return redirect()->back()->withError(['errors' => '登録に失敗しました。']);
+            DB::rollBack();
+            return redirect()->back()->withErrors(['errors' => '登録に失敗しました。']);
         }
 
         return redirect()->route('account_manage.index')->with([
@@ -106,6 +128,7 @@ class AccountManageController extends Controller
             'name' => $request->modal_name,
             'email' => $request->modal_email,
             'password' => $request->modal_password,
+            'role' => $request->modal_role,
             'memo' => $request->modal_memo,
         ];
 
@@ -115,7 +138,7 @@ class AccountManageController extends Controller
             if ($request->ajax()) {
                 return response()->json(['success' => false, 'message' => '更新に失敗しました。'], 422);
             }
-            return redirect()->back()->withError(['errors' => '更新に失敗しました。']);
+            return redirect()->back()->withErrors(['errors' => '更新に失敗しました。']);
         }
 
         if ($request->ajax()) {

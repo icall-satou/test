@@ -53,6 +53,7 @@ function bindEventHandlers() {
     $('#client_list').on('change', handleClientListChange);
 
     // モーダルの更新ボタンのクリックイベント
+    // 後から追加された要素に対してイベントをバインドするため、$(document)にバインド
     $(document).on('click', '#modal_update_button', handleModalUpdate);
 }
 
@@ -93,6 +94,7 @@ function updateAccountList(clientId) {
         row.append($('<td></td>').text(account.name || ''));
         row.append($('<td></td>').text(account.email || ''));
         row.append($('<td></td>').text(account.password || ''));
+        row.append($('<td></td>').text(roleSelectList[account.role] || ''));
         row.append($('<td style="word-break: break-word;"></td>').html(account.memo || ''));
         row.append($('<td class="text-center align-middle"></td>').html(
             '<button class="btn btn-dark btn-sm btn-edit" onclick = "getDetail(\'/account_manage/' + account.id + '\')" > 編集</button > '
@@ -123,6 +125,11 @@ function handleModalUpdate(event) {
         error: function (xhr) {
             if (xhr.status === 422) { // バリデーションエラー
                 const errors = xhr.responseJSON.errors;
+
+                // 'is-invalid'クラスをクリア
+                $('#modal_update_form input, #modal_update_form select, #modal_update_form textarea').removeClass('is-invalid');
+                // ツールチップのイベントをクリア
+                $('#modal_update_form input, #modal_update_form select, #modal_update_form textarea').off('mouseover mouseout');
 
                 // エラー項目分ループ
                 Object.keys(errors).forEach(field => {

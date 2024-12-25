@@ -35,13 +35,6 @@ interface D_ClientAccountRepositoryInterface
     public function deleteClientAccount($id);
 
     /**
-     * アカウント登録
-     * @param array $data
-     * @return void
-     */
-    public function createAccount($data);
-
-    /**
      * 指定アカウントの取得
      * @param int $id
      * @return object

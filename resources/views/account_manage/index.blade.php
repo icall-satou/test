@@ -257,6 +257,7 @@
                     <th class="bg-white font-weight-normal">ログイン名</th>
                     <th class="bg-white font-weight-normal">メールアドレス</th>
                     <th class="bg-white font-weight-normal">パスワード</th>
+                    <th class="bg-white font-weight-normal">権限</th>
                     <th class="bg-white font-weight-normal">メモ</th>
                     <th class="bg-white font-weight-normal" style="width: 6%;">操作</th>
                 </tr>
@@ -286,6 +287,7 @@
         let clientList = @json($client_list); // 顧客リスト
         let clientId = @json(old('client_id', $client_id)); // 顧客選択項目
         let clientAccountList = @json($client_account_list); // 顧客IDごとのアカウントリスト
+        let roleSelectList = @json(config('const.ROLE_SELECT_LIST')); // 権限プルダウンリスト
     </script>
     <script src="{{ asset('js/account_manage/account_manage.js') }}"></script>
 @stop
