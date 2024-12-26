@@ -72,7 +72,7 @@ class IndexOptController extends Controller
                     $mail_address = $session['mail_address'];
                     $opt_out_date = $session['opt_out_date'];
                 }
-                if (empty($request->client_code)) {
+                if (!empty($request->page)) {
                     $client_code = $session['client_code'];
                 }
                 // 初回アクセス
