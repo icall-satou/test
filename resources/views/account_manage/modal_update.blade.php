@@ -84,6 +84,26 @@
 
         <div class="form-group row mb-3">
             <div class="col-4">
+                {{ Form::label('modal_role', '権限', ['class' => 'col-form-label font-weight-normal']) }}
+            </div>
+            <div class="col-8">
+                <div class="input-group">
+                    {{ Form::select('modal_role', config('const.ROLE_SELECT_LIST'), $account_data->role, [
+                        'class' => 'form-control',
+                        'placeholder' => '権限を選択してください',
+                        'id' => 'modal_role',
+                    ]) }}
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-user"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group row mb-3">
+            <div class="col-4">
                 {{ Form::label('modal_memo', 'メモ', ['class' => 'col-form-label font-weight-normal']) }}
             </div>
             <div class="col-8">

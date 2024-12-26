@@ -123,6 +123,9 @@ return [
     // アイコール権限(root権限)を持たせる顧客ID
     'ROOT_CLIENT_LIST' => [3],
 
+    // デフォルトのロール
+    'DEFAULT_ROLE' => 3,
+
     // アカウントの権限一覧
     'ROLE_LIST' => [
         // 管理者

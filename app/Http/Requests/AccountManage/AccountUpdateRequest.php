@@ -42,6 +42,7 @@ class AccountUpdateRequest extends FormRequest
             ],
             'modal_password' => ['required', 'max:255', 'confirmed', 'min:8', 'regex:/^[\x21-\x7E]+$/'],
             'modal_client_id' => ['required', 'integer', 'exists:ipax_client_manage.M_Client,client_id'],
+            'modal_role' => ['required', 'integer', Rule::in(array_values(config("const.ROLE_LIST")))],
             'modal_memo' => ['nullable', 'string', 'max:150'],
         ];
     }
@@ -68,6 +69,8 @@ class AccountUpdateRequest extends FormRequest
             'modal_password.regex' => 'パスワードに使用できる文字は半角英数字と記号です。',
             'modal_password.*' => 'パスワードにエラーがあります。',
             'modal_client_id.*' => '顧客の選択にエラーがあります。',
+            'modal_role.required' => '権限は必須です。',
+            'modal_role.*' => '権限にエラーがあります。',
             'modal_memo.max' => 'メモは150文字以内で入力してください。',
             'modal_memo.*' => 'メモにエラーがあります。',
         ];
