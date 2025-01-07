@@ -256,16 +256,6 @@ return [
                 'password' => 'Uy4xGYHr',
             ],
         ],
-        // 'filter248' => [
-        //     'cab' => [
-        //         'driver' => 'mongodb',
-        //         'host' => '172.17.4.80',
-        //         'port' => '27017',
-        //         'database' => 'filter',
-        //         'username' => 'worker',
-        //         'password' => 'PpqsH0iaWajJDDF',
-        //     ],
-        // ],
         'filter15' => [
             'fut' => [
                 'driver' => 'mongodb',
