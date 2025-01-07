@@ -74,16 +74,6 @@ class D_ClientAccountRepository implements D_ClientAccountRepositoryInterface
     }
 
     /**
-     * アカウント登録
-     * @param array $data
-     * @return void
-     */
-    public function createAccount($data)
-    {
-        D_ClientAccount::create($data);
-    }
-
-    /**
      * 指定アカウントの取得
      * @param int $id
      * @return object

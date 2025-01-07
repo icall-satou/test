@@ -10,7 +10,7 @@
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
-    {{ Form::open(['route' => 'search_bounce.index'])}}
+    {{ Form::open(['route' => 'search_bounce.index' , 'id' => 'search_bounce_form'])}}
     <div class="container col-12 mx-0 pt-3">
         <div class="row align-items-start">
             <div class="col-12 col-xl-8 p-0">
@@ -186,6 +186,8 @@
         </div>
     </div>
 
+    {{ Form::close() }}
+
     {{-- 検索結果 --}}
     @if ($bounce_data_list->hasPages())
         {{-- ページネーションがある場合 --}}
@@ -218,7 +220,7 @@
                     表示件数
                 </span>
                 <div>
-                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control', 'id' => 'display_count']) }}
+                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'search_bounce_form']) }}
                 </div>
             </div>
 
@@ -262,10 +264,8 @@
         @endif
     </div>
 
-    {{ Form::close() }}
-
     <div class="overflow-auto mw-100 @if (!$bounce_data_list->hasPages()) mt-3 @endif">
-        <table id="bounce_data_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+        <table id="bounce_data_list" class="table table-bordered table-striped @if ($bounce_data_list->hasPages()) mb-0 @endif" style="word-break: keep-all;">
             <thead>
                 @foreach (config('const.search_bounce.BOUNCE_SEARCH_DATA_VIEW_ITEM') as $item)
                     <th class="bg-white font-weight-normal">{{ $item }}</th>
@@ -334,26 +334,37 @@
                 @endforeach
             </tbody>
         </table>
-        <div class="d-flex justify-content-center align-items-center">
-            <div class="mb-3 mr-3">
-                <span class="text-black-50">
-                    検索結果
-                </span>
-                <span class="font-weight-bold">
-                    @if (session()->has('fatal_error'))
-                        {{ number_format(0) }}
-                    @else
+
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- 左側のコンテンツ -->
+            <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-black-50 mr-2">
+                        表示件数
+                    </span>
+                    <div>
+                        {{ Form::select(null, $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'search_bounce_form']) }}
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-black-50">
+                        検索結果
+                    </span>
+                    <span class="font-weight-bold mx-1">
                         {{ number_format($bounce_data_list->total()) }}
-                    @endif
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
+                    </span>
+                    <span class="text-black-50">
+                        件
+                    </span>
+                </div>
             </div>
 
-            {{-- ページネーション --}}
-            @if (!session()->has('fatal_error'))
-                {{ $bounce_data_list->links() }}
+            <!-- 右側のページネーション -->
+            @if ($bounce_data_list->hasPages())
+                <div class="mt-3">
+                    {{ $bounce_data_list->links() }}
+                </div>
             @endif
         </div>
     </div>
@@ -418,8 +429,10 @@
             });
 
             // display_countのセレクト変更時にフォームを送信
-            $('#display_count').on('change', function() {
-                $(this).closest('form').submit();
+            $('.display_count').on('change', function() {
+                var selectedValue = $(this).val();
+                $('.display_count').not(this).val(selectedValue);
+                $('#search_bounce_form').submit();
             });
         });
 
