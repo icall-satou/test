@@ -84,6 +84,7 @@ class CsvCleaningController extends Controller
             , 'cleaning_processtype' => $request->cleaning_processtype ?? self::CLEANING_PROCESSTYPE_FULL // クリーニング方法
             , 'dlkey_input_type' => $request->dlkey_input_type ?? config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON') // DLKey入力
             , 'from_address' => $request->from_address ?? '' // Fromアドレス
+            , 'is_claim_excluded' => $request->is_claim_excluded ?? config('const.csv_cleaning.IS_CLAIM_EXCLUDED_OFF') // クレームアドレス疑惑を除外
         ];
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $csv_download_type_value = self::CSV_DOWNLOAD_TYPE_NORMALDATA;
@@ -150,6 +151,7 @@ class CsvCleaningController extends Controller
             , 'cleaning_processtype' => $request->cleaning_processtype ?? self::CLEANING_PROCESSTYPE_FULL // クリーニング方法
             , 'dlkey_input_type' => $request->dlkey_input_type ?? config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON') // DLKey入力
             , 'from_address' => $request->from_address ?? '' // Fromアドレス
+            , 'is_claim_excluded' => $request->is_claim_excluded ?? config('const.csv_cleaning.IS_CLAIM_EXCLUDED_OFF') // クレームアドレス疑惑を除外
         ];
 
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
@@ -280,6 +282,7 @@ class CsvCleaningController extends Controller
                 $csv_insertdata['sendmail_domain_list'] = $sendmail_domain_list;
                 $csv_insertdata['use_dbcleaning'] = $use_dbcleaning;
                 $csv_insertdata['dlkey_input_type'] = intval($request->dlkey_input_type);
+                $csv_insertdata['is_claim_excluded'] = intval($request->is_claim_excluded);
 
                 $this->D_UploadCsvFileRepository->insertUploadCsvCleaning($csv_insertdata, $cleaning_server_id);
 
