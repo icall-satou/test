@@ -9,6 +9,7 @@ use App\Http\View\Composers\CheckComposer;
 use App\Http\View\Composers\OptComposer;
 use App\Http\View\Composers\CleanComposer;
 use App\Http\View\Composers\OtherComposer;
+use JeroenNoten\LaravelAdminLte\AdminLte; // AdminLTEのクラスをインポート
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -142,7 +143,7 @@ class AppServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot()
+    public function boot(AdminLte $adminlte)
     {
         // ページネーションのデフォルト設定をbootstrapに変更
         Paginator::useBootstrap();
@@ -153,5 +154,11 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['receive_opt.index', 'search_bounce.index'], OptComposer::class);
         View::composer(['csv_cleaning.index'], CleanComposer::class);
         //View::composer([], OtherComposer::class);
+
+        // adminlteのオリジナルのビューをカスタムビューに差し替え
+        View::composer('adminlte::partials.navbar.navbar', function ($view) use ($adminlte) {
+            $view->setPath(resource_path('views/custom_adminlte/navbar.blade.php'));
+            $view->with('adminlte', $adminlte); // 必要なデータを注入
+        });
     }
 }

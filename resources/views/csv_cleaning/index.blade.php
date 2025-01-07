@@ -23,30 +23,6 @@
     {{ Form::open(['route' => ['csv_cleaning.index'], 'files' => true, 'name' => 'upload', 'id' => 'upload']) }}
     @csrf
     <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
-        {{-- 管理コード（クライアントコード） --}}
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-building mr-1"></i>
-                    管理コード
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-body" style="display: block;">
-                <div class="col-4">
-                    {{-- クライアントコードのプルダウン --}}
-                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                </div>
-            </div>
-        </div>
-
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
@@ -434,7 +410,6 @@
     </div>
     {{ Form::hidden('action_no', 0, ['id' => 'action_no']) }}
     {{ Form::hidden('log_id', 0, ['id' => 'log_id']) }}
-    {{ Form::hidden('hdn_client_code', '', ['id' => 'hdn_client_code']) }}
     {{ Form::hidden('set_csv_download_type', 1, ['id' => 'set_csv_download_type']) }}
     {{ Form::close() }}
 @stop
@@ -452,18 +427,10 @@
                 @endforeach
             @endif
 
-            // 顧客コードのselect要素を取得
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            var client_code = oClientCodeSelectElement.value;
+            // 管理コード
+            var client_code = "{{ $client_code }}";
             // ログインユーザーid
             var user_id = "{{ Auth::user()->id }}";
-
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = "/csv_cleaning/" + sClientCode
-                window.location.href = sUrl;
-            });
 
             // ファイルアップロード時、ファイルサイズチェック・ファイル名表示
             document.getElementById('csvfile_upload').addEventListener('change', function() {
@@ -858,7 +825,6 @@
         function submitForCsvDownload (p_nActionNo, p_nLogId, p_sClientCode) {
             $('#action_no').val(p_nActionNo);
             $('#log_id').val(p_nLogId);
-            $('#hdn_client_code').val(p_sClientCode);
             var sTargetName = '#csv_download_type' + p_nLogId;
             var nDownloadType = $(sTargetName).val();
             $('#set_csv_download_type').val(nDownloadType);

@@ -1,0 +1,67 @@
+<div class="custom-client-code rounded-container d-flex align-items-center mr-3 position-relative">
+    <label for="client_code" class="label client-code-label col-form-label w-auto mr-2 font-weight-normal text-nowrap">
+        管理コード
+    </label>
+    @if (isset($client_code_data_sel) && isset($client_code))
+        {{-- 管理コードが無効な画面や、エラーが発生した場合はdisabledにする --}}
+        <button type="button" class="client-code-toggle" id="customClientCode"
+            style="min-width: {{ max(array_map('strlen', $client_code_data_sel)) * 8 }}px;">
+            {{ $client_code_data_sel[$client_code] ?? '' }}
+        </button>
+
+        <ul class="client-code-menu">
+            @foreach ($client_code_data_sel as $code => $label)
+                <li>
+                    <a class="client-code-item" href="#" data-value="{{ $code }}">
+                        {{ $label }}
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    @elseif (View::hasSection('disabled_client_code') && Cookie::has('client_code_label'))
+        {{-- 管理コードが無効な画面はdisabledにする --}}
+        <button type="button" class="client-code-toggle" id="customClientCode" disabled
+            style="min-width: {{ strlen(Cookie::get('client_code_label')) * 8 }}px;">
+            {{ Cookie::get('client_code_label') }}
+        </button>
+    @endif
+</div>
+
+@push('js')
+    <script>
+        $(function() {
+            // ボタンのクリックイベント
+            $('.custom-client-code .client-code-toggle').on('click', function(e) {
+                e.preventDefault();
+                $(this).siblings('.client-code-menu').toggle();
+            });
+
+            // ラベルのクリックイベントをボタンのクリックイベントと同じにする
+            $('.custom-client-code .client-code-label').on('click', function(e) {
+                e.preventDefault();
+                $(this).siblings('.client-code-toggle').trigger('click');
+            });
+
+            $('.custom-client-code .client-code-item').on('click', function(e) {
+                e.preventDefault();
+                var selectedText = $(this).text();
+                var selectedValue = $(this).data('value');
+                $(this).closest('.custom-client-code').find('.client-code-toggle').text(selectedText);
+                $('.client-code-menu').hide();
+
+                // パラメータをリセットしてclient_codeのみを追加
+                var url = new URL(window.location.href);
+                url.search = '?client_code=' + encodeURIComponent(
+                    selectedValue); // パラメータをリセットしてclient_codeのみを追加
+                window.location.href = url.toString();
+            });
+
+            // ドロップダウン外をクリックしたときにメニューを閉じる
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('.custom-client-code').length) {
+                    $('.custom-client-code .client-code-menu').hide();
+                }
+            });
+        });
+    </script>
+@endpush

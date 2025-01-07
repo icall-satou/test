@@ -15,30 +15,6 @@
         {{ Form::open(['route' => 'setting.index']) }}
 
         <div class="card">
-            {{-- 管理コード（クライアントコード） --}}
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-building mr-1"></i>
-                    管理コード
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-body" style="display: block;">
-                <div class="col-4">
-                    {{-- クライアントコードのプルダウン --}}
-                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                </div>
-            </div>
-        </div>
-
-        <div class="card">
             <div class="card-header">
                 <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
@@ -298,15 +274,6 @@
                         var first_mail_lavel = document.getElementsByClassName("mail_form_label").item(0);
                         first_mail_lavel.style.visibility = "visible";
                     }
-                });
-
-                // 顧客コードのselect要素を取得
-                var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-                // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-                oClientCodeSelectElement.addEventListener('change', function() {
-                    var sClientCode = oClientCodeSelectElement.value;
-                    var sUrl = "/setting/" + sClientCode;
-                    window.location.href = sUrl;
                 });
 
                 // メール通知

@@ -1,5 +1,7 @@
 @extends('adminlte::page')
 
+@section('disabled_client_code', true)
+
 @section('plugins.Select2', true)
 
 @section('title', 'アカウント管理')

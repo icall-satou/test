@@ -5,7 +5,10 @@ namespace App\Http\Middleware;
 use Closure;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\View;
 use App\Libs\CommonCheckUseProductsClass;
+use App\Libs\CommonUtil;
+use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepository;
 
 class CheckUseCheckMailAdmin
 {
@@ -15,22 +18,37 @@ class CheckUseCheckMailAdmin
     {
         $user = Auth::user();
         $client_id = $user->client_id;
+        $client_code = $request->client_code;
 
-        if ($this->checkIp($user)) {
-            // アイコールIPの場合はルーティングの続きへ
-            return $next($request);
+        // 管理コードデータを取得
+        $client_code_data_sel = M_ClientCodeRepository::makeClientCodeSel($client_id);
+
+        try {
+            // 管理コードのチェック
+            $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel);
+            // アイコールIPでない場合
+            if (!$this->checkIp($user)) {
+                // CHECK+の契約状況を確認
+                $usage_status = CommonCheckUseProductsClass::checkProductsUsage($client_id, config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME'));
+
+                if ($usage_status !== self::USE_CHECK_MAIL_FLAG) {
+                    // CHECK+の契約がない場合
+                    throw new \Exception('CHECK+の契約が必要です。');
+                }
+            }
+
+            // 接続設定が正常な場合は、エラーメッセージをクリア
+            session()->forget('fatal_error');
+        } catch (\Exception $e) {
+            session()->flash('fatal_error', $e->getMessage());
         }
 
-        // CHECK+の契約状況を確認
-        $usage_status = CommonCheckUseProductsClass::checkProductsUsage($client_id, config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME'));
+        // client_codeをリクエストに追加
+        $request->merge(['client_code' => $client_code]);
+        // 管理コードデータをグローバルに追加
+        View::share('client_code_data_sel', $client_code_data_sel);
 
-        if ($usage_status == self::USE_CHECK_MAIL_FLAG) {
-            // CHECK+契約中の場合はルーティングの続きへ
-            return $next($request);
-        } else {
-            // 未契約の場合はエラー画面へリダイレクト
-            return abort(403);
-        }
+        return $next($request);
     }
 
     /**

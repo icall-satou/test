@@ -10,30 +10,6 @@
     <div class="container col-12 col-xl-8 mx-0 px-0 pt-3">
         {{ Form::open(['route' => 'receive_total.index']) }}
 
-        {{-- 管理コード（クライアントコード） --}}
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-building mr-1"></i>
-                    管理コード
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-body" style="display: block;">
-                <div class="col-4">
-                    {{-- クライアントコードのプルダウン --}}
-                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                </div>
-            </div>
-        </div>
-
         {{-- 検索フォーム --}}
         @if ($search_form_close_flag)
             <div class="card collapsed-card">
@@ -289,15 +265,6 @@
             // 画面アクセス時や切替時に、年月日か年月かの表示を切り替える
             window.onload = switchSearchDateDisplay("{{ $search_type }}");
 
-            // 顧客コードのselect要素を取得
-            let oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            oClientCodeSelectElement.addEventListener('change', function() {
-                let sClientCode = oClientCodeSelectElement.value;
-                let sUrl = `/receive_total/${sClientCode}/?clientCodeSelector=1`;
-                window.location.href = sUrl;
-            });
-
             // 各キャリアの着弾成功率のグラフを表示する処理（LineChart）
             // 各キャリアのグラフデータ格納配列を定義
             let docomo = [],
@@ -412,7 +379,7 @@
             // キャリアのリストを取得
             let carrier_list = @json($carrier_list);
             // 顧客コード
-            const client_code = oClientCodeSelectElement.value;
+            const client_code = "{{ $client_code }}"
             // ログインユーザーid
             const user_id = "{{ Auth::user()->id }}";
 

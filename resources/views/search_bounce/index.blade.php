@@ -15,30 +15,6 @@
         <div class="row align-items-start">
             <div class="col-12 col-xl-8 p-0">
 
-                {{-- 管理コード（クライアントコード） --}}
-                <div class="card">
-                    <div class="card-header">
-                        <div class="card-title">
-                            <i class="fas fa-lg fa-building mr-1"></i>
-                            管理コード
-                        </div>
-                        <div class="card-tools">
-                            {{-- 最小化ボタン --}}
-                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                                <i class="fas fa-la fa-minus">
-                                </i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="card-body" style="display: block;">
-                        <div class="col-4">
-                            {{-- クライアントコードのプルダウン --}}
-                            {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                        </div>
-                    </div>
-                </div>
-
                 {{-- 検索フォーム --}}
                 @if ($search_form_close_flag)
                     <div class="card collapsed-card">
@@ -189,7 +165,7 @@
     {{ Form::close() }}
 
     {{-- 検索結果 --}}
-    @if ($bounce_data_list->hasPages())
+    @if (!session()->has('fatal_error') && $bounce_data_list->hasPages())
         {{-- ページネーションがある場合 --}}
         @if ($can_opt_view || $bounce_delete_flag)
             <div class="text-right mt-3">
@@ -212,7 +188,7 @@
         @endif
     @endif
 
-    <div class="d-flex justify-content-between align-items-center @if (!$can_opt_view || !$bounce_delete_flag || !$bounce_data_list->hasPages()) mt-5 @endif">
+    <div class="d-flex justify-content-between align-items-center @if (!session()->has('fatal_error') && (!$can_opt_view || !$bounce_delete_flag || !$bounce_data_list->hasPages())) mt-5 @endif">
         <!-- 左側のコンテンツ -->
         <div class="d-flex align-items-center">
             <div class="d-flex align-items-center mr-4">
@@ -229,7 +205,11 @@
                     検索結果
                 </span>
                 <span class="font-weight-bold mx-1">
-                    {{ number_format($bounce_data_list->total()) }}
+                    @if(session()->has('fatal_error'))
+                        0
+                    @else
+                        {{ number_format($bounce_data_list->total()) }}
+                    @endif
                 </span>
                 <span class="text-black-50">
                     件
@@ -238,7 +218,7 @@
         </div>
 
         <!-- 右側のページネーション -->
-        @if ($bounce_data_list->hasPages())
+        @if (!session()->has('fatal_error') && $bounce_data_list->hasPages())
             <div class="mt-2">
                 {{ $bounce_data_list->links() }}
             </div>
@@ -264,8 +244,8 @@
         @endif
     </div>
 
-    <div class="overflow-auto mw-100 @if (!$bounce_data_list->hasPages()) mt-3 @endif">
-        <table id="bounce_data_list" class="table table-bordered table-striped @if ($bounce_data_list->hasPages()) mb-0 @endif" style="word-break: keep-all;">
+    <div class="overflow-auto mw-100 @if (!session()->has('fatal_error') && !$bounce_data_list->hasPages()) mt-3 @endif">
+        <table id="bounce_data_list" class="table table-bordered table-striped @if (!session()->has('fatal_error') && $bounce_data_list->hasPages()) mb-0 @endif" style="word-break: keep-all;">
             <thead>
                 @foreach (config('const.search_bounce.BOUNCE_SEARCH_DATA_VIEW_ITEM') as $item)
                     <th class="bg-white font-weight-normal">{{ $item }}</th>
@@ -352,7 +332,11 @@
                         検索結果
                     </span>
                     <span class="font-weight-bold mx-1">
-                        {{ number_format($bounce_data_list->total()) }}
+                        @if(session()->has('fatal_error'))
+                            0
+                        @else
+                            {{ number_format($bounce_data_list->total()) }}
+                        @endif
                     </span>
                     <span class="text-black-50">
                         件
@@ -360,11 +344,13 @@
                 </div>
             </div>
 
-            <!-- 右側のページネーション -->
-            @if ($bounce_data_list->hasPages())
-                <div class="mt-3">
-                    {{ $bounce_data_list->links() }}
-                </div>
+            @if (!session()->has('fatal_error'))
+                @if ($bounce_data_list->hasPages())
+                    <!-- 右側のページネーション -->
+                    <div class="mt-3">
+                        {{ $bounce_data_list->links() }}
+                    </div>
+                @endif
             @endif
         </div>
     </div>
@@ -409,14 +395,6 @@
             });
             $("#send_date_to").on("change.datetimepicker", function(e) {
                 $('#send_date_from').datetimepicker('maxDate', e.date);
-            });
-
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = `/search_bounce/${sClientCode}/?clientCodeSelector=1`;
-                window.location.href = sUrl;
             });
 
             // 「バウンスタイプ」項目選択変更時、「ステータス」項目の選択肢の内容を変更する

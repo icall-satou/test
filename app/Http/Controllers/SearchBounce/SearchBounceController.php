@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SearchBounce\SearchBounceRequest;
 use App\Http\Requests\SearchBounce\DeleteBounceRequest;
 use App\Http\Requests\SearchBounce\BulkDeleteBounceRequest;
-use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\BounceUsersRepositoryInterface;
 use App\Repositories\filter\SesStatisticsRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +16,6 @@ use Illuminate\Support\Facades\Gate;
 
 class SearchBounceController extends Controller
 {
-    protected $M_ClientCode_repository;
     protected $BounceUsers_repository;
     protected $Ses_statistics_repository;
 
@@ -26,11 +24,9 @@ class SearchBounceController extends Controller
     const INSTANCE_NAME = "postfix-1";              // postfixのインスタンス名
 
     public function __construct(
-        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         BounceUsersRepositoryInterface $BounceUsers_repository,
         SesStatisticsRepositoryInterface $Ses_statistics_repository
     ) {
-        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->BounceUsers_repository = $BounceUsers_repository;
         $this->Ses_statistics_repository = $Ses_statistics_repository;
     }
@@ -50,7 +46,7 @@ class SearchBounceController extends Controller
         $search_form_close_flag = false;
 
         //検索フォームで入力した条件
-        $client_code = $request->client_code;   // 顧客コード ミドルウェアでチェック済みのw値が入る
+        $client_code = $request->client_code;   // 顧客コード ミドルウェアでチェック済みの値が入る
         $mail_address = "";                     // メールアドレス
         $send_date = [];                        // バウンス判定日時
         $send_date['from'] = "";
@@ -59,9 +55,6 @@ class SearchBounceController extends Controller
         $sub_type = "";                         // ステータス
         $simple_error = '';                      // 送信管理
         $where_param = [];                      // 検索条件
-
-        // 顧客コード一覧データを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
 
         // バウンスタイプ一覧リストに「全て」を追加してテンプレートにアサイン
         $type_list = collect(config('const.search_bounce.TYPE_LIST'))->prepend('全て', '');
@@ -95,9 +88,10 @@ class SearchBounceController extends Controller
                 ->with('bounce_data_list', [])
                 ->with('bulk_delete_count', 0)
                 ->with('client_code', $client_code)
-                ->with('client_code_data_sel', $client_code_data_sel)
                 ->with('search_form_close_flag', $search_form_close_flag)
-                ->with('bounce_delete_flag', $bounce_delete_flag);
+                ->with('bounce_delete_flag', $bounce_delete_flag)
+                ->with('display_count_list', [])
+                ->with('display_count_id', '');
         }
 
         // SESの統計情報を取得
@@ -124,13 +118,8 @@ class SearchBounceController extends Controller
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
-            // 遷移前のURL(リファラー)を取得して、同じページ内での遷移かを判定
-            $referer = request()->headers->get('referer');
-            // リファラーに'/search_bounce'が含まれていれば同一ページからの遷移と判定
-            $is_same_page = $referer && strpos($referer, '/search_bounce') !== false;
-
             // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || $is_same_page || session('validation_failed')) {
+            if (!empty($request->page) || session('validation_failed')) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('search_bounce');
                 if (!empty($session)) {
@@ -142,11 +131,8 @@ class SearchBounceController extends Controller
                     $type = $session['type'];
                     $sub_type = $session['sub_type'];
                     $simple_error = $session['simple_error'];
-                    if (!empty($request->page)) {
-                        $client_code = $session['client_code'];
-                    }
                 }
-                // 初回アクセス
+                // 初回アクセス 又は 管理コード変更時
             } else {
                 $request->session()->forget('search_bounce');
                 // 日時の項目を初期化
@@ -159,7 +145,6 @@ class SearchBounceController extends Controller
                     'send_date' => $send_date,
                     'type' => $type,
                     'sub_type' => $sub_type,
-                    'client_code' => $client_code,
                     'simple_error' => $simple_error,
                 ]);
             }
@@ -189,7 +174,6 @@ class SearchBounceController extends Controller
                     'send_date' => $send_date,
                     'type' => $type,
                     'sub_type' => $sub_type,
-                    'client_code' => $client_code,
                     'simple_error' => $simple_error,
                 ]);
             } elseif ($request->btn_csv) {
@@ -200,17 +184,9 @@ class SearchBounceController extends Controller
                     $send_date = $session['send_date'];
                     $type = $session['type'];
                     $sub_type = $session['sub_type'];
-                    $client_code = $session['client_code'];
                     $simple_error = $session['simple_error'];
                 }
             }
-        }
-
-        // 管理コードが選択された場合
-        if (intval($request->clientCodeSelector) === 1) {
-            // 検索条件を指定しているかのフラグ
-            // ※falseで検索フォームを開いたままにする
-            $search_form_close_flag = false;
         }
 
         // getOptDataBySearchFormに渡す検索フォームの条件
@@ -262,7 +238,6 @@ class SearchBounceController extends Controller
             'type_list',
             'simple_error',
             'client_code',
-            'client_code_data_sel',
             'now',
             'yesterday',
             'bounce_rate',
@@ -285,9 +260,6 @@ class SearchBounceController extends Controller
         $client_id = Auth::user()->client_id;
         $client_code = $request->client_code;
         $id = $request->id;
-
-        // 顧客コード一覧データを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
 
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
@@ -319,9 +291,6 @@ class SearchBounceController extends Controller
         $client_id = Auth::user()->client_id;
         $client_code = $request->client_code;
         $mail_address = $request->mail_address;
-
-        // 顧客コード一覧データを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
 
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー

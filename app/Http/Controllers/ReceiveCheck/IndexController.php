@@ -5,7 +5,6 @@ namespace App\Http\Controllers\ReceiveCheck;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveCheck\IndexRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface;
-use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface;
 
@@ -16,18 +15,15 @@ use Carbon\Carbon;
 class IndexController extends Controller
 {
     protected $M_Client_repository;
-    protected $M_ClientCode_repository;
     protected $L_ReplaceDomain_repository;
     protected $D_FromDomainGroup_repository;
 
     public function __construct(
         M_ClientRepositoryInterface $M_Client_repository,
-        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository,
         D_FromDomainGroupRepositoryInterface $D_FromDomainGroup_repository
     ) {
         $this->M_Client_repository = $M_Client_repository;
-        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->L_ReplaceDomain_repository = $L_ReplaceDomain_repository;
         $this->D_FromDomainGroup_repository = $D_FromDomainGroup_repository;
     }
@@ -49,20 +45,19 @@ class IndexController extends Controller
         $mail_status = "";                      // 着弾状況
         $spam = null;                           // SPAM判定
         $from_domain_group = [];                // FROMドメイングループ
-        $client_code = $request->client_code;   // 顧客コード
+        $client_code = $request->client_code;   // 顧客コード ミドルウェアでチェック済みの値が入る
 
-        // 顧客ID別の顧客コード一覧プルダウンデータを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
-        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客の着弾メールデータを閲覧しようとしている場合は403ページにリダイレクト
+        // ミドルウェアでエラーが発生した場合
+        if (session()->has('fatal_error')) {
+            // 一時的な対応
             abort(403);
         }
 
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == "GET") {
-            // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || !empty($request->client_code)) {
+            // ページ移動時
+            if (!empty($request->page)) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_check_search');
                 if (!empty($session)) {
@@ -77,9 +72,6 @@ class IndexController extends Controller
                     $mail_status = $session['mail_status'];
                     $spam = $session['spam'];
                     $from_domain_group = $session['from_domain_group'];
-                    if (empty($request->client_code)) {
-                        $client_code = $session['client_code'];
-                    }
                 }
                 // 初回アクセス
             } else {
@@ -88,10 +80,6 @@ class IndexController extends Controller
                 $msg_date['to'] = "";
                 $msg_send_date['from'] = "";
                 $msg_send_date['to'] = "";
-
-                // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
-                reset($client_code_data_sel);
-                $client_code = key($client_code_data_sel);
 
                 // セッションに検索条件を保存
                 $request->session()->put('receive_check_search', [
@@ -103,7 +91,6 @@ class IndexController extends Controller
                     'mail_status' => $mail_status,
                     'spam' => $spam,
                     'from_domain_group' => $from_domain_group,
-                    'client_code' => $client_code,
                 ]);
             }
 
@@ -146,16 +133,9 @@ class IndexController extends Controller
                 'mail_status' => $mail_status,
                 'spam' => $spam,
                 'from_domain_group' => $from_domain_group,
-                'client_code' => $client_code,
             ]);
         }
 
-        // 管理コードが選択された場合
-        if (intval($request->clientCodeSelector) === 1) {
-            // 検索条件を指定しているかのフラグ
-            // ※falseで検索フォームを開いたままにする
-            $search_form_close_flag = false;
-        }
 
         // getLatestDataBySearchFormに渡す検索フォームの条件
         $where_param = [];
@@ -243,7 +223,6 @@ class IndexController extends Controller
             'spam_list',
             'from_domain_group_list',
             'from_domain_group',
-            'client_code_data_sel',
             'client_code',
             'search_form_close_flag',
             'display_count_list',
