@@ -80,9 +80,9 @@ input[type="file"]::-webkit-file-upload-button {
 /* 管理コード */
 /* ヘッダーの管理コードプルダウンは専用デザインとする */
 #customClientCode {
-  border-radius: 30px;
-  font-size: 16px;
-  outline: none;
+    border-radius: 30px;
+    font-size: 16px;
+    outline: none;
 }
 
 .custom-client-code {
@@ -103,13 +103,14 @@ input[type="file"]::-webkit-file-upload-button {
 
 /* ボタンのスタイル調整 */
 .custom-client-code .client-code-toggle {
-    width: auto;
+    width: 100px;
     border: none;
     padding: 0.25rem 30px 0.25rem 0.5rem;
     background-color: transparent;
     border-radius: 0;
     position: relative;
     text-align: left;
+    color: #708090;
 }
 
 /* ドロップダウンアイコン */
@@ -118,10 +119,11 @@ input[type="file"]::-webkit-file-upload-button {
     position: absolute;
     right: 12px;
     top: 50%;
-    transform: translateY(-50%);
-    border-width: 5px 5px 0;
-    border-style: solid;
-    border-color: #000 transparent transparent transparent;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #708090;
+    border-bottom: 2px solid #708090;
+    transform: translateY(-70%) rotate(45deg);
 }
 
 /* メニューのデザイン */
@@ -133,7 +135,8 @@ input[type="file"]::-webkit-file-upload-button {
     right: 0;
     background-color: #fff;
     border: 1px solid #ced4da;
-    border-radius: 0.25rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     z-index: 1000;
     max-height: 200px;
     overflow-y: auto;
@@ -145,7 +148,7 @@ input[type="file"]::-webkit-file-upload-button {
 /* メニューのアイテムのデザイン */
 .custom-client-code .client-code-item {
     padding: 0.375rem 0.75rem;
-    color: #212529;
+    color: #708090;
     text-decoration: none;
     display: block;
     list-style: none;
@@ -154,6 +157,6 @@ input[type="file"]::-webkit-file-upload-button {
 /* メニューのアイテムのホバー時のデザイン */
 .custom-client-code .client-code-item:hover,
 .custom-client-code .client-code-item:focus {
-    background-color: #17a2b8;
+    background-color: #3cc7dc;
     color: #fff;
 }
