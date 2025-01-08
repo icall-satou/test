@@ -8,6 +8,7 @@ use App\Providers\RouteServiceProvider;
 use App\Repositories\iPAX_DBReference\D_UploadCsvFileRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
+use App\Repositories\iPAX_DBReference\DBReference_M_ClientCodeRepositoryInterface;
 //use App\Providers\SftpServiceProvider;
 
 //use Illuminate\Http\File;
@@ -46,6 +47,7 @@ class CsvCleaningController extends Controller
     protected $M_ClientCodeRepository;
     protected $M_ClientRepository;
     protected $D_UploadCsvFileRepository;
+    protected $DBReference_M_ClientCodeRepository;
 
     public $sfp_copy_str = "";                       // SFPコピー文字列
 
@@ -54,11 +56,13 @@ class CsvCleaningController extends Controller
     public function __construct(
         D_UploadCsvFileRepositoryInterface $D_UploadCsvFileRepository,
         M_ClientRepositoryInterface $M_ClientRepository,
-        M_ClientCodeRepositoryInterface $M_ClientCodeRepository
+        M_ClientCodeRepositoryInterface $M_ClientCodeRepository,
+        DBReference_M_ClientCodeRepositoryInterface $DBReference_M_ClientCodeRepository
     ) {
         $this->D_UploadCsvFileRepository = $D_UploadCsvFileRepository;
         $this->M_ClientRepository = $M_ClientRepository;
         $this->M_ClientCodeRepository = $M_ClientCodeRepository;
+        $this->DBReference_M_ClientCodeRepository = $DBReference_M_ClientCodeRepository;
         $this->sfp_copy_str = config('const.csv_cleaning.SPF_START') . ' ' . implode(' ', array_map(function($item) {
             return 'include:' . $item;
         }, config('const.csv_cleaning.SPF_INCLUDE'))) . ' ' . config('const.csv_cleaning.SPF_END');
@@ -112,6 +116,8 @@ class CsvCleaningController extends Controller
         // 表示データを取得
         $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
         $upload_csv_data_paginate = $this->paginate;
+        // 「クレームアドレス疑惑を除外」項目の表示フラグを取得する
+        $use_claim_list = $this->getUseClaimList($client_code);
 
         $request->session()->forget('csv_cleaning');
 
@@ -127,7 +133,8 @@ class CsvCleaningController extends Controller
             'use_awscleaning',
             'set_sfp_copy_str',
             'upload_flag',
-            'upload_csv_data_paginate'
+            'upload_csv_data_paginate',
+            'use_claim_list'
         ));
     }
 
@@ -302,6 +309,9 @@ class CsvCleaningController extends Controller
         $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
         $upload_csv_data_paginate = $this->paginate;
 
+        // 「クレームアドレス疑惑を除外」項目の表示フラグを取得する
+        $use_claim_list = $this->getUseClaimList($client_code);
+
         $set_sfp_copy_str = $this->sfp_copy_str;
 
         return view('csv_cleaning.index', compact(
@@ -313,7 +323,8 @@ class CsvCleaningController extends Controller
             'use_awscleaning',
             'set_sfp_copy_str',
             'upload_flag',
-            'upload_csv_data_paginate'
+            'upload_csv_data_paginate',
+            'use_claim_list'
         ));
     }
 
@@ -391,5 +402,22 @@ class CsvCleaningController extends Controller
     {
         $spf_info = urldecode($request->spf_info);
         return view('csv_cleaning.modal_spf_copy', compact('spf_info'));
+    }
+
+    /**
+     * クレームアドレスリストを照合するフラグを取得する
+     *
+     * @param  string $client_code  : 管理コード
+     * @return int                  : クレームアドレスリストを照合するフラグ
+     */
+    public function getUseClaimList($client_code)
+    {
+        $db_client_code_data = $this->DBReference_M_ClientCodeRepository->getClientCodeData($client_code);
+        $use_claim_list = config('const.csv_cleaning.USE_CLAIM_LIST_DEFAULT');
+        if (isset($db_client_code_data->use_claim_list)) {
+            $use_claim_list = intval($db_client_code_data->use_claim_list);
+        }
+
+        return $use_claim_list;
     }
 }

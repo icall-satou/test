@@ -189,6 +189,9 @@ return [
     // OFF
     'IS_CLAIM_EXCLUDED_OFF' => 0,
 
+    // クレームアドレスリストを照合するフラグのデフォルト値
+    'USE_CLAIM_LIST_DEFAULT' => 1,
+
     // SPF情報
     'SPF_START' => 'v=spf1',
     // SPFのInclude:のリスト
