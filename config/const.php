@@ -230,11 +230,9 @@ return [
             'sandwichman@au.com',
         ],
         'softbank' => [
-            'amtamtamt328@softbank.ne.jp',
-            'c8847c8c722z2W23YW@softbank.ne.jp',
-            'gmlenxavgkuq@softbank.ne.jp',
             'shougayaki@softbank.ne.jp',
             'x63d9223a7v2cW23YW@softbank.ne.jp',
+            'febde857e7qujhW23YW@softbank.ne.jp',
             'strongsetting@softbank.ne.jp',
         ],
         'i.softbank' => [
@@ -243,34 +241,17 @@ return [
             'tx2si7lyx4kf2i6@i.softbank.jp',
         ],
         'gmail' => [
-            'aavqj20en@gmail.com',
             'bnfnsc6wyaf@gmail.com',
-            'dondocotarou@gmail.com',
-            'dopinnkutyann1125@gmail.com',
-            'fisfvtkf2f0c@gmail.com',
             'free.wa.ve7373@gmail.com',
-            'gkngfv8sjnykhv@gmail.com',
             'heopdukgj@gmail.com',
             'hz597929@gmail.com',
             'i4rujgcqy57rumi@gmail.com',
-            'icall.android.22@gmail.com',
-            'kangerxiaochi@gmail.com',
             'kirara.star7707@gmail.com',
             'koeryu966@gmail.com',
-            'ktiandao541@gmail.com',
-            'm.ohasi.test02@gmail.com',
-            'mountain.t3mine@gmail.com',
-            'muryounodeaitalk@gmail.com',
-            'naox5620@gmail.com',
-            'qianchuanziwei30@gmail.com',
             'shanxiazhengjun710@gmail.com',
-            'srede4wcq@gmail.com',
-            'tatuki000987@gmail.com',
             'tgyhuipool1187@gmail.com',
             'ujhpkpxaesy3a@gmail.com',
-            'votc5bmny@gmail.com',
             'yuantiankouichi2@gmail.com',
-            'yw453584@gmail.com',
         ],
         'yahoo' => [
             'copy_0203@yahoo.co.jp',
@@ -283,15 +264,18 @@ return [
         'biglobe' => [
             'kfdafoiufasdfa@kde.biglobe.ne.jp',
         ],
-        'hotmail' => [
-            'xsender-typex@hotmail.com',
-        ],
+//        'hotmail' => [
+//            'xsender-typex@hotmail.com',
+//        ],
         'ocn' => [
             'bamiyan@snow.ocn.ne.jp',
         ],
-        'rakuten' => [
-            'milliongod@rakuten.jp',
-        ],
+//          'rakuten' => [
+//              'milliongod@rakuten.jp',
+//          ],
+          'ymobile' => [
+              'tel07031921974@ymobile.ne.jp',
+          ],
         'other' => [
             'iphone6s_silver_call@icloud.com',
         ],
@@ -398,8 +382,8 @@ return [
         // otherのドメインを変更する場合は、下記キャリアも同様の内容で変更
         'other' => [
             'icloud',
-            'rakuten',
-            'hotmail',
+//            'rakuten',
+//            'hotmail',
             'ocn',
             'biglobe',
             'ymobile',
