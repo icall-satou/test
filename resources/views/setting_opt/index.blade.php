@@ -64,33 +64,35 @@
                             </label>
                         @endforeach
 
-                        <div class="col-form-label font-weight-bold text-dark mb-2">
-                            転送用緊急ドメイン設定
-                        </div>
-                        <div class="form-group m-0 mb-1">
-                            <div class="row input-group align-items-center">
-                                <div class="col-12">
-                                    @if (isset($sel_domain_list) &&
-                                            !empty($sel_domain_list) &&
-                                            isset($emergency_domain_list) &&
-                                            !empty($emergency_domain_list))
-                                        @foreach ($sel_domain_list as $instance => $target_instance_domain_list)
-                                            {{-- 緊急ドメインリストの候補はdomain_listのデータをそのまま使用 --}}
-                                            <div class="emergency_domain_list_{{ $instance }}">
-                                                {{ Form::select(
-                                                    'emergency_domain_' . $instance . '[]',
-                                                    $target_instance_domain_list,
-                                                    old('emergency_domain_' . $instance . '[]', $emergency_domain_list[$instance]),
-                                                    ['class' => 'form-control select2bs4 m-0', 'multiple' => 'multiple', 'data-placeholder' => 'Choose anything'],
-                                                ) }}
-                                            </div>
-                                        @endforeach
-                                    @else
-                                        {{ Form::select('emergency_domain[]', [], null, ['class' => 'form-control select2bs4 m-0', 'multiple' => 'multiple', 'data-placeholder' => '緊急ドメインが設定されていません', 'disabled' => 'disabled']) }}
-                                    @endif
+                        @if (!empty($transfer_flag))
+                            <div class="col-form-label font-weight-bold text-dark mb-2">
+                                転送用緊急ドメイン設定
+                            </div>
+                            <div class="form-group m-0 mb-1">
+                                <div class="row input-group align-items-center">
+                                    <div class="col-12">
+                                        @if (isset($sel_domain_list) &&
+                                                !empty($sel_domain_list) &&
+                                                isset($emergency_domain_list) &&
+                                                !empty($emergency_domain_list))
+                                            @foreach ($sel_domain_list as $instance => $target_instance_domain_list)
+                                                {{-- 緊急ドメインリストの候補はdomain_listのデータをそのまま使用 --}}
+                                                <div class="emergency_domain_list_{{ $instance }}">
+                                                    {{ Form::select(
+                                                        'emergency_domain_' . $instance . '[]',
+                                                        $target_instance_domain_list,
+                                                        old('emergency_domain_' . $instance . '[]', $emergency_domain_list[$instance]),
+                                                        ['class' => 'form-control select2bs4 m-0', 'multiple' => 'multiple', 'data-placeholder' => 'Choose anything'],
+                                                    ) }}
+                                                </div>
+                                            @endforeach
+                                        @else
+                                            {{ Form::select('emergency_domain[]', [], null, ['class' => 'form-control select2bs4 m-0', 'multiple' => 'multiple', 'data-placeholder' => '緊急ドメインが設定されていません', 'disabled' => 'disabled']) }}
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        @endif
                     </div>
 
                     <div class="col-12 col-xl-8 pl-xl-5">
