@@ -5,6 +5,16 @@
 @section('content_header')
 
 @stop
+
+@section('css')
+<style>
+    /* 画面アクセス時、全体を非表示に設定（JavaScript読込み後に表示） */
+    body {
+        display:none;
+    }
+</style>
+@stop
+
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
     {{-- モーダルウィンドウ表示用HTML読込み --}}
@@ -127,11 +137,11 @@
                             <div class="col-3 col-xl-4">
                                 <div class='col-form-label font-weight-normal'>
                                     ファイルアップロード
+                                    <i class="tooltip-target fas fa-info-circle" style="font-size: initial;" data-tooltip="ドラッグアンドドロップでのアップロードも可能です。"></i>
                                 </div>
                             </div>
                             <div class="col-9 col-xl-8">
-                                {{ Form::label('csvfile_upload', 'ファイルを選択', ['class' => 'btn bg-gradient-dark font-weight-normal m-0 mb-1', 'style' => 'font-size: 0.8rem;']) }}
-                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'class' => 'd-none', 'multiple' => 'multiple']) }}
+                                {{ Form::file('csvfile_upload[]', ['id' => 'csvfile_upload', 'class' => 'btn bg-gradient-dark m-0 mb-1', 'multiple' => 'multiple']) }}
                                 <div class="invalid-feedback" id="file_error" style="display: none;"></div>
                                 <div id="file_name" style="font-size: 0.8rem;"></div>
                             </div>
@@ -181,7 +191,7 @@
                                         $toggle_off = 0; //トグルをOFFにした時の値
                                         $toggle_id = 'dlkey_input_type'; //トグルのID
                                         $checkbox_name = $toggle_id; //input(hidden,チェックボックス)のname
-                                        $old = old($checkbox_name,$toggle_on);
+                                        $old = old($checkbox_name, $input_data['dlkey_input_type']);
 
                                         //デフォルトのチェック状態
                                         $check_default = true;
@@ -234,12 +244,15 @@
 
                 {{-- コンポーネントの確認ダイアログを表示する --}}
                 <x-check-dialog-button id="check_dialog" client_id="{{ Auth::user()->client_id }}"
-                    client_code="{{ $client_code }}" title_text="「結果通知先アドレス」が 空欄 です" text="完了メールが送信されませんが、よろしいですか？" />
+                    client_code="{{ $client_code }}" title_text="「結果通知先アドレス」が 空欄 です" text="完了メールが送信されませんが、よろしいですか？" :use_check_box="true" />
+
+                {{-- コンポーネントの確認ダイアログを表示する --}}
+                <x-check-dialog-button id="check_same_name_file" title_text="連続で同名ファイルをセットしようとしています" text="セットしてよろしいですか？" />
 
                 <div class="text-center">
                     @can('auth_additional_update', 'CLEAN')
                         {{-- 追加/更新権限のある顧客に表示 --}}
-                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3', 'data-toggle' => 'modal', 'data-target' => '#check_dialog']) }}
+                        {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{ Form::button('アップロード', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
                     @endcan
@@ -545,7 +558,11 @@
                     // CSV重複データ
                     input_data[user_id][client_code]['csvdata_duplication_allowtype'] = document.querySelector('input[name="csvdata_duplication_allowtype"]:checked').value;
                     // DLKey入力
-                    input_data[user_id][client_code]['dlkey_input_type'] = document.querySelector('input[name="dlkey_input_type"]:checked').value;
+                    input_data[user_id][client_code]['dlkey_input_type'] = 0;
+                    if (document.querySelector('input[name="dlkey_input_type"]:checked')) {
+                        // ONの場合
+                        input_data[user_id][client_code]['dlkey_input_type'] = document.querySelector('input[name="dlkey_input_type"]:checked').value;
+                    }
 
                     // クリーニング種別が「CLEAN+」の場合に表示される項目
                     @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
@@ -562,63 +579,67 @@
             // ローカルストレージから入力データを取得
             @if (count($errors) === 0)
                 var input_data = JSON.parse(localStorage.getItem('input_data')) || {};
+                var exist_user_client_data = input_data[user_id] && input_data[user_id][client_code];
 
-                if (!input_data[user_id] || !input_data[user_id][client_code]) {
-                    return;
-                }
-
-                // メールアドレス記載列
-                if (input_data[user_id][client_code]['mailaddress_column']) {
-                    document.getElementById('mailaddress_column').value = input_data[user_id][client_code]['mailaddress_column'];
-                }
-                // 結果通知先アドレス
-                if (input_data[user_id][client_code]['resultnotice_address']) {
-                    document.getElementById('resultnotice_address').value = input_data[user_id][client_code]['resultnotice_address'];
-                }
-                // 出力データ項目
-                if (input_data[user_id][client_code]['outputdata_item_type']) {
-                    var outputdata_item_type_select = document.querySelector(
-                        'input[name="outputdata_item_type"][value="' + input_data[user_id][client_code]['outputdata_item_type'] + '"]'
-                    );
-                    if (outputdata_item_type_select) {
-                        outputdata_item_type_select.checked = true;
+                if (exist_user_client_data) {
+                    // メールアドレス記載列
+                    if (input_data[user_id][client_code]['mailaddress_column']) {
+                        document.getElementById('mailaddress_column').value = input_data[user_id][client_code]['mailaddress_column'];
                     }
-                }
-                // CSV重複データ
-                if (input_data[user_id][client_code]['csvdata_duplication_allowtype']) {
-                    var csvdata_duplication_allowtype_select = document.querySelector(
-                        'input[name="csvdata_duplication_allowtype"][value="' + input_data[user_id][client_code]['csvdata_duplication_allowtype'] + '"]'
-                    );
-                    if (csvdata_duplication_allowtype_select) {
-                        csvdata_duplication_allowtype_select.checked = true;
+                    // 結果通知先アドレス
+                    if (input_data[user_id][client_code]['resultnotice_address']) {
+                        document.getElementById('resultnotice_address').value = input_data[user_id][client_code]['resultnotice_address'];
                     }
-                }
-                // DLKey入力
-                if (input_data[user_id][client_code]['dlkey_input_type']) {
-                    var dlkey_input_type_select = document.querySelector(
-                        'input[name="dlkey_input_type"][value="' + input_data[user_id][client_code]['dlkey_input_type'] + '"]'
-                    );
-                    if (dlkey_input_type_select) {
-                        dlkey_input_type_select.checked = true;
-                    }
-                }
-
-                // クリーニング種別が「CLEAN+」の場合に表示される項目
-                @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
-                    // クリーニング方法
-                    if (input_data[user_id][client_code]['cleaning_processtype']) {
-                        var cleaning_processtype_select = document.querySelector(
-                            'input[name="cleaning_processtype"][value="' + input_data[user_id][client_code]['cleaning_processtype'] + '"]'
+                    // 出力データ項目
+                    if (input_data[user_id][client_code]['outputdata_item_type']) {
+                        var outputdata_item_type_select = document.querySelector(
+                            'input[name="outputdata_item_type"][value="' + input_data[user_id][client_code]['outputdata_item_type'] + '"]'
                         );
-                        if (cleaning_processtype_select) {
-                            cleaning_processtype_select.checked = true;
+                        if (outputdata_item_type_select) {
+                            outputdata_item_type_select.checked = true;
                         }
                     }
-                    // Fromアドレス
-                    if (input_data[user_id][client_code]['from_address']) {
-                        document.getElementById('from_address').value = input_data[user_id][client_code]['from_address'];
+                    // CSV重複データ
+                    if (input_data[user_id][client_code]['csvdata_duplication_allowtype']) {
+                        var csvdata_duplication_allowtype_select = document.querySelector(
+                            'input[name="csvdata_duplication_allowtype"][value="' + input_data[user_id][client_code]['csvdata_duplication_allowtype'] + '"]'
+                        );
+                        if (csvdata_duplication_allowtype_select) {
+                            csvdata_duplication_allowtype_select.checked = true;
+                        }
                     }
-                @endif
+
+                    // DLKey入力（前回の入力がOFFの場合、各値を変更）
+                    if (!input_data[user_id][client_code]['dlkey_input_type']) {
+                        var toggle_id_name = 'dlkey_input_type';    // トグルのID
+                        var toggle_off = 0;                         // トグルをOFFにした時の値
+                        var dlkey_input_type_select = document.getElementById(toggle_id_name);   // チェックボックス要素
+                        var hidden_dlkey_input_type = document.querySelector('input[type="hidden"][name="' + toggle_id_name + '"]'); // hidden要素
+                        var toggle_on_text = document.getElementById(toggle_id_name + '_checked');       // ON状態のテキスト
+                        var toggle_off_text = document.getElementById(toggle_id_name + '_unchecked');    // OFF状態のテキスト
+                        dlkey_input_type_select.checked = false;    // チェックボックスをOFFにする
+                        hidden_dlkey_input_type.value = toggle_off; // hidden要素の値をOFFにする
+                        toggle_on_text.classList.add('d-none');     // ON状態のテキストを非表示
+                        toggle_off_text.classList.remove('d-none'); // OFF状態のテキストを表示
+                    }
+
+                    // クリーニング種別が「CLEAN+」の場合に表示される項目
+                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
+                        // クリーニング方法
+                        if (input_data[user_id][client_code]['cleaning_processtype']) {
+                            var cleaning_processtype_select = document.querySelector(
+                                'input[name="cleaning_processtype"][value="' + input_data[user_id][client_code]['cleaning_processtype'] + '"]'
+                            );
+                            if (cleaning_processtype_select) {
+                                cleaning_processtype_select.checked = true;
+                            }
+                        }
+                        // Fromアドレス
+                        if (input_data[user_id][client_code]['from_address']) {
+                            document.getElementById('from_address').value = input_data[user_id][client_code]['from_address'];
+                        }
+                    @endif
+                }
             @endif
 
             // CSVクリーニング方法の選択肢によってFROMアドレスの表示・非表示を切替
@@ -629,6 +650,14 @@
                 $('#from_address').prop('disabled', false);
                 $('#div_from_address').show();
             }
+
+            $("#btn_upload").on("click", function() {
+                // フォーム送信前に各確認モーダルを表示
+                checkBeforeSubmit();
+            });
+
+            // 画面を表示する
+            $('body').show();
         });
 
         // DLkey入力
@@ -699,22 +728,77 @@
                 });
         }
 
-        // 結果通知先アドレスが空 かつ dlkey入力がオフ かどうかを判定
-        $('#check_dialog').on('dialog.show', function() {
+        //----------------------------------------------------------
+        //#概要    「アップロード」ボタンクリック時の確認
+        //#引数    無し
+        //#返値    無し
+        //----------------------------------------------------------
+        function checkBeforeSubmit() {
             // dlkey_input_typeのidを取得
             let dlkey_input_type_id = "{{ $toggle_id }}";
+            // 結果通知先アドレスが空 かつ dlkey入力がオフ かどうかを判定
+            let show_check_dialog_flag = $('#resultnotice_address').val() === '' && !$('#' + dlkey_input_type_id).prop('checked');
+            // 連続同名ファイルチェック
+            let show_check_same_name_file_flag = checkSameNameFile();
 
-            if ($('#resultnotice_address').val() === '' && !$('#' + dlkey_input_type_id).prop('checked')) {
-                return true;
+            let showDialogs = async () => {
+                // 「結果通知先アドレス」が空欄で問題無いか確認
+                if (show_check_dialog_flag) {
+                    await new Promise(resolve => {
+                        // モーダル表示
+                        $('#check_dialog').modal('show');
+                        // スキップ or 確認ボタンクリック時にモーダル閉じる
+                        $('#check_dialog').one('dialog.skip dialog.confirm', resolve);
+                    });
+                }
+
+                // 連続で同名のファイルをアップロードしても良いか確認
+                if (show_check_same_name_file_flag) {
+                    await new Promise(resolve => {
+                        // モーダル表示
+                        $('#check_same_name_file').modal('show');
+                        // 確認ボタンクリック時にモーダル閉じる
+                        $('#check_same_name_file').one('dialog.confirm', resolve);
+                    });
+                }
+
+                // フォーム送信
+                $('#upload').submit();
+            };
+
+            showDialogs();
+        }
+
+        //----------------------------------------------------------
+        //#概要    連続で同名のファイルをアップロードしようとしているかチェック
+        //#引数    無し
+        //#返値    same_name_flag : 同名ファイルがあるかどうかのフラグ
+        //----------------------------------------------------------
+        function checkSameNameFile() {
+            let upload_files = document.getElementById('csvfile_upload').files; // アップロードされたファイル
+            let session_file_name = @json(session('csv_cleaning.csvfilename')); // セッションに保存されたファイル名
+            let same_name_flag = false;                                         // 同名ファイルがあるかどうかのフラグ
+            let upload_file_count = upload_files.length;                        // アップロードされたファイルの数
+
+            // ファイルがアップロードされていない時、又はセッションに保存されたファイル名がない時は処理しない
+            if (upload_file_count === 0 || session_file_name === null) {
+                return same_name_flag;
             }
-            return false;
-        });
 
-        $('#check_dialog').on('dialog.skip dialog.confirm', function() {
-            // dialog.skip：チェックを入れ、確認ダイアログを非表示にした後のイベント定義
-            // dialog.confirm：確認ダイアログの「はい」ボタン押下時のイベント定義
-            $('#upload').submit();
-        });
+            // 「/」で区切られたファイル名を配列に変換
+            session_file_name = session_file_name.split('/');
+            // アップロードしたファイルの名前を確認
+            for (let i = 0; i < upload_file_count; i++) {
+                // ファイル名とセッションに保存されたファイル名が一致するかチェック
+                if (session_file_name.includes(upload_files[i].name)) {
+                    // 一致したらループを抜ける
+                    same_name_flag = true;
+                    break;
+                }
+            }
+
+            return same_name_flag;
+        }
 
         //----------------------------------------------------------
         //#概要    「結果CSV DL」ボタン押下時の処理

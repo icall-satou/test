@@ -68,4 +68,16 @@ class M_ClientRepository implements M_ClientRepositoryInterface
 
         return $query->get();
     }
+
+    /**
+     * 指定された顧客IDと紐づく「D_ClientAccount」「D_AccountPageRole」「D_ClientPageCheck」を取得する
+     * @param  int      $client_id    顧客ID
+     * @return object   M_Client, D_ClientAccount, D_AccountPageRole, D_ClientPageCheckのCollection
+     */
+    public function getAccountPageRole($client_id)
+    {
+        return M_Client::where('client_id', $client_id)
+            ->with(['clientAccount.accountPageRole', 'clientPageCheck'])
+            ->first();
+    }
 }

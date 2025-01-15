@@ -74,11 +74,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('/receive_opt/{client_code}', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
             Route::post('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
 
-            // 「ステータス変更」画面
-            Route::get('/receive_opt/opt_status/{client_code}/{user_id}', 'ReceiveOpt\OptStatusController@index')->name('receive_opt.opt_status');
-            Route::post('/receive_opt/opt_status/{client_code}/{user_id}', 'ReceiveOpt\OptStatusController@index')->name('receive_opt.opt_status');
-            Route::post('/receive_opt/opt_status/update/{client_code}/{user_id}', 'ReceiveOpt\OptStatusController@update')->name('receive_opt.opt_status.update');
-
             // 「オプトデータ削除」画面
             Route::get('/receive_opt/opt_delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@index')->name('receive_opt.opt_delete');
             Route::post('/receive_opt/opt_delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@index')->name('receive_opt.opt_delete');
@@ -98,6 +93,13 @@ Route::group(['middleware' => 'auth'], function () {
             Route::post('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
             Route::delete('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@delete')->name('search_bounce.delete');
             Route::delete('/search_bounce{client_code}', 'SearchBounce\SearchBounceController@bulkDelete')->name('search_bounce.bulk_delete');
+
+            // 「spool」画面
+            Route::get('/spool_check', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
+            Route::get('/spool_check/{client_code}', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
+            Route::get('/spool_check/{client_code}/{carrier}/{spool_count}', 'SpoolCheck\SpoolCheckController@modalDelete')->name('spool_check_modal.index');
+            Route::delete('/spool_check/{client_code}/{carrier}', 'SpoolCheck\SpoolCheckController@delete')->name('spool_check.delete');
+            Route::get('/spool_check/lock_check/{client_code}', 'SpoolCheck\SpoolCheckController@lockCheck')->name('spool_check.lock_check');
 
             // 「Opt+設定」画面
             Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
@@ -125,6 +127,8 @@ Route::group(['middleware' => 'auth'], function () {
             // 「ロール管理」画面
             Route::get('/role_manage', 'RoleManage\RoleManageController@index')->name('role_manage.index');
             Route::post('/role_manage', 'RoleManage\RoleManageController@update')->name('role_manage.index');
+            Route::get('/role_manage/page_setting', 'RoleManage\RoleManageController@pageSetting')->name('role_manage.page_setting');
+            Route::post('/role_manage/page_setting', 'RoleManage\RoleManageController@pageSettingUpdate')->name('role_manage.page_setting_update');
         });
 
         // 「IPアドレス管理」画面

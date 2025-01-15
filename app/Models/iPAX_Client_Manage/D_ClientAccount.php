@@ -53,4 +53,13 @@ class D_ClientAccount extends Authenticatable
     {
         return $this->belongsTo(M_Client::class, 'client_id', 'client_id');
     }
+
+    // D_AccountPageRoleとのリレーション (1対多)
+    public function accountPageRole()
+    {
+        return $this->hasMany(
+            "App\Models\iPAX_Client_Manage\D_AccountPageRole",
+            "client_account_id"
+        );
+    }
 }

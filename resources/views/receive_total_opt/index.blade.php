@@ -1,6 +1,8 @@
 @extends('adminlte::page')
 
+@section('css')
 <link rel="stylesheet" href="{{ asset('/css/receive_total_opt/receive_total_opt.css') }}">
+@stop
 
 @section('title', '配信集計')
 
@@ -111,7 +113,11 @@
                         </div>
 
                         <div class="text-center">
-                            {{ Form::submit('検索', ['class' => 'btn bg-gradient-info col-3']) }}
+                            @if (session()->has('fatal_error'))
+                                {{ Form::button('検索', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
+                            @else
+                                {{ Form::submit('検索', ['class' => 'btn bg-gradient-info col-3']) }}
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -140,7 +146,11 @@
                                 <strong>件数</strong>
                             </div>
                             <div class="col-10">
-                                {{ number_format($total_daily ?? 0) }}件
+                                @if (session()->has('fatal_error'))
+                                    0件
+                                @else
+                                    {{ number_format($total_daily ?? 0) }}件
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -191,19 +201,31 @@
                 {{ $display_date }}の配信
             </h5>
             @if ($search_type === 'by_time')
-                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $previous_result_date]) }}
-                    type="button" class="btn bg-gradient-dark mr-2">1日前</button></a>
-                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $now_date]) }}
-                    type="button" class="btn bg-gradient-dark mr-2">今日</button></a>
-                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $next_result_date]) }}
-                    type="button" class="btn bg-gradient-dark">1日後</button></a>
+                @if (session()->has('fatal_error'))
+                    <button type="button" class="btn bg-gradient-dark mr-2" disabled>1日前</button>
+                    <button type="button" class="btn bg-gradient-dark mr-2" disabled>今日</button>
+                    <button type="button" class="btn bg-gradient-dark" disabled>1日後</button>
+                @else
+                    <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $previous_result_date]) }}
+                        type="button" class="btn bg-gradient-dark mr-2">1日前</button></a>
+                    <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $now_date]) }}
+                        type="button" class="btn bg-gradient-dark mr-2">今日</button></a>
+                    <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'by_time', 'search_date' => $next_result_date]) }}
+                        type="button" class="btn bg-gradient-dark">1日後</button></a>
+                @endif
             @elseif($search_type === 'daily')
-                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $previous_result_date]) }}
-                    type="button" class="btn bg-gradient-dark mr-2">先月</button></a>
-                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $now_date]) }}
-                    type="button" class="btn bg-gradient-dark mr-2">今月</button></a>
-                <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $next_result_date]) }}
-                    type="button" class="btn bg-gradient-dark">来月</button></a>
+                @if (session()->has('fatal_error'))
+                    <button type="button" class="btn bg-gradient-dark mr-2" disabled>先月</button>
+                    <button type="button" class="btn bg-gradient-dark mr-2" disabled>今月</button>
+                    <button type="button" class="btn bg-gradient-dark" disabled>来月</button>
+                @else
+                    <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $previous_result_date]) }}
+                        type="button" class="btn bg-gradient-dark mr-2">先月</button></a>
+                    <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $now_date]) }}
+                        type="button" class="btn bg-gradient-dark mr-2">今月</button></a>
+                    <a href={{ route('receive_total_opt.index', ['client_code' => $client_code, 'search_type' => 'daily', 'search_date' => $next_result_date]) }}
+                        type="button" class="btn bg-gradient-dark">来月</button></a>
+                @endif
             @endif
         </div>
 

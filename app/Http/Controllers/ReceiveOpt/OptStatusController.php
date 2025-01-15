@@ -1,4 +1,5 @@
 <?php
+// 2024/9/12 現在このファイルは使用されていません
 
 namespace App\Http\Controllers\ReceiveOpt;
 

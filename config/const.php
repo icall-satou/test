@@ -1,18 +1,27 @@
 <?php
 
+const ROLE_TYPE_VIEW = 'auth_view';
+const ROLE_TYPE_VIEW_NAME = '情報表示';
+const ROLE_TYPE_ADD_UPDATE = 'auth_add_update';
+const ROLE_TYPE_ADD_UPDATE_NAME = '追加/更新';
+const ROLE_TYPE_DELETE = 'auth_delete';
+const ROLE_TYPE_DELETE_NAME = '削除';
+
 return [
     // 各商材定数
-    'CHECK+' => 0,
-    'OPT+' => 1,
-    'CLEAN' => 2,
-    'CLEAN+' => 3,
+    // ※ 契約商材リストと一致している必要があり、要素はproduct_idとして管理する
+    'CHECK+' => 1,
+    'OPT+' => 2,
+    'CLEAN' => 3,
+    'CLEAN+' => 4,
 
     // 契約商材リスト
+    // キーはproduct_id
     'CLIENT_LIST' => [
-        'CHECK+',
-        'OPT+',
-        'CLEAN',
-        'CLEAN+',
+        1 => 'CHECK+',
+        2 => 'OPT+',
+        3 => 'CLEAN',
+        4 => 'CLEAN+',
     ],
 
     // 商材アイコンの要素リスト
@@ -21,6 +30,94 @@ return [
         'OPT+' => 'fas fa-envelope-open-text fa-lg',
         'CLEAN' => 'far fa-calendar-plus fa-lg',
         'CLEAN+' => 'fas fa-calendar-plus fa-lg',
+    ],
+
+    // ページリスト
+    // receive_check 等は一意の文字列で、page_nameとして管理する
+    // 利用テーブル D_AccountPageRole
+    'PAGE_LIST' => [
+        // 'CHECK+' => [
+        //     'receive_check' => '着弾メール確認',
+        //     'receive_total' => '着弾集計',
+        //     'setting' => 'CHECK+設定',
+        // ],
+        'OPT+' => [
+            // 'receive_opt' => 'オプトデータ管理',
+            // 'receive_total_opt' => '配信集計',
+            // 'search_bounce' => 'バウンスデータ検索',
+            'setting_opt' => 'OPT+設定',
+        ],
+        // 'CLEAN' => [
+        //     'csv_cleaning' => 'CSVクリーニング',
+        // ],
+        // 'other' => [
+        //     'common_setting' => '共通設定',
+        //     'role_manage' => 'ロール管理',
+        //     'ip_address_management' => 'IPアドレス管理',
+        // ],
+        // 'icall' => [
+        //     'client_manage' => '顧客管理',
+        //     'view_setting' => '閲覧設定',
+        // ],
+    ],
+
+    // 権限リスト
+    // キーは一意の文字列で、role_typeとして管理する
+    // 利用テーブル D_AccountPageRole
+    'ROLE_TYPE_LIST' => [
+        // 'CHECK+' => [
+        //     'receive_check' => [
+        //         ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+        //         ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+        //         ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
+        //     ],
+        //     'receive_total_check' => [
+        //         ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+        //         ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+        //         ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
+        //     ],
+        //     'setting_check' => [
+        //         ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+        //         ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+        //         ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
+        //     ],
+        // ],
+        'OPT+' => [
+            // 'receive_opt' => [
+            //     ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+            //     ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+            //     ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
+            // ],
+            // 'receive_total_opt' => [
+            //     ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+            //     ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+            // ],
+            // 'search_bounce' => [
+            //     ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+            //     ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+            //     ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
+            // ],
+            'setting_opt' => [
+                //ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+                ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+                //ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
+            ],
+        ],
+        // 'CLEAN' => [
+        //     'csv_cleaning' => [
+        //         ROLE_TYPE_VIEW => ROLE_TYPE_VIEW_NAME,
+        //         ROLE_TYPE_ADD_UPDATE => ROLE_TYPE_ADD_UPDATE_NAME,
+        //         ROLE_TYPE_DELETE => ROLE_TYPE_DELETE_NAME,
+        //     ],
+        // ],
+    ],
+
+    // 顧客ごとにページロールを適用するかのフラグカラムリスト
+    // キーはproduct_id  利用テーブル D_ClientPageCheck
+    'CLIENT_PAGE_CHECK_FLAG_COLUMN_LIST' => [
+        1 => 'checkplus_flag',
+        2 => 'optplus_flag',
+        3 => 'clean_flag',
     ],
 
     // アイコール権限(root権限)を持たせる顧客ID
@@ -240,10 +337,10 @@ return [
 
     // OPT+配信タイプ
     'OPT_MAIL_SEND_TYPE' => [
-        'IN'  => 0      //オプトインURL付きメール送信
-        , 'OUT' => 1    //オプトアウトURL付きメール送信
-        , 'NONE'  => 2  //未送信
-        , 'VIP' => 10   //VIP配信
+        'IN'  => 0,    //オプトインURL付きメール送信
+        'OUT' => 1,    //オプトアウトURL付きメール送信
+        'NONE'  => 2,  //未送信
+        'VIP' => 10,   //VIP配信
     ],
 
     // オプトアウトURLメール送信の管理日数
@@ -268,6 +365,12 @@ return [
         'DAY' => '2000-01-01',
         'MINUTE' => '2000-01-01 00:00',
     ],
+    // カレンダー（インプットマスク）のプレースホルダー
+    'CALENDAR_INPUT_MASK_PLACEHOLDER' => [
+        'MONTH' => '____-__',
+        'DAY' => '____-__-__',
+        'MINUTE' => '____-__-__ __:__',
+    ],
 
     // opt_setting_ses_domainコレクションで、同様の内容で更新するキャリア
     'OPT_SETTING_SES_DOMAIN_UPDATE' => [
@@ -287,4 +390,9 @@ return [
             'other'
         ],
     ],
+
+    // OPT+から禁止ワードチェック通知を受けた時、「緊急連絡事項」に表示するメッセージ
+    'OPT_NG_WORD_CHECK_NOTICE_MESSAGE' => 'OPT＋の本文に不適切な文言が含まれている可能性があります。内容をご確認下さい。
+    ※一例として、金銭授受やそれに関与するような文言が含まれている場合は通知対象となります。
+    ※詳細はコンプライアンスの関係上記載ができませんのでご留意ください。',
 ];

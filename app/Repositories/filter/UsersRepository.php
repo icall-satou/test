@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepositoryInterface;
 use App\Libs\CommonStringClass;
-use App\Libs\CommonMongoDBClass;
 
 class UsersRepository implements UsersRepositoryInterface
 {
@@ -35,10 +34,7 @@ class UsersRepository implements UsersRepositoryInterface
         $role_data = $this->client_role_repository->getClientRole($user->id);
         $wildcard_flag = $role_data->wildcard_flag ?? false;
         $wildcard_count = $role_data->wildcard_count ?? 0;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $where_param["client_code"];
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
@@ -66,32 +62,8 @@ class UsersRepository implements UsersRepositoryInterface
             }
         }
 
-        // 検索条件：FORMドメイン
-        if (!empty($where_param['replace_domain'])) {
-            // 部分一致検索を行う
-            $query->where('replace_domain', 'like', '%' . $where_param['replace_domain'] . '%');
-        }
-
-        // 検索条件：オプトステータス
         // デフォルトでオプトステータスがアウトのユーザーのみ表示
-        $query->where('opt_in_flag', '=', true);
         $query->where('opt_out_flag', '=', true);
-
-        // 検索条件：オプト変更日時
-        if (isset($where_param['opt_status_change_date']['from']) && !empty($where_param['opt_status_change_date']['from'])) {
-            $query->where('opt_status_change_date', '>=', $where_param['opt_status_change_date']['from']);
-        }
-        if (isset($where_param['opt_status_change_date']['to']) && !empty($where_param['opt_status_change_date']['to'])) {
-            $query->where('opt_status_change_date', '<=', $where_param['opt_status_change_date']['to']);
-        }
-
-        // 検索条件：オプトイン時間
-        if (isset($where_param['opt_in_date']['from']) && !empty($where_param['opt_in_date']['from'])) {
-            $query->where('opt_in_date ', '>=', $where_param['opt_in_date']['from']);
-        }
-        if (isset($where_param['opt_in_date']['to']) && !empty($where_param['opt_in_date']['to'])) {
-            $query->where('opt_in_date ', '<=', $where_param['opt_in_date']['to']);
-        }
 
         // 検索条件：オプトアウト時間
         if (isset($where_param['opt_out_date']['from']) && !empty($where_param['opt_out_date']['from'])) {
@@ -144,13 +116,8 @@ class UsersRepository implements UsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.' . $db_connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
-        }
+
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
 
@@ -172,13 +139,8 @@ class UsersRepository implements UsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.' . $db_connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
-        }
+
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
 
@@ -197,13 +159,8 @@ class UsersRepository implements UsersRepositoryInterface
     {
         $user = Auth::user();
         $client_id = $user->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        if (empty(config('database.connections.' . $db_connection_name))) {
-            // 接続設定が無い場合はエラー画面にリダイレクト
-            abort(403);
-        }
+
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('users');
 

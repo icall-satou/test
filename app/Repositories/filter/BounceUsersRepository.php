@@ -6,9 +6,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientRoleRepositoryInterface;
-use App\Libs\CommonMongoDBClass;
 use App\Libs\CommonStringClass;
 use Aws\SesV2\SesV2Client;
+use Aws\Exception\AwsException;
+use Illuminate\Http\Client\RequestException;
 
 class BounceUsersRepository implements BounceUsersRepositoryInterface
 {
@@ -53,10 +54,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
         $role_data = $this->client_role_repository->getClientRole($user->id);
         $wildcard_flag = $role_data->wildcard_flag ?? false;
         $wildcard_count = $role_data->wildcard_count ?? 0;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table(self::BOUNCE_USERS_CONNECTION);
@@ -166,8 +164,6 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
         }
 
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
 
         // 「bounce_users」コレクションと「bounce_users_detail」コレクションに対して接続
         $bounce_users_query = DB::connection($db_connection_name)->table(self::BOUNCE_USERS_CONNECTION);
@@ -191,25 +187,45 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
         );
 
         // 「bounce_users」コレクションから該当のメールアドレス確認
-        $user = $bounce_users_query->where('mail_address', $mail_address);
+        $user_exist = $bounce_users_query->where('mail_address', $mail_address)->first();
 
         // 「bounce_users_detail」コレクションから該当のメールアドレス確認
-        $user_detail = $bounce_users_detail_query->where('mail_address', $mail_address);
+        $user_detail_exist = $bounce_users_detail_query->where('mail_address', $mail_address)->first();
 
         // 「awsサプレッションリスト」から該当のメールアドレスのデータを削除
-        if (empty($user) && empty($user_detail)) {
+        if (!$user_exist && !$user_detail_exist) {
             // 両方のコレクションに該当のメールアドレスのデータが存在しない場合
             throw new \Exception('該当のメールアドレスが存在しません');
-        } else {
+        }
+
+        try {
             // 片方・両方コレクションに該当のメールアドレスのデータが存在する場合
             // サプレッションリストから該当のメールアドレスを削除
             $ses_v2_client->deleteSuppressedDestination(['EmailAddress' => $mail_address]);
+        } catch (AwsException $e) {
+            if ((int)$e->getStatusCode() === 404) {
+                // 404エラーの場合は成功として扱う
+            } else {
+                throw $e;
+            }
+        } catch (RequestException $e) {
+            if ($e->hasResponse() && (int)$e->getResponse()->getStatusCode() === 404) {
+                // 404エラーの場合は成功として扱う
+            } else {
+                throw $e;
+            }
+        } catch (\Exception $e) {
+            throw $e;
+        }
 
-            // 「bounce_users」コレクションから該当のメールアドレスのデータを削除
-            $user->delete();
+        // 「bounce_users」コレクションから該当のメールアドレスのデータを削除
+        if ($user_exist) {
+            $bounce_users_query->where('mail_address', $mail_address)->delete();
+        }
 
-            // 「bounce_users_detail」コレクションから該当のメールアドレスのデータを削除
-            $user_detail->delete();
+        // 「bounce_users_detail」コレクションから該当のメールアドレスのデータを削除
+        if ($user_detail_exist) {
+            $bounce_users_detail_query->where('mail_address', $mail_address)->delete();
         }
     }
 
@@ -223,11 +239,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
     public function saveBulkDeleteData($client_code, array $mail_address_list): void
     {
         $client_id = Auth::user()->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
-
         $connection = DB::connection($db_connection_name);
 
         foreach ($mail_address_list as $mail_address) {
@@ -261,11 +273,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
     public function getBulkDeleteDataCount($client_code): int
     {
         $client_id = Auth::user()->client_id;
-
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
-        // 選択した顧客コードに対してopt+のMongoDBの接続設定があるか確認
-        CommonMongoDBClass::checkDbConnectionSetting($db_connection_name);
-
         $connection = DB::connection($db_connection_name);
 
         // 失敗回数の上限値を取得

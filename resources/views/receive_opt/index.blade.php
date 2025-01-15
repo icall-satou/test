@@ -38,90 +38,78 @@
         {{-- 検索フォーム --}}
         @if ($search_form_close_flag)
             <div class="card collapsed-card">
-        @else
-            <div class="card">
+            @else
+                <div class="card">
         @endif
-            <div class="card-header">
-                <div class="card-title">
-                    {{-- 見出し --}}
-                    <i class="fas fa-lg fa-search mr-1">
-                    </i>
-                    検索フォーム
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        @if ($search_form_close_flag)
-                            <i class="fas fa-la fa-plus">
+        <div class="card-header">
+            <div class="card-title">
+                {{-- 見出し --}}
+                <i class="fas fa-lg fa-search mr-1">
+                </i>
+                検索フォーム
+            </div>
+            <div class="card-tools">
+                {{-- 最小化ボタン --}}
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    @if ($search_form_close_flag)
+                        <i class="fas fa-la fa-plus">
                         @else
                             <i class="fas fa-la fa-minus">
-                        @endif
-                        </i>
-                    </button>
-                </div>
+                    @endif
+                    </i>
+                </button>
             </div>
+        </div>
 
-            @if ($search_form_close_flag)
-                <div class="card-body" style="display: none;">
+        @if ($search_form_close_flag)
+            <div class="card-body" style="display: none;">
             @else
                 <div class="card-body" style="display: block;">
-            @endif
-                {{-- エラー --}}
-                @if (count($errors) > 0)
-                    <div class="alert alert-danger" role="alert">
-                        @foreach ($errors->all() as $error)
-                            <strong>{{ $error }}</strong><br>
-                        @endforeach
-                    </div>
-                @endif
+        @endif
 
-                <div class="row row-cols-1 row-cols-xl-2">
-                    <div class="col form-group">
-                        <div class="row pr-xl-2">
-                            {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
-                            <div class="col-9 col-xl-9">
-                                {{ Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => '※部分一致検索可']) }}
-                            </div>
-                        </div>
+        <div class="row row-cols-1 row-cols-xl-2">
+            <div class="col form-group">
+                <div class="row pr-xl-2">
+                    {{ Form::label('mail_address', 'メールアドレス', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
+                    <div class="col-9 col-xl-9">
+                        {{ Form::text('mail_address', $mail_address, ['id' => 'mail_address', 'class' => 'form-control', 'placeholder' => '※部分一致検索可']) }}
                     </div>
-                    <div class="col form-group">
-                        <div class="row pl-xl-2">
-                            {{ Form::label('replace_domain', 'FROMドメイン', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
-                            <div class="col-9 col-xl-9">
-                                {{ Form::text('replace_domain', $replace_domain, ['id' => 'replace_domain', 'class' => 'form-control', 'placeholder' => '※部分一致検索可']) }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col form-group">
-                        <div class="row pr-xl-2">
-                            {{ Form::label('opt_out_date', 'オプトアウト時間', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
-                            <div class="col-9 col-xl-9">
-                                <div class="d-flex">
-                                    {{-- コンポーネントのカレンダーを表示する --}}
-                                    <x-calendar name="opt_out_date[from]" id="opt_out_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
-                                        :post_data="$opt_out_date['from']" />
-                                    <div class="align-self-center p-1">
-                                        &nbsp;～&nbsp;
-                                    </div>
-                                    {{-- コンポーネントのカレンダーを表示する --}}
-                                    <x-calendar name="opt_out_date[to]" id="opt_out_date_to" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
-                                        :post_data="$opt_out_date['to']" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="text-center">
-                    {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3']) }}
-                    @can('auth_view', 'OPT')
-                        {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
-                    @else
-                        {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
-                    @endcan
                 </div>
             </div>
-            {{ Form::close() }}
+            <div class="col form-group">
+                <div class="row pr-xl-2">
+                    {{ Form::label('opt_out_date', 'オプトアウト時間', ['class' => 'col-form-label col-3 col-xl-3 font-weight-normal']) }}
+                    <div class="col-9 col-xl-9">
+                        <div class="d-flex">
+                            {{-- コンポーネントのカレンダーを表示する --}}
+                            <x-calendar name="opt_out_date[from]" id="opt_out_date_from" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')"
+                                :post_data="$opt_out_date['from'] ?? ''" />
+                            <div class="align-self-center p-1">
+                                &nbsp;～&nbsp;
+                            </div>
+                            {{-- コンポーネントのカレンダーを表示する --}}
+                            <x-calendar name="opt_out_date[to]" id="opt_out_date_to" :calendar_type="config('const.CALENDAR_TYPE.MINUTE')" :post_data="$opt_out_date['to'] ?? ''" />
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+        <div class="text-center">
+            @if (session()->has('fatal_error'))
+                {{ Form::button('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3', 'disabled']) }}
+                {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
+            @else
+                {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3']) }}
+                @can('auth_view', 'OPT')
+                    {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
+                @else
+                    {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
+                @endcan
+            @endif
+        </div>
+    </div>
+    {{ Form::close() }}
+    </div>
     </div>
 
     {{-- 検索結果 --}}
@@ -148,11 +136,6 @@
                                     @endfor
                                 </td>
                             @endcan
-                            <td>
-                                @isset($mail_log['replace_domain'])
-                                    {{ $mail_log['replace_domain'] }}
-                                @endisset
-                            </td>
                             <td>
                                 @if ($mail_log['opt_in_flag'] && !$mail_log['opt_out_flag'])
                                     {{ config('const.receive_opt.OPT_STATUS_LIST.1') }}
@@ -194,7 +177,11 @@
                         検索結果
                     </span>
                     <span class="font-weight-bold">
-                        {{ $opt_data_list->total() }}
+                        @if (session()->has('fatal_error'))
+                            0
+                        @else
+                            {{ $opt_data_list->total() }}
+                        @endif
                     </span>
                     <span class="text-black-50">
                         件
@@ -202,7 +189,9 @@
                 </div>
 
                 {{-- ページネーション --}}
-                {{ $opt_data_list->links() }}
+                @if (!session()->has('fatal_error'))
+                    {{ $opt_data_list->links() }}
+                @endif
             </div>
         </div>
     </div>
@@ -215,9 +204,17 @@
     <script src="{{ asset('js/modal.js') }}"></script>
     <script>
         $(function() {
-            // 成功メッセージ表示
-            @if (session('delete_message'))
-                toastr.success('{{ session('delete_message') }}');
+            // 成功・エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach ($errors->all() as $error)
+                    toastr.error({!! json_encode($error) !!});
+                @endforeach
+            @endif
+            @if (session('message'))
+                // toastr.options = {
+                //     "timeOut": "5000",      // 通知の表示時間（ミリ秒）
+                // }
+                toastr.success('{{ session('message') }}');
             @endif
 
             $("#opt_out_date_from").on("change.datetimepicker", function(e) {
@@ -232,14 +229,9 @@
             // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
             oClientCodeSelectElement.addEventListener('change', function() {
                 var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = `/receive_opt/${sClientCode}/?clientCodeSelector=1`;
+                var sUrl = `/receive_opt/${sClientCode}`;
                 window.location.href = sUrl;
             });
-
-            // 更新時のモーダル用イベント
-            var sDataUrl =
-                "/receive_opt/opt_status/{{ session('view_client_code') }}/{{ session('view_user_id') }}";
-            readyModalEvent(sDataUrl, "{{ session('message') }}");
         });
     </script>
 @stop

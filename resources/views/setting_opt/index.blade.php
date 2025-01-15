@@ -104,11 +104,17 @@
                                         </div>
                                     </div>
                                     <div class="col-10">
-                                        @foreach ($sel_domain_list as $instance => $target_instance_domain_list)
-                                            <div class="sel_domain_list_{{$instance}}">
-                                                {{ Form::select('sel_domain_list_'.$instance.$carrier.'[]', $target_instance_domain_list, $opt_setting_domain_each_carrier[$instance][$carrier], ['class' => 'form-control select2bs4 m-0', 'multiple' => 'multiple', 'data-placeholder'=>'Choose anything']) }}
+                                        @if(isset($sel_domain_list) && !empty($sel_domain_list))
+                                            @foreach ($sel_domain_list as $instance => $target_instance_domain_list)
+                                                <div class="sel_domain_list_{{$instance}}">
+                                                    {{ Form::select('sel_domain_list_'.$instance.$carrier.'[]', $target_instance_domain_list, $opt_setting_domain_each_carrier[$instance][$carrier], ['class' => 'form-control select2bs4 m-0', 'multiple' => 'multiple', 'data-placeholder'=>'Choose anything']) }}
+                                                </div>
+                                            @endforeach
+                                        @else
+                                            <div class="sel_domain_list_empty">
+                                                {{ Form::select('sel_domain_list_empty'.$carrier.'[]', [], null, ['class' => 'form-control select2bs4 m-0', 'multiple' => 'multiple', 'data-placeholder'=>'ドメインが設定されていません', 'disabled' => 'disabled']) }}
                                             </div>
-                                        @endforeach
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -117,12 +123,12 @@
                 </div>
 
                 <div class="text-center">
-                    @can('auth_additional_update', 'OPT')
-                        {{-- 顧客の権限が追加/更新権限以上の時 --}}
+                    @if(auth()->user()->can('auth_additional_update', ['OPT', str_replace('.index', '', Route::currentRouteName())]) && !session()->has('fatal_error'))
+                        {{-- 顧客の権限が追加/更新権限以上の時、かつfatalエラーでない時 --}}
                         {{ Form::submit('設定', ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{ Form::button('設定', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
-                    @endcan
+                    @endif
                 </div>
             </div>
         </div>

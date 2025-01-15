@@ -9,26 +9,28 @@ class M_Client extends Base
     protected $table;       //テーブル名
     protected $primaryKey;  //PRIMARYキー
     protected $fillable = [
-        "client_id"
-        , "client_name"
-        , 'client_name_short'
-        , 'ce_name'
-        , 'sales_name'
-        , 'product_used'
-        , 'client_contact_info'
-        , 'client_memo'
-        , 'client_status'
-        , 'use_select'
-        , 'use_next'
-        , 'use_sonic'
-        , 'use_sms'
-        , 'use_central'
-        , 'use_balancer'
-        , 'use_redirect'
-        , 'use_boost'
-        , 'use_optout'
-        , 'admin_ip_limit'
-        , 'use_cleanplus'
+        "client_id",
+        "client_name",
+        'client_name_short',
+        'ce_name',
+        'sales_name',
+        'product_used',
+        'client_contact_info',
+        'client_memo',
+        'client_status',
+        'use_select',
+        'use_next',
+        'use_sonic',
+        'use_sms',
+        'use_central',
+        'use_balancer',
+        'use_redirect',
+        'use_boost',
+        'use_optout',
+        'admin_ip_limit',
+        'use_cleanplus',
+        'opt_ng_word_check_flag',
+        'opt_ng_word_check_term_day'
     ];
 
     // 自動設定されるタイムスタンプカラムの有無
@@ -61,4 +63,22 @@ class M_Client extends Base
         return $this->hasMany("App\Models\iPAX_Client_Manage\M_ClientCode", "client_id");
     }
 
+    // D_ClientAccountとのリレーション (1対多)
+    public function clientAccount()
+    {
+        return $this->hasMany(
+            "App\Models\iPAX_Client_Manage\D_ClientAccount",
+            "client_id"
+        );
+    }
+
+    // D_ClientPageCheckとのリレーション (1対多)
+    public function clientPageCheck()
+    {
+        return $this->hasMany(
+            "App\Models\iPAX_Client_Manage\D_ClientPageCheck",
+            "client_id",
+            "client_id"
+        );
+    }
 }
