@@ -32,6 +32,7 @@ class D_UploadCsvFile extends Base
         , "use_dbcleaning"
         , "dlkey_input_type"
         , "first_dl_date"
+        , "is_claim_excluded"
     ];
     private $cleaning_server_id;
 
