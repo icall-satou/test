@@ -56,7 +56,7 @@ class IndexOptController extends Controller
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
             // ページ移動、又は顧客コード変更時
-            if (!empty($request->page)) {
+            if (!empty($request->page) || session('deleted')) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_opt_search');
                 if (!empty($session)) {

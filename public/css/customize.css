@@ -103,7 +103,7 @@ input[type="file"]::-webkit-file-upload-button {
 
 /* ボタンのスタイル調整 */
 .custom-client-code .client-code-toggle {
-    width: 100px;
+    min-width: 150px;
     border: none;
     padding: 0.25rem 30px 0.25rem 0.5rem;
     background-color: transparent;
@@ -157,6 +157,6 @@ input[type="file"]::-webkit-file-upload-button {
 /* メニューのアイテムのホバー時のデザイン */
 .custom-client-code .client-code-item:hover,
 .custom-client-code .client-code-item:focus {
-    background-color: #3cc7dc;
+    background-color: #007bff;
     color: #fff;
 }

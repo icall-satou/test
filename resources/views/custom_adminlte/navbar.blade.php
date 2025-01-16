@@ -19,7 +19,9 @@
     <ul class="navbar-nav ml-auto">
 
         {{-- 管理コード --}}
-        @include('util.client_code')
+        @if (isset($client_code_data_sel) && isset($client_code) && !View::hasSection('disabled_client_code'))
+            @include('util.client_code')
+        @endif
 
         {{-- Custom right links --}}
         @yield('content_top_nav_right')

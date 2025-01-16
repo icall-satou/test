@@ -119,7 +119,7 @@ class SearchBounceController extends Controller
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
             // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || session('validation_failed')) {
+            if (!empty($request->page) || session('validation_failed') || session('deleted')) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('search_bounce');
                 if (!empty($session)) {
@@ -301,10 +301,10 @@ class SearchBounceController extends Controller
         try {
             // バウンスデータを削除
             $this->BounceUsers_repository->deleteRelationBounceData($client_code, $mail_address);
-            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->with('message', '削除しました');
+            return redirect()->route('search_bounce.index')->with('deleted', true)->with('message', '削除しました');
         } catch (\Exception $e) {
             Log::error($e->getMessage());
-            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->withErrors(['errors' => '削除に失敗しました']);
+            return redirect()->route('search_bounce.index')->with('deleted', false)->withErrors(['errors' => '削除に失敗しました']);
         }
     }
 
@@ -401,9 +401,9 @@ class SearchBounceController extends Controller
         // 一括削除用のデータを保存
         try {
             $this->BounceUsers_repository->saveBulkDeleteData($client_code, $mail_address_list);
-            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->with('message', '削除データを保存しました');
+            return redirect()->route('search_bounce.index')->with('deleted', true)->with('message', '削除データを保存しました');
         } catch (\Exception $e) {
-            return redirect()->route('search_bounce.show', ['client_code' => $client_code])->withErrors(['errors' => $e->getMessage()]);
+            return redirect()->route('search_bounce.index')->with('deleted', true)->withErrors(['errors' => $e->getMessage()]);
         }
     }
 
