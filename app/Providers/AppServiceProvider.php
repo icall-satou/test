@@ -105,6 +105,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_DBReference\D_UploadCsvFileRepository::class
         );
         $this->app->bind(
+            \App\Repositories\iPAX_DBReference\DBReference_M_ClientCodeRepositoryInterface::class,
+            \App\Repositories\iPAX_DBReference\DBReference_M_ClientCodeRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepository::class
         );

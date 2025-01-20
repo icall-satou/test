@@ -13,6 +13,7 @@ class M_ClientCode extends Base
         'client_id',
         'client_code',
         'csv_upload_delete_term_day',
+        'use_claim_list',
         'created_at',
         'updated_at',
     ];

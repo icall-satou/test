@@ -68,6 +68,7 @@ class CsvCleaning extends FormRequest
             'resultnotice_address_size' => ['max:' . $mail_address_size],
             'resultnotice_address' =>  array_merge($resultnotice_address_rule, [new MultipleEmailAddressRule("結果通知先アドレス")]),
             'dlkey_input_type' => ['nullable', 'integer', Rule::in(array_keys(config("const.csv_cleaning.DLKEY_INPUT_TYPE_RADIO_LIST")))],
+            'is_claim_excluded' => ['nullable', 'integer', Rule::in(array_keys(config("const.csv_cleaning.IS_CLAIM_EXCLUDED_RADIO_LIST")))],
         ];
     }
 
@@ -88,6 +89,7 @@ class CsvCleaning extends FormRequest
             "resultnotice_address.array" => "結果通知先アドレス：メールアドレス形式が不正です。",
             "resultnotice_address_size.max" => "結果通知先アドレス：:max文字以内で入力してください。",
             "dlkey_input_type.*" => "DLKey入力：不正な入力です。",
+            "is_claim_excluded.*" => "クレームアドレス疑惑を除外：不正な入力です。",
         ];
 
         return $messages;

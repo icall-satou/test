@@ -55,6 +55,9 @@ class SettingOptController extends Controller
         // オプトアウト設定を取得
         $opt_setting = $this->optSetting_repository->getOptSetting($client_code);
 
+        // 転送機能の利用フラグ取得
+        $transfer_flag = $opt_setting["transfer_flag"] ?? false;
+
         // オプトアウト形式を取得
         $opt_out_method = $opt_setting["opt_out_method"];
 
@@ -135,7 +138,8 @@ class SettingOptController extends Controller
             'select_ses_instance',
             'sel_domain_list',
             'opt_setting_domain_each_carrier',
-            'emergency_domain_list'
+            'emergency_domain_list',
+            'transfer_flag'
         ));
     }
 
@@ -183,6 +187,7 @@ class SettingOptController extends Controller
 
             // 顧客ID、顧客コードに合わせて新規DB接続
             $opt_setting_query = DB::connection($db_connection_name)->table('opt_setting');
+            $transfer_flag = $opt_setting_query->value('transfer_flag');
             // データ更新
             $opt_setting_query->update($update_data);
 
@@ -206,15 +211,17 @@ class SettingOptController extends Controller
                 ]);
             }
 
-            // 転送用緊急ドメインの更新
-            $emergency_domain_list_name = 'emergency_domain_' . $select_ses_instance;
-            $emergency_domain_list = $request->$emergency_domain_list_name;
-            // 顧客ID、顧客コードに合わせて新規DB接続
-            $opt_setting_ses_domain_list_query = DB::connection($db_connection_name)->table('opt_setting_ses_domain_list');
-            $opt_setting_ses_domain_list_query->where('instance', "=", $select_ses_instance)->update([
-                'emergency_domain_list' => $emergency_domain_list,
-                'upd_date' => Carbon::now()->format('Y-m-d H:m:s')
-            ]);
+            if (!empty($transfer_flag)) {
+                // 転送用緊急ドメインの更新
+                $emergency_domain_list_name = 'emergency_domain_' . $select_ses_instance;
+                $emergency_domain_list = $request->$emergency_domain_list_name;
+                // 顧客ID、顧客コードに合わせて新規DB接続
+                $opt_setting_ses_domain_list_query = DB::connection($db_connection_name)->table('opt_setting_ses_domain_list');
+                $opt_setting_ses_domain_list_query->where('instance', "=", $select_ses_instance)->update([
+                    'emergency_domain_list' => $emergency_domain_list,
+                    'upd_date' => Carbon::now()->format('Y-m-d H:m:s')
+                ]);
+            }
 
             DB::commit();
         } catch (\Exception $e) {

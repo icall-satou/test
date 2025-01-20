@@ -22,6 +22,12 @@ return [
         0 => 'OFF'
     ],
 
+    // CSVクリーニング画面で[クレームアドレス疑惑を除外]項目を指定させるラジオボタンの選択肢
+    'IS_CLAIM_EXCLUDED_RADIO_LIST' => [
+        1 => 'ON',
+        0 => 'OFF'
+    ],
+
     // CSVクリーニング画面の一覧のAWSクリーニングありの顧客コードの「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢
     'CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST' => [
         1 => 'クリーニングデータ',
@@ -176,6 +182,16 @@ return [
     // 【定数】DL状況の表示文言
     'DL_STATUS_YES_NAME' => '完了', // ダウンロード済
     'DL_STATUS_NO_NAME' => '',      // 未ダウンロード
+
+    // 【定数】クレームアドレス疑惑を除外
+    // ON
+    'IS_CLAIM_EXCLUDED_ON' => 1,
+    // OFF
+    'IS_CLAIM_EXCLUDED_OFF' => 0,
+
+    // クレームアドレスリストを照合するフラグのデフォルト値
+    'USE_CLAIM_LIST_DEFAULT' => 1,
+
     // SPF情報
     'SPF_START' => 'v=spf1',
     // SPFのInclude:のリスト
