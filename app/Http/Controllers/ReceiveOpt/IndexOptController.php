@@ -34,12 +34,9 @@ class IndexOptController extends Controller
         //検索フォームで入力した条件
         $mail_address = "";                     // メールアドレス
         $opt_out_date = [];                     // オプトアウト時間
-        $client_code = $request->client_code;   // 顧客コード
+        $client_code = $request->client_code;   // 顧客コード ミドルウェアでチェック済みの値が入る
 
         $method = $request->method();
-
-        // 顧客コードデータを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
 
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
@@ -51,19 +48,15 @@ class IndexOptController extends Controller
                 ->with('mail_address', $mail_address)
                 ->with('opt_out_date', $opt_out_date)
                 ->with('client_code', $client_code)
-                ->with('client_code_data_sel', $client_code_data_sel)
-                ->with('search_form_close_flag', $search_form_close_flag);
+                ->with('search_form_close_flag', $search_form_close_flag)
+                ->with('display_count_list', [])
+                ->with('display_count_id', '');
         }
 
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
-            // 遷移前のURL(リファラー)を取得して、同じページ内での遷移かを判定
-            $referer = request()->headers->get('referer');
-            // リファラーに'/receive_opt'が含まれていれば同一ページからの遷移と判定
-            $is_same_page = $referer && strpos($referer, '/receive_opt') !== false;
-
             // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || $is_same_page) {
+            if (!empty($request->page) || session('deleted')) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_opt_search');
                 if (!empty($session)) {
@@ -72,10 +65,7 @@ class IndexOptController extends Controller
                     $mail_address = $session['mail_address'];
                     $opt_out_date = $session['opt_out_date'];
                 }
-                if (!empty($request->page)) {
-                    $client_code = $session['client_code'];
-                }
-                // 初回アクセス
+                // 初回アクセス 又は 管理コード変更時
             } else {
                 $request->session()->forget('receive_opt_search');
                 // 日時の項目を初期化
@@ -86,7 +76,6 @@ class IndexOptController extends Controller
                 $request->session()->put('receive_opt_search', [
                     'mail_address' => $mail_address,
                     'opt_out_date' => $opt_out_date,
-                    'client_code' => $client_code,
                 ]);
             }
         } elseif ($method == self::METHOD_MODE_POST) {
@@ -98,7 +87,6 @@ class IndexOptController extends Controller
                 // フォームから検索条件を取得
                 $mail_address = $request->mail_address;
                 $opt_out_date = $request->opt_out_date;
-                $client_code = $request->client_code;
 
                 if (!empty($opt_out_date['from'])) {
                     $opt_out_date['from'] = Carbon::parse($request->opt_out_date['from'])->format('Y-m-d H:i:00');
@@ -111,7 +99,6 @@ class IndexOptController extends Controller
                 $request->session()->put('receive_opt_search', [
                     'mail_address' => $mail_address,
                     'opt_out_date' => $opt_out_date,
-                    'client_code' => $client_code,
                 ]);
             } elseif ($request->btn_csv) {
                 // 「CSV」ボタン押下時
@@ -121,13 +108,6 @@ class IndexOptController extends Controller
                     $opt_out_date = $session['opt_out_date'];
                 }
             }
-        }
-
-        // 管理コードが選択された場合
-        if (intval($request->clientCodeSelector) === 1) {
-            // 検索条件を指定しているかのフラグ
-            // ※falseで検索フォームを開いたままにする
-            $search_form_close_flag = false;
         }
 
         // getOptDataBySearchFormに渡す検索フォームの条件
@@ -167,7 +147,6 @@ class IndexOptController extends Controller
             'opt_data_list',
             'mail_address',
             'opt_out_date',
-            'client_code_data_sel',
             'client_code',
             'search_form_close_flag',
             'display_count_list',

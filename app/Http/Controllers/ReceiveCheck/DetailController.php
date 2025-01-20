@@ -40,6 +40,12 @@ class DetailController extends Controller
         $mail_path = '';        // 各メールごとに設定されたメールパス
         $mail_base_path = "";   // メールファイル取得先のベースURL
 
+        // ミドルウェアでエラーが発生した場合
+        if (session()->has('fatal_error')) {
+            // 一時的な対応
+            abort(403);
+        }
+
         // 顧客コード取得
         $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->pluck('client_code')->toArray();
 

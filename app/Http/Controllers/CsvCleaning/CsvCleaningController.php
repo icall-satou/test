@@ -96,14 +96,9 @@ class CsvCleaningController extends Controller
 
         //var_dump(readlink(storage_path().config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY').config('const.csv_cleaning.CLEANING_CSV_SYMBOLICLINK_DIRECTRY')."/20230111201848_20221207_test2.csv"));
 
-        // 顧客コードプルダウンを取得
-        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
-        if (!$client_code) {
-            // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
-            reset($client_code_data_sel);
-            $client_code = key($client_code_data_sel);
-        } elseif ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客のデータを閲覧しようとしている場合は403ページにリダイレクト
+        // ミドルウェアでエラーが発生した場合
+        if (session()->has('fatal_error')) {
+            // 一時的な対応
             abort(403);
         }
 
@@ -129,7 +124,6 @@ class CsvCleaningController extends Controller
             'input_data',
             'csv_download_type_value',
             'client_code',
-            'client_code_data_sel',
             'use_awscleaning',
             'set_sfp_copy_str',
             'upload_flag',
@@ -161,6 +155,11 @@ class CsvCleaningController extends Controller
             , 'is_claim_excluded' => $request->is_claim_excluded ?? config('const.csv_cleaning.IS_CLAIM_EXCLUDED_OFF') // クレームアドレス疑惑を除外
         ];
 
+        // ミドルウェアでエラーが発生した場合
+        if (session()->has('fatal_error')) {
+            return redirect()->back()->withErrors(['errors' => 'アップロードに失敗しました']);
+        }
+
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $csv_download_type_value = self::CSV_DOWNLOAD_TYPE_NORMALDATA;
 
@@ -169,16 +168,6 @@ class CsvCleaningController extends Controller
         $filepath = config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY');
         // 顧客コード
         $client_code = $request->client_code;
-        if (!$client_code) {
-            $client_code = $request->hdn_client_code;
-        }
-
-        // 顧客コード一覧プルダウンを取得
-        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
-        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客のデータを操作しようとしている場合は403ページにリダイレクト
-            abort(403);
-        }
 
         // 顧客コードからM_CinentCodeの情報を取得
         $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_id, $client_code);
@@ -319,7 +308,6 @@ class CsvCleaningController extends Controller
             'input_data',
             'csv_download_type_value',
             'client_code',
-            'client_code_data_sel',
             'use_awscleaning',
             'set_sfp_copy_str',
             'upload_flag',

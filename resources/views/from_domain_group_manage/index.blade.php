@@ -1,5 +1,7 @@
 @extends('adminlte::page')
 
+@section('disabled_client_code', true)
+
 @section('title', 'FROMドメイングループ管理')
 
 @section('content_header')
@@ -67,7 +69,6 @@
         <div class="overflow-auto mw-100">
             {{ Form::open(['route' => 'from_domain_group_manage.delete', 'id' => 'form']) }}
             {{ Form::hidden('id', '', ['id' => 'id']) }}
-            {{ Form::hidden('client_code', $client_code, ['id' => 'client_code']) }}
             <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
                 <thead>
                     <th class="bg-white font-weight-normal">グループ名</th>

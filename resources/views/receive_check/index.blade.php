@@ -11,30 +11,6 @@
     {{ Form::open(['route' => 'receive_check.index', 'class' => 'mb-0' , 'id' => 'receive_check_form']) }}
         <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
 
-        {{-- 管理コード（クライアントコード） --}}
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-building mr-1"></i>
-                    管理コード
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-body" style="display: block;">
-                <div class="col-4">
-                    {{-- クライアントコードのプルダウン --}}
-                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                </div>
-            </div>
-        </div>
-
         {{-- 検索フォーム --}}
         @if ($search_form_close_flag)
             <div class="card collapsed-card">
@@ -316,15 +292,6 @@
             //modal
             $('.js-modal-close').on('click', function() {
                 closeModal();
-            });
-
-            // 顧客コードのselect要素を取得
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = `/receive_check/${sClientCode}/?clientCodeSelector=1`;
-                window.location.href = sUrl;
             });
 
             // display_countのセレクト変更時にフォームを送信

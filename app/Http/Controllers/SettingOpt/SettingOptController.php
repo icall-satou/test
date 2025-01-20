@@ -5,7 +5,6 @@ namespace App\Http\Controllers\SettingOpt;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SettingOpt\SettingOptRequest;
 use App\Http\Requests\SettingOpt\SettingOptUpdateRequest;
-use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\OptSettingRepositoryInterface;
 use App\Repositories\filter\OptSettingSesDomainRepositoryInterface;
 use App\Repositories\filter\OptSettingSesDomainListRepositoryInterface;
@@ -16,18 +15,15 @@ use Illuminate\Support\Facades\DB;
 
 class SettingOptController extends Controller
 {
-    protected $M_ClientCode_repository;
     protected $optSetting_repository;
     protected $optSettingSesDomain_repository;
     protected $optSettingSesDomainList_repository;
 
     public function __construct(
-        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         OptSettingRepositoryInterface $optSetting_repository,
         OptSettingSesDomainRepositoryInterface $optSettingSesDomain_repository,
         OptSettingSesDomainListRepositoryInterface $optSettingSesDomainList_repository
     ) {
-        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->optSetting_repository = $optSetting_repository;
         $this->optSettingSesDomain_repository = $optSettingSesDomain_repository;
         $this->optSettingSesDomainList_repository = $optSettingSesDomainList_repository;
@@ -44,9 +40,6 @@ class SettingOptController extends Controller
         $client_id = $user->client_id;          // 顧客ID
         $client_code = $request->client_code;   // 顧客コード
 
-        // 顧客コードデータを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
-
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
         if (session()->has('fatal_error')) {
@@ -56,7 +49,6 @@ class SettingOptController extends Controller
                 ->with('view_sel_ses_instance_list_flag', false)
                 ->with('select_ses_instance', '')
                 ->with('client_code', $client_code)
-                ->with('client_code_data_sel', $client_code_data_sel)
                 ->with('emergency_domain_list', []);
         }
 
@@ -139,7 +131,6 @@ class SettingOptController extends Controller
         }
 
         return view('setting_opt.index', compact(
-            'client_code_data_sel',
             'client_code',
             'opt_out_method',
             'view_sel_ses_instance_list_flag',
@@ -163,9 +154,6 @@ class SettingOptController extends Controller
         $user = Auth::user();
         $client_id = $user->client_id;          // 顧客ID
         $client_code = $request->client_code;   // 顧客コード
-
-        // 顧客コードデータを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
 
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
@@ -247,7 +235,6 @@ class SettingOptController extends Controller
         ]);
 
         return redirect()->route('setting_opt.index', compact(
-            'client_code_data_sel',
             'client_code',
             'opt_out_method'
         ))->with('message', $message);
