@@ -1,5 +1,7 @@
 @extends('adminlte::page')
 
+@section('disabled_client_code', true)
+
 @section('title', 'FROMドメイングループ管理')
 
 @section('content_header')
@@ -43,13 +45,13 @@
                     </div>
                 </div>
                 <div class="text-center">
-                    @can('auth_additional_update', 'CHECK')
+                    @if ($can_check_additional_update)
                         {{-- 削除権限がある顧客に表示 --}}
                         {{ Form::submit($op_name, ['class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{-- 権限がなければdisabled化 --}}
                         {{ Form::button($op_name, ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
-                    @endcan
+                    @endif
                 </div>
 
                 {{ Form::close() }}
@@ -67,7 +69,6 @@
         <div class="overflow-auto mw-100">
             {{ Form::open(['route' => 'from_domain_group_manage.delete', 'id' => 'form']) }}
             {{ Form::hidden('id', '', ['id' => 'id']) }}
-            {{ Form::hidden('client_code', $client_code, ['id' => 'client_code']) }}
             <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
                 <thead>
                     <th class="bg-white font-weight-normal">グループ名</th>
@@ -92,7 +93,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @can('auth_additional_update', 'CHECK')
+                                    @if ($can_check_additional_update)
                                         {{-- 削除権限がある顧客に表示 --}}
                                         <a href={{ route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code]) }}
                                             class="btn bg-gradient-dark">編集</a>
@@ -100,7 +101,7 @@
                                     @else
                                         {{ Form::button('編集', ['class' => 'btn bg-gradient-dark', 'id' => $data->id, 'disabled']) }}
                                         {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'disabled']) }}
-                                    @endcan
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

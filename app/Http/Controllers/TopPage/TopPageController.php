@@ -12,6 +12,7 @@ use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\SendCountRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
 use App\Libs\CommonCheckUseProductsClass;
+use App\Libs\CommonUtil;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Gate;
@@ -86,15 +87,15 @@ class TopPageController extends Controller
         $client_code = $request->client_code;       // 顧客コード
         $carrier_collection = collect(config('const.CARRIER_LIST'));  // キャリアリストのコレクション
 
-        // 顧客コード一覧データを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
-        if (!$client_code) {
-            // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
-            reset($client_code_data_sel);
-            $client_code = key($client_code_data_sel);
-        } elseif (!in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客の配信集計データを閲覧しようとしている場合は403ページにリダイレクト
-            abort(403);
+        try {
+            // 顧客コード一覧データを取得
+            $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
+
+            // 管理コードのチェック
+            $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel);
+        } catch (\Exception $e) {
+            // 他顧客のデータを閲覧しようとしている場合
+            //abort(403);
         }
 
         // 使用する商材に応じて追加 check+は除く
@@ -198,6 +199,7 @@ class TopPageController extends Controller
         $now = $now->format('Y-m-d');
         $week_ago = $week_ago->format('Y-m-d');
 
+        // client_code_data_selはナビゲーションバーで表示するため必要
         return view('dashboard', compact(
             'emergency_data',
             'client_data',

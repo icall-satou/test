@@ -8,32 +8,8 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
+    {{ Form::open(['route' => 'receive_opt.index', 'class' => 'mb-0', 'id' => 'receive_opt_form']) }}
     <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
-        {{ Form::open(['route' => 'receive_opt.index']) }}
-
-        {{-- 管理コード（クライアントコード） --}}
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-building mr-1"></i>
-                    管理コード
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-body" style="display: block;">
-                <div class="col-4">
-                    {{-- クライアントコードのプルダウン --}}
-                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                </div>
-            </div>
-        </div>
 
         {{-- 検索フォーム --}}
         @if ($search_form_close_flag)
@@ -100,99 +76,155 @@
                 {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
             @else
                 {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3']) }}
-                @can('auth_view', 'OPT')
+                @if ($can_opt_view)
                     {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
                 @else
                     {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
-                @endcan
+                @endif
             @endif
         </div>
     </div>
-    {{ Form::close() }}
     </div>
     </div>
 
+    {{ Form::close() }}
+
+    <div class="d-flex justify-content-between align-items-center mt-5">
+        <!-- 左側のコンテンツ -->
+        <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center mr-4">
+                <span class="text-black-50 mr-2">
+                    表示件数
+                </span>
+                <div>
+                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count', 'form' => 'receive_opt_form']) }}
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center mr-4">
+                <span class="text-black-50">
+                    検索結果
+                </span>
+                <span class="font-weight-bold mx-1">
+                    @if(session()->has('fatal_error'))
+                        0
+                    @else
+                        {{ number_format($opt_data_list->total()) }}
+                    @endif
+                </span>
+                <span class="text-black-50">
+                    件
+                </span>
+            </div>
+        </div>
+
+        @if(!session()->has('fatal_error'))
+            @if ($opt_data_list->hasPages())
+                <!-- 右側のページネーション -->
+                <div class="mt-3">
+                    {{ $opt_data_list->links() }}
+                </div>
+            @endif
+        @endif
+    </div>
+
     {{-- 検索結果 --}}
-    <div class="mt-5">
-        <div class="overflow-auto mw-100 mt-5">
-            <table id="opt_data_list" class="table table-bordered table-striped" style="word-break: keep-all;">
-                <thead>
-                    @foreach (config('const.receive_opt.OPT_SEARCH_DATA_VIEW_ITEM') as $item)
-                        <th class="bg-white font-weight-normal">{{ $item }}</th>
-                    @endforeach
-                </thead>
-                <tbody>
-                    @foreach ($opt_data_list as $mail_log)
-                        <tr>
-                            @can('auth_view', 'OPT')
-                                <td>{{ $mail_log['mail_address'] }}</td>
-                            @elsecan('auth_view_wildcard')
-                                {{-- * でマスクするかどうか --}}
-                                <td>{{ $mail_log['mail_address'] }}</td>
-                            @else
-                                <td>
-                                    @for ($i = 0, $length = strlen($mail_log['mail_address']); $i < $length; $i++)
-                                        *
-                                    @endfor
-                                </td>
-                            @endcan
+
+    <div class="overflow-auto mw-100 @if (!session()->has('fatal_error') && !$opt_data_list->hasPages()) mt-3 @endif">
+        <table id="opt_data_list" class="table table-bordered table-striped @if (!session()->has('fatal_error') && $opt_data_list->hasPages()) mb-0 @endif" style="word-break: keep-all;">
+            <thead>
+                @foreach (config('const.receive_opt.OPT_SEARCH_DATA_VIEW_ITEM') as $item)
+                    <th class="bg-white font-weight-normal">{{ $item }}</th>
+                @endforeach
+            </thead>
+            <tbody>
+                @foreach ($opt_data_list as $mail_log)
+                    <tr>
+                        @if ($can_opt_view)
+                            <td>{{ $mail_log['mail_address'] }}</td>
+                        @elseif ($can_opt_wildcard)
+                            {{-- * でマスクするかどうか --}}
+                            <td>{{ $mail_log['mail_address'] }}</td>
+                        @else
                             <td>
-                                @if ($mail_log['opt_in_flag'] && !$mail_log['opt_out_flag'])
-                                    {{ config('const.receive_opt.OPT_STATUS_LIST.1') }}
-                                @elseif ($mail_log['opt_in_flag'] && $mail_log['opt_out_flag'])
-                                    {{ config('const.receive_opt.OPT_STATUS_LIST.2') }}
-                                @elseif (!$mail_log['opt_in_flag'] && !$mail_log['opt_out_flag'])
-                                    {{ config('const.receive_opt.OPT_STATUS_LIST.3') }}
-                                @endif
+                                @for ($i = 0, $length = strlen($mail_log['mail_address']); $i < $length; $i++)
+                                    *
+                                @endfor
                             </td>
-                            <td>
-                                @if (isset($mail_log['opt_out_date']))
-                                    {{ $mail_log['opt_out_date'] }}
-                                @endif
-                            </td>
-                            <td>
-                                <div class="row">
-                                    <div class="col">
-                                        @can('auth_delete', 'OPT')
-                                            {{-- 顧客の権限が削除権限以上の時 --}}
-                                            <button class="btn btn-block bg-gradient-danger btn-xs"
-                                                onclick='getDetail("/receive_opt/opt_delete/{{ $client_code }}/{{ $mail_log['_id'] }}")'>
-                                                削除
-                                            </button>
-                                        @else
-                                            <button class="btn btn-block bg-gradient-danger btn-xs" disabled>
-                                                削除
-                                            </button>
-                                        @endcan
-                                    </div>
+                        @endif
+                        <td>
+                            @if ($mail_log['opt_in_flag'] && !$mail_log['opt_out_flag'])
+                                {{ config('const.receive_opt.OPT_STATUS_LIST.1') }}
+                            @elseif ($mail_log['opt_in_flag'] && $mail_log['opt_out_flag'])
+                                {{ config('const.receive_opt.OPT_STATUS_LIST.2') }}
+                            @elseif (!$mail_log['opt_in_flag'] && !$mail_log['opt_out_flag'])
+                                {{ config('const.receive_opt.OPT_STATUS_LIST.3') }}
+                            @endif
+                        </td>
+                        <td>
+                            @if (isset($mail_log['opt_out_date']))
+                                {{ $mail_log['opt_out_date'] }}
+                            @endif
+                        </td>
+                        <td>
+                            <div class="row">
+                                <div class="col">
+                                    @if ($can_opt_delete)
+                                        {{-- 顧客の権限が削除権限以上の時 --}}
+                                        <button class="btn btn-block bg-gradient-danger btn-xs"
+                                            onclick='getDetail("/receive_opt/opt_delete/{{ $client_code }}/{{ $mail_log['_id'] }}")'>
+                                            削除
+                                        </button>
+                                    @else
+                                        <button class="btn btn-block bg-gradient-danger btn-xs" disabled>
+                                            削除
+                                        </button>
+                                    @endif
                                 </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            <div class="d-flex justify-content-center align-items-center">
-                <div class="mb-3 mr-3">
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- 左側のコンテンツ -->
+            <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-black-50 mr-2">
+                        表示件数
+                    </span>
+                    <div>
+                        {{ Form::select(null, $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'receive_opt_form']) }}
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mr-4">
                     <span class="text-black-50">
                         検索結果
                     </span>
-                    <span class="font-weight-bold">
-                        @if (session()->has('fatal_error'))
+                    <span class="font-weight-bold mx-1">
+                        @if(session()->has('fatal_error'))
                             0
                         @else
-                            {{ $opt_data_list->total() }}
+                            {{ number_format($opt_data_list->total()) }}
                         @endif
                     </span>
                     <span class="text-black-50">
                         件
                     </span>
                 </div>
-
-                {{-- ページネーション --}}
-                @if (!session()->has('fatal_error'))
-                    {{ $opt_data_list->links() }}
-                @endif
             </div>
+
+            @if(!session()->has('fatal_error'))
+                @if ($opt_data_list->hasPages())
+                    <!-- 右側のページネーション -->
+                    <div class="mt-3">
+                        {{ $opt_data_list->links() }}
+                    </div>
+                @endif
+            @endif
         </div>
     </div>
 @stop
@@ -224,13 +256,11 @@
                 $('#opt_out_date_from').datetimepicker('maxDate', e.date);
             });
 
-            // 顧客コードのselect要素を取得
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = `/receive_opt/${sClientCode}`;
-                window.location.href = sUrl;
+            // display_countのセレクト変更時にフォームを送信
+            $('.display_count').on('change', function() {
+                var selectedValue = $(this).val();
+                $('.display_count').not(this).val(selectedValue);
+                $('#receive_opt_form').submit();
             });
         });
     </script>

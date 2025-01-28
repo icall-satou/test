@@ -23,30 +23,6 @@
     {{ Form::open(['route' => ['csv_cleaning.index'], 'files' => true, 'name' => 'upload', 'id' => 'upload']) }}
     @csrf
     <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
-        {{-- 管理コード（クライアントコード） --}}
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-building mr-1"></i>
-                    管理コード
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-body" style="display: block;">
-                <div class="col-4">
-                    {{-- クライアントコードのプルダウン --}}
-                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                </div>
-            </div>
-        </div>
-
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
@@ -240,6 +216,53 @@
                             </div>
                         </div>
                     </div>
+
+                    @if ($use_claim_list)
+                        {{-- クレームアドレスリストを照合する顧客に対して表示 --}}
+                        <div class="col form-group">
+                            <div class="row pr-xl-2 d-flex align-items-center">
+                                <div class="col-3 col-xl-4 d-flex align-items-center">
+                                    <label for="is_claim_excluded" class="col-form-label font-weight-normal">
+                                        クレームアドレス<br>疑惑を除外
+                                    </label>
+                                    <i class="tooltip-target fas fa-exclamation-circle ml-1 text-danger" data-tooltip="CSVファイル内のアドレスに特定パターンの文字が含まれている場合、精査対象から除外します。"></i>
+                                </div>
+                                <div class="col-9 col-xl-8">
+                                    <div class="d-flex custom-control custom-switch">
+                                        @php
+                                            $toggle_on = 1;  //トグルをONにした時の値
+                                            $toggle_off = 0; //トグルをOFFにした時の値
+                                            $toggle_id = 'is_claim_excluded'; //トグルのID
+                                            $checkbox_name = $toggle_id; //input(hidden,チェックボックス)のname
+                                            $old = old($checkbox_name, $input_data['is_claim_excluded']);
+
+                                            //デフォルトのチェック状態
+                                            $check_default = false;
+                                            //チェック外されたらOFFにする
+                                            if($old == $toggle_on){
+                                                $check_default = true;
+                                            }
+                                        @endphp
+                                        <input type="hidden" name="{{ $checkbox_name }}" value="{{ $toggle_off }}">
+                                        <input type="checkbox" name="{{ $checkbox_name }}" id="{{ $toggle_id }}" class="custom-control-input" value="{{ $toggle_on }}" @if($check_default) checked="checked" @endif>
+                                        <label for="{{ $toggle_id }}" class="custom-control-label">
+                                            @foreach (config('const.csv_cleaning.IS_CLAIM_EXCLUDED_RADIO_LIST') as $key => $value)
+                                                @php
+                                                    $toggle_text_id = $toggle_id.'_unchecked';
+                                                    if ($key == $toggle_on){
+                                                        $toggle_text_id = $toggle_id.'_checked';
+                                                    }
+                                                @endphp
+                                                <span id="{{ $toggle_text_id }}" class="d-none">
+                                                    {{ $value }}
+                                                </span>
+                                            @endforeach
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- コンポーネントの確認ダイアログを表示する --}}
@@ -250,12 +273,12 @@
                 <x-check-dialog-button id="check_same_name_file" title_text="連続で同名ファイルをセットしようとしています" text="セットしてよろしいですか？" />
 
                 <div class="text-center">
-                    @can('auth_additional_update', 'CLEAN')
+                    @if ($can_clean_additional_update)
                         {{-- 追加/更新権限のある顧客に表示 --}}
                         {{ Form::button('アップロード', ['id' => 'btn_upload', 'class' => 'btn bg-gradient-info col-3']) }}
                     @else
                         {{ Form::button('アップロード', ['class' => 'btn bg-gradient-info col-3', 'disabled']) }}
-                    @endcan
+                    @endif
                 </div>
             </div>
         </div>
@@ -309,7 +332,7 @@
                                 @endif
                             @endforeach
                         </td>
-                        @can('auth_view', 'CLEAN')
+                        @if ($can_clean_view)
                             {{-- 情報表示権限のある顧客に表示 --}}
                             <td>
                                 <div class="d-flex">
@@ -343,9 +366,9 @@
                                     </button>
                                 </div>
                             </td>
-                        @endcan
+                        @endif
 
-                        @can('auth_additional_update', 'CLEAN')
+                        @if ($can_clean_additional_update)
                             {{-- 追加/更新権限のある顧客に表示 --}}
                             <td>
                                 <button class="btn btn-block bg-gradient-dark btn-xs mb-2" type="button"
@@ -409,7 +432,7 @@
                                     キャンセル
                                 </button>
                             </td>
-                        @endcan
+                        @endif
                         <input type="hidden" id="status_value{{ $data['log_id'] }}" value="{{$data['status_value']}}">
                     </tr>
                 @endforeach
@@ -434,7 +457,6 @@
     </div>
     {{ Form::hidden('action_no', 0, ['id' => 'action_no']) }}
     {{ Form::hidden('log_id', 0, ['id' => 'log_id']) }}
-    {{ Form::hidden('hdn_client_code', '', ['id' => 'hdn_client_code']) }}
     {{ Form::hidden('set_csv_download_type', 1, ['id' => 'set_csv_download_type']) }}
     {{ Form::close() }}
 @stop
@@ -452,18 +474,10 @@
                 @endforeach
             @endif
 
-            // 顧客コードのselect要素を取得
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            var client_code = oClientCodeSelectElement.value;
+            // 管理コード
+            var client_code = "{{ $client_code }}";
             // ログインユーザーid
             var user_id = "{{ Auth::user()->id }}";
-
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = "/csv_cleaning/" + sClientCode
-                window.location.href = sUrl;
-            });
 
             // ファイルアップロード時、ファイルサイズチェック・ファイル名表示
             document.getElementById('csvfile_upload').addEventListener('change', function() {
@@ -563,6 +577,14 @@
                         // ONの場合
                         input_data[user_id][client_code]['dlkey_input_type'] = document.querySelector('input[name="dlkey_input_type"]:checked').value;
                     }
+                    // クレームアドレス疑惑を除外
+                    @if ($use_claim_list)
+                        input_data[user_id][client_code]['is_claim_excluded'] = 0;
+                        if (document.querySelector('input[name="is_claim_excluded"]:checked')) {
+                            // ONの場合
+                            input_data[user_id][client_code]['is_claim_excluded'] = document.querySelector('input[name="is_claim_excluded"]:checked').value;
+                        }
+                    @endif
 
                     // クリーニング種別が「CLEAN+」の場合に表示される項目
                     @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
@@ -611,17 +633,17 @@
 
                     // DLKey入力（前回の入力がOFFの場合、各値を変更）
                     if (!input_data[user_id][client_code]['dlkey_input_type']) {
-                        var toggle_id_name = 'dlkey_input_type';    // トグルのID
-                        var toggle_off = 0;                         // トグルをOFFにした時の値
-                        var dlkey_input_type_select = document.getElementById(toggle_id_name);   // チェックボックス要素
-                        var hidden_dlkey_input_type = document.querySelector('input[type="hidden"][name="' + toggle_id_name + '"]'); // hidden要素
-                        var toggle_on_text = document.getElementById(toggle_id_name + '_checked');       // ON状態のテキスト
-                        var toggle_off_text = document.getElementById(toggle_id_name + '_unchecked');    // OFF状態のテキスト
-                        dlkey_input_type_select.checked = false;    // チェックボックスをOFFにする
-                        hidden_dlkey_input_type.value = toggle_off; // hidden要素の値をOFFにする
-                        toggle_on_text.classList.add('d-none');     // ON状態のテキストを非表示
-                        toggle_off_text.classList.remove('d-none'); // OFF状態のテキストを表示
+                        var toggle_off = 0; // トグルをOFFにした時の値
+                        setToggleStatus('dlkey_input_type', toggle_off);
                     }
+
+                    // クレームアドレス疑惑を除外（前回の入力がONの場合、各値を変更）
+                    @if ($use_claim_list)
+                        if (input_data[user_id][client_code]['is_claim_excluded']) {
+                            var toggle_on = 1;  // トグルをONにした時の値
+                            setToggleStatus('is_claim_excluded', toggle_on);
+                        }
+                    @endif
 
                     // クリーニング種別が「CLEAN+」の場合に表示される項目
                     @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') && $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
@@ -668,6 +690,17 @@
         $('label[for="' + toggle_id + '"]').on('click', function() {
             changeToggleText(toggle_id);
         });
+
+        @if ($use_claim_list)
+            // クレームアドレス疑惑を除外
+            let toggle_id_is_claim_excluded = 'is_claim_excluded';
+            // トグルボタン横のテキストを表示
+            setToggleText(toggle_id_is_claim_excluded);
+            // トグルボタンクリック時にチェックボックスの値切替
+            $('label[for="' + toggle_id_is_claim_excluded + '"]').on('click', function() {
+                changeToggleText(toggle_id_is_claim_excluded);
+            });
+        @endif
 
         // コピーボタン押下時の処理
         $('#btn_spfcopy').click(function() {
@@ -858,7 +891,6 @@
         function submitForCsvDownload (p_nActionNo, p_nLogId, p_sClientCode) {
             $('#action_no').val(p_nActionNo);
             $('#log_id').val(p_nLogId);
-            $('#hdn_client_code').val(p_sClientCode);
             var sTargetName = '#csv_download_type' + p_nLogId;
             var nDownloadType = $(sTargetName).val();
             $('#set_csv_download_type').val(nDownloadType);

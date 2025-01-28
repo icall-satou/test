@@ -8,6 +8,7 @@ use App\Providers\RouteServiceProvider;
 use App\Repositories\iPAX_DBReference\D_UploadCsvFileRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
+use App\Repositories\iPAX_DBReference\DBReference_M_ClientCodeRepositoryInterface;
 //use App\Providers\SftpServiceProvider;
 
 //use Illuminate\Http\File;
@@ -46,6 +47,7 @@ class CsvCleaningController extends Controller
     protected $M_ClientCodeRepository;
     protected $M_ClientRepository;
     protected $D_UploadCsvFileRepository;
+    protected $DBReference_M_ClientCodeRepository;
 
     public $sfp_copy_str = "";                       // SFPコピー文字列
 
@@ -54,11 +56,13 @@ class CsvCleaningController extends Controller
     public function __construct(
         D_UploadCsvFileRepositoryInterface $D_UploadCsvFileRepository,
         M_ClientRepositoryInterface $M_ClientRepository,
-        M_ClientCodeRepositoryInterface $M_ClientCodeRepository
+        M_ClientCodeRepositoryInterface $M_ClientCodeRepository,
+        DBReference_M_ClientCodeRepositoryInterface $DBReference_M_ClientCodeRepository
     ) {
         $this->D_UploadCsvFileRepository = $D_UploadCsvFileRepository;
         $this->M_ClientRepository = $M_ClientRepository;
         $this->M_ClientCodeRepository = $M_ClientCodeRepository;
+        $this->DBReference_M_ClientCodeRepository = $DBReference_M_ClientCodeRepository;
         $this->sfp_copy_str = config('const.csv_cleaning.SPF_START') . ' ' . implode(' ', array_map(function($item) {
             return 'include:' . $item;
         }, config('const.csv_cleaning.SPF_INCLUDE'))) . ' ' . config('const.csv_cleaning.SPF_END');
@@ -84,6 +88,7 @@ class CsvCleaningController extends Controller
             , 'cleaning_processtype' => $request->cleaning_processtype ?? self::CLEANING_PROCESSTYPE_FULL // クリーニング方法
             , 'dlkey_input_type' => $request->dlkey_input_type ?? config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON') // DLKey入力
             , 'from_address' => $request->from_address ?? '' // Fromアドレス
+            , 'is_claim_excluded' => $request->is_claim_excluded ?? config('const.csv_cleaning.IS_CLAIM_EXCLUDED_OFF') // クレームアドレス疑惑を除外
         ];
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $csv_download_type_value = self::CSV_DOWNLOAD_TYPE_NORMALDATA;
@@ -91,19 +96,14 @@ class CsvCleaningController extends Controller
 
         //var_dump(readlink(storage_path().config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY').config('const.csv_cleaning.CLEANING_CSV_SYMBOLICLINK_DIRECTRY')."/20230111201848_20221207_test2.csv"));
 
-        // 顧客コードプルダウンを取得
-        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
-        if (!$client_code) {
-            // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
-            reset($client_code_data_sel);
-            $client_code = key($client_code_data_sel);
-        } elseif ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客のデータを閲覧しようとしている場合は403ページにリダイレクト
+        // ミドルウェアでエラーが発生した場合
+        if (session()->has('fatal_error')) {
+            // 一時的な対応
             abort(403);
         }
 
         // 顧客コードからM_CinentCodeの情報を取得
-        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_code);
+        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_id, $client_code);
         // AWSクリーニングを使用するかどうかのフラグを取得する
         $use_awscleaning = intval($clientcode_info->use_awscleaning);
         // 利用するクリーニングサーバーIDを取得する
@@ -111,6 +111,8 @@ class CsvCleaningController extends Controller
         // 表示データを取得
         $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
         $upload_csv_data_paginate = $this->paginate;
+        // 「クレームアドレス疑惑を除外」項目の表示フラグを取得する
+        $use_claim_list = $this->getUseClaimList($client_code);
 
         $request->session()->forget('csv_cleaning');
 
@@ -122,11 +124,11 @@ class CsvCleaningController extends Controller
             'input_data',
             'csv_download_type_value',
             'client_code',
-            'client_code_data_sel',
             'use_awscleaning',
             'set_sfp_copy_str',
             'upload_flag',
-            'upload_csv_data_paginate'
+            'upload_csv_data_paginate',
+            'use_claim_list'
         ));
     }
 
@@ -150,7 +152,13 @@ class CsvCleaningController extends Controller
             , 'cleaning_processtype' => $request->cleaning_processtype ?? self::CLEANING_PROCESSTYPE_FULL // クリーニング方法
             , 'dlkey_input_type' => $request->dlkey_input_type ?? config('const.csv_cleaning.DLKEY_INPUT_TYPE_ON') // DLKey入力
             , 'from_address' => $request->from_address ?? '' // Fromアドレス
+            , 'is_claim_excluded' => $request->is_claim_excluded ?? config('const.csv_cleaning.IS_CLAIM_EXCLUDED_OFF') // クレームアドレス疑惑を除外
         ];
+
+        // ミドルウェアでエラーが発生した場合
+        if (session()->has('fatal_error')) {
+            return redirect()->back()->withErrors(['errors' => 'アップロードに失敗しました']);
+        }
 
         // CSVクリーニング画面の一覧の「その他CSV出力」の出力内容を指定させるラジオボタンの選択肢(デフォルト値)
         $csv_download_type_value = self::CSV_DOWNLOAD_TYPE_NORMALDATA;
@@ -160,19 +168,9 @@ class CsvCleaningController extends Controller
         $filepath = config('const.csv_cleaning.CLEANING_CSV_STORAGE_DIRECTRY');
         // 顧客コード
         $client_code = $request->client_code;
-        if (!$client_code) {
-            $client_code = $request->hdn_client_code;
-        }
-
-        // 顧客コード一覧プルダウンを取得
-        $client_code_data_sel = $this->M_ClientCodeRepository->makeClientCodeSel($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
-        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客のデータを操作しようとしている場合は403ページにリダイレクト
-            abort(403);
-        }
 
         // 顧客コードからM_CinentCodeの情報を取得
-        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_code);
+        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_id, $client_code);
         // AWSクリーニングを使用するかどうかのフラグを取得する
         $use_awscleaning = intval($clientcode_info->use_awscleaning);
         // 利用するクリーニングサーバーIDを取得する
@@ -280,6 +278,7 @@ class CsvCleaningController extends Controller
                 $csv_insertdata['sendmail_domain_list'] = $sendmail_domain_list;
                 $csv_insertdata['use_dbcleaning'] = $use_dbcleaning;
                 $csv_insertdata['dlkey_input_type'] = intval($request->dlkey_input_type);
+                $csv_insertdata['is_claim_excluded'] = intval($request->is_claim_excluded);
 
                 $this->D_UploadCsvFileRepository->insertUploadCsvCleaning($csv_insertdata, $cleaning_server_id);
 
@@ -299,6 +298,9 @@ class CsvCleaningController extends Controller
         $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
         $upload_csv_data_paginate = $this->paginate;
 
+        // 「クレームアドレス疑惑を除外」項目の表示フラグを取得する
+        $use_claim_list = $this->getUseClaimList($client_code);
+
         $set_sfp_copy_str = $this->sfp_copy_str;
 
         return view('csv_cleaning.index', compact(
@@ -306,11 +308,11 @@ class CsvCleaningController extends Controller
             'input_data',
             'csv_download_type_value',
             'client_code',
-            'client_code_data_sel',
             'use_awscleaning',
             'set_sfp_copy_str',
             'upload_flag',
-            'upload_csv_data_paginate'
+            'upload_csv_data_paginate',
+            'use_claim_list'
         ));
     }
 
@@ -388,5 +390,22 @@ class CsvCleaningController extends Controller
     {
         $spf_info = urldecode($request->spf_info);
         return view('csv_cleaning.modal_spf_copy', compact('spf_info'));
+    }
+
+    /**
+     * クレームアドレスリストを照合するフラグを取得する
+     *
+     * @param  string $client_code  : 管理コード
+     * @return int                  : クレームアドレスリストを照合するフラグ
+     */
+    public function getUseClaimList($client_code)
+    {
+        $db_client_code_data = $this->DBReference_M_ClientCodeRepository->getClientCodeData($client_code);
+        $use_claim_list = config('const.csv_cleaning.USE_CLAIM_LIST_DEFAULT');
+        if (isset($db_client_code_data->use_claim_list)) {
+            $use_claim_list = intval($db_client_code_data->use_claim_list);
+        }
+
+        return $use_claim_list;
     }
 }

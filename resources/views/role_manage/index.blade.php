@@ -6,6 +6,8 @@
 
 @extends('adminlte::page')
 
+@section('disabled_client_code', true)
+
 @section('title', 'ロール管理')
 
 @section('content_header')

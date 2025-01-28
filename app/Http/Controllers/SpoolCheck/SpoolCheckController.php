@@ -3,23 +3,17 @@
 namespace App\Http\Controllers\SpoolCheck;
 
 use App\Http\Controllers\Controller;
-
-use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\opt_Api\OptSpoolRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class SpoolCheckController extends Controller
 {
-
-    private $M_ClientCode_repository;
     private $OptSpool_repository;
 
     public function __construct(
-        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         OptSpoolRepositoryInterface $OptSpool_repository
     ) {
-        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->OptSpool_repository = $OptSpool_repository;
     }
 
@@ -35,9 +29,6 @@ class SpoolCheckController extends Controller
         $client_code = $request->client_code; // 顧客コード
         $carrier_list = config('const.CARRIER_LIST'); // キャリア一覧
 
-        // 管理コード一覧データを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
-
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
         if (session()->has('fatal_error')) {
@@ -46,8 +37,7 @@ class SpoolCheckController extends Controller
                 ->with('display_data', $carrier_list)
                 ->with('all_total_data', 0)
                 ->with('lock_carrier', '')
-                ->with('client_code', $client_code)
-                ->with('client_code_data_sel', $client_code_data_sel);
+                ->with('client_code', $client_code);
         }
 
         // 送信メールコマンドカウント
@@ -59,8 +49,7 @@ class SpoolCheckController extends Controller
                 ->with('display_data', $carrier_list)
                 ->with('all_total_data', 0)
                 ->with('lock_carrier', '')
-                ->with('client_code', $client_code)
-                ->with('client_code_data_sel', $client_code_data_sel);
+                ->with('client_code', $client_code);
         }
 
         // 削除中ロックファイル存在チェック
@@ -97,7 +86,6 @@ class SpoolCheckController extends Controller
 
         return view('spool_check.index', compact(
             'client_code',
-            'client_code_data_sel',
             'spool_data',
             'lock_carrier',
             'display_data',

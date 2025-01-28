@@ -5,28 +5,25 @@ namespace App\Http\Controllers\SettingOpt;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SettingOpt\SettingOptRequest;
 use App\Http\Requests\SettingOpt\SettingOptUpdateRequest;
-use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\OptSettingRepositoryInterface;
 use App\Repositories\filter\OptSettingSesDomainRepositoryInterface;
 use App\Repositories\filter\OptSettingSesDomainListRepositoryInterface;
 use App\Libs\CommonStringClass;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class SettingOptController extends Controller
 {
-    protected $M_ClientCode_repository;
     protected $optSetting_repository;
     protected $optSettingSesDomain_repository;
     protected $optSettingSesDomainList_repository;
 
     public function __construct(
-        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         OptSettingRepositoryInterface $optSetting_repository,
         OptSettingSesDomainRepositoryInterface $optSettingSesDomain_repository,
         OptSettingSesDomainListRepositoryInterface $optSettingSesDomainList_repository
     ) {
-        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->optSetting_repository = $optSetting_repository;
         $this->optSettingSesDomain_repository = $optSettingSesDomain_repository;
         $this->optSettingSesDomainList_repository = $optSettingSesDomainList_repository;
@@ -43,9 +40,6 @@ class SettingOptController extends Controller
         $client_id = $user->client_id;          // 顧客ID
         $client_code = $request->client_code;   // 顧客コード
 
-        // 顧客コードデータを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
-
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
         if (session()->has('fatal_error')) {
@@ -55,11 +49,14 @@ class SettingOptController extends Controller
                 ->with('view_sel_ses_instance_list_flag', false)
                 ->with('select_ses_instance', '')
                 ->with('client_code', $client_code)
-                ->with('client_code_data_sel', $client_code_data_sel);
+                ->with('emergency_domain_list', []);
         }
 
         // オプトアウト設定を取得
         $opt_setting = $this->optSetting_repository->getOptSetting($client_code);
+
+        // 転送機能の利用フラグ取得
+        $transfer_flag = $opt_setting["transfer_flag"] ?? false;
 
         // オプトアウト形式を取得
         $opt_out_method = $opt_setting["opt_out_method"];
@@ -68,6 +65,7 @@ class SettingOptController extends Controller
         $opt_setting_domain_list = $this->optSettingSesDomainList_repository->getDomainList($client_code);
         $sel_ses_instance_list = [];    // 「指定回線」項目のプルダウンに表示する選択肢
         $sel_domain_list = [];          // インスタンス毎のドメインリストを表示するプルダウンデータ
+        $emergency_domain_list = [];    // 転送用緊急ドメインリスト
 
         foreach ($opt_setting_domain_list as $value) {
             if (!isset($value["instance"])) {
@@ -89,6 +87,13 @@ class SettingOptController extends Controller
                     $domain_list[$domain] = $domain;
                 }
                 $sel_domain_list[$instance] = $domain_list;
+
+                // 転送用緊急ドメインリストを取得
+                $emergency_domain_list[$instance] = $value["emergency_domain_list"] ?? [];
+                if (empty($emergency_domain_list[$instance])) {
+                    // 緊急ドメインリストが未設定の場合、domain_listの0番目のドメインを緊急ドメインとする
+                    $emergency_domain_list[$instance] = reset($domain_list);
+                }
             }
         }
 
@@ -126,14 +131,15 @@ class SettingOptController extends Controller
         }
 
         return view('setting_opt.index', compact(
-            'client_code_data_sel',
             'client_code',
             'opt_out_method',
             'view_sel_ses_instance_list_flag',
             'sel_ses_instance_list',
             'select_ses_instance',
             'sel_domain_list',
-            'opt_setting_domain_each_carrier'
+            'opt_setting_domain_each_carrier',
+            'emergency_domain_list',
+            'transfer_flag'
         ));
     }
 
@@ -149,9 +155,6 @@ class SettingOptController extends Controller
         $client_id = $user->client_id;          // 顧客ID
         $client_code = $request->client_code;   // 顧客コード
 
-        // 顧客コードデータを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
-
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
         if (session()->has('fatal_error')) {
@@ -163,13 +166,6 @@ class SettingOptController extends Controller
         $select_ses_instance = $request->sel_ses_instance;  // 指定回線
         $message = "設定が完了しました。";                  // 設定完了時に表示するメッセージ
 
-        // オプト設定を更新する
-        $update_data = [
-            'opt_out_method' => $opt_out_method,
-            'upd_date' => Carbon::now()->format('Y-m-d H:m:s')
-        ];
-        $this->optSetting_repository->updateOptSetting($client_code, $update_data);
-
         // 各キャリア毎のFromドメイン設定を更新する
         $select_domain_list = [];   // 更新するFromドメイン設定
         foreach (config('const.CARRIER_LIST') as $key => $carrier) {
@@ -178,8 +174,60 @@ class SettingOptController extends Controller
             $sel_domain_list_name = 'sel_domain_list_' . $select_ses_instance . $carrier_name;  // name属性取得
             $select_domain_list[$carrier] = $request->$sel_domain_list_name;                    // 各キャリアに設定したFromドメインを取得
         }
-        // 指定インスタンスの各キャリアに設定するドメインを更新する
-        $this->optSettingSesDomain_repository->updateDomain($client_code, $select_ses_instance, $select_domain_list);
+
+        try {
+            DB::beginTransaction();
+
+            // オプト設定を更新する
+            $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+            $update_data = [
+                'opt_out_method' => $opt_out_method,
+                'upd_date' => Carbon::now()->format('Y-m-d H:m:s')
+            ];
+
+            // 顧客ID、顧客コードに合わせて新規DB接続
+            $opt_setting_query = DB::connection($db_connection_name)->table('opt_setting');
+            $transfer_flag = $opt_setting_query->value('transfer_flag');
+            // データ更新
+            $opt_setting_query->update($update_data);
+
+
+            // 指定インスタンスの各キャリアに設定するドメインを更新する
+            foreach ($select_domain_list as $carrier => $domain) {
+                // 顧客ID、顧客コードに合わせて新規DB接続
+                $opt_setting_ses_domain_query = DB::connection($db_connection_name)->table('opt_setting_ses_domain');
+
+                $opt_setting_ses_domain_query->where('instance', "=", $select_ses_instance);
+                if (isset(config('const.OPT_SETTING_SES_DOMAIN_UPDATE')[$carrier])) {
+                    // 他キャリアも同様の内容で更新する場合
+                    $opt_setting_ses_domain_query->whereIn('carrier', config('const.OPT_SETTING_SES_DOMAIN_UPDATE')[$carrier]);
+                } else {
+                    // それ以外
+                    $opt_setting_ses_domain_query->where('carrier', "=", $carrier);
+                }
+                $opt_setting_ses_domain_query->update([
+                    "domain" => $domain,
+                    "upd_date" => Carbon::now()->format('Y-m-d H:m:s')
+                ]);
+            }
+
+            if (!empty($transfer_flag)) {
+                // 転送用緊急ドメインの更新
+                $emergency_domain_list_name = 'emergency_domain_' . $select_ses_instance;
+                $emergency_domain_list = $request->$emergency_domain_list_name;
+                // 顧客ID、顧客コードに合わせて新規DB接続
+                $opt_setting_ses_domain_list_query = DB::connection($db_connection_name)->table('opt_setting_ses_domain_list');
+                $opt_setting_ses_domain_list_query->where('instance', "=", $select_ses_instance)->update([
+                    'emergency_domain_list' => $emergency_domain_list,
+                    'upd_date' => Carbon::now()->format('Y-m-d H:m:s')
+                ]);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->withErrors(['errors' => '設定に失敗しました。']);
+        }
 
         // セッションに条件を保存
         $request->session()->put('setting_opt', [
@@ -187,7 +235,6 @@ class SettingOptController extends Controller
         ]);
 
         return redirect()->route('setting_opt.index', compact(
-            'client_code_data_sel',
             'client_code',
             'opt_out_method'
         ))->with('message', $message);

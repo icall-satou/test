@@ -26,6 +26,9 @@ function openModal() {
 function closeModal() {
 	$('#modalWrap').css('display', 'none');
 	$('body').css({ 'overflow': '', 'padding-right': '' });
+
+	// モーダル内にツールチップがある場合は非表示
+	$('.tooltip-inner').hide();
 }
 // modalを閉じる時の共通処理
 $('.js-modal-close').on('click', function() {

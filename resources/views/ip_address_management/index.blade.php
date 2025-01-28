@@ -1,5 +1,7 @@
 @extends('adminlte::page')
 
+@section('disabled_client_code', true)
+
 @section('title', 'IPアドレス管理')
 
 @section('content_header')

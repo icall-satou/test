@@ -119,6 +119,7 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
             'sendmail_domain_list' => $data['sendmail_domain_list'],
             'use_dbcleaning' => $data['use_dbcleaning'],
             'dlkey_input_type' => $data['dlkey_input_type'],
+            'is_claim_excluded' => $data['is_claim_excluded'],
         ]);
     }
 

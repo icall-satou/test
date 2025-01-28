@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\Controllers\CommonSetting\CommonSettingController;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Auth;
 use App\Libs\CommonCheckUseProductsClass;
 use App\Models\iPAX_Client_Manage\D_ClientRole;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepository;
@@ -38,6 +39,12 @@ class AuthServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->registerPolicies();
+
+        // カスタムユーザープロバイダーを設定
+        // ログインのpasswordをチェックするためにオーバーライドしたCustomUserProviderを使用
+        Auth::provider('eloquent', function ($app, array $config) {
+            return new CustomUserProvider($config['model']);
+        });
 
         // [顧客管理]メニューの表示制御
         Gate::define("manage_auth", function ($user) {

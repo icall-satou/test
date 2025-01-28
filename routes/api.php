@@ -20,4 +20,4 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::post('/receive_opt_ng_word_api', [CheckOptNgWordApi::class, 'main']);
+Route::get('/receive_opt_ng_word_api', [CheckOptNgWordApi::class, 'main']);

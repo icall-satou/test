@@ -45,7 +45,8 @@ class D_ClientAccountRepository implements D_ClientAccountRepositoryInterface
 
         $query = $query->with('client.client_code');
 
-        return $query->get();
+        // 顧客名で昇順ソート
+        return $query->get()->sortBy('client.client_name');
     }
 
     /**
@@ -69,6 +70,31 @@ class D_ClientAccountRepository implements D_ClientAccountRepositoryInterface
         } else {
             // アカウントが見つからない場合の例外を投げる
             throw new \Exception("該当のアカウントは見つかりません");
+        }
+    }
+
+    /**
+     * 指定アカウントの取得
+     * @param int $id
+     * @return object
+     */
+    public function getAccount($id)
+    {
+        return D_ClientAccount::find($id);
+    }
+
+    /**
+     * アカウント更新
+     * @param array $data
+     * @return void
+     */
+    public function updateAccount($data)
+    {
+        $account = D_ClientAccount::find($data['id']);
+        if ($account) {
+            $account->update($data);
+        } else {
+            throw new \Exception();
         }
     }
 }

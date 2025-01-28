@@ -112,7 +112,7 @@ class ClientManageController extends Controller
             return redirect()->intended(RouteServiceProvider::HOME); //ログイン後のリダイレクト
         }
 
-        return redirect()->back()->withError(['errors' => 'ログインに失敗しました']);
+        return redirect()->back()->withErrors(['errors' => 'ログインに失敗しました']);
     }
 
     /**
@@ -138,7 +138,7 @@ class ClientManageController extends Controller
             $this->D_ClientAccount_repository->deleteClientAccount($request->account_id);
             return redirect()->back()->with(['message' => '削除しました']);
         } catch (\Exception $e) {
-            return redirect()->back()->withError(['errors' => '削除に失敗しました']);
+            return redirect()->back()->withErrors(['errors' => '削除に失敗しました']);
         }
     }
 
@@ -155,7 +155,7 @@ class ClientManageController extends Controller
             return redirect()->route('ip_address_management.index'); //ログイン後のリダイレクト
         }
 
-        return redirect()->back()->withError(['errors' => 'ログインに失敗しました']);
+        return redirect()->back()->withErrors(['errors' => 'ログインに失敗しました']);
     }
 
     /**
@@ -171,6 +171,6 @@ class ClientManageController extends Controller
             return redirect()->route('view_setting.index'); //ログイン後のリダイレクト
         }
 
-        return redirect()->back()->withError(['errors' => 'ログインに失敗しました']);
+        return redirect()->back()->withErrors(['errors' => 'ログインに失敗しました']);
     }
 }

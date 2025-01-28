@@ -191,9 +191,9 @@ return [
     'dashboard_url' => 'home',
     'logout_url' => 'logout',
     'login_url' => 'login',
-    'register_url' => 'register',
-    'password_reset_url' => 'password/reset',
-    'password_email_url' => 'password/email',
+    //'register_url' => 'register',
+    //'password_reset_url' => 'password/reset',
+    //'password_email_url' => 'password/email',
     'profile_url' => false,
 
     /*
@@ -345,6 +345,11 @@ return [
                 [
                     'text' => '顧客管理',
                     'url'  => 'client_manage',
+                    'can'  => 'manage_auth', //認可の設定
+                ],
+                [
+                    'text' => 'アカウント管理',
+                    'url'  => 'account_manage',
                     'can'  => 'manage_auth', //認可の設定
                 ],
                 [
