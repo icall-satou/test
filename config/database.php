@@ -584,7 +584,7 @@ return [
         ],
         'filter322' => [
             // OPT+031:株式会社オールライト様
-            'nes' => [
+            'art' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.78',
                 'port' => '27017',
