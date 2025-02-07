@@ -54,10 +54,15 @@ class SettingOptUpdateRequest extends FormRequest
 
         // 緊急ドメインのバリデーション設定
         $emergency_domain_list_name = 'emergency_domain_' . $select_ses_instance;
-        $return_rules[$emergency_domain_list_name] = [
-            'required',
-            'array',
-        ];
+
+        // 転送機能が有効の場合、緊急ドメインを必須にする
+        $transfer_flag = $this->input('transfer_flag');
+        if ($transfer_flag) {
+            $return_rules[$emergency_domain_list_name][] = 'required';
+        }
+
+        $return_rules[$emergency_domain_list_name][] = 'array';
+
         $return_rules[$emergency_domain_list_name . '.*'] = 'string|distinct';
 
         return $return_rules;
