@@ -165,7 +165,7 @@ return [
                 'wan_ip' => '163.43.103.152',
             ],
         ],
-        
+
         'filter199' => [
             // OPT+003:日本投資機構
             'ntk' => [
@@ -582,6 +582,18 @@ return [
                 'wan_ip' => '27.133.132.245',
             ],
         ],
+        'filter322' => [
+            // OPT+031:株式会社オールライト様
+            'art' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.78',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'aB8oRiOIvP3dmco',
+                'wan_ip' => '59.106.209.222',
+            ],
+        ],
         'filter299' => [
             // OPT+083:Raleigh
             'ral' => [
@@ -649,6 +661,7 @@ return [
                 'wan_ip' => '163.43.114.248',
             ],
         ],
+<<<<<<< HEAD
         'filter316' => [
             // OPT+101:株式会社グランデ
             'grn' => [
@@ -659,6 +672,18 @@ return [
                 'username' => 'worker',
                 'password' => 'Fi2MgTDlII1GBEz',
                 'wan_ip' => '163.43.116.113',
+=======
+        'filter323' => [
+            // OPT+011:SOCIAL INITIATIVE LIMITED
+            'sil' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.38',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'DIk61XxFntERjoC',
+                'wan_ip' => '59.106.214.107',
+>>>>>>> 80c1e32b422f1b139614f8f2d5cca83caa7303df
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
