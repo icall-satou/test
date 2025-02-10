@@ -661,7 +661,6 @@ return [
                 'wan_ip' => '163.43.114.248',
             ],
         ],
-<<<<<<< HEAD
         'filter316' => [
             // OPT+101:株式会社グランデ
             'grn' => [
@@ -672,7 +671,8 @@ return [
                 'username' => 'worker',
                 'password' => 'Fi2MgTDlII1GBEz',
                 'wan_ip' => '163.43.116.113',
-=======
+            ],
+        ],
         'filter323' => [
             // OPT+011:SOCIAL INITIATIVE LIMITED
             'sil' => [
@@ -683,7 +683,6 @@ return [
                 'username' => 'worker',
                 'password' => 'DIk61XxFntERjoC',
                 'wan_ip' => '59.106.214.107',
->>>>>>> 80c1e32b422f1b139614f8f2d5cca83caa7303df
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
