@@ -142,6 +142,8 @@
             </div>
         </div>
 
+        {{ Form::hidden('transfer_flag', $transfer_flag ?? false) }}
+
         {{ Form::close() }}
     </div>
 @stop
@@ -159,7 +161,7 @@
         }
 
         /* 画面アクセス時、全体を非表示に設定（JavaScript読込み後に表示） */
-        body {
+        .container {
             display: none;
         }
     </style>
@@ -199,7 +201,7 @@
             @endif
 
             // JavaScript読込み完了時、画面を表示する
-            $('body').show();
+            $('.container').show();
         });
 
         function ChangeSelDomainList(p_nId) {

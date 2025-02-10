@@ -91,8 +91,8 @@ function updateAccountList(clientId) {
 
     Object.values(accounts).forEach(function (account) {
         let row = $('<tr></tr>');
-        row.append($('<td></td>').text(account.name || ''));
-        row.append($('<td></td>').text(account.email || ''));
+        row.append($('<td style="word-break: break-word;"></td>').text(account.name || ''));
+        row.append($('<td style="word-break: break-word;"></td>').text(account.email || ''));
         row.append($('<td></td>').text(account.password || ''));
         row.append($('<td></td>').text(roleSelectList[account.role] || ''));
         row.append($('<td style="word-break: break-word;"></td>').html(account.memo || ''));
