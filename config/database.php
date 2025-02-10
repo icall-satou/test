@@ -649,6 +649,18 @@ return [
                 'wan_ip' => '163.43.114.248',
             ],
         ],
+        'filter316' => [
+            // OPT+101:株式会社グランデ
+            'grn' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.62',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Fi2MgTDlII1GBEz',
+                'wan_ip' => '163.43.116.113',
+            ],
+        ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
         // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
