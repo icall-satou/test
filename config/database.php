@@ -582,18 +582,6 @@ return [
                 'wan_ip' => '27.133.132.245',
             ],
         ],
-        'filter322' => [
-            // OPT+031:株式会社オールライト様
-            'art' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.78',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'aB8oRiOIvP3dmco',
-                'wan_ip' => '59.106.209.222',
-            ],
-        ],
         'filter299' => [
             // OPT+083:Raleigh
             'ral' => [
