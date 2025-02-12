@@ -28,25 +28,28 @@ class CheckOptNgWordApi extends Controller
 
     public function main(Request $request)
     {
-        // リクエストパラメータのチェック
-        if (!isset($request->client_id)) {
-            // 処理終了
+        // 実行元IPアドレスを取得
+        if (!isset($_SERVER['REMOTE_ADDR'])) {
+            // IPアドレスを取得出来ない場合は処理終了
             return $this->resConversionJson(['result' => false, 'message' => "リクエストエラー"], 400);
         }
 
-        // 顧客IDを取得
-        $client_id = $request->client_id;
-
-        // 許可IPからの実行かどうかをチェック
-        if (!$this->checkAllowIp($client_id)) {
-            // 処理終了
+        // 実行元IPから、顧客IDを取得
+        $client_id = $this->getClientId($_SERVER['REMOTE_ADDR']);
+        if ($client_id === 0) {
+            // どの顧客設定でも許可されていない場合は処理終了
             return $this->resConversionJson(['result' => false, 'message' => "許可されていないIPからの実行"], 403);
+        }
+
+        if (!$this->M_Client_repository->getClient($client_id)->opt_ng_word_check_flag) {
+            // 通知フラグがOFFの場合、処理を終了する
+            return $this->resConversionJson(['result' => false, "message" => "対象顧客ID{$client_id}：通知フラグがOFFです"], 200);
         }
 
         // 禁止ワードチェックの通知情報を取得
         if (!$this->client_notification_status_repository->isOptNgWordNotification($client_id)) {
-            // 通知フラグがOFF、又は通知時間では無い場合、処理を終了する
-            return $this->resConversionJson(['result' => false, "message" => "通知OFF又は通知時間ではない"], 200);
+            // 通知時間では無い場合、処理を終了する
+            return $this->resConversionJson(['result' => false, "message" => "対象顧客ID{$client_id}：通知時間ではありません"], 200);
         }
 
         // 禁止ワードチェックの通知を行う
@@ -55,46 +58,39 @@ class CheckOptNgWordApi extends Controller
         // 通知日時を更新する
         $this->client_notification_status_repository->updateOptNgWordNotification($client_id);
 
-        return $this->resConversionJson(['result' => true], 200);
+        return $this->resConversionJson(['result' => true, "message" => "対象顧客ID{$client_id}：通知に成功しました"], 200);
     }
 
     /**
-     * 許可IPからの実行かどうかをチェック
+     * WAN IPから顧客IDを取得する
      *
-     * @param  string   $client_id      : 顧客ID
-     * @return boolean                  : true:許可されている、false:許可されていない
+     * @param  string $wan_ip   : WAN IP
+     * @return int              : 顧客ID（0:見つからない場合）
      */
-    private function checkAllowIp(string $client_id):bool
+    private function getClientId(string $wan_ip):int
     {
-        // 実行元IPアドレスを取得
-        if (!isset($_SERVER['REMOTE_ADDR'])) {
-            return false;
-        }
-
-        // 顧客IDから接続情報を取得
-        $client_data = config('database.connections.filter' . $client_id);
-        // データが存在市内場合は処理終了
-        if (empty($client_data)) {
-            return false;
-        }
-
-        // 許可IPであるかチェック
-        foreach ($client_data as $value) {
-            if (!is_array($value) || !isset($value["wan_ip"]) || empty($value["wan_ip"])) {
-                // wan_ipが設定されていない場合は、次の顧客コードをチェック
+        foreach (config('database.connections') as $database_key => $database_value) {
+            if (strpos($database_key, 'filter') === false) {
+                // "database.connections.filterX" のみを対象にする
                 continue;
             }
 
-            // wan_ipが配列でない場合、配列に変換
-            $wan_ips = is_array($value["wan_ip"]) ? $value["wan_ip"] : [$value["wan_ip"]];
-
-            // 登録済のIPアドレスの中に、実行元のIPアドレスがあれば許可
-            if (in_array($_SERVER['REMOTE_ADDR'], $wan_ips)) {
-                return true;
+            // wan_ip が登録されている顧客IDを取得する
+            foreach ($database_value as $key => $value) {
+                if (!isset($value['wan_ip'])) {
+                    // wan_ip が設定されていない場合はスキップ
+                    continue;
+                }
+                if (is_array($value['wan_ip']) && in_array($wan_ip, $value['wan_ip'])) {
+                    // wan_ip が配列の場合と文字列の場合を考慮
+                    return (int) str_replace('filter', '', $database_key);
+                } elseif ($value['wan_ip'] === $wan_ip) {
+                    return (int) str_replace('filter', '', $database_key);
+                }
             }
         }
 
-        return false;
+        return 0;
     }
 
     /**

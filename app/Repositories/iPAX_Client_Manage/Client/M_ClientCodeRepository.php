@@ -114,12 +114,13 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
 
     /**
      * 指定された管理コードの顧客情報を取得する
+     * @param  int     $client_id      顧客ID
      * @param  string     $client_code      管理コード
      * @return object     M_ClientCodeのCollection
      */
-    public function getClientCode($client_code)
+    public function getClientCode($client_id, $client_code)
     {
-        $query = M_ClientCode::select('use_awscleaning', 'cleaning_server_id', 'sendmail_domain_list')->where('client_code', '=', $client_code);
+        $query = M_ClientCode::where('client_code', '=', $client_code)->where('client_id', '=', $client_id);
 
         return $query->first();
     }

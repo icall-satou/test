@@ -80,4 +80,15 @@ class M_ClientRepository implements M_ClientRepositoryInterface
             ->with(['clientAccount.accountPageRole', 'clientPageCheck'])
             ->first();
     }
+
+    /**
+     * 全ての顧客と紐づくアカウントを取得する
+     * @return object   M_Client, D_ClientAccountのCollection
+     */
+    public function getClientAndAccount()
+    {
+        return M_Client::orderBy('client_name', 'asc')
+            ->with('clientAccount')
+            ->get();
+    }
 }

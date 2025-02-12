@@ -11,31 +11,6 @@
     @include('util.modal')
 
     <div class="container col-12 mx-0 px-0 pt-3">
-        {{-- 管理コード（クライアントコード） --}}
-        <div id="dashboard-client-code" class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-building mr-1"></i>
-                    管理コード
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-body">
-                <div class="col-4">
-                    {{-- クライアントコードのプルダウン --}}
-                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                </div>
-            </div>
-        </div>
-
-
         <div class="row">
             @can('usage_check')
                 {{-- CHECK+利用時表示 --}}
@@ -301,15 +276,6 @@
                 @endforeach
             @endif
 
-            // 顧客コードのselect要素を取得
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = "/?client_code=" + sClientCode;
-                window.location.href = sUrl;
-            });
-
             // 各キャリアの着弾成功率のグラフを表示する処理（LineChart）
             // 各キャリアのグラフデータ格納配列を定義
             let carrier_data_check = {
@@ -448,7 +414,7 @@
             };
 
             // 顧客コード
-            const client_code = oClientCodeSelectElement.value;
+            const client_code = "{{ $client_code }}";
             // ログインユーザーid
             const user_id = "{{ Auth::user()->id }}";
 

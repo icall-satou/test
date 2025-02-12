@@ -43,19 +43,16 @@ Route::group(['middleware' => 'auth'], function () {
         Route::middleware('check_use_checkmail_admin')->group(function () {
             // 「着弾メール確認」画面
             Route::get('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
-            Route::get('/receive_check/{client_code}', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
             Route::post('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
             Route::get('/receive_check/detail/{log_id}/{type}', 'ReceiveCheck\DetailController@index')->name('receive_check.detail');
 
             // 「着弾集計」画面
             Route::get('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
-            Route::get('/receive_total/{client_code}', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
             Route::get('/receive_total/{client_code}/{search_type}/{search_date}', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
             Route::post('/receive_total', 'ReceiveTotal\TotalController@index')->name('receive_total.index');
 
             // 「Check+設定」画面
             Route::get('/setting', 'Setting\SettingController@index')->name('setting.index');
-            Route::get('/setting/{client_code}', 'Setting\SettingController@index')->name('setting.index');
             Route::post('/setting', 'Setting\SettingController@saveSetting')->name('setting.index');
 
             // 「FROMドメイングループ管理」
@@ -71,9 +68,8 @@ Route::group(['middleware' => 'auth'], function () {
         Route::middleware('check_mongodb_setting')->group(function () {
             // 「オプトデータ管理」画面
             Route::get('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
-            Route::get('/receive_opt/{client_code}', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
+            //Route::get('/receive_opt/{client_code}', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
             Route::post('/receive_opt', 'ReceiveOpt\IndexOptController@index')->name('receive_opt.index');
-
             // 「オプトデータ削除」画面
             Route::get('/receive_opt/opt_delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@index')->name('receive_opt.opt_delete');
             Route::post('/receive_opt/opt_delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@index')->name('receive_opt.opt_delete');
@@ -81,13 +77,13 @@ Route::group(['middleware' => 'auth'], function () {
 
             // 「配信集計」画面
             Route::get('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
-            Route::get('/receive_total_opt/{client_code}', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
+            //Route::get('/receive_total_opt/{client_code}', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
             Route::get('/receive_total_opt/{client_code}/{search_type}/{search_date}', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
             Route::post('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
 
             // 「バウンスデータ検索」画面
             Route::get('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
-            Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.show');
+            //Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.show');
             Route::get('/search_bounce/{client_code}/{id}', 'SearchBounce\SearchBounceController@modalDelete')->name('search_bounce.modal.index');
             Route::post('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@modalBulkDelete')->name('search_bounce.modal_bulk.index');
             Route::post('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
@@ -96,14 +92,14 @@ Route::group(['middleware' => 'auth'], function () {
 
             // 「spool」画面
             Route::get('/spool_check', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
-            Route::get('/spool_check/{client_code}', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
+            //Route::get('/spool_check/{client_code}', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
             Route::get('/spool_check/{client_code}/{carrier}/{spool_count}', 'SpoolCheck\SpoolCheckController@modalDelete')->name('spool_check_modal.index');
             Route::delete('/spool_check/{client_code}/{carrier}', 'SpoolCheck\SpoolCheckController@delete')->name('spool_check.delete');
             Route::get('/spool_check/lock_check/{client_code}', 'SpoolCheck\SpoolCheckController@lockCheck')->name('spool_check.lock_check');
 
             // 「Opt+設定」画面
             Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
-            Route::get('/setting_opt/{client_code}', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
+            //Route::get('/setting_opt/{client_code}', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
             Route::post('/setting_opt', 'SettingOpt\SettingOptController@update')->name('setting_opt.index');
         });
 
@@ -111,7 +107,6 @@ Route::group(['middleware' => 'auth'], function () {
         Route::middleware('check_use_cleanplus_admin')->group(function () {
             // 「CSVクリーニング」画面
             Route::get('/csv_cleaning', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
-            Route::get('/csv_cleaning/{client_code}', 'CsvCleaning\CsvCleaningController@index')->name('csv_cleaning.index');
             Route::get('/csv_cleaning/spf_copy/{spf_info}', 'CsvCleaning\CsvCleaningController@modalSpfCopy')->name('csv_cleaning.modal_spf_copy'); //SPF情報コピー完了通知 モーダルで表示
             Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
             Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
@@ -148,6 +143,12 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('/client_manage/{account_id}', 'ClientManage\ClientManageController@delete')->name('client_manage.delete');
             Route::get('/client_manage/IPlogin/{account_id}', 'ClientManage\ClientManageController@IPlogin')->name('client_manage.IPlogin');
             Route::get('/client_manage/view_Setting/{account_id}', 'ClientManage\ClientManageController@viewSettingLogin')->name('client_manage.view_Setting');
+
+            // 「アカウント管理」画面
+            Route::get('/account_manage', 'AccountManage\AccountManageController@index')->name('account_manage.index');
+            Route::get('/account_manage/{account_id}', 'AccountManage\AccountManageController@modalUpdate')->name('account_manage.modal_index');
+            Route::post('/account_manage/store', 'AccountManage\AccountManageController@store')->name('account_manage.store');
+            Route::post('/account_manage/update', 'AccountManage\AccountManageController@update')->name('account_manage.update');
 
             // 「閲覧設定」画面
             Route::get('/view_setting', 'ViewSetting\ViewSettingController@index')->name('view_setting.index');

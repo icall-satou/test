@@ -47,10 +47,23 @@ class SettingOptUpdateRequest extends FormRequest
             foreach (config('const.CARRIER_LIST') as $key => $carrier) {
                 // 各キャリアに設定したFromドメインを取得
                 $carrier_name = CommonStringClass::replacePeriodToUnderscore($carrier);         // name属性部分の「.」は「_」に変換されるため、合わせる
-                $sel_domain_list_name = 'sel_domain_list_'.$select_ses_instance.$carrier_name;  // name属性取得
+                $sel_domain_list_name = 'sel_domain_list_' . $select_ses_instance . $carrier_name;  // name属性取得
                 $return_rules[$sel_domain_list_name] = ['required', new SesDomainListRule($domain_list_object, $carrier)];
             }
         }
+
+        // 緊急ドメインのバリデーション設定
+        $emergency_domain_list_name = 'emergency_domain_' . $select_ses_instance;
+
+        // 転送機能が有効の場合、緊急ドメインを必須にする
+        $transfer_flag = $this->input('transfer_flag');
+        if ($transfer_flag) {
+            $return_rules[$emergency_domain_list_name][] = 'required';
+        }
+
+        $return_rules[$emergency_domain_list_name][] = 'array';
+
+        $return_rules[$emergency_domain_list_name . '.*'] = 'string|distinct';
 
         return $return_rules;
     }
@@ -75,6 +88,10 @@ class SettingOptUpdateRequest extends FormRequest
         // オプトアウト形式のエラーメッセージ
         $messages = [
             "opt_out_method.*" => "オプトアウト形式：不正な入力です。",
+            'emergency_domain_*.required' => '緊急ドメイン 設定が空です。',
+            'emergency_domain_*.distinct' => '緊急ドメインに重複があります。',
+            'emergency_domain_*.string' => '緊急ドメインに無効な値が含まれています。',
+            'emergency_domain_*.array' => '緊急ドメインに無効な値が含まれています。',
         ];
 
         // 各キャリアのFromドメインのバリデーション設定
@@ -82,11 +99,11 @@ class SettingOptUpdateRequest extends FormRequest
         foreach (config('const.CARRIER_LIST') as $key => $carrier) {
             // 各キャリアに設定したFromドメインを取得
             $carrier_name = CommonStringClass::replacePeriodToUnderscore($carrier);         // name属性部分の「.」は「_」に変換されるため、合わせる
-            $sel_domain_list_name = 'sel_domain_list_'.$select_ses_instance.$carrier_name;  // name属性取得
+            $sel_domain_list_name = 'sel_domain_list_' . $select_ses_instance . $carrier_name;  // name属性取得
 
             // requiredエラー
-            $error_item_name = $sel_domain_list_name.".required";
-            $messages[$error_item_name] = 'Fromドメイン設定：「'.$carrier.'」のFormドメイン設定が空です。';
+            $error_item_name = $sel_domain_list_name . ".required";
+            $messages[$error_item_name] = 'Fromドメイン設定：「' . $carrier . '」のFormドメイン設定が空です。';
         }
 
         return $messages;

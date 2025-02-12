@@ -19,17 +19,8 @@ $(function () {
         toastr.info('<h5>現在「' + (lock_carrier === 'all' ? '全キャリア' : lock_carrier) + '」の削除中です。</h5>完了するまで次の「一括削除 / 削除」は使用できません。');
     }
 
-    // 顧客コードのselect要素を取得
-    var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-    // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-    oClientCodeSelectElement.addEventListener('change', function () {
-        var sClientCode = oClientCodeSelectElement.value;
-        var sUrl = `/spool_check/${sClientCode}`;
-        window.location.href = sUrl;
-    });
-
     // 削除中の場合、スプール件数を更新
-    const clientCode = $('#client_code').val();
+    const clientCode = "{{ $client_code }}";
     checkLockFile(clientCode);
 });
 

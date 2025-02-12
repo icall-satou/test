@@ -4,6 +4,12 @@ namespace App\Providers;
 
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\View;
+use App\Http\View\Composers\CheckComposer;
+use App\Http\View\Composers\OptComposer;
+use App\Http\View\Composers\CleanComposer;
+use App\Http\View\Composers\OtherComposer;
+use JeroenNoten\LaravelAdminLte\AdminLte; // AdminLTEのクラスをインポート
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -99,6 +105,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_DBReference\D_UploadCsvFileRepository::class
         );
         $this->app->bind(
+            \App\Repositories\iPAX_DBReference\DBReference_M_ClientCodeRepositoryInterface::class,
+            \App\Repositories\iPAX_DBReference\DBReference_M_ClientCodeRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepository::class
         );
@@ -137,9 +147,22 @@ class AppServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot()
+    public function boot(AdminLte $adminlte)
     {
         // ページネーションのデフォルト設定をbootstrapに変更
         Paginator::useBootstrap();
+
+        // ビューのコンポーザーを登録
+        // bladeに渡す変数をコンポーザーで設定
+        View::composer(['receive_check.index', 'from_domain_group_manage.index'], CheckComposer::class);
+        View::composer(['receive_opt.index', 'search_bounce.index'], OptComposer::class);
+        View::composer(['csv_cleaning.index'], CleanComposer::class);
+        //View::composer([], OtherComposer::class);
+
+        // adminlteのオリジナルのビューをカスタムビューに差し替え
+        View::composer('adminlte::partials.navbar.navbar', function ($view) use ($adminlte) {
+            $view->setPath(resource_path('views/custom_adminlte/navbar.blade.php'));
+            $view->with('adminlte', $adminlte); // 必要なデータを注入
+        });
     }
 }

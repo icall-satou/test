@@ -5,7 +5,6 @@ namespace App\Http\Controllers\ReceiveCheck;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveCheck\IndexRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface;
-use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface;
 
@@ -16,24 +15,21 @@ use Carbon\Carbon;
 class IndexController extends Controller
 {
     protected $M_Client_repository;
-    protected $M_ClientCode_repository;
     protected $L_ReplaceDomain_repository;
     protected $D_FromDomainGroup_repository;
 
     public function __construct(
         M_ClientRepositoryInterface $M_Client_repository,
-        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         L_ReplaceDomainRepositoryInterface $L_ReplaceDomain_repository,
         D_FromDomainGroupRepositoryInterface $D_FromDomainGroup_repository
-    )
-    {
+    ) {
         $this->M_Client_repository = $M_Client_repository;
-        $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->L_ReplaceDomain_repository = $L_ReplaceDomain_repository;
         $this->D_FromDomainGroup_repository = $D_FromDomainGroup_repository;
     }
 
-    public function index(IndexRequest $request) {
+    public function index(IndexRequest $request)
+    {
         $user = Auth::user();
         $client_id = $user->client_id;
 
@@ -49,20 +45,19 @@ class IndexController extends Controller
         $mail_status = "";                      // 着弾状況
         $spam = null;                           // SPAM判定
         $from_domain_group = [];                // FROMドメイングループ
-        $client_code = $request->client_code;   // 顧客コード
+        $client_code = $request->client_code;   // 顧客コード ミドルウェアでチェック済みの値が入る
 
-        // 顧客ID別の顧客コード一覧プルダウンデータを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
-        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客の着弾メールデータを閲覧しようとしている場合は403ページにリダイレクト
+        // ミドルウェアでエラーが発生した場合
+        if (session()->has('fatal_error')) {
+            // 一時的な対応
             abort(403);
         }
 
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == "GET") {
-            // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || !empty($request->client_code)) {
+            // ページ移動時
+            if (!empty($request->page)) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_check_search');
                 if (!empty($session)) {
@@ -77,11 +72,8 @@ class IndexController extends Controller
                     $mail_status = $session['mail_status'];
                     $spam = $session['spam'];
                     $from_domain_group = $session['from_domain_group'];
-                    if (empty($request->client_code)) {
-                        $client_code = $session['client_code'];
-                    }
                 }
-            // 初回アクセス
+                // 初回アクセス
             } else {
                 $request->session()->forget('receive_check_search');
                 $msg_date['from'] = "";
@@ -89,12 +81,8 @@ class IndexController extends Controller
                 $msg_send_date['from'] = "";
                 $msg_send_date['to'] = "";
 
-                // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
-                reset($client_code_data_sel);
-                $client_code = key($client_code_data_sel);
-
                 // セッションに検索条件を保存
-                $request ->session()->put('receive_check_search', [
+                $request->session()->put('receive_check_search', [
                     'carrier' => $carrier,
                     'msg_date' => $msg_date,
                     'msg_send_date' => $msg_send_date,
@@ -103,11 +91,10 @@ class IndexController extends Controller
                     'mail_status' => $mail_status,
                     'spam' => $spam,
                     'from_domain_group' => $from_domain_group,
-                    'client_code' => $client_code,
                 ]);
             }
 
-        // 検索
+            // 検索
         } elseif ($method == "POST") {
             //検索フォームを折り畳むかのフラグ(trueで畳む)
             $search_form_close_flag = true;
@@ -137,7 +124,7 @@ class IndexController extends Controller
             }
 
             // セッションに検索条件を保存
-            $request ->session()->put('receive_check_search', [
+            $request->session()->put('receive_check_search', [
                 'carrier' => $carrier,
                 'msg_date' => $msg_date,
                 'msg_send_date' => $msg_send_date,
@@ -146,24 +133,17 @@ class IndexController extends Controller
                 'mail_status' => $mail_status,
                 'spam' => $spam,
                 'from_domain_group' => $from_domain_group,
-                'client_code' => $client_code,
             ]);
         }
 
-        // 管理コードが選択された場合
-        if (intval($request->clientCodeSelector) === 1) {
-            // 検索条件を指定しているかのフラグ
-            // ※falseで検索フォームを開いたままにする
-            $search_form_close_flag = false;
-        }
 
         // getLatestDataBySearchFormに渡す検索フォームの条件
         $where_param = [];
-        $where_param['carrier'] = config('const.CARRIER_LIST.'.$carrier);
+        $where_param['carrier'] = config('const.CARRIER_LIST.' . $carrier);
         $where_param['msg_date'] = $msg_date;
         $where_param['msg_send_date'] = $msg_send_date;
-        $where_param['send_type'] = config('const.SEND_TYPE_LIST.name.'.$send_type);
-        $where_param['mail_status'] = config('const.MAIL_STATUS_LIST.'.$mail_status);
+        $where_param['send_type'] = config('const.SEND_TYPE_LIST.name.' . $send_type);
+        $where_param['mail_status'] = config('const.MAIL_STATUS_LIST.' . $mail_status);
         $where_param['spam'] = $spam;
 
         // FROMドメイングループ
@@ -191,8 +171,25 @@ class IndexController extends Controller
         }
         $where_param['from_domain_list'] = $from_domain_list;
 
+        // 表示件数
+        $display_count_array = config('const.DISPLAY_RESULT_COUNT');
+        $display_count_id = key($display_count_array); // デフォルトは100件
+        $display_count_list = array_map(function ($value) {
+            return number_format($value); // 数値をカンマ区切りにする
+        }, $display_count_array);
+
+        // セッションから表示件数を取得
+        $display_count_id = session()->get('receive_check_display_count_' . $client_code, $display_count_id);
+
+        // display_countが選択されている場合は上書き
+        $display_count_id = $request->input('display_count', $display_count_id);
+        $display_count = config('const.DISPLAY_RESULT_COUNT.' . $display_count_id);
+
+        // セッションへの保存
+        $request->session()->put('receive_check_display_count_' . $client_code, $display_count_id);
+
         // 検索フォームの条件で送信時刻の新しい順に着弾メールデータを取得
-        $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code, config('const.receive_check.GET_LIST_LIMIT_CNT'), $where_param);
+        $mail_log_list = $this->L_ReplaceDomain_repository->getLatestDataBySearchForm($client_code, $display_count, $where_param);
         // 日付にミリ秒を含まないよう変換
         foreach ($mail_log_list as $mail_log) {
             if (!empty($mail_log['send_date'])) {
@@ -208,7 +205,7 @@ class IndexController extends Controller
         // SPAM判定の選択肢に「全て」を追加して、更に受信・迷惑の選択名にBOXを付けてテンプレートにアサイン
         $spam_list[""] = '全て';
         foreach (collect(config('const.SPAM_LIST')) as $key => $value) {
-            $spam_list[$key] = $value."BOX";
+            $spam_list[$key] = $value . "BOX";
         }
         // 登録済みのFROMドメイングループリスト取得
         $from_domain_group_list = $this->D_FromDomainGroup_repository->getAll($client_code)->pluck('group_name', 'id');
@@ -226,9 +223,10 @@ class IndexController extends Controller
             'spam_list',
             'from_domain_group_list',
             'from_domain_group',
-            'client_code_data_sel',
             'client_code',
-            'search_form_close_flag'
+            'search_form_close_flag',
+            'display_count_list',
+            'display_count_id'
         ));
     }
 }

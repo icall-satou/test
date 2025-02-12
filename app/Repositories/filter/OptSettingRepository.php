@@ -22,8 +22,6 @@ class OptSettingRepository implements OptSettingRepositoryInterface
         // 顧客ID、顧客コードに合わせて新規DB接続
         $query = DB::connection($db_connection_name)->table('opt_setting');
 
-        // OPT設定を取得する
-        $query->select('opt_out_method');
         return $query->first();
     }
 

@@ -10,34 +10,10 @@
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
+    {{ Form::open(['route' => 'search_bounce.index' , 'id' => 'search_bounce_form'])}}
     <div class="container col-12 mx-0 pt-3">
         <div class="row align-items-start">
             <div class="col-12 col-xl-8 p-0">
-                {{ Form::open(['route' => 'search_bounce.index']) }}
-
-                {{-- 管理コード（クライアントコード） --}}
-                <div class="card">
-                    <div class="card-header">
-                        <div class="card-title">
-                            <i class="fas fa-lg fa-building mr-1"></i>
-                            管理コード
-                        </div>
-                        <div class="card-tools">
-                            {{-- 最小化ボタン --}}
-                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                                <i class="fas fa-la fa-minus">
-                                </i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="card-body" style="display: block;">
-                        <div class="col-4">
-                            {{-- クライアントコードのプルダウン --}}
-                            {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                        </div>
-                    </div>
-                </div>
 
                 {{-- 検索フォーム --}}
                 @if ($search_form_close_flag)
@@ -133,16 +109,15 @@
                                 {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
                             @else
                                 {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3']) }}
-                                @can('auth_view', 'OPT')
+                                @if ($can_opt_view)
                                     {{-- 情報表示権限のある顧客に表示 --}}
                                     {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
                                 @else
                                     {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
-                                @endcan
+                                @endif
                             @endif
                         </div>
                     </div>
-                    {{ Form::close() }}
                 </div>
             </div>
 
@@ -187,43 +162,105 @@
         </div>
     </div>
 
+    {{ Form::close() }}
+
     {{-- 検索結果 --}}
-    <div class="text-right">
-        @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
-            @if (session()->has('fatal_error'))
-                <button class="btn bg-gradient-danger btn-sm my-2 mx-0 px-4" disabled>
-                    一括削除
-                </button>
-            @elseif ($bulk_delete_count > 0)
-                {{-- 一括削除実行中 --}}
-                <button class="btn bg-gradient-danger btn-sm my-2 mx-0 px-4" disabled>
-                    一括削除
-                </button>
-            @else
-                <button class="btn bg-gradient-danger btn-sm my-2 mx-0 px-4"
-                    onclick='postDetail("/search_bounce/{{ $client_code }}", @json($bulk_delete_data))'>
-                    一括削除
-                </button>
+    @if (!session()->has('fatal_error') && $bounce_data_list->hasPages())
+        {{-- ページネーションがある場合 --}}
+        @if (Gate::allows('manage_auth') || $bounce_delete_flag)
+            <div class="text-right mt-3">
+                @if (session()->has('fatal_error'))
+                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
+                        一括削除
+                    </button>
+                @elseif ($bulk_delete_count > 0)
+                    {{-- 一括削除実行中 --}}
+                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
+                        一括削除
+                    </button>
+                @else
+                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4"
+                        onclick='postDetail("/search_bounce/{{ $client_code }}", @json($bulk_delete_data))'>
+                        一括削除
+                    </button>
+                @endif
+            </div>
+        @endif
+    @endif
+
+    <div class="d-flex justify-content-between align-items-center @if (!session()->has('fatal_error') && (!$bounce_data_list->hasPages())) mt-5 @endif">
+        <!-- 左側のコンテンツ -->
+        <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center mr-4">
+                <span class="text-black-50 mr-2">
+                    表示件数
+                </span>
+                <div>
+                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'search_bounce_form']) }}
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center mr-4">
+                <span class="text-black-50">
+                    検索結果
+                </span>
+                <span class="font-weight-bold mx-1">
+                    @if(session()->has('fatal_error'))
+                        0
+                    @else
+                        {{ number_format($bounce_data_list->total()) }}
+                    @endif
+                </span>
+                <span class="text-black-50">
+                    件
+                </span>
+            </div>
+        </div>
+
+        <!-- 右側のページネーション -->
+        @if (!session()->has('fatal_error') && $bounce_data_list->hasPages())
+            <div class="mt-2">
+                {{ $bounce_data_list->links() }}
+            </div>
+        @else
+            {{-- ページネーションがない場合、一括削除ボタンを同じ位置に表示 --}}
+            @if (Gate::allows('manage_auth') || $bounce_delete_flag)
+                @if (session()->has('fatal_error'))
+                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
+                        一括削除
+                    </button>
+                @elseif ($bulk_delete_count > 0)
+                    {{-- 一括削除実行中 --}}
+                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
+                        一括削除
+                    </button>
+                @else
+                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4"
+                        onclick='postDetail("/search_bounce/{{ $client_code }}", @json($bulk_delete_data))'>
+                        一括削除
+                    </button>
+                @endif
             @endif
         @endif
     </div>
-    <div class="overflow-auto mw-100">
-        <table id="bounce_data_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+
+    <div class="overflow-auto mw-100 @if (!session()->has('fatal_error') && !$bounce_data_list->hasPages()) mt-3 @endif">
+        <table id="bounce_data_list" class="table table-bordered table-striped @if (!session()->has('fatal_error') && $bounce_data_list->hasPages()) mb-0 @endif" style="word-break: keep-all;">
             <thead>
                 @foreach (config('const.search_bounce.BOUNCE_SEARCH_DATA_VIEW_ITEM') as $item)
                     <th class="bg-white font-weight-normal">{{ $item }}</th>
                 @endforeach
-                @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
+                @if (Gate::allows('manage_auth') || $bounce_delete_flag)
                     <th class="bg-white font-weight-normal">操作</th>
                 @endif
             </thead>
             <tbody>
                 @foreach ($bounce_data_list as $data)
                     <tr>
-                        @can('auth_view', 'OPT')
+                        @if ($can_opt_view)
                             {{-- 情報表示権限のある顧客に表示 --}}
                             <td>{{ $data['mail_address'] }}</td>
-                        @elsecan('auth_view_wildcard')
+                        @elseif ($can_opt_wildcard)
                             {{-- * でマスクするかどうか --}}
                             <td>{{ $data['mail_address'] }}</td>
                         @else
@@ -232,7 +269,7 @@
                                     *
                                 @endfor
                             </td>
-                        @endcan
+                        @endif
                         <td>{{ $data['send_date'] ?? '' }}</td>
                         <td>
                             @if (isset(config('const.search_bounce.TYPE_LIST')[$data['type']]))
@@ -240,7 +277,7 @@
                             @endif
                         </td>
                         <td>
-                            @can('manage_auth')
+                            @if ($can_opt_view)
                                 {{-- アイコールIPかどうか --}}
                                 @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']]))
                                     {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']] . '(' . $data['sub_type'] . ')' }}
@@ -249,7 +286,7 @@
                                 @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']]))
                                     {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']] }}
                                 @endif
-                            @endcan
+                            @endif
                         </td>
                         <td>
                             @isset($data['simple_error_flag'])
@@ -257,7 +294,7 @@
                             @endisset
                         </td>
 
-                        @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
+                        @if (Gate::allows('manage_auth') || $bounce_delete_flag)
                             <td>
                                 @if ($bulk_delete_count > 0)
                                     {{-- 一括削除実行中 --}}
@@ -277,26 +314,43 @@
                 @endforeach
             </tbody>
         </table>
-        <div class="d-flex justify-content-center align-items-center">
-            <div class="mb-3 mr-3">
-                <span class="text-black-50">
-                    検索結果
-                </span>
-                <span class="font-weight-bold">
-                    @if (session()->has('fatal_error'))
-                        {{ number_format(0) }}
-                    @else
-                        {{ number_format($bounce_data_list->total()) }}
-                    @endif
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- 左側のコンテンツ -->
+            <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-black-50 mr-2">
+                        表示件数
+                    </span>
+                    <div>
+                        {{ Form::select(null, $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'search_bounce_form']) }}
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-black-50">
+                        検索結果
+                    </span>
+                    <span class="font-weight-bold mx-1">
+                        @if(session()->has('fatal_error'))
+                            0
+                        @else
+                            {{ number_format($bounce_data_list->total()) }}
+                        @endif
+                    </span>
+                    <span class="text-black-50">
+                        件
+                    </span>
+                </div>
             </div>
 
-            {{-- ページネーション --}}
             @if (!session()->has('fatal_error'))
-                {{ $bounce_data_list->links() }}
+                @if ($bounce_data_list->hasPages())
+                    <!-- 右側のページネーション -->
+                    <div class="mt-3">
+                        {{ $bounce_data_list->links() }}
+                    </div>
+                @endif
             @endif
         </div>
     </div>
@@ -324,7 +378,7 @@
                 toastr.success('{{ session('message') }}');
             @endif
 
-            @if (Gate::allows('manage_auth') || Gate::allows('delete_bounce', $client_code))
+            @if (Gate::allows('manage_auth') || $bounce_delete_flag)
                 @if ($bulk_delete_count > 0)
                     toastr.options = {
                         closeButton: true, // 閉じるボタンを有効にする
@@ -343,14 +397,6 @@
                 $('#send_date_from').datetimepicker('maxDate', e.date);
             });
 
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = `/search_bounce/${sClientCode}/?clientCodeSelector=1`;
-                window.location.href = sUrl;
-            });
-
             // 「バウンスタイプ」項目選択変更時、「ステータス」項目の選択肢の内容を変更する
             var oTypeSelectElement = document.querySelector("select[name=type]");
             var sOldType = "";
@@ -358,6 +404,13 @@
                 var sType = oTypeSelectElement.value;
                 changeSubTypeSelDisplay(sType, sOldType);
                 sOldType = sType;
+            });
+
+            // display_countのセレクト変更時にフォームを送信
+            $('.display_count').on('change', function() {
+                var selectedValue = $(this).val();
+                $('.display_count').not(this).val(selectedValue);
+                $('#search_bounce_form').submit();
             });
         });
 

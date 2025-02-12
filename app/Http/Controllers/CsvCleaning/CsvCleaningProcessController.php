@@ -54,7 +54,7 @@ class CsvCleaningProcessController extends Controller
         $client_id = $user->client_id;
 
         // 顧客コードからM_CinentCodeの情報を取得
-        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($request->client_code);
+        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_id, $request->client_code);
         // 利用するクリーニングサーバーIDを取得する
         $cleaning_server_id = $clientcode_info->cleaning_server_id;
 

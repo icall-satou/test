@@ -46,7 +46,8 @@ class RegisteredUserController extends Controller
         $user = D_ClientAccount::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password),
+            //'password' => Hash::make($request->password),
+            'password' => $request->password,
             'client_id' => $request->client_id,
             'role' => $request->role,
         ]);

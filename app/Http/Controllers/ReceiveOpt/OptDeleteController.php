@@ -64,6 +64,7 @@ class OptDeleteController extends Controller
         $this->users_repository->deleteOptData($user_id, $client_code);
 
         // 表示用メッセージをセット
+        session()->flash('deleted', true);
         session()->flash('message', '対象データを削除しました。');
         return redirect()->back();
     }

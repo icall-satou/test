@@ -51,10 +51,11 @@ interface M_ClientCodeRepositoryInterface
 
     /**
      * 指定された顧客コードの顧客情報を取得する
+     * @param  int     $client_id      顧客ID
      * @param  string     $client_code      顧客コード
      * @return object     M_ClientCodeのCollection
      */
-    public function getClientCode($client_code);
+    public function getClientCode($client_id, $client_code);
 
     /**
      * 管理コードを指定して、「バウンスデータ検索」画面の削除権限を取得する

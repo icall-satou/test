@@ -16,30 +16,6 @@
             <div class="col-12 col-xl-8 p-0">
                 {{ Form::open(['route' => 'receive_total_opt.index']) }}
 
-                {{-- 管理コード（クライアントコード） --}}
-                <div class="card">
-                    <div class="card-header">
-                        <div class="card-title">
-                            <i class="fas fa-lg fa-building mr-1"></i>
-                            管理コード
-                        </div>
-                        <div class="card-tools">
-                            {{-- 最小化ボタン --}}
-                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                                <i class="fas fa-la fa-minus">
-                                </i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="card-body" style="display: block;">
-                        <div class="col-4">
-                            {{-- クライアントコードのプルダウン --}}
-                            {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                        </div>
-                    </div>
-                </div>
-
                 {{-- 検索フォーム --}}
                 @if ($search_form_close_flag)
                     <div class="card collapsed-card">
@@ -299,17 +275,6 @@
             // 画面アクセス時又は検索時に、検索タイプの指定に応じて、日時指定テキストボックスに入力できるフォーマットを切り替える
             window.onload = switchSearchDateDisplay("{{ $search_type }}");
 
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = `/receive_total_opt/${sClientCode}`;
-                if ("{{ $search_date }}") {
-                    sUrl += "/{{ $search_type }}/{{ $search_date }}";
-                }
-                window.location.href = sUrl + "?clientCodeSelector=1";
-            });
-
             // 各キャリアの着弾成功率のグラフを表示する処理（LineChart）
             // 各キャリアのグラフデータ格納配列を定義
             let carrier_data = {
@@ -392,7 +357,7 @@
             };
 
             // 顧客コード
-            const client_code = oClientCodeSelectElement.value;
+            const client_code = "{{ $client_code }}";
             // ログインユーザーid
             const user_id = "{{ Auth::user()->id }}";
 

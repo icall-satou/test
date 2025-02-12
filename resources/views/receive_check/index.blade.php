@@ -8,32 +8,8 @@
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
-    <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
-        {{ Form::open(['route' => 'receive_check.index']) }}
-
-        {{-- 管理コード（クライアントコード） --}}
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-building mr-1"></i>
-                    管理コード
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-body" style="display: block;">
-                <div class="col-4">
-                    {{-- クライアントコードのプルダウン --}}
-                    {{ Form::select('client_code', $client_code_data_sel, $client_code, ['class' => 'form-control ', 'id' => 'client_code']) }}
-                </div>
-            </div>
-        </div>
+    {{ Form::open(['route' => 'receive_check.index', 'class' => 'mb-0' , 'id' => 'receive_check_form']) }}
+        <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
 
         {{-- 検索フォーム --}}
         @if ($search_form_close_flag)
@@ -158,12 +134,46 @@
                 </div>
             </div>
         </div>
-        {{ Form::close() }}
+    </div>
+
+    {{ Form::close() }}
+
+    <div class="d-flex justify-content-between align-items-center mt-5">
+        <!-- 左側のコンテンツ -->
+        <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center mr-4">
+                <span class="text-black-50 mr-2">
+                    表示件数
+                </span>
+                <div>
+                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'receive_check_form']) }}
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center mr-4">
+                <span class="text-black-50">
+                    検索結果
+                </span>
+                <span class="font-weight-bold mx-1">
+                    {{ number_format($mail_log_list->total()) }}
+                </span>
+                <span class="text-black-50">
+                    件
+                </span>
+            </div>
+        </div>
+
+        @if ($mail_log_list->hasPages())
+            <!-- 右側のページネーション -->
+            <div class="mt-3">
+                {{ $mail_log_list->links() }}
+            </div>
+        @endif
     </div>
 
     {{-- 検索結果 --}}
-    <div class="overflow-auto mw-100 mt-5">
-        <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+    <div class="overflow-auto mw-100 @if (!$mail_log_list->hasPages()) mt-3 @endif">
+        <table id="mail_log_list" class="table table-bordered table-striped @if ($mail_log_list->hasPages()) mb-0 @endif" style="word-break: keep-all;">
             <thead>
                 <th class="bg-white font-weight-normal">送信日時</th>
                 <th class="bg-white font-weight-normal">受信日時</th>
@@ -216,22 +226,39 @@
             </tbody>
         </table>
 
-        <div class="d-flex justify-content-center align-items-center">
-            <div class="mb-3 mr-3">
-                <span class="text-black-50">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- 左側のコンテンツ -->
+            <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-black-50 mr-2">
+                        表示件数
+                    </span>
+                    <div>
+                        {{ Form::select(null, $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'receive_check_form']) }}
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-black-50">
                         検索結果
-                </span>
-                <span class="font-weight-bold">
-                    {{ $mail_log_list->total() }}
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
+                    </span>
+                    <span class="font-weight-bold mx-1">
+                        {{ number_format($mail_log_list->total()) }}
+                    </span>
+                    <span class="text-black-50">
+                        件
+                    </span>
+                </div>
             </div>
 
-            {{-- ページネーション --}}
-            {{ $mail_log_list->links() }}
+            @if ($mail_log_list->hasPages())
+                <!-- 右側のページネーション -->
+                <div class="mt-3">
+                    {{ $mail_log_list->links() }}
+                </div>
+            @endif
         </div>
+
     </div>
 @stop
 
@@ -267,13 +294,11 @@
                 closeModal();
             });
 
-            // 顧客コードのselect要素を取得
-            var oClientCodeSelectElement = document.querySelector("select[name=client_code]");
-            // 顧客コード選択変更時、選択した顧客コードの情報を表示するように画面を更新
-            oClientCodeSelectElement.addEventListener('change', function() {
-                var sClientCode = oClientCodeSelectElement.value;
-                var sUrl = `/receive_check/${sClientCode}/?clientCodeSelector=1`;
-                window.location.href = sUrl;
+            // display_countのセレクト変更時にフォームを送信
+            $('.display_count').on('change', function() {
+                var selectedValue = $(this).val();
+                $('.display_count').not(this).val(selectedValue);
+                $('#receive_check_form').submit();
             });
         });
 

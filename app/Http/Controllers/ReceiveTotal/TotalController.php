@@ -4,7 +4,6 @@ namespace App\Http\Controllers\ReceiveTotal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveTotal\TotalRequest;
-use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailByTimeRepositoryInterface;
 use App\Repositories\iPAX_SELECT\L_TotalMailDailyRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\FromDomainGroup\D_FromDomainGroupRepositoryInterface;
@@ -14,7 +13,6 @@ use Carbon\Carbon;
 
 class TotalController extends Controller
 {
-    protected $M_ClientCode_repository;
     protected $L_TotalMailByTime_repository;
     protected $L_TotalMailDaily_repository;
     protected $D_FromDomainGroup_repository;
@@ -27,13 +25,10 @@ class TotalController extends Controller
     const HEADER_KEY_DAILY = "day_period";      // 日別集計データの日にちのキー
 
     public function __construct(
-        M_ClientCodeRepositoryInterface $M_ClientCode_repository,
         L_TotalMailDailyRepositoryInterface $L_TotalMailDaily_repository,
         L_TotalMailByTimeRepositoryInterface $L_TotalMailByTime_repository,
         D_FromDomainGroupRepositoryInterface $D_FromDomainGroup_repository
-    )
-    {
-        $this->M_ClientCode_repository = $M_ClientCode_repository;
+    ) {
         $this->L_TotalMailDaily_repository = $L_TotalMailDaily_repository;
         $this->L_TotalMailByTime_repository = $L_TotalMailByTime_repository;
         $this->D_FromDomainGroup_repository = $D_FromDomainGroup_repository;
@@ -53,12 +48,11 @@ class TotalController extends Controller
         $from_domain_group = [];                                            // FROMドメイングループ
         $from_domain = "";                                                  // FROMドメイン
         $spam_flag = config("const.receive_total.SPAM_FLAG_DEFAULT_VALUE"); // 迷惑メール判定
-        $client_code = $request->client_code;                               // 顧客コード
+        $client_code = $request->client_code; // 顧客コード ミドルウェアでチェック済みの値が入る
 
-        // 顧客ID別の顧客コード一覧プルダウンデータを取得
-        $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
-        if ($client_code && !in_array($client_code, array_keys($client_code_data_sel))) {
-            // 他顧客の着弾集計を閲覧しようとしている場合は403ページにリダイレクト
+        // ミドルウェアでエラーが発生した場合
+        if (session()->has('fatal_error')) {
+            // 一時的な対応
             abort(403);
         }
 
@@ -66,7 +60,7 @@ class TotalController extends Controller
         // 初回アクセス・ページ移動
         if ($method == "GET") {
             // ボタンで条件を変更して集計結果を確認、または顧客コードを変更した場合
-            if (!empty($request->search_type) || $client_code) {
+            if (!empty($request->search_type)) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_total_search');
                 if (!empty($session)) {
@@ -77,36 +71,30 @@ class TotalController extends Controller
                     $from_domain = $session['from_domain'];
                     $spam_flag = $session['spam_flag'];
                 }
-                if (!empty($request->search_type)) {
-                    $search_type = $request->search_type;
-                    if ($search_type === self::SEARCH_TYPE_BY_TIME) {
-                        $search_date = Carbon::parse($request->search_date)->format('Y-m-d');
-                    } elseif ($search_type === self::SEARCH_TYPE_DAILY) {
-                        $search_date = Carbon::parse($request->search_date)->format('Y-m');
-                    }
-                } else {
-                    $search_type = $session['search_type'];
-                    $search_date = $session["search_date"];
+
+                $search_type = $request->search_type;
+                if ($search_type === self::SEARCH_TYPE_BY_TIME) {
+                    $search_date = Carbon::parse($request->search_date)->format('Y-m-d');
+                } elseif ($search_type === self::SEARCH_TYPE_DAILY) {
+                    $search_date = Carbon::parse($request->search_date)->format('Y-m');
                 }
+
+                // $search_type = $session['search_type'];
+                // $search_date = $session["search_date"];
             } else {
                 // 初回アクセス
                 $request->session()->forget('receive_total_search');
 
-                // アクセス時で顧客コードのプルダウンの選択がされていない場合、初めの選択肢を顧客コードの値として使用
-                reset($client_code_data_sel);
-                $client_code = key($client_code_data_sel);
-
                 // セッションに検索条件を保存
-                $request ->session()->put('receive_total_search', [
+                $request->session()->put('receive_total_search', [
                     'from_domain_group' => $from_domain_group,
                     'from_domain' => $from_domain,
                     'search_type' => $search_type,
                     'search_date' => $search_date,
                     'spam_flag' => $spam_flag,
-                    'client_code' => $client_code,
                 ]);
             }
-        // 検索
+            // 検索
         } elseif ($method == "POST") {
             //検索フォームを折り畳むかのフラグ(trueで畳む)
             $search_form_close_flag = true;
@@ -114,7 +102,6 @@ class TotalController extends Controller
             // フォームから検索条件を取得
             $from_domain_group = $request->from_domain_group;   // FROMドメイングループ
             $from_domain = $request->from_domain;               // FROMドメイン
-            $client_code = $request->client_code;               // 顧客コード
             $search_type = $request->search_type;               // 検索タイプ
             $search_date = $request->search_date;               // 検索日
             $spam_flag = $request->spam_flag;                   // 迷惑メール判定
@@ -129,21 +116,13 @@ class TotalController extends Controller
             }
 
             // セッションに検索条件を保存
-            $request ->session()->put('receive_total_search', [
+            $request->session()->put('receive_total_search', [
                 'from_domain_group' => $from_domain_group,
                 'from_domain' => $from_domain,
                 'search_type' => $search_type,
                 'search_date' => $search_date,
                 'spam_flag' => $spam_flag,
-                'client_code' => $client_code,
             ]);
-        }
-
-        // 管理コードが選択された場合
-        if (intval($request->clientCodeSelector) === 1) {
-            // 検索条件を指定しているかのフラグ
-            // ※falseで検索フォームを開いたままにする
-            $search_form_close_flag = false;
         }
 
         // 検索日の指定が無い場合、今日の日付を検索条件にしてデータを表示する
@@ -251,7 +230,7 @@ class TotalController extends Controller
                 } else {
                     // 送信率の計算で分母が0にならないように確認
                     if ($result_total_data[$period][$carrier]['total_send']) {
-                        $send_success_rate = $result_total_data[$period][$carrier]['total_receive']/$result_total_data[$period][$carrier]['total_send']*100;
+                        $send_success_rate = $result_total_data[$period][$carrier]['total_receive'] / $result_total_data[$period][$carrier]['total_send'] * 100;
                         $result_total_data[$period][$carrier]['send_success_rate'] = round($send_success_rate, $digit_under_decimal);
                     } else {
                         $result_total_data[$period][$carrier]['send_success_rate'] = 0.0;
@@ -314,7 +293,6 @@ class TotalController extends Controller
             'from_domain_group_list',
             'from_domain_group',
             'from_domain',
-            'client_code_data_sel',
             'client_code',
             'spam_flag',
             'spam_flag_list',
