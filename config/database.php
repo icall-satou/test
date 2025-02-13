@@ -165,7 +165,7 @@ return [
                 'wan_ip' => '163.43.103.152',
             ],
         ],
-        
+
         'filter199' => [
             // OPT+003:日本投資機構
             'ntk' => [
@@ -647,6 +647,30 @@ return [
                 'username' => 'worker',
                 'password' => 'lSfWt4igxxZknPm',
                 'wan_ip' => '163.43.114.248',
+            ],
+        ],
+        'filter316' => [
+            // OPT+101:株式会社グランデ
+            'grn' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.62',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Fi2MgTDlII1GBEz',
+                'wan_ip' => '163.43.116.113',
+            ],
+        ],
+        'filter323' => [
+            // OPT+011:SOCIAL INITIATIVE LIMITED
+            'sil' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.38',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'DIk61XxFntERjoC',
+                'wan_ip' => '59.106.214.107',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
