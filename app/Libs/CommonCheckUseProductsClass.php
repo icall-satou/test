@@ -36,7 +36,7 @@ class CommonCheckUseProductsClass
         if ($result) {
             $usage_status = $result->$products_column;
         }
-        return $usage_status;
+        return (int) $usage_status;
     }
 
 
