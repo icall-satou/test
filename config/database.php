@@ -673,6 +673,18 @@ return [
                 'wan_ip' => '59.106.214.107',
             ],
         ],
+        'filter322' => [
+            // OPT+102:オールライト
+            'art' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.73',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'duoVDUoOoUEpGaJ',
+                'wan_ip' => '27.133.154.190',
+            ],
+        ],   
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
         // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
