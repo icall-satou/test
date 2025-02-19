@@ -178,18 +178,6 @@ return [
                 'wan_ip' => '163.43.194.30',
             ],
         ],
-        'filter10' => [
-            // OPT+005:ファーストライフ
-            'gdl' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.33',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => '2fSRETmZR23jPXM',
-                'wan_ip' => '27.133.128.83',
-            ],
-        ],
         //'filter194' => [
         //    'la4' => [
         //        'driver' => 'mongodb',
@@ -684,7 +672,7 @@ return [
                 'password' => 'duoVDUoOoUEpGaJ',
                 'wan_ip' => '27.133.154.190',
             ],
-        ],   
+        ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
         // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
