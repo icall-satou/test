@@ -677,11 +677,11 @@ return [
             // OPT+102:オールライト
             'art' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.73',
+                'host' => '172.17.4.85',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'duoVDUoOoUEpGaJ',
+                'password' => 'Sl9VU4krwEP4TTu',
                 'wan_ip' => '27.133.154.190',
             ],
         ],   
