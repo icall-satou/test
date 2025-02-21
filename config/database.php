@@ -178,18 +178,6 @@ return [
                 'wan_ip' => '163.43.194.30',
             ],
         ],
-        'filter10' => [
-            // OPT+005:ファーストライフ
-            'gdl' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.33',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => '2fSRETmZR23jPXM',
-                'wan_ip' => '27.133.128.83',
-            ],
-        ],
         //'filter194' => [
         //    'la4' => [
         //        'driver' => 'mongodb',
@@ -671,6 +659,30 @@ return [
                 'username' => 'worker',
                 'password' => 'DIk61XxFntERjoC',
                 'wan_ip' => '59.106.214.107',
+            ],
+        ],
+        'filter322' => [
+            // OPT+102:オールライト
+            'art' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.85',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Sl9VU4krwEP4TTu',
+                'wan_ip' => '27.133.154.190',
+            ],
+        ],
+        'filter327' => [
+            // OPT+103:株式会社MOTT
+            'mot' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.87',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '6OMqyBwUTRVOtJB',
+                'wan_ip' => '59.106.209.222',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
