@@ -234,7 +234,7 @@ return [
         ],
         'filter89' => [
             // OPT+030:LUCKY（Delta）
-            'dm2' => [
+            'dml' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.77',
                 'port' => '27017',
