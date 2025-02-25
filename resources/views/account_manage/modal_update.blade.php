@@ -5,6 +5,15 @@
 @section('content')
     <div class="overflow-auto mw-100 p-4" id="mail_detail">
         <h5 class="text-center mb-4">アカウント情報を編集</h5>
+        <div class="form-group row mb-3">
+            <div class="col-4">
+                {{ Form::label('modal_client_name', '顧客名', ['class' => 'col-form-label font-weight-normal']) }}
+            </div>
+            <div class="col-8">
+                {{ $account_data->client->client_name ?? '' }}
+            </div>
+        </div>
+
         {{ Form::open(['route' => 'account_manage.update', 'id' => 'modal_update_form']) }}
         <div class="form-group row mb-3">
             <div class="col-4">
@@ -132,6 +141,7 @@
 
         {{ Form::hidden('modal_client_id', $account_data->client_id) }}
         {{ Form::hidden('modal_id', $account_data->id) }}
+        {{ Form::hidden('select_client_id', $select_client_id) }}
 
         {{ Form::close() }}
     </div>

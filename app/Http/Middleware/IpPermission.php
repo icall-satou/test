@@ -30,8 +30,12 @@ class IpPermission
             // アクセスIPがDBに登録されているかチェック
             $registered_ip_list = $this->M_Client_repository->getAllowIp($client_id);
             if ($registered_ip_list->whereIn('ip_address',$request->ip())->isEmpty()) {
-                // 登録されていなかった場合はエラー画面にリダイレクト
-                return abort(403);
+                // 登録されていなかった場合はログイン画面にリダイレクト
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')->withErrors(['ログインできませんでした。']);
             }
         }
 
