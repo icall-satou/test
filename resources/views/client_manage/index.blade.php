@@ -49,29 +49,23 @@
                             </div>
                         </td>
                         <td style="width: 20%;">
-                            <div class="row">
-                                <div class="col-12 col-xl-3 p-1">
+                            <div class="row justify-content-around">
+                                <div class="col col-xl-3 p-1">
                                     <button class="btn btn-block bg-gradient-dark btn-xs"
                                         onclick="customerLogin({{ $data['account_id'] }})">
                                         ログイン
                                     </button>
                                 </div>
-                                <div class="col-12 col-xl-3 p-1">
+                                <div class="col col-xl-3 p-1">
                                     <button class="btn btn-block bg-gradient-dark btn-xs"
                                         onclick="IPlogin({{ $data['account_id'] }})">
                                         IP許可
                                     </button>
                                 </div>
-                                <div class="col-12 col-xl-3 p-1">
+                                <div class="col col-xl-3 p-1">
                                     <button class="btn btn-block bg-gradient-dark btn-xs"
                                         onclick="viewSetting({{ $data['account_id'] }})">
                                         閲覧設定
-                                    </button>
-                                </div>
-                                <div class="col-12 col-xl-3 p-1">
-                                    <button class="btn btn-block bg-gradient-danger btn-xs"
-                                        onclick="getDetail('/client_manage/{{ $data['account_id'] }}')">
-                                        削除
                                     </button>
                                 </div>
                             </div>

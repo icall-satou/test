@@ -139,16 +139,16 @@ Route::group(['middleware' => 'auth'], function () {
             // 「顧客管理」画面
             Route::get('/client_manage', 'ClientManage\ClientManageController@index')->name('client_manage.index');
             Route::get('/client_manage/login/{account_id}', 'ClientManage\ClientManageController@login')->name('client_manage.login');
-            Route::get('/client_manage/{account_id}', 'ClientManage\ClientManageController@modalDelete')->name('client_manage.modal_index');
-            Route::delete('/client_manage/{account_id}', 'ClientManage\ClientManageController@delete')->name('client_manage.delete');
             Route::get('/client_manage/IPlogin/{account_id}', 'ClientManage\ClientManageController@IPlogin')->name('client_manage.IPlogin');
             Route::get('/client_manage/view_Setting/{account_id}', 'ClientManage\ClientManageController@viewSettingLogin')->name('client_manage.view_Setting');
 
             // 「アカウント管理」画面
             Route::get('/account_manage', 'AccountManage\AccountManageController@index')->name('account_manage.index');
-            Route::get('/account_manage/{account_id}', 'AccountManage\AccountManageController@modalUpdate')->name('account_manage.modal_index');
+            Route::get('/account_manage/update/{account_id}/{select_client_id}', 'AccountManage\AccountManageController@modalUpdate')->name('account_manage.modal_index');
             Route::post('/account_manage/store', 'AccountManage\AccountManageController@store')->name('account_manage.store');
             Route::post('/account_manage/update', 'AccountManage\AccountManageController@update')->name('account_manage.update');
+            Route::get('/account_manage/delete/{account_id}/{select_client_id}', 'AccountManage\AccountManageController@modalDelete')->name('account_manage.modal_delete');
+            Route::delete('/account_manage/{account_id}', 'AccountManage\AccountManageController@delete')->name('account_manage.delete');
 
             // 「閲覧設定」画面
             Route::get('/view_setting', 'ViewSetting\ViewSettingController@index')->name('view_setting.index');
