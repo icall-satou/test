@@ -639,18 +639,6 @@ return [
                 'wan_ip' => '163.43.116.113',
             ],
         ],
-        'filter323' => [
-            // OPT+011:SOCIAL INITIATIVE LIMITED
-            'sil' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.38',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'DIk61XxFntERjoC',
-                'wan_ip' => '59.106.214.107',
-            ],
-        ],
         'filter322' => [
             // OPT+102:オールライト
             'art' => [
