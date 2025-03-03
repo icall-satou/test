@@ -49,7 +49,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => "メールアドレスまたはパスワードが正しくありません。",
             ]);
         }
 
@@ -89,5 +89,21 @@ class LoginRequest extends FormRequest
     public function throttleKey()
     {
         return Str::lower($this->input('email')).'|'.$this->ip();
+    }
+
+    /**
+     * エラーメッセージ
+     * @return array エラーメッセージ
+     */
+    public function messages()
+    {
+        $messages = [
+            'email.required' => 'メールアドレスを入力してください。',
+            'email.*' => 'メールアドレスを正しく入力してください。',
+            'password.required' => 'パスワードを入力してください。',
+            'password.*' => 'パスワードを正しく入力してください。',
+        ];
+
+        return $messages;
     }
 }

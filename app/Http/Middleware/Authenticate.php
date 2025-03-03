@@ -18,4 +18,5 @@ class Authenticate extends Middleware
             return route('login');
         }
     }
+    // handleの定義と$next($request)の記述は、親クラスのAuthenticate.php(Illuminate\Auth\配下)に記述されています
 }

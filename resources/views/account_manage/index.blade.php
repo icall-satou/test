@@ -48,7 +48,7 @@
                         <div class="form-group row">
                             <div class="col-4">
                                 {{-- 全顧客リストのプルダウン --}}
-                                {{ Form::select('client_id', ['' => ''] + $client_list->toArray(), old('client_id', $client_id), ['class' => 'form-control select2', 'id' => 'client_list']) }}
+                                {{ Form::select('client_id', $client_list->toArray(), old('client_id', $client_id), ['class' => 'form-control select2', 'id' => 'client_list']) }}
                             </div>
                         </div>
                     </div>
@@ -82,7 +82,6 @@
                                     <div class="col-8 col-xl-8">
                                         <span id="target_client_name">
                                             {{-- jsで動的に更新します --}}
-                                            {{ isset($client_list[$client_id]) ? $client_list[$client_id] . '（ID：' . $client_id . '）' : '---' }}
                                         </span>
                                     </div>
                                 </div>
@@ -96,12 +95,6 @@
                                     <div class="col-8 col-xl-8">
                                         {{-- jsで動的に追加されます --}}
                                         <span id="registration_type_name">
-                                            @if (!isset($client_id))
-                                                {{-- 初期状態は---を表示 --}}
-                                                ---
-                                            @else
-                                                {{ isset($client_account_list[$client_id]) ? '既存顧客追加' : '新規顧客登録' }}
-                                            @endif
                                         </span>
                                     </div>
                                 </div>
@@ -256,6 +249,7 @@
         <table id="account_list" class="table table-bordered table-striped" style="word-break: keep-all;">
             <thead>
                 <tr>
+                    <th class="bg-white font-weight-normal">顧客名</th>
                     <th class="bg-white font-weight-normal">ログイン名</th>
                     <th class="bg-white font-weight-normal">メールアドレス</th>
                     <th class="bg-white font-weight-normal">パスワード</th>
@@ -288,6 +282,7 @@
         let message = @json(session('message'));
         let clientList = @json($client_list); // 顧客リスト
         let clientId = @json(old('client_id', $client_id)); // 顧客選択項目
+        let allClientId = @json(config('const.account_manage.ALL_CLIENT_ID')); // 全顧客一覧用のclient_id
         let clientAccountList = @json($client_account_list); // 顧客IDごとのアカウントリスト
         let roleSelectList = @json(config('const.ROLE_SELECT_LIST')); // 権限プルダウンリスト
     </script>

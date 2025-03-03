@@ -59,4 +59,14 @@
 @section('adminlte_js')
     @stack('js')
     @yield('js')
+
+    <script>
+        $(function() {
+            @if (count($errors) > 0)
+                @foreach ($errors->all() as $error)
+                    toastr.error({!! json_encode($error) !!});
+                @endforeach
+            @endif
+        });
+    </script>
 @stop
