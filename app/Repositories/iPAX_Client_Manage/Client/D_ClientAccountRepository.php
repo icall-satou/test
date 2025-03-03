@@ -43,7 +43,13 @@ class D_ClientAccountRepository implements D_ClientAccountRepositoryInterface
             $query = $query->where('id', $id);
         }
 
-        $query = $query->with('client.client_code');
+        $query = $query->with('client.client_code')
+            ->whereHas('client', function ($q) { // リレーション先のテーブルの条件を指定
+                $q->whereIn('client_status', [
+                    config('const.account_manage.CLIENT_STATUS_ACTIVE'), // 有効
+                    config('const.account_manage.CLIENT_STATUS_TRIAL') // トライアル
+                ]);
+            });
 
         // 顧客名で昇順ソート
         return $query->get()->sortBy('client.client_name');
@@ -80,7 +86,7 @@ class D_ClientAccountRepository implements D_ClientAccountRepositoryInterface
      */
     public function getAccount($id)
     {
-        return D_ClientAccount::find($id);
+        return D_ClientAccount::with('client')->find($id);
     }
 
     /**

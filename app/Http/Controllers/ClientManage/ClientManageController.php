@@ -116,33 +116,6 @@ class ClientManageController extends Controller
     }
 
     /**
-     * アカウント削除用モーダル表示
-     * @param ClientManage $request
-     * @return \Illuminate\View\View
-     */
-    public function modalDelete(ClientManage $request)
-    {
-        $account_data = $this->D_ClientAccount_repository->getClientManage($request->account_id)->first();
-
-        return view('client_manage.modal_delete', compact('account_data'));
-    }
-
-    /**
-     * アカウント削除
-     * @param ClientManage $request
-     * @return \Illuminate\View\View
-     */
-    public function delete(ClientManage $request)
-    {
-        try {
-            $this->D_ClientAccount_repository->deleteClientAccount($request->account_id);
-            return redirect()->back()->with(['message' => '削除しました']);
-        } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['errors' => '削除に失敗しました']);
-        }
-    }
-
-    /**
      * 指定のアカウントでログインした後「IPアドレス管理」画面に遷移
      * @param ClientManage $request
      * @return \Illuminate\View\View

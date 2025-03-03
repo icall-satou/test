@@ -33,8 +33,11 @@ function initializeClientList() {
     $('#client_list').select2({
         theme: 'bootstrap4',
         width: '100%',
-        placeholder: '---',
     });
+
+    // 全顧客一覧をセット
+    let selectedClientId = $('#client_list').val();
+    handleClientListChange(selectedClientId);
 
     // ドロップダウンが開かれたときに検索入力にプレースホルダーを設定
     $('#client_list').on('select2:open', function () {
@@ -50,7 +53,10 @@ function initializeClientList() {
  */
 function bindEventHandlers() {
     // 顧客リストの変更イベント
-    $('#client_list').on('change', handleClientListChange);
+    $('#client_list').on('change', function (e) {
+        let selectedClientId = $(this).val();
+        handleClientListChange(selectedClientId);
+    });
 
     // モーダルの更新ボタンのクリックイベント
     // 後から追加された要素に対してイベントをバインドするため、$(document)にバインド
@@ -60,19 +66,28 @@ function bindEventHandlers() {
 /**
  * 顧客リストが変更されたときの処理
  */
-function handleClientListChange() {
-    let selectedClientId = $(this).val();
+function handleClientListChange(selectedClientId) {
     let type = '';
 
     // 対象顧客と登録種別を更新
     $('#target_client_name').text(clientList[selectedClientId] + '（ID：' + selectedClientId + '）');
 
-    // 空配列でない場合は「既存顧客追加」、空配列の場合は「新規顧客登録」
-    if (Array.isArray(clientAccountList[selectedClientId]) && clientAccountList[selectedClientId].length > 0) {
-        type = '既存顧客追加';
-    } else {
-        type = '新規顧客登録';
+    // 全顧客一覧の場合は「---」で、登録ボタンを無効化
+    if (parseInt(selectedClientId) === allClientId) {
+        type = '---';
+        $('input[type="submit"]').prop('disabled', true);
     }
+    else {
+        $('input[type="submit"]').prop('disabled', false);
+
+        // 空配列でない場合は「既存顧客追加」、空配列の場合は「新規顧客登録」
+        if (Array.isArray(clientAccountList[selectedClientId]) && clientAccountList[selectedClientId].length > 0) {
+            type = '既存顧客追加';
+        } else {
+            type = '新規顧客登録';
+        }
+    }
+
     $('#registration_type_name').text(type);
 
     // アカウント一覧を更新
@@ -89,15 +104,19 @@ function updateAccountList(clientId) {
     // アカウント一覧をクリア
     tbody.empty();
 
-    Object.values(accounts).forEach(function (account) {
+    Object.values(accounts).forEach(account => {
         let row = $('<tr></tr>');
+        row.append($('<td style="word-break: break-word;"></td>').text(clientList[account.client_id] || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(account.name || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(account.email || ''));
-        row.append($('<td></td>').text(account.password || ''));
-        row.append($('<td></td>').text(roleSelectList[account.role] || ''));
+        row.append($('<td style="word-break: break-word;"></td>').text(account.password || ''));
+        row.append($('<td style="word-break: break-word;"></td>').text(roleSelectList[account.role] || ''));
         row.append($('<td style="word-break: break-word;"></td>').html(account.memo || ''));
-        row.append($('<td class="text-center align-middle"></td>').html(
-            '<button class="btn btn-dark btn-sm btn-edit" onclick = "getDetail(\'/account_manage/' + account.id + '\')" > 編集</button > '
+        row.append($('<td></td>').html(
+            '<div class="d-flex justify-content-center">' +
+            '<button class="btn bg-gradient-dark btn-sm mx-2" onclick="getDetail(\'/account_manage/update/' + account.id + '/' + clientId + '\')">編集</button>' +
+            '<button class="btn bg-gradient-danger btn-sm mx-2" onclick="getDetail(\'/account_manage/delete/' + account.id + '/' + clientId + '\')">削除</button>' +
+            '</div>'
         ));
         tbody.append(row);
     });

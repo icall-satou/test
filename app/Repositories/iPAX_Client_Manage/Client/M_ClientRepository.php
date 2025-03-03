@@ -82,13 +82,17 @@ class M_ClientRepository implements M_ClientRepositoryInterface
     }
 
     /**
-     * 全ての顧客と紐づくアカウントを取得する
+     * 有効な顧客と紐づくアカウントを取得する
      * @return object   M_Client, D_ClientAccountのCollection
      */
     public function getClientAndAccount()
     {
-        return M_Client::orderBy('client_name', 'asc')
+        return M_Client::whereIn('client_status', [
+            config('const.account_manage.CLIENT_STATUS_ACTIVE'), // 有効
+            config('const.account_manage.CLIENT_STATUS_TRIAL') // トライアル
+        ])
             ->with('clientAccount')
+            ->orderBy('client_name', 'asc')
             ->get();
     }
 }
