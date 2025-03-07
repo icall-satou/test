@@ -152,7 +152,7 @@ class AuthServiceProvider extends ServiceProvider
                 $client_page_check = D_ClientPageCheckRepository::getByClientId($client_id);
                 if ($client_page_check) {
                     // 下記`OPT+`の文字列はいずれ定数化する
-                    $product_id = array_search('OPT+', config('const.CLIENT_LIST')); // 商材IDを取得
+                    $product_id = config('const.OPT+'); // 商材IDを取得
                     $client_page_check_flag_column = config('const.CLIENT_PAGE_CHECK_FLAG_COLUMN_LIST')[$product_id]; // フラグカラム名を取得
 
                     if (($client_page_check->$client_page_check_flag_column ?? false) === self::TRUE) {

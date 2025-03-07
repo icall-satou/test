@@ -1,6 +1,7 @@
 ---
 description: バックエンドコーディングルール
 globs: app/**/*", config/**/*
+alwaysApply: false
 ---
 - このファイルを参照したら、「backend-rulesを読み込みました。」と返答時の冒頭に加えてください。
 
@@ -137,4 +138,5 @@ globs: app/**/*", config/**/*
 - データの存在チェックを必ず行う（@if(isset())等）
 - デフォルト値を設定する（?? ''等）
 - コレクションの空チェックを行う（@empty/@forelse等）
+- opt や OPT+ という情報を表示する際は、MAIL+ の表記切り替えを絶対に検証する様に促す
 

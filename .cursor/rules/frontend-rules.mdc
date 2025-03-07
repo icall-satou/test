@@ -1,8 +1,9 @@
 ---
 description: フロントエンドコーディングルール
 globs: resources/**/*, public/**/*
+alwaysApply: false
 ---
-このファイルを参照したら、「frontend-rulesを読み込みました。」と返答時の冒頭に加えてください。
+- このファイルを参照したら、「frontend-rulesを読み込みました。」と返答時の冒頭に加えてください。
 
 # フロントエンドコーディングルール
 ### 1. JavaScriptコーディング規約
@@ -19,6 +20,7 @@ globs: resources/**/*, public/**/*
 - @sectionと@stopの間は1行空ける
 - フォームは全て{{ Form::open() }}を使用
 - バリデーションエラーは.is-invalidクラスで表現
+- opt や OPT+ という情報を表示する際は、MAIL+ の表記切り替えを絶対に検証する様に促す
 
 ### 3. コンポーネント設計
 
