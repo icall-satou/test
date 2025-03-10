@@ -12,6 +12,13 @@ use Illuminate\Support\Arr;
  */
 class OptMailplusReplaceService
 {
+    const OPT_PLUS = 'OPT+';
+    const OPT_PLUS_LOWER = 'opt+';
+    const OPT_PLUS_UPPER = 'OPT＋';
+    const MAIL_PLUS = 'MAIL+';
+    const MAIL_PLUS_LOWER = 'mail+';
+    const MAIL_PLUS_UPPER = 'MAIL＋';
+
     /**
      * OPT+をMAIL+に置き換えるメイン処理
      * 切り替えフラグがONになっていなければ、置換やキャッシュクリアは発生しない
@@ -74,8 +81,8 @@ class OptMailplusReplaceService
 
         // ネストされた配列内のキーを置換するマップ
         $nestedKeysMap = [
-            'SEND_TYPE_LIST.name.opt+' => 'SEND_TYPE_LIST.name.mail+',
-            'SEND_TYPE_LIST.condition.opt+' => 'SEND_TYPE_LIST.condition.mail+'
+            'SEND_TYPE_LIST.name.' . self::OPT_PLUS_LOWER => 'SEND_TYPE_LIST.name.' . self::MAIL_PLUS_LOWER,
+            'SEND_TYPE_LIST.condition.' . self::OPT_PLUS_LOWER => 'SEND_TYPE_LIST.condition.' . self::MAIL_PLUS_LOWER
         ];
 
         // 単純な OPT+ というキーや要素を再帰的に置換
@@ -89,7 +96,7 @@ class OptMailplusReplaceService
         foreach ($nestedKeysMap as $oldKey => $newKey) {
             $value = Arr::get($const_config, $oldKey);
             if (!is_null($value)) {
-                Arr::set($const_config, $newKey, $value === 'OPT+' ? 'MAIL+' : $value);
+                Arr::set($const_config, $newKey, $value === self::OPT_PLUS ? self::MAIL_PLUS : $value);
                 Arr::forget($const_config, $oldKey);
             }
         }
@@ -97,8 +104,8 @@ class OptMailplusReplaceService
         // OPT_NG_WORD_CHECK_NOTICE_MESSAGE の置き換え
         if (isset($const_config['OPT_NG_WORD_CHECK_NOTICE_MESSAGE'])) {
             $const_config['OPT_NG_WORD_CHECK_NOTICE_MESSAGE'] = str_replace(
-                ['OPT+', 'OPT＋'],
-                ['MAIL+', 'MAIL＋'],
+                [self::OPT_PLUS, self::OPT_PLUS_UPPER],
+                [self::MAIL_PLUS, self::MAIL_PLUS_UPPER],
                 $const_config['OPT_NG_WORD_CHECK_NOTICE_MESSAGE']
             );
         }
@@ -134,7 +141,7 @@ class OptMailplusReplaceService
         foreach ($items as $key => $item) {
             // テキストがある場合に置換
             if (isset($item['text'])) {
-                $items[$key]['text'] = str_replace('OPT+', 'MAIL+', $item['text']);
+                $items[$key]['text'] = str_replace(self::OPT_PLUS, self::MAIL_PLUS, $item['text']);
             }
 
             // アイコンの置換
@@ -160,12 +167,12 @@ class OptMailplusReplaceService
     private function replaceOptToMail($data)
     {
         if (is_string($data)) {
-            return str_replace('OPT+', 'MAIL+', $data);
+            return str_replace(self::OPT_PLUS, self::MAIL_PLUS, $data);
         }
 
         if (is_array($data)) {
             foreach ($data as $key => $value) {
-                $newKey = is_string($key) ? str_replace('OPT+', 'MAIL+', $key) : $key;
+                $newKey = is_string($key) ? str_replace(self::OPT_PLUS, self::MAIL_PLUS, $key) : $key;
                 $data[$newKey] = $this->replaceOptToMail($value);
 
                 if ($newKey !== $key) {

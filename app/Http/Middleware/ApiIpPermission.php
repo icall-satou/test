@@ -28,7 +28,7 @@ class ApiIpPermission
         $client_id = $this->getClientId($_SERVER['REMOTE_ADDR']);
 
         if ($client_id === 0) {
-            return response()->json(['result' => false, 'message' => "許可されていないIPからの実行"], 500, ['Content-Type' => 'application/json'], JSON_UNESCAPED_SLASHES);
+            return response()->json(['result' => false, 'message' => "許可されていないIPからの実行"], 403, ['Content-Type' => 'application/json'], JSON_UNESCAPED_SLASHES);
         }
 
         // OPT+ 表記を MAIL+ に切り替えるサービスを実行
