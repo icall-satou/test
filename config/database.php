@@ -234,7 +234,7 @@ return [
         ],
         'filter89' => [
             // OPT+030:LUCKY（Delta）
-            'dm2' => [
+            'dml' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.77',
                 'port' => '27017',
@@ -297,16 +297,6 @@ return [
                 'username' => 'worker',
                 'password' => 'Kgic9Gyw2lSWOIz',
                 'wan_ip' => '163.43.195.90',
-            ],
-            // OPT+099:S-NINE
-            'es5' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.133',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'aXhKABJjbAUVrGX',
-                'wan_ip' => '59.106.223.17',
             ],
         ],
         //'filter207' => [
@@ -647,18 +637,6 @@ return [
                 'username' => 'worker',
                 'password' => 'Fi2MgTDlII1GBEz',
                 'wan_ip' => '163.43.116.113',
-            ],
-        ],
-        'filter323' => [
-            // OPT+011:SOCIAL INITIATIVE LIMITED
-            'sil' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.38',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'DIk61XxFntERjoC',
-                'wan_ip' => '59.106.214.107',
             ],
         ],
         'filter322' => [
