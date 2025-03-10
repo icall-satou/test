@@ -13,6 +13,12 @@ class ClientManageController extends Controller
 {
     protected $D_ClientAccount_repository;
 
+    const CHECK_PLUS = 'CHECK+';
+    const OPT_PLUS = 'OPT+';
+    const MAIL_PLUS = 'MAIL+';
+    const CLEAN = 'CLEAN';
+    const CLEAN_PLUS = 'CLEAN+';
+
     public function __construct(
         D_ClientAccountRepositoryInterface $D_ClientAccount_repository,
     ) {
@@ -34,7 +40,13 @@ class ClientManageController extends Controller
         $clients = array_column($client_manage_array, 'client');
         $usage_status = [];
 
-        $client_list = config('const.CLIENT_LIST'); // 顧客リスト
+        // 通常の顧客リスト - DB処理用
+        $client_list = [
+            self::CHECK_PLUS,
+            self::OPT_PLUS,
+            self::CLEAN,
+            self::CLEAN_PLUS,
+        ];
 
         // アカウントごとの契約状況
         foreach ($clients as $client) {
@@ -44,34 +56,45 @@ class ClientManageController extends Controller
 
             $client_id = $client['client_id'];
             // 初期化
-
             foreach ($client_list as $client_name) {
                 $usage_status[$client_id][$client_name] = false;
             }
+            // MAIL+も初期化（OPT+/MAIL+どちらかのみ表示するための準備）
+            $usage_status[$client_id][self::MAIL_PLUS] = false;
 
             if (!empty($client[config('const.USE_CHECKMAIL_ADMIN_COLUMN_NAME')])) {
                 // CHECK+契約中の場合
-                $usage_status[$client_id][$client_list[config('const.CHECK+')]] = true;
+                $usage_status[$client_id][self::CHECK_PLUS] = true;
             }
 
             // アカウントに紐づいている複数の管理コード分ループ
             if (is_array($client['client_code'])) {
                 foreach ($client['client_code'] as $client_code) {
-                    if (!$usage_status[$client_id][$client_list[config('const.OPT+')]] && !empty($client_code[config('const.USE_OPTPLUS_COLUMN_NAME')])) {
-                        // OPT+契約中
-                        $usage_status[$client_id][$client_list[config('const.OPT+')]] = true;
+                    if (!empty($client_code[config('const.USE_OPTPLUS_COLUMN_NAME')])) {
+                        // OPT+、MAIL+の契約状況を確認
+                        if (!$usage_status[$client_id][self::OPT_PLUS] && !$client['change_mailplus']) {
+                            // OPT+契約中（MAIL+に切り替えていない場合）
+                            $usage_status[$client_id][self::OPT_PLUS] = true;
+                        } else if (!$usage_status[$client_id][self::MAIL_PLUS] && $client['change_mailplus']) {
+                            // MAIL+契約中（MAIL+に切り替えている場合）
+                            $usage_status[$client_id][self::MAIL_PLUS] = true;
+                        }
                     }
+
                     if (!empty($client_code[config('const.USE_CLEANPLUS_COLUMN_NAME')])) {
                         // CLEAN+契約中
-                        if (!$usage_status[$client_id][$client_list[config('const.CLEAN+')]] && !empty($client_code[config('const.USE_AWSCLEANING_COLUMN_NAME')])) {
-                            $usage_status[$client_id][$client_list[config('const.CLEAN+')]] = true;
-                        } elseif (!$usage_status[$client_id][$client_list[config('const.CLEAN')]] && empty($client_code[config('const.USE_AWSCLEANING_COLUMN_NAME')])) {
-                            $usage_status[$client_id][$client_list[config('const.CLEAN')]] = true;
+                        if (!$usage_status[$client_id][self::CLEAN_PLUS] && !empty($client_code[config('const.USE_AWSCLEANING_COLUMN_NAME')])) {
+                            $usage_status[$client_id][self::CLEAN_PLUS] = true;
+                        } elseif (!$usage_status[$client_id][self::CLEAN] && empty($client_code[config('const.USE_AWSCLEANING_COLUMN_NAME')])) {
+                            $usage_status[$client_id][self::CLEAN] = true;
                         }
                     }
                 }
             }
         }
+
+        // 表示用の商材リストを作成
+        $display_client_list = [];
 
         foreach ($client_manage_data as $key => $value) {
             $client_manage_show_data[$key]["account_id"] = $value['id'];
@@ -79,22 +102,33 @@ class ClientManageController extends Controller
             $client_manage_show_data[$key]["client_name"] = $value['client']['client_name'] ?? '';
             $client_manage_show_data[$key]["account_name"] = $value['name'];
             $client_manage_show_data[$key]["email"] = $value['email'];
+
             // アカウントごとの契約状況
-            $client_manage_show_data[$key]["usage_status"][$client_list[config('const.CHECK+')]]
-                = $usage_status[$value['client_id']][$client_list[config('const.CHECK+')]] ?? false;
-            $client_manage_show_data[$key]["usage_status"][$client_list[config('const.OPT+')]]
-                = $usage_status[$value['client_id']][$client_list[config('const.OPT+')]] ?? false;
-            $client_manage_show_data[$key]["usage_status"][$client_list[config('const.CLEAN+')]]
-                = $usage_status[$value['client_id']][$client_list[config('const.CLEAN+')]] ?? false;
-            $client_manage_show_data[$key]["usage_status"][$client_list[config('const.CLEAN')]]
-                = $usage_status[$value['client_id']][$client_list[config('const.CLEAN')]] ?? false;
+            $client_manage_show_data[$key]["usage_status"][self::CHECK_PLUS]
+                = $usage_status[$value['client_id']][self::CHECK_PLUS] ?? false;
+
+            // OPT+またはMAIL+のどちらか一方のみを設定
+            $client_change_mailplus = $value['client']['change_mailplus'] ?? false;
+            if ($client_change_mailplus) {
+                $client_manage_show_data[$key]["usage_status"][self::MAIL_PLUS]
+                    = $usage_status[$value['client_id']][self::MAIL_PLUS] ?? false;
+                $client_manage_show_data[$key]["usage_status"][self::OPT_PLUS] = false;
+            } else {
+                $client_manage_show_data[$key]["usage_status"][self::OPT_PLUS]
+                    = $usage_status[$value['client_id']][self::OPT_PLUS] ?? false;
+                $client_manage_show_data[$key]["usage_status"][self::MAIL_PLUS] = false;
+            }
+
+            $client_manage_show_data[$key]["usage_status"][self::CLEAN_PLUS]
+                = $usage_status[$value['client_id']][self::CLEAN_PLUS] ?? false;
+            $client_manage_show_data[$key]["usage_status"][self::CLEAN]
+                = $usage_status[$value['client_id']][self::CLEAN] ?? false;
         }
 
         return view(
             'client_manage.index',
             compact(
-                'client_manage_show_data',
-                'client_list'
+                'client_manage_show_data'
             )
         );
     }
