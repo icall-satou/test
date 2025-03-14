@@ -305,7 +305,7 @@ return [
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'sASgi4T7LQB3YbF',
+                'password' => 'bq1Q98pedJHinNu',
                 'wan_ip' => '163.43.28.42',
             ],            
         ],
