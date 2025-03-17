@@ -24,12 +24,6 @@ class RoleManageController extends Controller
     protected $D_ClientPageCheck_repository;
     protected $D_AccountPageRole_repository;
 
-    protected $check_plus_str; //CHECK+
-    protected $opt_plus_str; //OPT+
-    protected $clean_str; //CLEAN
-    protected $clean_plus_str; //CLEAN+
-
-
     public function __construct(
         M_ClientRepositoryInterface $M_Client_repository,
         M_ClientCodeRepositoryInterface $M_ClientCode_repository,
@@ -44,11 +38,6 @@ class RoleManageController extends Controller
         $this->D_ClientAccount_repository = $D_ClientAccount_repository;
         $this->D_ClientPageCheck_repository = $D_ClientPageCheck_repository;
         $this->D_AccountPageRole_repository = $D_AccountPageRole_repository;
-
-        $this->check_plus_str = config('const.CLIENT_LIST')[config('const.CHECK+')];
-        $this->opt_plus_str = config('const.CLIENT_LIST')[config('const.OPT+')];
-        $this->clean_str = config('const.CLIENT_LIST')[config('const.CLEAN')];
-        $this->clean_plus_str = config('const.CLIENT_LIST')[config('const.CLEAN+')];
     }
 
     const USE_PRODUCTS_FLAG = 1;           // 該当の商材を利用している場合のフラグ
@@ -70,30 +59,35 @@ class RoleManageController extends Controller
         $message = $request->input('result');
         $product_page_data[self::ALL_PRODUCTS_ID] = self::ALL_PRODUCTS_STR; // 商材プルダウンデータ
 
+        $check_plus_str = config('const.CLIENT_LIST')[config('const.CHECK+')]; //CHECK+
+        $opt_plus_str = config('const.CLIENT_LIST')[config('const.OPT+')]; //OPT+
+        $clean_str = config('const.CLIENT_LIST')[config('const.CLEAN')]; //CLEAN
+        $clean_plus_str = config('const.CLIENT_LIST')[config('const.CLEAN+')]; //CLEAN+
+
         // 権限を持っているかどうかをチェック
         if (Gate::allows('usage_check')) {
-            $auth_check[$this->check_plus_str] = true;
+            $auth_check[$check_plus_str] = true;
             //$product_page_data[config('const.CHECK+')] = $this->check_plus_str;
         }
         if (Gate::allows('usage_opt')) {
-            $auth_check[$this->opt_plus_str] = true;
-            $product_page_data[config('const.OPT+')] = $this->opt_plus_str;
+            $auth_check[$opt_plus_str] = true;
+            $product_page_data[config('const.OPT+')] = $opt_plus_str;
         }
         if (Gate::allows('usage_cleanplus')) {
-            $auth_check[$this->clean_str] = true;
+            $auth_check[$clean_str] = true;
             //$product_page_data[config('const.CLEAN')] = $this->clean_str;
         }
 
         foreach ($client_manage_data as $role_account_data) {
             // 権限が設定されている場合はロールレベルを取得
-            if (isset($auth_check[$this->check_plus_str])) {
-                $product_data[$this->check_plus_str][$role_account_data->id] = $role_account_data->client_role_check;
+            if (isset($auth_check[$check_plus_str])) {
+                $product_data[$check_plus_str][$role_account_data->id] = $role_account_data->client_role_check;
             }
-            if (isset($auth_check[$this->opt_plus_str])) {
-                $product_data[$this->opt_plus_str][$role_account_data->id] = $role_account_data->client_role_opt;
+            if (isset($auth_check[$opt_plus_str])) {
+                $product_data[$opt_plus_str][$role_account_data->id] = $role_account_data->client_role_opt;
             }
-            if (isset($auth_check[$this->clean_str])) {
-                $product_data[$this->clean_str][$role_account_data->id] = $role_account_data->client_role_clean;
+            if (isset($auth_check[$clean_str])) {
+                $product_data[$clean_str][$role_account_data->id] = $role_account_data->client_role_clean;
             }
         }
 
@@ -143,6 +137,11 @@ class RoleManageController extends Controller
         $product_page_data[self::ALL_PRODUCTS_ID] = self::ALL_PRODUCTS_STR; // 商材プルダウンデータ
         $check_flag = false; // 契約チェック
 
+        $check_plus_str = config('const.CLIENT_LIST')[config('const.CHECK+')]; //CHECK+
+        $opt_plus_str = config('const.CLIENT_LIST')[config('const.OPT+')]; //OPT+
+        $clean_str = config('const.CLIENT_LIST')[config('const.CLEAN')]; //CLEAN
+        $clean_plus_str = config('const.CLIENT_LIST')[config('const.CLEAN+')]; //CLEAN+
+
         // 全商材の場合は全商材indexにリダイレクト
         if ($product_id === self::ALL_PRODUCTS_ID) {
             return redirect()->route('role_manage.index');
@@ -151,7 +150,7 @@ class RoleManageController extends Controller
         // // 契約しているかチェック
         // if (Gate::allows('usage_check')) {
         //     // 商材プルダウン追加
-        //     $product_page_data[config('const.CHECK+')] = $this->check_plus_str;
+        //     $product_page_data[config('const.CHECK+')] = $check_plus_str;
 
         //     if ($product_id === (string)config('const.CHECK+')) {
         //         // 送信されてきた商材IDが契約しているかチェック
@@ -160,7 +159,7 @@ class RoleManageController extends Controller
         // }
         if (Gate::allows('usage_opt')) {
             // 商材プルダウン追加
-            $product_page_data[config('const.OPT+')] = $this->opt_plus_str;
+            $product_page_data[config('const.OPT+')] = $opt_plus_str;
 
             if ($product_id === (string)config('const.OPT+')) {
                 // 送信されてきた商材IDが契約しているかチェック
@@ -169,7 +168,7 @@ class RoleManageController extends Controller
         }
         // if (Gate::allows('usage_cleanplus')) {
         //     // 商材プルダウン追加
-        //     $product_page_data[config('const.CLEAN')] = $this->clean_str;
+        //     $product_page_data[config('const.CLEAN')] = $clean_str;
 
         //     if ($product_id === (string)config('const.CLEAN')) {
         //         // 送信されてきた商材IDが契約しているかチェック
@@ -337,7 +336,7 @@ class RoleManageController extends Controller
     public function productRoleCheck($request, $client_manage_data)
     {
         // CHECK+の権限変更
-        $name = 'CHECK+' . $client_manage_data->id;
+        $name = config('const.CLIENT_LIST')[config('const.CHECK+')] . $client_manage_data->id;
         $CHECK_list = $request->input($name);
         if ($CHECK_list) {
             // 権限が設定されている場合
@@ -352,7 +351,7 @@ class RoleManageController extends Controller
             // 無ければ権限なしにする
             $client_role_check = self::NOT_ROLE;
         }
-        $name = 'OPT+' . $client_manage_data->id;
+        $name = config('const.CLIENT_LIST')[config('const.OPT+')] . $client_manage_data->id;
         $CHECK_list = $request->input($name);
         if ($CHECK_list) {
             // 権限が設定されている場合
@@ -367,7 +366,7 @@ class RoleManageController extends Controller
             // 無ければ権限なしにする
             $client_role_opt = self::NOT_ROLE;
         }
-        $name = 'CLEAN' . $client_manage_data->id;
+        $name = config('const.CLIENT_LIST')[config('const.CLEAN')] . $client_manage_data->id;
         $CHECK_list = $request->input($name);
         if ($CHECK_list) {
             // 権限が設定されている場合

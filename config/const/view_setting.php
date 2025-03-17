@@ -12,8 +12,12 @@ return [
             'label' => 'CHECK+閲覧',
             'is_client_code' => false
         ],
+        'change_mailplus' => [
+            'label' => 'MAIL+表示',
+            'is_client_code' => false
+        ],
         'use_optplus_admin' => [
-            'label' => 'OPT+閲覧',
+            'label' => 'OPT+ / MAIL+閲覧',
             'is_client_code' => true
         ],
         'use_cleanplus_admin' => [

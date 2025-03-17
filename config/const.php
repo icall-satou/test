@@ -17,7 +17,7 @@ return [
 
     // 契約商材リスト
     // キーはproduct_id
-    'CLIENT_LIST' => [
+    'CLIENT_LIST' => [ // ※MAIL+の置換定数対象
         1 => 'CHECK+',
         2 => 'OPT+',
         3 => 'CLEAN',
@@ -28,6 +28,7 @@ return [
     'CLIENT_ICON_LIST' => [
         'CHECK+' => 'fas fa-check-circle fa-lg',
         'OPT+' => 'fas fa-envelope-open-text fa-lg',
+        'MAIL+' => 'fas fa-envelope-open fa-lg',
         'CLEAN' => 'far fa-calendar-plus fa-lg',
         'CLEAN+' => 'fas fa-calendar-plus fa-lg',
     ],
@@ -35,7 +36,7 @@ return [
     // ページリスト
     // receive_check 等は一意の文字列で、page_nameとして管理する
     // 利用テーブル D_AccountPageRole
-    'PAGE_LIST' => [
+    'PAGE_LIST' => [ // ※MAIL+の置換定数対象
         // 'CHECK+' => [
         //     'receive_check' => '着弾メール確認',
         //     'receive_total' => '着弾集計',
@@ -184,7 +185,7 @@ return [
     // name : プルダウンや一覧表に表示される送信種別名
     // search_condition : 送信種別を判定する条件
     // regexp : [L_CheckmailSend]の「serv_name」から送信種別を判定する正規表現
-    'SEND_TYPE_LIST' => [
+    'SEND_TYPE_LIST' => [ // ※MAIL+の置換定数対象
         'name' => [
             'all' => '全て',
             'ipax_next' => 'iPAX-Next',
@@ -401,7 +402,8 @@ return [
     ],
 
     // OPT+から禁止ワードチェック通知を受けた時、「緊急連絡事項」に表示するメッセージ
-    'OPT_NG_WORD_CHECK_NOTICE_MESSAGE' => 'OPT＋の本文に不適切な文言が含まれている可能性があります。内容をご確認下さい。
+    'OPT_NG_WORD_CHECK_NOTICE_MESSAGE' => // ※MAIL+の置換定数対象
+    'OPT＋の本文に不適切な文言が含まれている可能性があります。内容をご確認下さい。
     ※一例として、金銭授受やそれに関与するような文言が含まれている場合は通知対象となります。
     ※詳細はコンプライアンスの関係上記載ができませんのでご留意ください。',
 
