@@ -88,16 +88,16 @@ return [
                 'password' => 'Wy6TPdCeZfzhQE4',
                 'wan_ip' => '163.43.113.22',
             ],
-            // OPT+049:STG（ubuntu）
-            //'ic' => [
-            //    'driver' => 'mongodb',
-            //    'host' => '172.17.4.42',
-            //    'port' => '27017',
-            //    'database' => 'filter',
-            //    'username' => 'worker',
-            //    'password' => 'Tt6EaZFutRXgeDC',
-            //    'wan_ip' => '163.43.29.184',
-            //],
+            // OPT+100:STG（ubuntu）
+            'ic2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.134',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Tt6EaZFutRXgeDC',
+                'wan_ip' => '163.43.103.168',
+            ],
         ],
         'filter124' => [
             // OPT+006:LanTech①
@@ -298,6 +298,16 @@ return [
                 'password' => 'Kgic9Gyw2lSWOIz',
                 'wan_ip' => '163.43.195.90',
             ],
+            // OPT+104:S-NINE
+            'es4' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.89',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'bq1Q98pedJHinNu',
+                'wan_ip' => '163.43.28.42',
+            ],            
         ],
         //'filter207' => [
         //    'hob' => [
