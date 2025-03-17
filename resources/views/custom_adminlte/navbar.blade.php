@@ -48,8 +48,6 @@
 
 @push('js')
     <script>
-        // 現在のページ名を取得
-        let currentPageName = "{{ request()->route()->getAction('page_name') ?? '' }}";
         // tab_idを含めるページ名のリスト
         let pagesRequiringTabId = [
             'home',
@@ -66,6 +64,11 @@
     </script>
     <script>
         $(function() {
+            // ページ読み込み時にtab_idを削除
+            let url = new URL(window.location.href);
+            url.searchParams.delete('tab_id');
+            window.history.replaceState(null, document.title, url.pathname + url.search);
+
             // // 管理コードが1つならタブ別管理処理を無視
             // let single_client_code= {{ isset($is_single_client_code) ? $is_single_client_code : false }}
             // if (!single_client_code) {
@@ -90,7 +93,8 @@
                     let urlObj = new URL(href, window.location.origin);
                     // ページ名リストに含まれる文字列が、リンク先のパスに存在するかチェック
                     let shouldAddTabId = pagesRequiringTabId.some(function(page) {
-                        return urlObj.pathname.includes(page);
+                        return urlObj.pathname === `/${page}` || urlObj.pathname.startsWith(
+                            `/${page}/`);
                     });
                     if (shouldAddTabId && !urlObj.searchParams.has('tab_id')) {
                         urlObj.searchParams.set('tab_id', tabId);
@@ -108,19 +112,16 @@
                 let form = $(this);
                 let action = form.attr('action') || "";
                 let formAttr = form.attr('form') || "";
-                // action属性またはform属性にpagesRequiringTabIdのいずれかが含まれるかチェック
+                // 'action' が絶対URLでも相対URLでもパスを正しく解析
+                let urlObj = new URL(action || formAttr, window.location.origin);
+                let pathname = urlObj.pathname;
+
                 let shouldAddTabId = pagesRequiringTabId.some(function(page) {
-                    return action.includes('/' + page) || formAttr.includes(page);
+                    return pathname === `/${page}` || pathname.startsWith(`/${page}/`);
                 });
-                if (shouldAddTabId) {
-                    if (!form.find('input[name="tab_id"]').length) {
-                        // 隠し入力としてtab_idを先頭に追加
-                        form.prepend($('<input>').attr({
-                            type: 'hidden',
-                            name: 'tab_id',
-                            value: tabId
-                        }));
-                    }
+
+                if (shouldAddTabId && !form.find('input[name="tab_id"]').length) {
+                    form.append(`<input type="hidden" name="tab_id" value="${tabId}">`);
                 }
                 // そのまま通常のフォーム送信を実行
             });
