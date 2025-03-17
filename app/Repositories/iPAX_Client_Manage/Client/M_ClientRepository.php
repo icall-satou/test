@@ -33,7 +33,12 @@ class M_ClientRepository implements M_ClientRepositoryInterface
      */
     public function getClientCodeList($client_id)
     {
-        return M_Client::find($client_id)->client_code;
+        return M_Client::where('client_id', $client_id)
+            ->with(['client_code' => function ($query) {
+                $query->orderBy('sort_order', 'asc')
+                    ->orderBy('client_code', 'asc');
+            }])
+            ->first();
     }
 
     /**
