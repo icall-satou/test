@@ -171,6 +171,11 @@
             visibility: visible;
             opacity: 1;
         }
+
+        /* select2のプルダウンの高さを設定：1項目36px */
+        .select2-container--bootstrap4 .select2-results__options {
+            max-height: {{ config('const.setting_opt.DOMAIN_LIST_SHOW_COUNT') * 36 }}px !important;
+        }
     </style>
 @stop
 
