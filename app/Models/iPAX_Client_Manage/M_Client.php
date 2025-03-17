@@ -30,7 +30,8 @@ class M_Client extends Base
         'admin_ip_limit',
         'use_cleanplus',
         'opt_ng_word_check_flag',
-        'opt_ng_word_check_term_day'
+        'opt_ng_word_check_term_day',
+        'change_mailplus'
     ];
 
     // 自動設定されるタイムスタンプカラムの有無

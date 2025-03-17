@@ -4,7 +4,7 @@
 
 @extends('adminlte::page')
 
-@section('title', 'OPT+設定')
+@section('title', config('const.CLIENT_LIST')[config('const.OPT+')] . '設定')
 
 @section('content_header')
 
@@ -19,7 +19,7 @@
             <div class="card-header">
                 <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
-                    OPT+設定
+                    {{ config('const.CLIENT_LIST')[config('const.OPT+')] }}設定
                 </div>
             </div>
             <div class="card-body">

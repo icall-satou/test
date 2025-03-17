@@ -60,7 +60,7 @@
                                 <div class="card-title">
                                     <i class="far fa-lg fa-chart-bar mr-1">
                                     </i>
-                                    OPT+：デイリー送信数
+                                    {{ config('const.CLIENT_LIST')[config('const.OPT+')] }}：デイリー送信数
                                 </div>
                                 <div class="card-tools">
                                     <button type="button" class="btn btn-tool" data-card-widget="collapse">

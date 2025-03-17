@@ -35,17 +35,49 @@
                         </td>
                         <td class="text-center" style="width: 10%;">
                             <div class="d-flex justify-content-between">
-                                @foreach ($client_list as $value)
-                                    <div class="flex-grow-1 text-center">
-                                        @if ($data['usage_status'][$value])
-                                            <i class="tooltip-target {{ config('const.CLIENT_ICON_LIST')[$value] }}"
-                                                data-tooltip="{{ $value }}"></i>
-                                        @else
-                                            {{-- 透明のアイコン --}}
-                                            <i class="fas fa-check-circle fa-lg invisible"></i>
-                                        @endif
-                                    </div>
-                                @endforeach
+                                {{-- 各商材に対して条件を柔軟に対応できるようにするため、ループではなく個別に記載 --}}
+                                {{-- CHECK+のアイコン --}}
+                                <div class="flex-grow-1 text-center">
+                                    @if ($data['usage_status']['CHECK+'])
+                                        <i class="tooltip-target {{ config('const.CLIENT_ICON_LIST')['CHECK+'] }}"
+                                            data-tooltip="CHECK+"></i>
+                                    @else
+                                        <i class="fas fa-check-circle fa-lg invisible"></i>
+                                    @endif
+                                </div>
+
+                                {{-- OPT+/MAIL+のアイコン（どちらか片方のみ） --}}
+                                <div class="flex-grow-1 text-center">
+                                    @if ($data['usage_status']['MAIL+'])
+                                        <i class="tooltip-target {{ config('const.CLIENT_ICON_LIST')['MAIL+'] }}"
+                                            data-tooltip="MAIL+"></i>
+                                    @elseif ($data['usage_status']['OPT+'])
+                                        <i class="tooltip-target {{ config('const.CLIENT_ICON_LIST')['OPT+'] }}"
+                                            data-tooltip="OPT+"></i>
+                                    @else
+                                        <i class="fas fa-check-circle fa-lg invisible"></i>
+                                    @endif
+                                </div>
+
+                                {{-- CLEANのアイコン --}}
+                                <div class="flex-grow-1 text-center">
+                                    @if ($data['usage_status']['CLEAN'])
+                                        <i class="tooltip-target {{ config('const.CLIENT_ICON_LIST')['CLEAN'] }}"
+                                            data-tooltip="CLEAN"></i>
+                                    @else
+                                        <i class="fas fa-check-circle fa-lg invisible"></i>
+                                    @endif
+                                </div>
+
+                                {{-- CLEAN+のアイコン --}}
+                                <div class="flex-grow-1 text-center">
+                                    @if ($data['usage_status']['CLEAN+'])
+                                        <i class="tooltip-target {{ config('const.CLIENT_ICON_LIST')['CLEAN+'] }}"
+                                            data-tooltip="CLEAN+"></i>
+                                    @else
+                                        <i class="fas fa-check-circle fa-lg invisible"></i>
+                                    @endif
+                                </div>
                             </div>
                         </td>
                         <td style="width: 20%;">

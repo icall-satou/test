@@ -267,7 +267,7 @@ return [
         ],
 
         // 「OPT+」項目
-        [
+        [ // ※MAIL+の置換定数対象
             'text'    => 'OPT+',
             'icon'    => 'fas fa-envelope-open-text',
             'can' => 'usage_opt',

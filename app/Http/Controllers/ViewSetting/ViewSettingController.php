@@ -10,6 +10,7 @@ use App\Models\iPAX_Client_Manage\M_ClientCode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\ViewSetting\ViewSettingRequest;
+use App\Services\OptMailplusReplaceService;
 
 class ViewSettingController extends Controller
 {
@@ -62,6 +63,8 @@ class ViewSettingController extends Controller
         if (!$result) {
             return redirect()->route('view_setting.index')->withErrors(['errors' => '更新に失敗しました。']);
         }
+
+        app(OptMailplusReplaceService::class)->replace();
 
         return redirect()->route('view_setting.index')->with('message', '閲覧設定を更新しました。');
     }
