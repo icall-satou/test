@@ -57,7 +57,7 @@ class OptDeleteController extends Controller
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
         if (session()->has('fatal_error')) {
-            return $this->redirectWithTabId('receive_opt.index', ['client_code' => $client_code]);
+            return redirect()->back();
         }
 
         // 削除
@@ -66,6 +66,6 @@ class OptDeleteController extends Controller
         // 表示用メッセージをセット
         session()->flash('deleted', true);
         session()->flash('message', '対象データを削除しました。');
-        return $this->redirectWithTabId('receive_opt.index', ['client_code' => $client_code]);
+        return redirect()->back();
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Repositories\iPAX_Client_Manage\Client;
 
 use App\Models\iPAX_Client_Manage\M_ClientCode;
-use App\Models\iPAX_Client_Manage\M_Client;
 use Illuminate\Support\Facades\DB;
 
 class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
@@ -70,14 +69,13 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
     }
 
     /**
-     * 管理コードのデータを一括更新 & 顧客の画面遷移時の管理コード維持フラグを更新する
+     * 管理コードのデータを一括更新する
      *
      * @param   int     $client_id          顧客ID
      * @param   array   $data               管理コード名の配列
-     * @param   bool    $keep_screen_client_code 画面遷移時の管理コード維持フラグ
      * @return  bool                       更新に成功したかどうか
      */
-    public function updateClientCode($client_id, $data, $keep_screen_client_code)
+    public function updateClientCode($client_id, $data)
     {
         if (empty($data)) {
             return false;
@@ -93,9 +91,6 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
                 $query->update(['client_code_name' => $value["client_code_name"]]);
                 $query->update(['sort_order' => $value["sort_order"]]);
             }
-
-            $client = M_Client::where('client_id', $client_id);
-            $client->update(['keep_screen_client_code' => $keep_screen_client_code ?? false]);
 
             DB::commit();
         } catch (\Exception $e) {

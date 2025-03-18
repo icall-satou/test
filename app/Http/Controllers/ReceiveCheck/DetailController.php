@@ -47,7 +47,7 @@ class DetailController extends Controller
         }
 
         // 顧客コード取得
-        $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->client_code->pluck('client_code')->toArray();
+        $client_code_list = $this->M_Client_repository->getClientCodeList($client_id)->pluck('client_code')->toArray();
 
         // ログIDから着弾メールデータを取得
         if ($type === self::GET_TYPE_RECEIVE) {

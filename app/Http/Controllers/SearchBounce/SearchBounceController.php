@@ -119,14 +119,12 @@ class SearchBounceController extends Controller
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
             // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || session('validation_failed') || session('deleted') || !empty($request->change_client_code)) {
+            if (!empty($request->page) || session('validation_failed') || session('deleted')) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('search_bounce');
                 if (!empty($session)) {
-                    if (empty($request->change_client_code)) {
-                        //検索フォームを折り畳むかのフラグ(trueで畳む)
-                        $search_form_close_flag = true;
-                    }
+                    //検索フォームを折り畳むかのフラグ(trueで畳む)
+                    $search_form_close_flag = true;
 
                     $mail_address = $session['mail_address'];
                     $send_date = $session['send_date'];
@@ -303,14 +301,10 @@ class SearchBounceController extends Controller
         try {
             // バウンスデータを削除
             $this->BounceUsers_repository->deleteRelationBounceData($client_code, $mail_address);
-            return $this->redirectWithTabId('search_bounce.index', ['client_code' => $client_code])
-                ->with('deleted', true)
-                ->with('message', '削除しました');
+            return redirect()->route('search_bounce.index')->with('deleted', true)->with('message', '削除しました');
         } catch (\Exception $e) {
             Log::error($e->getMessage());
-            return $this->redirectWithTabId('search_bounce.index', ['client_code' => $client_code])
-                ->with('deleted', false)
-                ->withErrors(['errors' => '削除に失敗しました']);
+            return redirect()->route('search_bounce.index')->with('deleted', false)->withErrors(['errors' => '削除に失敗しました']);
         }
     }
 
@@ -407,13 +401,9 @@ class SearchBounceController extends Controller
         // 一括削除用のデータを保存
         try {
             $this->BounceUsers_repository->saveBulkDeleteData($client_code, $mail_address_list);
-            return $this->redirectWithTabId('search_bounce.index', ['client_code' => $client_code])
-                ->with('deleted', true)
-                ->with('message', '削除データを保存しました');
+            return redirect()->route('search_bounce.index')->with('deleted', true)->with('message', '削除データを保存しました');
         } catch (\Exception $e) {
-            return $this->redirectWithTabId('search_bounce.index', ['client_code' => $client_code])
-                ->with('deleted', true)
-                ->withErrors(['errors' => $e->getMessage()]);
+            return redirect()->route('search_bounce.index')->with('deleted', true)->withErrors(['errors' => $e->getMessage()]);
         }
     }
 

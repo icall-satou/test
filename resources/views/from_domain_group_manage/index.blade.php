@@ -61,84 +61,72 @@
 
     {{-- 検索結果 --}}
     <div class="container col-12 col-xl-7 mx-0 mt-5 px-0">
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fas fa-lg fa-list mr-1"></i>
-                    FROMドメイングループ一覧
-                </div>
-                <div class="card-tools">
-                    {{-- 最小化ボタン --}}
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-la fa-minus">
-                        </i>
-                    </button>
-                </div>
-            </div>
-            <div class="card-body" style="display: block;">
-                <div class="overflow-auto mw-100">
-                    {{ Form::open(['route' => 'from_domain_group_manage.delete', 'id' => 'form']) }}
-                    {{ Form::hidden('id', '', ['id' => 'id']) }}
-                    <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
-                        <thead>
-                            <th>グループ名</th>
-                            <th>FROMドメイン一覧</th>
-                            <th>操作</th>
-                        </thead>
-                        <tbody>
-                            @if (!empty($from_domain_group_list))
-                                @foreach ($from_domain_group_list as $data)
-                                    <tr>
-                                        <td>{{ $data->group_name }}</td>
-                                        <td>
-                                            <ul class='from_domain_list'>
-                                                @foreach ($data->from_domain_list_ary as $i => $from_domain)
-                                                    <li @if ($i >= config('const.from_domain_group_manage.FROM_DOMAIN_DEFAULT_DISPLAY_NUM')) class='hidden_item' @endif>
-                                                        {{ $from_domain }}
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                            @if (count($data->from_domain_list_ary) > config('const.from_domain_group_manage.FROM_DOMAIN_DEFAULT_DISPLAY_NUM'))
-                                                <p class="accordion" style="text-decoration:underline"></p>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if ($can_check_additional_update)
-                                                {{-- 削除権限がある顧客に表示 --}}
-                                                <a href={{ route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code]) }}
-                                                    class="btn bg-gradient-dark">編集</a>
-                                                {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
-                                            @else
-                                                {{ Form::button('編集', ['class' => 'btn bg-gradient-dark', 'id' => $data->id, 'disabled']) }}
-                                                {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'disabled']) }}
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            @endif
-                        </tbody>
-                    </table>
-                    {{ Form::close() }}
-                    @if (false)
-                        <div class="d-flex justify-content-center align-items-center">
-                            <div class="mb-3 mr-3">
-                                <span class="text-black-50">
-                                    検索結果
-                                </span>
-                                <span class="font-weight-bold">
-                                    {{ number_format($from_domain_group_list->total()) }}
-                                </span>
-                                <span class="text-black-50">
-                                    件
-                                </span>
-                            </div>
-
-                            {{-- ページネーション --}}
-                            {{ $from_domain_group_list->links() }}
-                        </div>
+        <div class="d-flex align-items-center mb-2">
+            <h5 class="m-0">
+                登録済み一覧
+            </h5>
+        </div>
+        <div class="overflow-auto mw-100">
+            {{ Form::open(['route' => 'from_domain_group_manage.delete', 'id' => 'form']) }}
+            {{ Form::hidden('id', '', ['id' => 'id']) }}
+            <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
+                <thead>
+                    <th class="bg-white font-weight-normal">グループ名</th>
+                    <th class="bg-white font-weight-normal">FROMドメイン</th>
+                    <th class="bg-white font-weight-normal"></th>
+                </thead>
+                <tbody>
+                    @if (!empty($from_domain_group_list))
+                        @foreach ($from_domain_group_list as $data)
+                            <tr>
+                                <td>{{ $data->group_name }}</td>
+                                <td>
+                                    <ul class='from_domain_list'>
+                                        @foreach ($data->from_domain_list_ary as $i => $from_domain)
+                                            <li @if ($i >= config('const.from_domain_group_manage.FROM_DOMAIN_DEFAULT_DISPLAY_NUM')) class='hidden_item' @endif>
+                                                {{ $from_domain }}
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                    @if (count($data->from_domain_list_ary) > config('const.from_domain_group_manage.FROM_DOMAIN_DEFAULT_DISPLAY_NUM'))
+                                        <p class="accordion" style="text-decoration:underline"></p>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($can_check_additional_update)
+                                        {{-- 削除権限がある顧客に表示 --}}
+                                        <a href={{ route('from_domain_group_manage.edit', ['id' => $data->id, 'client_code' => $client_code]) }}
+                                            class="btn bg-gradient-dark">編集</a>
+                                        {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'onclick' => 'return actionDelete(this)']) }}
+                                    @else
+                                        {{ Form::button('編集', ['class' => 'btn bg-gradient-dark', 'id' => $data->id, 'disabled']) }}
+                                        {{ Form::button('削除', ['class' => 'btn bg-gradient-danger', 'data-id' => $data->id, 'disabled']) }}
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
                     @endif
+                </tbody>
+            </table>
+            {{ Form::close() }}
+            @if (false)
+                <div class="d-flex justify-content-center align-items-center">
+                    <div class="mb-3 mr-3">
+                        <span class="text-black-50">
+                            検索結果
+                        </span>
+                        <span class="font-weight-bold">
+                            {{ number_format($from_domain_group_list->total()) }}
+                        </span>
+                        <span class="text-black-50">
+                            件
+                        </span>
+                    </div>
+
+                    {{-- ページネーション --}}
+                    {{ $from_domain_group_list->links() }}
                 </div>
-            </div>
+            @endif
         </div>
     </div>
     <style>

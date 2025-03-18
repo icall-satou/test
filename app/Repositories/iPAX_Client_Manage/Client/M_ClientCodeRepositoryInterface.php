@@ -33,14 +33,13 @@ interface M_ClientCodeRepositoryInterface
     public static function makeClientCodeSel($client_id, $product_column = null);
 
     /**
-     * 管理コードのデータを一括更新 & 顧客の画面遷移時の管理コード維持フラグを更新する
+     * 管理コードのデータを一括更新する
      *
      * @param   int     $client_id          顧客ID
      * @param   array   $data               管理コード名の配列
-     * @param   bool    $keep_screen_client_code 画面遷移時の管理コード維持フラグ
      * @return  bool                       更新に成功したかどうか
      */
-    public function updateClientCode($client_id, $data, $keep_screen_client_code);
+    public function updateClientCode($client_id, $data);
 
     /**
      * 顧客コードを指定してAWSクリーニングを使用するかどうかのフラグを取得する
