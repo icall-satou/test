@@ -129,7 +129,8 @@ class SpoolCheckController extends Controller
 
         if (!in_array($carrier, $carrier_list)) {
             // キャリアがリストにない場合はエラー
-            return redirect()->route('spool_check.index', ['client_code' => $client_code])->withErrors(['errors' => '削除に失敗しました']);
+            return $this->redirectWithTabId('spool_check.index', ['client_code' => $client_code])
+                ->withErrors(['errors' => '削除に失敗しました']);
         }
 
         // スプール削除ロックファイル作成
@@ -138,9 +139,10 @@ class SpoolCheckController extends Controller
         if ($delete_result) {
             // セッションにロックファイルが作成されたことを保存
             session(['lock_file_created_' . $client_code => true]);
-            return redirect()->route('spool_check.index', ['client_code' => $client_code]);
+            return $this->redirectWithTabId('spool_check.index', ['client_code' => $client_code]);
         } else {
-            return redirect()->route('spool_check.index', ['client_code' => $client_code])->withErrors(['errors' => '削除に失敗しました']);
+            return $this->redirectWithTabId('spool_check.index', ['client_code' => $client_code])
+                ->withErrors(['errors' => '削除に失敗しました']);
         }
     }
 

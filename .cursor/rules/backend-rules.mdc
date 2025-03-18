@@ -1,6 +1,6 @@
 ---
 description: バックエンドコーディングルール
-globs: app/**/*", config/**/*
+globs: app/**/*, config/**/*
 alwaysApply: false
 ---
 - このファイルを参照したら、「backend-rulesを読み込みました。」と返答時の冒頭に加えてください。
@@ -139,4 +139,7 @@ alwaysApply: false
 - デフォルト値を設定する（?? ''等）
 - コレクションの空チェックを行う（@empty/@forelse等）
 - opt や OPT+ という情報を表示する際は、MAIL+ の表記切り替えを絶対に検証する様に促す
+
+## 管理コード
+- 管理コードがある画面は必ず、 @navbar.blade.php の`pagesRequiringTabId`にページ名を追加する
 

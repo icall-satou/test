@@ -167,7 +167,7 @@
     {{-- 検索結果 --}}
     @if (!session()->has('fatal_error') && $bounce_data_list->hasPages())
         {{-- ページネーションがある場合 --}}
-        @if (Gate::allows('manage_auth') || $bounce_delete_flag)
+        @if ($manage_auth_flag || $bounce_delete_flag)
             <div class="text-right mt-3">
                 @if (session()->has('fatal_error'))
                     <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
@@ -224,7 +224,7 @@
             </div>
         @else
             {{-- ページネーションがない場合、一括削除ボタンを同じ位置に表示 --}}
-            @if (Gate::allows('manage_auth') || $bounce_delete_flag)
+            @if ($manage_auth_flag || $bounce_delete_flag)
                 @if (session()->has('fatal_error'))
                     <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
                         一括削除
@@ -250,7 +250,7 @@
                 @foreach (config('const.search_bounce.BOUNCE_SEARCH_DATA_VIEW_ITEM') as $item)
                     <th class="bg-white font-weight-normal">{{ $item }}</th>
                 @endforeach
-                @if (Gate::allows('manage_auth') || $bounce_delete_flag)
+                @if ($manage_auth_flag || $bounce_delete_flag)
                     <th class="bg-white font-weight-normal">操作</th>
                 @endif
             </thead>
@@ -294,7 +294,7 @@
                             @endisset
                         </td>
 
-                        @if (Gate::allows('manage_auth') || $bounce_delete_flag)
+                        @if ($manage_auth_flag || $bounce_delete_flag)
                             <td>
                                 @if ($bulk_delete_count > 0)
                                     {{-- 一括削除実行中 --}}
@@ -378,7 +378,7 @@
                 toastr.success('{{ session('message') }}');
             @endif
 
-            @if (Gate::allows('manage_auth') || $bounce_delete_flag)
+            @if ($manage_auth_flag || $bounce_delete_flag)
                 @if ($bulk_delete_count > 0)
                     toastr.options = {
                         closeButton: true, // 閉じるボタンを有効にする
