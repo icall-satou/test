@@ -234,7 +234,7 @@ class SettingOptController extends Controller
             'select_ses_instance' => $select_ses_instance,
         ]);
 
-        return redirect()->route('setting_opt.index', compact(
+        return $this->redirectWithTabId('setting_opt.index', compact(
             'client_code',
             'opt_out_method'
         ))->with('message', $message);

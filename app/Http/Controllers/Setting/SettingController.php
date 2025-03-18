@@ -174,7 +174,7 @@ class SettingController extends Controller
             DB::connection(config('database.ipax_client_manage'))->rollback();
         }
 
-        return redirect()->route('setting.index', compact(
+        return $this->redirectWithTabId('setting.index', compact(
             'email_notification',
             'email_notification_threshold',
             'mail_address',

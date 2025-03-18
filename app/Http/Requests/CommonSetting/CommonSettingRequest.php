@@ -26,6 +26,7 @@ class CommonSettingRequest extends FormRequest
     {
         return [
             'client_code_name.*' => ['required', 'string', 'max:50'],
+            'keep_screen_client_code' => ['nullable', 'boolean'],
         ];
     }
 
@@ -36,7 +37,8 @@ class CommonSettingRequest extends FormRequest
     public function attributes()
     {
         return [
-            'client_code_name.*' => '名前'
+            'client_code_name.*' => '名前',
+            'keep_screen_client_code' => '画面遷移時の管理コード維持フラグ',
         ];
     }
 
@@ -48,7 +50,8 @@ class CommonSettingRequest extends FormRequest
     {
         $messages = [
             "client_code_name.*.required" => "名前：未入力です。",
-            'client_code_name.*.max' => "名前：全角50文字以下に設定してください。"
+            'client_code_name.*.max' => "名前：全角50文字以下に設定してください。",
+            'keep_screen_client_code.*' => '画面遷移時の管理コード維持フラグ：不正な値です。',
         ];
 
         return $messages;

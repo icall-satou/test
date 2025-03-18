@@ -19,6 +19,31 @@
                 </div>
             </div>
             <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-4">
+                        <div class='col-form-label font-weight-normal row'>
+                            <div class="col-7">
+                                画面別管理コード維持
+                            </div>
+                            <div class="col-5">
+                                <i class="tooltip-target fas fa-info-circle" style="font-size: initial;"
+                                    data-tooltip="ON：画面遷移時の管理コード維持を有効にします。<br>OFF：画面遷移時の管理コード維持を無効にします。"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-8 d-flex align-items-center">
+                        <div class="custom-switch">
+                            {{ Form::checkbox('keep_screen_client_code', true, $keep_screen_client_code ?? false, [
+                                'id' => 'keep_screen_client_code',
+                                'class' => 'custom-control-input',
+                            ]) }}
+                            <label for="keep_screen_client_code" class="custom-control-label">
+                                <span id="toggle_state_label">{{ $keep_screen_client_code ? 'ON' : 'OFF' }}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
                 <table class="table table-bordered table-striped mb-3" style="word-break: keep-all;">
                     <thead>
                         <th style="width: 5%">順序入替</th>
@@ -68,6 +93,7 @@
 
 @section('js')
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script src="{{ asset('js/tooltip.js') }}"></script>
     <script>
         $(document).ready(function() {
             // 成功・エラーメッセージ表示
@@ -91,6 +117,23 @@
                         $(this).text(index + 1);
                     });
                 }
+            });
+
+            // 追加: トグルのON/OFF表示を更新する関数
+            function updateToggleLabel() {
+                if ($('#keep_screen_client_code').is(':checked')) {
+                    $('#toggle_state_label').text('ON');
+                } else {
+                    $('#toggle_state_label').text('OFF');
+                }
+            }
+
+            // 初期表示時にラベルを更新
+            updateToggleLabel();
+
+            // トグルの状態が変更されたときにラベルを更新
+            $('#keep_screen_client_code').change(function() {
+                updateToggleLabel();
             });
         });
     </script>

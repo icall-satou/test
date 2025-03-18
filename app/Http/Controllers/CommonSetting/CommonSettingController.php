@@ -5,17 +5,19 @@ namespace App\Http\Controllers\CommonSetting;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CommonSetting\CommonSettingRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
-
+use App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class CommonSettingController extends Controller
 {
     protected $M_ClientCode_repository;
+    protected $M_Client_repository;
 
-    public function __construct(M_ClientCodeRepositoryInterface $M_ClientCode_repository)
+    public function __construct(M_ClientCodeRepositoryInterface $M_ClientCode_repository, M_ClientRepositoryInterface $M_Client_repository)
     {
         $this->M_ClientCode_repository = $M_ClientCode_repository;
+        $this->M_Client_repository = $M_Client_repository;
     }
 
     /**
@@ -27,9 +29,11 @@ class CommonSettingController extends Controller
         $client_id = $user->client_id;
 
         // client_idに紐づく顧客コードデータを取得
-        $client_code_data = $this->M_ClientCode_repository->getClientCodeData($client_id);
+        $client_data = $this->M_Client_repository->getClientCodeList($client_id);
+        $keep_screen_client_code = $client_data->keep_screen_client_code ?? false;
+        $client_code_data = $client_data->client_code ?? [];
 
-        return view('common_setting.index', compact('client_code_data'));
+        return view('common_setting.index', compact('client_code_data', 'keep_screen_client_code'));
     }
 
     /**
@@ -49,6 +53,7 @@ class CommonSettingController extends Controller
         // フォームに入力した値を取得
         $client_code_array = $request->client_code;             // 顧客コード
         $client_code_name_array = $request->client_code_name;   // 顧客コード名
+        $keep_screen_client_code = $request->keep_screen_client_code ?? false;   // 画面遷移時の管理コード維持フラグ
 
         // 更新データを整理
         foreach ($client_code_array as $order => $client_code) {
@@ -67,7 +72,7 @@ class CommonSettingController extends Controller
         }
 
         // フォームに入力された内容でデータを更新
-        $result = $this->M_ClientCode_repository->updateClientCode($client_id, $update_data);
+        $result = $this->M_ClientCode_repository->updateClientCode($client_id, $update_data, $keep_screen_client_code);
         if (!$result) {
             return redirect()->route('common_setting.index')->withErrors(['errors' => $error_message]);
         }
