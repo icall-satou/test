@@ -56,15 +56,13 @@ class IndexController extends Controller
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == "GET") {
-            // ページ移動時 又は 管理コード変更時
-            if (!empty($request->page) || !empty($request->change_client_code)) {
+            // ページ移動時
+            if (!empty($request->page)) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_check_search');
                 if (!empty($session)) {
-                    if (empty($request->change_client_code)) {
-                        //検索フォームを折り畳むかのフラグ(trueで畳む)
-                        $search_form_close_flag = true;
-                    }
+                    //検索フォームを折り畳むかのフラグ(trueで畳む)
+                    $search_form_close_flag = true;
 
                     $carrier = $session['carrier'];
                     $msg_date = $session['msg_date'];

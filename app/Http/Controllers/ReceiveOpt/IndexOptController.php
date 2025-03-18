@@ -56,14 +56,12 @@ class IndexOptController extends Controller
         // 初回アクセス・ページ移動
         if ($method == self::METHOD_MODE_GET) {
             // ページ移動、又は顧客コード変更時
-            if (!empty($request->page) || session('deleted') || !empty($request->change_client_code)) {
+            if (!empty($request->page) || session('deleted')) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_opt_search');
                 if (!empty($session)) {
-                    if (empty($request->change_client_code)) {
-                        //検索フォームを折り畳むかのフラグ(trueで畳む)
-                        $search_form_close_flag = true;
-                    }
+                    //検索フォームを折り畳むかのフラグ(trueで畳む)
+                    $search_form_close_flag = true;
                     $mail_address = $session['mail_address'];
                     $opt_out_date = $session['opt_out_date'];
                 }

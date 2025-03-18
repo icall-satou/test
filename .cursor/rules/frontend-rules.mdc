@@ -65,10 +65,6 @@ alwaysApply: false
     - システムで定義された固定値（例: 'client_id', 'email', 'password'）
     - 連番（例: 'email_1', 'email_2'）
 
-
-## 管理コード
-- 管理コードがある画面は必ず、 @navbar.blade.php の`pagesRequiringTabId`にページ名を追加する
-
 ## エラーハンドリング
 
 - データが存在しない場合のフォールバック処理を実装する

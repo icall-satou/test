@@ -25,7 +25,7 @@ class CheckUseCheckMailAdmin
 
         try {
             // 管理コードのチェック
-            $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel, $client_id, $request);
+            $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel);
             // アイコールIPでない場合
             if (!$this->checkIp($user)) {
                 // CHECK+の契約状況を確認
