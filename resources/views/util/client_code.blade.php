@@ -77,6 +77,13 @@
                 $(this).siblings('.client-code-toggle').trigger('click');
             });
 
+            // tab_idの生成と保存（ページ読み込み時に1回だけ実行）
+            let tabId = sessionStorage.getItem('tab_id');
+            if (!tabId) {
+                tabId = Date.now();
+                sessionStorage.setItem('tab_id', tabId);
+            }
+
             // メニューのアイテムをクリックしたときのイベント
             $('.custom-client-code .client-code-item').on('click', function(e) {
                 e.preventDefault();
@@ -94,10 +101,16 @@
                 // ボタンを無効化して再クリックを防止
                 $('.custom-client-code .client-code-toggle').prop('disabled', true);
 
-                // パラメータをリセットしてclient_codeのみを追加
+                // パラメータをリセットしてclient_codeを追加
                 let url = new URL(window.location.href);
-                url.search = '?client_code=' + encodeURIComponent(
-                    selectedValue); // パラメータをリセットしてclient_codeのみを追加
+                url.search = '?client_code=' + encodeURIComponent(selectedValue);
+                url.search += '&change_client_code=1'; // 管理コードを変更したことを示すパラメータ
+                url.search += '&tab_id=' + tabId; // tab_idを追加
+
+                // // 管理コードが1つの場合は、タブ別処理を行わない
+                // if ({{ !isset($is_single_client_code) }}) {
+                // }
+
                 window.location.href = url.toString();
             });
 

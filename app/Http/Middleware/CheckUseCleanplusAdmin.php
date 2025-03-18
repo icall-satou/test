@@ -32,7 +32,7 @@ class CheckUseCleanplusAdmin
 
         try {
             // 管理コードのチェック
-            $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel);
+            $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel, $client_id, $request);
 
             // CLEAN+の契約状況を確認
             $usage_status = CommonCheckUseProductsClass::checkProductUsageByClientCode($client_id, config('const.USE_CLEANPLUS_COLUMN_NAME'));
