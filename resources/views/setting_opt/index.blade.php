@@ -160,9 +160,21 @@
             width: 100px;
         }
 
-        /* 画面アクセス時、全体を非表示に設定（JavaScript読込み後に表示） */
-        .container {
-            display: none;
+        /* コンテナの初期表示状態を設定 */
+        .content-wrapper {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .content-wrapper.loaded {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* select2のプルダウンの高さを設定：1項目36px */
+        .select2-container--bootstrap4 .select2-results__options {
+            max-height: {{ config('const.setting_opt.DOMAIN_LIST_SHOW_COUNT') * 36 }}px !important;
         }
     </style>
 @stop
@@ -200,8 +212,10 @@
                 });
             @endif
 
-            // JavaScript読込み完了時、画面を表示する
-            $('.container').show();
+            $(document).ready(function() {
+                // ページ読み込み完了時の処理
+                $('.content-wrapper').addClass('loaded');
+            });
         });
 
         function ChangeSelDomainList(p_nId) {

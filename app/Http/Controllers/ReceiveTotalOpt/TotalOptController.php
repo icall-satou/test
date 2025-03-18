@@ -60,9 +60,10 @@ class TotalOptController extends Controller
         $exec_date = date("Ymd");
         $exec_before_date = date("Ymd", strtotime("-1 day"));
 
-
         // 顧客コード一覧データを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
+
+        $search_form_close_flag = false;            // 検索フォームを折り畳むかのフラグ(falseで開く)
 
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
@@ -84,28 +85,68 @@ class TotalOptController extends Controller
                 ->with('client_code', $client_code)
                 ->with('before_date_label', date("Y-m-d H:i:s", strtotime("-1 day")))
                 ->with('now_date_label', date("Y-m-d H:i:s"))
-                ->with('search_form_close_flag', false);
+                ->with('search_form_close_flag', $search_form_close_flag);
         }
 
-        //検索フォームを折り畳むかのフラグ(trueで畳む)
-        $search_form_close_flag = false;
-        if (!empty($request->send_type) || !empty($request->search_type) || !empty($request->search_date)) {
+        $method = $request->method();
+        // 初回アクセス・ページ移動
+        if ($method == "GET") {
+            // ボタンで条件を変更して集計結果を確認
+            if (!empty($request->search_type)) {
+                // セッションから検索条件を取得
+                $session = $request->session()->get('receive_total_opt_search');
+                if (!empty($session)) {
+                    //検索フォームを折り畳むかのフラグ(trueで畳む)
+                    $search_form_close_flag = true;
+
+                    $send_type = $session['send_type'];
+                }
+
+                // クエリパラメータの値を取得
+                $search_type = $request->search_type;
+                $search_date = $request->search_date;
+
+                // セッションに検索条件を保存
+                $request->session()->put('receive_total_opt_search', [
+                    'send_type' => $send_type,
+                    'search_type' => $search_type,
+                    'search_date' => $search_date,
+                ]);
+            } elseif (!empty($request->change_client_code)) {
+                // 顧客コードを変更した場合、セッションから検索条件を取得
+                $session = $request->session()->get('receive_total_opt_search');
+                if (!empty($session)) {
+                    $send_type = $session['send_type'];
+                    $search_type = $session['search_type'];
+                    $search_date = $session['search_date'];
+                }
+            } else {
+                // 初回アクセス
+                $request->session()->forget('receive_total_opt_search');
+
+                // セッションに検索条件を保存
+                $request->session()->put('receive_total_opt_search', [
+                    'send_type' => $send_type,
+                    'search_type' => $search_type,
+                    'search_date' => $search_date,
+                ]);
+            }
+            // 検索
+        } elseif ($method == "POST") {
+            //検索フォームを折り畳むかのフラグ(trueで畳む)
             $search_form_close_flag = true;
-        }
 
-        // 管理コードが選択された場合
-        if (intval($request->clientCodeSelector) === 1) {
-            // 検索条件を指定しているかのフラグ
-            // ※falseで検索フォームを開いたままにする
-            $search_form_close_flag = false;
-        }
+            // フォームから検索条件を取得
+            $send_type = (int)$request->send_type;                    // 配信種別
+            $search_type = $request->search_type;               // 検索タイプ
+            $search_date = $request->search_date;               // 検索日
 
-        //検索フォームで入力した条件、またはボタン（1日前、今日、1日後）の内容を取得
-        if (!empty($request->search_type)) {
-            $search_type = $request->search_type;
-        }
-        if (!empty($request->search_date)) {
-            $search_date = $request->search_date;
+            // セッションに検索条件を保存
+            $request->session()->put('receive_total_opt_search', [
+                'send_type' => $send_type,
+                'search_type' => $search_type,
+                'search_date' => $search_date,
+            ]);
         }
 
         // 検索日の指定が無い場合、今日の日付を検索条件にしてデータを表示する

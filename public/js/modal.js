@@ -47,6 +47,24 @@ function setModalContents(data, toastr_message = "") {
 	$('#modalTarget').html('');
 	// モーダルウィンドウに表示する内容をセット
 	$('#modalTarget').append(data);
+
+	// tab_idをhidden inputに動的に設定
+	let tabId = sessionStorage.getItem('tab_id');
+	if (tabId) {
+		// 既存のinputがあれば更新、なければ新規作成
+		let $form = $('#mail_detail form');
+		let $tabIdInput = $form.find('input[name="tab_id"]');
+		if ($tabIdInput.length) {
+			$tabIdInput.val(tabId);
+		} else {
+			$form.prepend($('<input>').attr({
+				type: 'hidden',
+				name: 'tab_id',
+				value: tabId
+			}));
+		}
+	}
+
 	// トーストの通知を表示
 	if(toastr_message !== "") {
 		toastr.success(toastr_message);
@@ -82,8 +100,15 @@ async function getDetail(p_sDataUrl, toastr_message = '') {
 	$('#modalTarget').append('<div class="' + message_class + '">処理中</div>');
 	openModal();
 
+	// modalを開く時にタブIDがあれば、パラメータにタブIDを追加
+	let tabId = sessionStorage.getItem('tab_id');
+	let url = p_sDataUrl;
+	if (tabId) {
+		url += (url.includes('?') ? '&' : '?') + `tab_id=${tabId}`;
+	}
+
 	// データ取得
-	await fetch(p_sDataUrl, { method: 'GET' })
+	await fetch(url, { method: 'GET' })
 		.then(response => {
 			if (!response.ok) {
 				throw new Error('Network error');
@@ -122,8 +147,15 @@ async function postDetail(p_sDataUrl, data = [], toastr_message = '') {
 	$('#modalTarget').append('<div class="' + message_class + '">処理中</div>');
 	openModal();
 
+	// modalを開く時にタブIDがあれば、パラメータにタブIDを追加
+	let tabId = sessionStorage.getItem('tab_id');
+	let url = p_sDataUrl;
+	if (tabId) {
+		url += (url.includes('?') ? '&' : '?') + `tab_id=${tabId}`;
+	}
+
 	// データ取得
-	await fetch(p_sDataUrl, {
+	await fetch(url, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',

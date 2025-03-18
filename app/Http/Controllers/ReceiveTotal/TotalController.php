@@ -59,7 +59,7 @@ class TotalController extends Controller
         $method = $request->method();
         // 初回アクセス・ページ移動
         if ($method == "GET") {
-            // ボタンで条件を変更して集計結果を確認、または顧客コードを変更した場合
+            // ボタンで条件を変更して集計結果を確認
             if (!empty($request->search_type)) {
                 // セッションから検索条件を取得
                 $session = $request->session()->get('receive_total_search');
@@ -72,6 +72,7 @@ class TotalController extends Controller
                     $spam_flag = $session['spam_flag'];
                 }
 
+                // ボタンによる検索条件の変更
                 $search_type = $request->search_type;
                 if ($search_type === self::SEARCH_TYPE_BY_TIME) {
                     $search_date = Carbon::parse($request->search_date)->format('Y-m-d');
@@ -79,8 +80,24 @@ class TotalController extends Controller
                     $search_date = Carbon::parse($request->search_date)->format('Y-m');
                 }
 
-                // $search_type = $session['search_type'];
-                // $search_date = $session["search_date"];
+                // セッションに検索条件を保存
+                $request->session()->put('receive_total_search', [
+                    'from_domain_group' => $from_domain_group,
+                    'from_domain' => $from_domain,
+                    'search_type' => $search_type,
+                    'search_date' => $search_date,
+                    'spam_flag' => $spam_flag,
+                ]);
+            } elseif (!empty($request->change_client_code)) {
+                // 顧客コードを変更した場合、セッションから全ての検索条件を維持
+                $session = $request->session()->get('receive_total_search');
+                if (!empty($session)) {
+                    $search_type = $session['search_type'];
+                    $search_date = $session['search_date'];
+                    $from_domain_group = $session['from_domain_group'];
+                    $from_domain = $session['from_domain'];
+                    $spam_flag = $session['spam_flag'];
+                }
             } else {
                 // 初回アクセス
                 $request->session()->forget('receive_total_search');
