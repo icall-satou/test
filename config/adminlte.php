@@ -288,6 +288,11 @@ return [
                     'can' => 'usage_opt',
                 ],
                 [
+                    'text' => '苦情データ検索',
+                    'url'  => 'search_complaint',
+                    'can' => 'usage_opt',
+                ],
+                [
                     'text' => 'スプール確認',
                     'url'  => 'spool_check',
                     'can' => 'usage_opt',

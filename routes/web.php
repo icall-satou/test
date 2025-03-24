@@ -103,6 +103,16 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::delete('/search_bounce{client_code}', 'SearchBounce\SearchBounceController@bulkDelete')->name('search_bounce.bulk_delete');
             });
 
+            // 「苦情データ検索」画面
+            Route::group(['page_name' => 'search_complaint'], function () {
+                Route::get('/search_complaint', 'SearchComplaint\SearchComplaintController@index')->name('search_complaint.index');
+                Route::get('/search_complaint/{client_code}/{id}', 'SearchComplaint\SearchComplaintController@modalDelete')->name('search_complaint.modal.index');
+                Route::post('/search_complaint/{client_code}', 'SearchComplaint\SearchComplaintController@modalBulkDelete')->name('search_complaint.modal_bulk.index');
+                Route::post('/search_complaint', 'SearchComplaint\SearchComplaintController@index')->name('search_complaint.index');
+                Route::delete('/search_complaint/{client_code}', 'SearchComplaint\SearchComplaintController@delete')->name('search_complaint.delete');
+                Route::delete('/search_complaint{client_code}', 'SearchComplaint\SearchComplaintController@bulkDelete')->name('search_complaint.bulk_delete');
+            });
+
             // 「spool」画面
             Route::group(['page_name' => 'spool_check'], function () {
                 Route::get('/spool_check', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');

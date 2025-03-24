@@ -85,6 +85,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\BounceUsersRepository::class
         );
         $this->app->bind(
+            \App\Repositories\filter\ComplaintUsersRepositoryInterface::class,
+            \App\Repositories\filter\ComplaintUsersRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\filter\OptSettingRepositoryInterface::class,
             \App\Repositories\filter\OptSettingRepository::class
         );
@@ -155,7 +159,7 @@ class AppServiceProvider extends ServiceProvider
         // ビューのコンポーザーを登録
         // bladeに渡す変数をコンポーザーで設定
         View::composer(['receive_check.index', 'from_domain_group_manage.index'], CheckComposer::class);
-        View::composer(['receive_opt.index', 'search_bounce.index'], OptComposer::class);
+        View::composer(['receive_opt.index', 'search_bounce.index', 'search_complaint.index'], OptComposer::class);
         View::composer(['csv_cleaning.index'], CleanComposer::class);
         //View::composer([], OtherComposer::class);
 

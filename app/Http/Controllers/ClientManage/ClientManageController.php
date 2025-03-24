@@ -8,6 +8,7 @@ use App\Http\Requests\ClientManage\ClientManage;
 use App\Providers\RouteServiceProvider;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 
 class ClientManageController extends Controller
 {
@@ -143,6 +144,7 @@ class ClientManageController extends Controller
         if (isset($request->account_id)) {
             //顧客管理でログインボタンを押下された場合
             Auth::loginUsingId($request->account_id);                //ログインさせる
+            Cookie::queue(Cookie::forget(config('const.TAB_COOKIE_NAME')));
             return redirect()->intended(RouteServiceProvider::HOME); //ログイン後のリダイレクト
         }
 
