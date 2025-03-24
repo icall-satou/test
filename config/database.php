@@ -98,6 +98,16 @@ return [
                 'password' => 'Tt6EaZFutRXgeDC',
                 'wan_ip' => '163.43.103.168',
             ],
+            // OPT+105:STG（ubuntu）
+            'ic6' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.135',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'SrvVN43WPAlY8AB',
+                'wan_ip' => '163.43.108.36',
+            ],
         ],
         'filter124' => [
             // OPT+006:LanTech①
@@ -307,7 +317,7 @@ return [
                 'username' => 'worker',
                 'password' => 'bq1Q98pedJHinNu',
                 'wan_ip' => '163.43.28.42',
-            ],            
+            ],
         ],
         //'filter207' => [
         //    'hob' => [
