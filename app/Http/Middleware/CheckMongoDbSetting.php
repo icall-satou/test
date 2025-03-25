@@ -28,9 +28,9 @@ class CheckMongoDbSetting
         // 顧客コードデータを取得
         $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id, config('const.USE_OPTPLUS_COLUMN_NAME'));
 
-        // 管理コードのチェック
         try {
-            $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel);
+            // 管理コードのチェック
+            $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel, $client_id, $request);
 
             // ログイン中の顧客のopt+のMongoDBの接続設定があるか確認
             $db_connection_name = config('database.filter') . $client_id . "." . $client_code;

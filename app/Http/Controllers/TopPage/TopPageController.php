@@ -91,8 +91,13 @@ class TopPageController extends Controller
             // 顧客コード一覧データを取得
             $client_code_data_sel = $this->M_ClientCode_repository->makeClientCodeSel($client_id);
 
-            // 管理コードのチェック
-            $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel);
+            if (isset($client_code_data_sel) && count($client_code_data_sel) === 1) {
+                // 管理コードが1つなら、管理コード保持処理やタブ別管理処理を無視
+                $client_code = array_key_first($client_code_data_sel);
+            } else {
+                // 管理コードのチェック
+                $client_code = CommonUtil::checkClientCode($client_code, $client_code_data_sel, $client_id, $request);
+            }
         } catch (\Exception $e) {
             // 他顧客のデータを閲覧しようとしている場合
             //abort(403);
