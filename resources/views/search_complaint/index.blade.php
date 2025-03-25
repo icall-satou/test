@@ -162,11 +162,8 @@
             <tbody>
                 @foreach ($complaint_data_list as $data)
                     <tr>
-                        @if ($can_opt_view)
-                            {{-- 情報表示権限のある顧客に表示 --}}
-                            <td>{{ $data['mail_address'] }}</td>
-                        @elseif ($can_opt_wildcard)
-                            {{-- * でマスクするかどうか --}}
+                        @if ($can_opt_view || (!$can_opt_view && $can_opt_wildcard))
+                            {{-- 情報表示権限のある顧客 または マスク化設定がある場合に表示 --}}
                             <td>{{ $data['mail_address'] }}</td>
                         @else
                             <td>

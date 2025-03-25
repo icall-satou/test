@@ -110,7 +110,7 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::post('/search_complaint/{client_code}', 'SearchComplaint\SearchComplaintController@modalBulkDelete')->name('search_complaint.modal_bulk.index');
                 Route::post('/search_complaint', 'SearchComplaint\SearchComplaintController@index')->name('search_complaint.index');
                 Route::delete('/search_complaint/{client_code}', 'SearchComplaint\SearchComplaintController@delete')->name('search_complaint.delete');
-                Route::delete('/search_complaint{client_code}', 'SearchComplaint\SearchComplaintController@bulkDelete')->name('search_complaint.bulk_delete');
+                Route::delete('/search_complaint/bulk_delete/{client_code}', 'SearchComplaint\SearchComplaintController@bulkDelete')->name('search_complaint.bulk_delete');
             });
 
             // 「spool」画面
