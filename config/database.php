@@ -581,16 +581,6 @@ return [
             ],
         ],
         'filter299' => [
-            // OPT+083:Raleigh
-            'ral' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.116',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'luFQ1SMOOKNNSHg',
-                'wan_ip' => '59.106.209.174',
-            ],
             // OPT+098:エール
             'aie' => [
                 'driver' => 'mongodb',
