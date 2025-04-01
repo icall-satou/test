@@ -658,6 +658,15 @@ return [
                 'password' => 'Fi2MgTDlII1GBEz',
                 'wan_ip' => '163.43.116.113',
             ],
+            'gr1' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.91',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'rZ6jFjdvZiqS9ug',
+                'wan_ip' => '27.133.129.220',
+            ],
         ],
         'filter322' => [
             // OPT+102:オールライト
