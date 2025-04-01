@@ -654,7 +654,7 @@ return [
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'rZ6jFjdvZiqS9ug',
+                'password' => 'wY21KOZPHQAOH9n',
                 'wan_ip' => '27.133.129.220',
             ],
         ],
