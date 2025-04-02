@@ -101,4 +101,22 @@ class CommonStringClass
         }
         return $domain;
     }
+
+    /**
+     * 第1引数の文字列が、第2引数の文字列に含まれているかどうかをチェックする関数
+     * 大文字小文字を区別しない（全角も半角に変換）
+     *
+     * @param   string  $string  チェックしたい文字列
+     * @param   string  $search_string  チェックしたい文字列
+     * @return  bool    $result  含まれている場合はtrue、含まれていない場合はfalse
+     */
+    public static function isContain($string, $search_string)
+    {
+        // 全ての文字を半角に変換
+        $string = mb_convert_kana($string, 'a');
+        $search_string = mb_convert_kana($search_string, 'a');
+
+        // 大文字小文字を区別しないで検索
+        return stripos($string, $search_string) !== false;
+    }
 }

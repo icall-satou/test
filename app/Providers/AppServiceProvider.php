@@ -141,6 +141,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_Client_Manage\Client\D_ClientNotificationStatusRepository::class,
         );
         $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_VariousDocumentRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_VariousDocumentRepository::class,
+        );
+        $this->app->bind(
             \App\Repositories\filter\SesStatisticsRepositoryInterface::class,
             \App\Repositories\filter\SesStatisticsRepository::class
         );

@@ -338,6 +338,10 @@ return [
                     'text' => 'IPアドレス管理',
                     'url'  => 'ip_address_management',
                 ],
+                [
+                    'text' => '各種資料',
+                    'url'  => 'various_document',
+                ],
             ]
         ],
 
