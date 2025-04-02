@@ -484,6 +484,16 @@ return [
                 'password' => 'QYPa5w7DI4x4OI3',
                 'wan_ip' => '163.43.117.247',
             ],
+            // OPT+107:ガラパゴス
+            'ga2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.92',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '8heBhd7ZR4KHaaD',
+                'wan_ip' => '27.133.152.97',
+            ],
         ],
         'filter24' => [
             // OPT+068:THREAD HARF
