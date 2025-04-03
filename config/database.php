@@ -590,18 +590,6 @@ return [
                 'wan_ip' => '27.133.132.245',
             ],
         ],
-        'filter299' => [
-            // OPT+098:エール
-            'aie' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.131',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'U2gjJHVEA9IxAXJ',
-                'wan_ip' => '163.43.106.179',
-            ],
-        ],
         //'filter163' => [
         //    'all' => [
         //        'driver' => 'mongodb',
