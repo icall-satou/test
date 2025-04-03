@@ -3,6 +3,7 @@
 namespace App\Repositories\iPAX_Client_Manage\Client;
 
 use App\Models\iPAX_Client_Manage\D_VariousDocument;
+use Illuminate\Support\Facades\DB;
 
 class D_VariousDocumentRepository implements D_VariousDocumentRepositoryInterface
 {
@@ -49,11 +50,14 @@ class D_VariousDocumentRepository implements D_VariousDocumentRepositoryInterfac
     public static function sortUpdateVariousDocument($sort_orders)
     {
         try {
+            DB::beginTransaction();
             foreach ($sort_orders as $index => $id) {
                 D_VariousDocument::where('id', $id)
                     ->update(['sort_order' => $index + 1]); // インデックスは0から始まるため+1
             }
+            DB::commit();
         } catch (\Exception $e) {
+            DB::rollBack();
             throw $e;
         }
     }
