@@ -228,6 +228,13 @@ class AuthServiceProvider extends ServiceProvider
             }
             return false;
         });
+
+        // MAIL+の利用状況
+        Gate::define('usage_mailplus', function ($user) {
+            $client_id = $user->client_id;
+            $usage_status = CommonCheckUseProductsClass::checkProductsUsage($client_id, config('const.USE_MAILPLUS_COLUMN_NAME'));
+            return $usage_status === (int) self::TRUE;
+        });
     }
 
     /**
