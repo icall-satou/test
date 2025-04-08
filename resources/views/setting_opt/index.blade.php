@@ -87,7 +87,14 @@
 
                         <div class="col-form-label font-weight-bold text-dark mb-2">
                             FROMドメイン設定
+                            @if (!session()->has('fatal_error'))
+                                <a href={{ route('setting_opt.domain_list', ['instance' => explode('-', $select_ses_instance)[1] ?? 1]) }}
+                                    type="button" class="btn bg-gradient-dark btn-sm ml-2 domain-list-btn">
+                                    ドメイン一覧
+                                </a>
+                            @endif
                         </div>
+
                         <div class="form-group m-0 mb-3 border border-top-0 border-left-0 border-right-0"
                             style="border-color: #c5c5c5;">
                             <div class="row input-group">
@@ -209,12 +216,19 @@
                 $(".sel_ses_instance_list").on("change", function() {
                     ChangeSelDomainList($(this).val());
                     ChangeEmergencyDomainList($(this).val());
+                    // ドメイン一覧のURLを動的に更新
+                    UpdateDomainListUrl($(this).val());
                 });
             @endif
 
             $(document).ready(function() {
                 // ページ読み込み完了時の処理
                 $('.content-wrapper').addClass('loaded');
+
+                // 初期表示時のURLを設定
+                if ($('#sel_ses_instance').length) {
+                    UpdateDomainListUrl($('#sel_ses_instance').val());
+                }
             });
         });
 
@@ -240,6 +254,16 @@
                 // 要素を表示させる
                 $(this).show();
             });
+        }
+
+        // ドメイン一覧のインスタンス切替
+        function UpdateDomainListUrl(instanceId) {
+            // postfix-1 のような形式から数字部分のみを取得
+            const instance = instanceId.split('-')[1] || 1;
+            const domainListBtn = $('.domain-list-btn');
+            // phpの変数にjsの変数を組み込むため、プレースホルダーを使用
+            const newUrl = "{{ route('setting_opt.domain_list', ['instance' => ':instance']) }}".replace(':instance', instance);
+            domainListBtn.attr('href', newUrl);
         }
     </script>
 @stop

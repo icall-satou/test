@@ -20,7 +20,6 @@ $(function () {
     }
 
     // 削除中の場合、スプール件数を更新
-    const clientCode = "{{ $client_code }}";
     checkLockFile(clientCode);
 });
 
@@ -44,7 +43,7 @@ function checkLockFile(clientCode) {
                             } else {
                                 clearInterval(intervalId);
                                 // ページリロード後にメッセージを表示するため実行を停止
-                                location.reload(); // ロックファイルが存在しない場合、ページをリロード
+                                location.href = "/spool_check/" + clientCode; // ロックファイルが存在しない場合、再アクセス
                             }
                         })
                         .fail(function (error) {

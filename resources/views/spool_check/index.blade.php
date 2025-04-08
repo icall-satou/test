@@ -88,6 +88,7 @@
         let errors = {!! json_encode($errors->all()) !!};
         let message = {!! json_encode(session('message')) !!};
         let lock_carrier = {!! json_encode($lock_carrier) !!};
+        let clientCode = {!! json_encode($client_code) !!};
     </script>
     <script src="{{ asset('js/spool_check/spool_check.js') }}"></script>
 @stop
