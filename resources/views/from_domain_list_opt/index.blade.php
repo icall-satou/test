@@ -36,7 +36,7 @@
                                 </button>
                             @endif
                         </th>
-                        <th class="align-middle">登録日時</th>
+                        <th class="align-middle">登録日</th>
                     </thead>
 
                     <tbody>
