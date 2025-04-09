@@ -104,6 +104,7 @@ class CommonUtil
 
         // 更新したタブのデータを保存
         $tabs[$tab_id] = $cookie_data;
+        $tabs[self::DEFAULT_TAB_ID] = $cookie_data;
 
         // 全タブのデータをクッキーに保存
         Cookie::queue($tab_cookie_name, json_encode($tabs));

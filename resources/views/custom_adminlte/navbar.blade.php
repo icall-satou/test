@@ -57,6 +57,7 @@
             'receive_opt',
             'receive_total_opt',
             'search_bounce',
+            'search_complaint',
             'spool_check',
             'setting_opt',
             'csv_cleaning',
