@@ -271,6 +271,7 @@
                 au = [],
                 softbank = [],
                 i_softbank = [],
+                icloud = [],
                 gmail = [],
                 yahoo = [],
                 other = []
@@ -290,6 +291,9 @@
                     ]);
                     i_softbank.push([{{ $time }},
                         {{ number_format($result_total_data[$time]['i.softbank']['send_success_rate'], 1) }}
+                    ]);
+                    icloud.push([{{ $time }},
+                        {{ number_format($result_total_data[$time]['icloud']['send_success_rate'], 1) }}
                     ]);
                     gmail.push([{{ $time }},
                         {{ number_format($result_total_data[$time]['gmail']['send_success_rate'], 1) }}
@@ -315,6 +319,9 @@
                     ]);
                     i_softbank.push([{{ $day }},
                         {{ number_format($result_total_data[$day]['i.softbank']['send_success_rate'], 1) }}
+                    ]);
+                    icloud.push([{{ $day }},
+                        {{ number_format($result_total_data[$day]['icloud']['send_success_rate'], 1) }}
                     ]);
                     gmail.push([{{ $day }},
                         {{ number_format($result_total_data[$day]['gmail']['send_success_rate'], 1) }}
@@ -349,6 +356,11 @@
                 color: '{{ config('const.CARRIER_COLOR_LIST.i_softbank') }}',
                 lavel: "i.softbank"
             }
+            let icloud_data = {
+                data: icloud,
+                color: '{{ config('const.CARRIER_COLOR_LIST.icloud') }}',
+                lavel: "icloud"
+            }
             let gmail_data = {
                 data: gmail,
                 color: '{{ config('const.CARRIER_COLOR_LIST.gmail') }}',
@@ -371,6 +383,7 @@
                 "au": au_data,
                 "softbank": softbank_data,
                 "i.softbank": i_softbank_data,
+                "icloud": icloud_data,
                 "gmail": gmail_data,
                 "yahoo": yahoo_data,
                 "other": other_data
@@ -387,21 +400,24 @@
             let receive_total_carrier = JSON.parse(localStorage.getItem('receive_total_carrier')) || {};
 
             // ローカルストレージにチェック状態があるかどうか
-            if (!receive_total_carrier[user_id] || !receive_total_carrier[user_id][client_code]) {
+            if (!receive_total_carrier[user_id] || !receive_total_carrier[user_id][client_code] || Object.keys(
+                    receive_total_carrier[user_id][client_code]).length !== carrier_list.length) {
                 // ローカルストレージに保存されていない場合、全キャリア表示
                 $('input[type="checkbox"]').prop('checked', true);
             } else {
                 // ローカルストレージに保存されているチェックボックス復元
-                $.each(receive_total_carrier[user_id][client_code], function(index) {
+                $.each(receive_total_carrier[user_id][client_code], function(index, value) {
                     // i.softbankの場合、ドットをエスケープする
                     if (index === 'i.softbank') {
                         index = 'i\\.softbank';
                     }
-                    $(`#${index}`).prop('checked', true);
+                    $(`#${index}`).prop('checked', value);
                 });
             }
             // チェック状態のグラフ表示
             redrawGraph(datasets);
+            // アクセス時にもローカルストレージに保存
+            updateGraphAndStorage(receive_total_carrier, datasets, user_id, client_code);
 
             // チェックボックスの変更時にグラフを再生成 & ローカルストレージに選択したキャリアを保存
             $("input[type='checkbox']").change(function() {
@@ -488,11 +504,11 @@
             storage_data[user_id][client_code] = {};
 
             // チェック済みのキャリア分ループ
-            $('input[type="checkbox"]:checked').each(function() {
+            $('input[type="checkbox"]').each(function() {
                 // チェック済みのキャリアをグラフ表示する配列に追加
                 select_data.push(datasets[$(this).attr('id')]);
                 // チェックボックスのIDをキーにして、選択したキャリアを保存
-                storage_data[user_id][client_code][$(this).attr('id')] = true;
+                storage_data[user_id][client_code][$(this).attr('id')] = $(this).prop('checked');
             });
 
             // ローカルストレージに保存

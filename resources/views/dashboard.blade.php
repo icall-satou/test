@@ -32,7 +32,7 @@
                         <div class="card-body">
                             <div class="form-group">
                                 @foreach (config('const.CARRIER_LIST') as $name)
-                                    <div class="form-check-inline custom-switch">
+                                    <div class="form-check-inline custom-switch" style="margin-right: 0.5rem;">
                                         {{ Form::checkbox('carrier[]', $name, false, ['id' => 'check_' . $name, 'class' => 'custom-control-input']) }}
                                         {{ Form::label('check_' . $name, $name, [
                                             'class' => 'custom-control-label',
@@ -73,7 +73,7 @@
                             <div class="card-body">
                                 <div class="form-group">
                                     @foreach (config('const.CARRIER_LIST') as $name)
-                                        <div class="form-check-inline custom-switch">
+                                        <div class="form-check-inline custom-switch" style="margin-right: 0.5rem;">
                                             {{ Form::checkbox('carrier[]', $name, false, ['id' => 'opt_' . $name, 'class' => 'custom-control-input']) }}
                                             {{ Form::label('opt_' . $name, $name, [
                                                 'class' => 'custom-control-label',
@@ -113,7 +113,7 @@
                 <div class="row">
                     {{-- 緊急連絡・ お知らせ (アイコールでのみ追加・編集・削除可能) --}}
                     <div class="col-12 col-xl-6 mb-4 mb-xl-0 pr-xl-3">
-                        <div class="d-flex align-items-center mb-4"> 
+                        <div class="d-flex align-items-center mb-4">
                             <div class="font-weight-bold mr-3 text-danger" style="letter-spacing: 1px;">
                                 <i class="fas fa-exclamation-circle"></i>
                                 緊急連絡・ お知らせ
@@ -283,6 +283,7 @@
                 au: [],
                 softbank: [],
                 'i.softbank': [],
+                icloud: [],
                 gmail: [],
                 yahoo: [],
                 other: []
@@ -293,6 +294,7 @@
                 au: [],
                 softbank: [],
                 'i.softbank': [],
+                icloud: [],
                 gmail: [],
                 yahoo: [],
                 other: []
@@ -339,6 +341,11 @@
                 color: '{{ config('const.CARRIER_COLOR_LIST.i_softbank') }}',
                 lavel: "i.softbank"
             }
+            let icloud_data_check = {
+                data: carrier_data_check['icloud'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.icloud') }}',
+                lavel: "icloud"
+            }
             let gmail_data_check = {
                 data: carrier_data_check['gmail'],
                 color: '{{ config('const.CARRIER_COLOR_LIST.gmail') }}',
@@ -376,6 +383,11 @@
                 color: '{{ config('const.CARRIER_COLOR_LIST.i_softbank') }}',
                 lavel: "i.softbank"
             }
+            let icloud_data_opt = {
+                data: carrier_data_opt['icloud'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.icloud') }}',
+                lavel: "icloud"
+            }
             let gmail_data_opt = {
                 data: carrier_data_opt['gmail'],
                 color: '{{ config('const.CARRIER_COLOR_LIST.gmail') }}',
@@ -397,6 +409,7 @@
                 "au": au_data_check,
                 "softbank": softbank_data_check,
                 "i.softbank": i_softbank_data_check,
+                "icloud": icloud_data_check,
                 "gmail": gmail_data_check,
                 "yahoo": yahoo_data_check,
                 "other": other_data_check
@@ -408,6 +421,7 @@
                 "au": au_data_opt,
                 "softbank": softbank_data_opt,
                 "i.softbank": i_softbank_data_opt,
+                "icloud": icloud_data_opt,
                 "gmail": gmail_data_opt,
                 "yahoo": yahoo_data_opt,
                 "other": other_data_opt
@@ -417,49 +431,56 @@
             const client_code = "{{ $client_code }}";
             // ログインユーザーid
             const user_id = "{{ Auth::user()->id }}";
+            // キャリアリスト
+            const carriers = @json(config('const.CARRIER_LIST'));
+            const carrierCount = carriers.length; // キャリア数 ローカルストレージの管理と比較用
 
             // ローカルストレージから選択したキャリアを取得
             let storage_check = JSON.parse(localStorage.getItem('dashboard_check')) || {};
             let storage_opt = JSON.parse(localStorage.getItem('dashboard_opt')) || {};
 
-            // ローカルストレージにチェック状態があるかどうか
-            if (!storage_check[user_id] || !storage_check[user_id][client_code]) {
-                // ローカルストレージに保存されていない場合、全キャリア表示
-                $('#line-chart-check input[type="checkbox"]').prop('checked', true);
-            } else {
+            // check+
+            if (storage_check[user_id] && storage_check[user_id][client_code] && Object.keys(storage_check[user_id][client_code]).length === carrierCount) {
                 // ローカルストレージに保存されているチェックボックス復元
-                $.each(storage_check[user_id][client_code], function(index) {
+                $.each(storage_check[user_id][client_code], function(index, value) {
                     // i.softbankの場合、ドットをエスケープする
                     if (index === 'i.softbank') {
                         index = 'i\\.softbank';
                     }
-                    $(`#check_${index}`).prop('checked', true);
+                    $(`#check_${index}`).prop('checked', value);
                 });
+            } else {
+                // ローカルストレージに保存されていない場合、全キャリア表示
+                $('#line-chart-check input[type="checkbox"]').prop('checked', true);
             }
             // アクセス時チェック状態のグラフ表示
             if ($('#line-chart-check').length) {
                 // グラフが存在している場合は再描画
                 redrawGraph(datasets_check, 'line-chart-check');
+                // アクセス時にもローカルストレージに保存
+                updateGraphAndStorage(storage_check, datasets_check, user_id, client_code, 'line-chart-check');
             }
 
-            // ローカルストレージにチェック状態があるかどうか
-            if (!storage_opt[user_id] || !storage_opt[user_id][client_code]) {
-                // ローカルストレージに保存されていない場合、全キャリア表示
-                $('#line-chart-opt input[type="checkbox"]').prop('checked', true);
-            } else {
+            // opt+
+            if (storage_opt[user_id] && storage_opt[user_id][client_code] && Object.keys(storage_opt[user_id][client_code]).length === carrierCount) {
                 // ローカルストレージに保存されているチェックボックス復元
-                $.each(storage_opt[user_id][client_code], function(index) {
+                $.each(storage_opt[user_id][client_code], function(index, value) {
                     // i.softbankの場合、ドットをエスケープする
                     if (index === 'i.softbank') {
                         index = 'i\\.softbank';
                     }
-                    $(`#opt_${index}`).prop('checked', true);
+                    $(`#opt_${index}`).prop('checked', value);
                 });
+            } else {
+                // ローカルストレージに保存されていない場合、全キャリア表示
+                $('#line-chart-opt input[type="checkbox"]').prop('checked', true);
             }
             // アクセス時チェック状態のグラフ表示
             if ($('#line-chart-opt').length) {
                 // グラフが存在している場合は再描画
                 redrawGraph(datasets_opt, 'line-chart-opt');
+                // アクセス時にもローカルストレージに保存
+                updateGraphAndStorage(storage_opt, datasets_opt, user_id, client_code, 'line-chart-opt');
             }
 
             // チェックボックスの変更時にグラフを再生成 & ローカルストレージに選択したキャリアを保存
@@ -649,12 +670,18 @@
             storage_data[user_id] = storage_data[user_id] || {};
             storage_data[user_id][client_code] = {};
 
-            // チェック済みのキャリア分ループ
-            $('#' + place + ' input[type="checkbox"]:checked').each(function() {
-                // チェック済みのキャリアをグラフ表示する配列に追加
-                select_data.push(datasets[$(this).val()]);
-                // チェックボックスのIDをキーにして、選択したキャリアを保存
-                storage_data[user_id][client_code][$(this).val()] = true;
+            // すべてのキャリアの状態を保存（チェックあり/なし両方）
+            $('#' + place + ' input[type="checkbox"]').each(function() {
+                let carrier = $(this).val();
+                let isChecked = $(this).prop('checked');
+
+                // チェック状態を保存（true/falseの両方）
+                storage_data[user_id][client_code][carrier] = isChecked;
+
+                // チェックされているキャリアのみグラフデータに追加
+                if (isChecked) {
+                    select_data.push(datasets[carrier]);
+                }
             });
 
             // ローカルストレージに保存
