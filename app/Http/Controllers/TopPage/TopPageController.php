@@ -137,41 +137,33 @@ class TopPageController extends Controller
         $digit_under_decimal = 1;   // 送信成功成功率の小数点以下桁数
         $result_total_data = [];    // CHECK+：各キャリア着弾率（1週間）集計データ
 
-        // データが無い部分には0を入れて表示
+        // 一週間前から今日までの期間を生成
+        $period = CarbonPeriod::create($week_ago, $now);
+
+        // まず全ての日付・キャリアに対して0で初期化
+        foreach ($period as $date) {
+            $tally_date = $date->format('Y-m-d');
+            foreach (config('const.CARRIER_LIST') as $carrier) {
+                $result_total_data[$tally_date][$carrier] = [
+                    "total_receive" => 0,
+                    "total_send" => 0,
+                    "send_success_rate" => 0.0,
+                ];
+            }
+        }
+
+        // 実際のデータがある場合、それで上書き
         foreach ($total_data as $tally_date => $data) {
             foreach (config('const.CARRIER_LIST') as $carrier) {
-                if (empty($data[$carrier])) {
-                    $result_total_data[$tally_date][$carrier] = [
-                        "total_receive" => 0,
-                        "total_send" => 0,
-                        "send_success_rate" => 0.0,
-                    ];
-                } else {
+                if (!empty($data[$carrier])) {
+                    $result_total_data[$tally_date][$carrier]['total_receive'] = $data[$carrier]['total_receive'];
+                    $result_total_data[$tally_date][$carrier]['total_send'] = $data[$carrier]['total_send'];
+
                     // 送信率の計算で分母が0にならないように確認
                     if ($data[$carrier]['total_send']) {
                         $send_success_rate = $data[$carrier]['total_receive'] / $data[$carrier]['total_send'] * 100;
                         $result_total_data[$tally_date][$carrier]['send_success_rate'] = round($send_success_rate, $digit_under_decimal);
-                    } else {
-                        $result_total_data[$tally_date][$carrier]['send_success_rate'] = 0.0;
                     }
-                }
-            }
-        }
-
-        // データが全て無い場合は0を入れて表示
-        if (!$result_total_data) {
-            // 一週間前から今日までの期間を生成
-            $period = CarbonPeriod::create($week_ago, $now);
-
-            // 期間内の各日付に対して処理を行う
-            foreach ($period as $date) {
-                $tally_date = $date->format('Y-m-d');
-                foreach (config('const.CARRIER_LIST') as $carrier) {
-                    $result_total_data[$tally_date][$carrier] = [
-                        "total_receive" => 0,
-                        "total_send" => 0,
-                        "send_success_rate" => 0.0,
-                    ];
                 }
             }
         }

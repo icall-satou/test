@@ -22,11 +22,13 @@ class D_SettingRepository implements D_SettingRepositoryInterface
             'au_rate',
             'softbank_rate',
             'i_softbank_rate',
+            'icloud_rate',
             'gmail_rate',
             'yahoo_rate',
             'other_rate',
             'email_notification_threshold',
             'docomo_without_spam_flag',
+            'icloud_without_spam_flag',
             'gmail_without_spam_flag',
             'yahoo_without_spam_flag',
             'other_without_spam_flag'
