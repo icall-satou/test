@@ -104,29 +104,58 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="card-title">
-                            直近24時間 送信集計
+                            @if (!$last_day_send_type)
+                                {{ now()->format('Y年m月d日') }} 送信集計
+                            @else
+                                直近24時間 送信集計
+                            @endif
                         </div>
                     </div>
 
                     <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <strong>時刻</strong>
+                        {{-- 直近24時間の場合 --}}
+                        @if ($last_day_send_type)
+                            <div class="row mb-3">
+                                <div class="col-3">
+                                    <strong>集計時刻</strong>
+                                </div>
+                                <div class="col-9">
+                                    {{ $before_date_label }} ～ {{ $now_date_label }}
+                                </div>
                             </div>
-                            <div class="col-10">
-                                {{ $before_date_label }} ～ {{ $now_date_label }}
+                        @endif
+
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <strong>
+                                    @if (!$last_day_send_type)
+                                        件数
+                                    @else
+                                        現在の送信数
+                                    @endif
+                                </strong>
+                            </div>
+                            <div class="col-9" style="text-align: right;">
+                                <strong @if ($total_daily >= $max_send_count) style="color: red;" @endif>{{ number_format($total_daily ?? 0) }} </strong> / {{ number_format($max_send_count) }}
                             </div>
                         </div>
+
                         <div class="row">
-                            <div class="col-2">
-                                <strong>件数</strong>
+                            <div class="col-12">
+                                <div class="progress mb-3" style="font-size: initial;">
+                                    <div class="progress-bar bg-primary" role="progressbar" aria-valuenow="{{ $progress_rate }}" aria-valuemin="0"
+                                        aria-valuemax="100" style="width: {{ $progress_rate }}%">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="col-10">
-                                @if (session()->has('fatal_error'))
-                                    0件
-                                @else
-                                    {{ number_format($total_daily ?? 0) }}件
-                                @endif
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <strong>滞留数</strong>
+                            </div>
+                            <div class="col-9">
+                                {{ number_format($spool_total) }}件
                             </div>
                         </div>
                     </div>
