@@ -103,6 +103,16 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::delete('/search_bounce{client_code}', 'SearchBounce\SearchBounceController@bulkDelete')->name('search_bounce.bulk_delete');
             });
 
+            // 「苦情データ検索」画面
+            Route::group(['page_name' => 'search_complaint'], function () {
+                Route::get('/search_complaint', 'SearchComplaint\SearchComplaintController@index')->name('search_complaint.index');
+                Route::get('/search_complaint/{client_code}/{id}', 'SearchComplaint\SearchComplaintController@modalDelete')->name('search_complaint.modal.index');
+                Route::post('/search_complaint/{client_code}', 'SearchComplaint\SearchComplaintController@modalBulkDelete')->name('search_complaint.modal_bulk.index');
+                Route::post('/search_complaint', 'SearchComplaint\SearchComplaintController@index')->name('search_complaint.index');
+                Route::delete('/search_complaint/{client_code}', 'SearchComplaint\SearchComplaintController@delete')->name('search_complaint.delete');
+                Route::delete('/search_complaint/bulk_delete/{client_code}', 'SearchComplaint\SearchComplaintController@bulkDelete')->name('search_complaint.bulk_delete');
+            });
+
             // 「spool」画面
             Route::group(['page_name' => 'spool_check'], function () {
                 Route::get('/spool_check', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
@@ -135,6 +145,20 @@ Route::group(['middleware' => 'auth'], function () {
         // 「共通設定」画面
         Route::get('/common_setting', 'CommonSetting\CommonSettingController@index')->name('common_setting.index');
         Route::post('/common_setting/update', 'CommonSetting\CommonSettingController@update')->name('common_setting.update');
+
+        // 「各種資料」画面
+        Route::get('/various_document', 'VariousDocument\VariousDocumentController@index')->name('various_document.index');
+        Route::get('/various_document/view/{file_name}', 'VariousDocument\VariousDocumentController@viewDocument')->name('various_document.view');
+        Route::middleware('check_adminip')->group(function () {
+            // 全ての操作はアイコールIPからのアクセスのみ
+            Route::get('/various_document/modal_store', 'VariousDocument\VariousDocumentController@modalStore')->name('various_document.modal_store');
+            Route::get('/various_document/modal_edit/{id}', 'VariousDocument\VariousDocumentController@modalEdit')->name('various_document.modal_edit');
+            Route::get('/various_document/modal_delete/{id}', 'VariousDocument\VariousDocumentController@modalDelete')->name('various_document.modal_delete');
+            Route::post('/various_document/store', 'VariousDocument\VariousDocumentController@store')->name('various_document.store');
+            Route::post('/various_document/sort_update', 'VariousDocument\VariousDocumentController@sortUpdate')->name('various_document.sort_update'); // 並び順の更新
+            Route::post('/various_document/edit', 'VariousDocument\VariousDocumentController@edit')->name('various_document.edit');
+            Route::delete('/various_document/delete', 'VariousDocument\VariousDocumentController@delete')->name('various_document.delete');
+        });
 
         // 以下、管理者の権限IDを持っている顧客に表示する画面
         Route::middleware('check_role_manage')->group(function () {

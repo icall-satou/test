@@ -312,6 +312,9 @@ return [
     // 「clean+」の契約状況管理カラム（M_ClientCode）
     'USE_AWSCLEANING_COLUMN_NAME' => "use_awscleaning",
 
+    // 「MAIL+」の変換管理カラム（M_Client）
+    'USE_MAILPLUS_COLUMN_NAME' => "change_mailplus",
+
     // 各商材のTOP画面
     // 左メニューの表示順（上から下）に記載するようにしてください
     // Key部分  ：商材の契約状況を管理するカラム名
