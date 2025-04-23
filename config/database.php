@@ -692,6 +692,18 @@ return [
                 'wan_ip' => '59.106.216.84',
             ],
         ],
+        'filter148' => [
+            // OPT+109:Rich Perpetual Co.,Limited
+            'kyt' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.82',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'CvEc8i3MhZlJdoh',
+                'wan_ip' => '163.43.108.36',
+            ],
+        ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
         // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
