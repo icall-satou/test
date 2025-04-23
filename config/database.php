@@ -484,6 +484,16 @@ return [
                 'password' => 'QYPa5w7DI4x4OI3',
                 'wan_ip' => '163.43.117.247',
             ],
+            // OPT+107:ガラパゴス
+            'ga2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.92',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '8heBhd7ZR4KHaaD',
+                'wan_ip' => '27.133.152.97',
+            ],
         ],
         'filter24' => [
             // OPT+068:THREAD HARF
@@ -580,28 +590,6 @@ return [
                 'wan_ip' => '27.133.132.245',
             ],
         ],
-        'filter299' => [
-            // OPT+083:Raleigh
-            'ral' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.116',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'luFQ1SMOOKNNSHg',
-                'wan_ip' => '59.106.209.174',
-            ],
-            // OPT+098:エール
-            'aie' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.131',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'U2gjJHVEA9IxAXJ',
-                'wan_ip' => '163.43.106.179',
-            ],
-        ],
         //'filter163' => [
         //    'all' => [
         //        'driver' => 'mongodb',
@@ -658,6 +646,15 @@ return [
                 'password' => 'Fi2MgTDlII1GBEz',
                 'wan_ip' => '163.43.116.113',
             ],
+            'gr1' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.91',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'wY21KOZPHQAOH9n',
+                'wan_ip' => '27.133.129.220',
+            ],
         ],
         'filter322' => [
             // OPT+102:オールライト
@@ -681,6 +678,18 @@ return [
                 'username' => 'worker',
                 'password' => '6OMqyBwUTRVOtJB',
                 'wan_ip' => '59.106.209.222',
+            ],
+        ],
+        'filter339' => [
+            // OPT+108:合同会社ＫＹ
+            'kyt' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.81',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'WR1dGEC5Itc3mD0',
+                'wan_ip' => '59.106.216.84',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
