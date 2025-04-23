@@ -703,7 +703,7 @@ return [
                 'password' => 'KR0RWx52giyZbfZ',
                 'wan_ip' => '163.43.108.36',
             ],
-            'zah' => [
+            'xak' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.84',
                 'port' => '27017',
