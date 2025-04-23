@@ -694,7 +694,7 @@ return [
         ],
         'filter148' => [
             // OPT+109:Rich Perpetual Co.,Limited
-            'kyt' => [
+            'rpc' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.82',
                 'port' => '27017',
