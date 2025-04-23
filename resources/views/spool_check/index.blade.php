@@ -15,7 +15,7 @@
             <div class="card-header">
                 <div class="card-title">
                     <i class="fas fa-lg fa-edit mr-1"></i>
-                    スプール確認
+                    メール滞留数確認
                 </div>
             </div>
             <div class="card-body">
@@ -23,7 +23,7 @@
                     <table class="table table-bordered table-striped mb-3" style="word-break: keep-all;">
                         <thead>
                             <th class="bg-white font-weight-normal">キャリア</th>
-                            <th class="bg-white font-weight-normal">スプール数</th>
+                            <th class="bg-white font-weight-normal">滞留数</th>
                             <th class="bg-white font-weight-normal" style="width: 10%;">操作</th>
                         </thead>
                         <tbody>

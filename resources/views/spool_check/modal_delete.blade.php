@@ -9,7 +9,7 @@
 @section('content')
     <div class="overflow-auto mw-100 p-4" id="mail_detail">
         <div class="mb-4 text-center text-danger">
-            下記キャリアのスプールを全て削除してもよろしいですか？<br>
+            下記キャリアのメール滞留を全て削除してもよろしいですか？<br>
             ※表示されている件数は現時点のものであり、削除実行時に件数が異なる場合があります。
         </div>
         {{ Form::open(['route' => ['spool_check.delete', 'client_code' => $client_code, 'carrier' => $carrier]]) }}
@@ -17,7 +17,7 @@
         <table class="mb-4 table table-bordered table-striped" style="word-break: keep-all;">
             <thead>
                 <th>キャリア</th>
-                <th>スプール数</th>
+                <th>滞留数</th>
             </thead>
             <tbody>
                 <tr>
