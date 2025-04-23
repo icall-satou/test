@@ -700,7 +700,7 @@ return [
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'CvEc8i3MhZlJdoh',
+                'password' => 'KR0RWx52giyZbfZ',
                 'wan_ip' => '163.43.108.36',
             ],
         ],
