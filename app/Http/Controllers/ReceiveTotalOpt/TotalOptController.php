@@ -294,7 +294,7 @@ class TotalOptController extends Controller
         // 送信進捗率を計算
         $decimal_point = 2; // 小数点以下の桁数
         $progress_rate = 0; // 送信進捗率
-        if ($total_daily != 0) {
+        if ($max_send_count !== 0 && $total_daily !== 0) {
             $progress_rate = round($total_daily / $max_send_count * 100, $decimal_point);
         }
 
