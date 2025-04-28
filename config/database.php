@@ -693,7 +693,16 @@ return [
             ],
         ],
         'filter148' => [
-            // OPT+110:CONG TY TNHH THUONG MAI CO KHI XUAN ANH
+            // OPT+109:Rich Perpetual Co.,Limited
+            'rpc' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.82',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'KR0RWx52giyZbfZ',
+                'wan_ip' => '163.43.108.36',
+            ],
             'xak' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.84',
@@ -726,18 +735,6 @@ return [
                 'username' => 'worker',
                 'password' => 'JWibWPoi8FlyAt7',
                 'wan_ip' => '163.43.107.164',
-            ],
-        ],
-        'filter344' => [
-            // OPT+109:Rich Perpetual Co.,Limited
-            'rpc' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.82',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'KR0RWx52giyZbfZ',
-                'wan_ip' => '163.43.108.36',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
