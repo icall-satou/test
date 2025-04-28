@@ -713,6 +713,18 @@ return [
                 'wan_ip' => '163.43.195.60',
             ],
         ],
+        'filter341' => [
+            // OPT+111:MYANMAR TRAVEL PATH FINDER TRAVELS&TOURS CO.,LTD.
+            'mtp' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.90',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '2QLFSCz0WpD7Ru4',
+                'wan_ip' => '59.106.209.174',
+            ],
+        ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
         // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
