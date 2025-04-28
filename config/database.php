@@ -725,6 +725,18 @@ return [
                 'wan_ip' => '59.106.209.174',
             ],
         ],
+        'filter342' => [
+            // OPT+112:株式会社IWF
+            'iwf' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.91',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'JWibWPoi8FlyAt7',
+                'wan_ip' => '163.43.107.164',
+            ],
+        ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
         // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
