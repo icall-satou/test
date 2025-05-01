@@ -530,18 +530,6 @@ return [
                 'wan_ip' => '59.106.218.121',
             ],
         ],
-        'filter275' => [
-            // OPT+071:株式会社アタックル
-            'atk' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.104',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => '2APhbHeA4dzH6Y9',
-                'wan_ip' => '27.133.152.70',
-            ],
-        ],
         'filter143' => [
             // OPT+072：クラウドリンク
             'clo' => [
