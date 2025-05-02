@@ -31,7 +31,7 @@ class SesDomainListRule implements Rule
     public function passes($attribute, $value)
     {
         // 設定可能なドメインリストを取得
-        $domain_list = $this->domainListObject[0]["domain_list"];
+        $domain_list = $this->domainListObject->pluck('domain')->toArray();
 
         // Fromドメインとして設定した値から、設定可能なドメインを除外した値を取得
         $diff = array_diff($value, $domain_list);
@@ -51,6 +51,6 @@ class SesDomainListRule implements Rule
      */
     public function message()
     {
-        return 'Fromドメイン設定：「'.$this->carrier.'」のFromドメイン設定が不正です。';
+        return 'Fromドメイン設定：「' . $this->carrier . '」のFromドメイン設定が不正です。';
     }
 }

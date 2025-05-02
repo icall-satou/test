@@ -104,29 +104,58 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="card-title">
-                            直近24時間 送信集計
+                            @if (!$last_day_send_type)
+                                {{ now()->format('Y年m月d日') }} 送信集計
+                            @else
+                                直近24時間 送信集計
+                            @endif
                         </div>
                     </div>
 
                     <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <strong>時刻</strong>
+                        {{-- 直近24時間の場合 --}}
+                        @if ($last_day_send_type)
+                            <div class="row mb-3">
+                                <div class="col-3">
+                                    <strong>集計時刻</strong>
+                                </div>
+                                <div class="col-9">
+                                    {{ $before_date_label }} ～ {{ $now_date_label }}
+                                </div>
                             </div>
-                            <div class="col-10">
-                                {{ $before_date_label }} ～ {{ $now_date_label }}
+                        @endif
+
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <strong>
+                                    @if (!$last_day_send_type)
+                                        件数
+                                    @else
+                                        現在の送信数
+                                    @endif
+                                </strong>
+                            </div>
+                            <div class="col-9" style="text-align: right;">
+                                <strong @if ($total_daily >= $max_send_count) style="color: red;" @endif>{{ number_format($total_daily ?? 0) }} </strong> / {{ number_format($max_send_count) }}
                             </div>
                         </div>
+
                         <div class="row">
-                            <div class="col-2">
-                                <strong>件数</strong>
+                            <div class="col-12">
+                                <div class="progress mb-3" style="font-size: initial;">
+                                    <div class="progress-bar bg-primary" role="progressbar" aria-valuenow="{{ $progress_rate }}" aria-valuemin="0"
+                                        aria-valuemax="100" style="width: {{ $progress_rate }}%">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="col-10">
-                                @if (session()->has('fatal_error'))
-                                    0件
-                                @else
-                                    {{ number_format($total_daily ?? 0) }}件
-                                @endif
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <strong>滞留数</strong>
+                            </div>
+                            <div class="col-9">
+                                {{ number_format($spool_total) }}件
                             </div>
                         </div>
                     </div>
@@ -282,6 +311,7 @@
                 au: [],
                 softbank: [],
                 'i.softbank': [],
+                icloud: [],
                 gmail: [],
                 yahoo: [],
                 other: []
@@ -329,6 +359,11 @@
                 color: '{{ config('const.CARRIER_COLOR_LIST.i_softbank') }}',
                 lavel: "i.softbank"
             }
+            let icloud_data = {
+                data: carrier_data['icloud'],
+                color: '{{ config('const.CARRIER_COLOR_LIST.icloud') }}',
+                lavel: "icloud"
+            }
             let gmail_data = {
                 data: carrier_data['gmail'],
                 color: '{{ config('const.CARRIER_COLOR_LIST.gmail') }}',
@@ -351,6 +386,7 @@
                 "au": au_data,
                 "softbank": softbank_data,
                 "i.softbank": i_softbank_data,
+                "icloud": icloud_data,
                 "gmail": gmail_data,
                 "yahoo": yahoo_data,
                 "other": other_data
@@ -360,26 +396,31 @@
             const client_code = "{{ $client_code }}";
             // ログインユーザーid
             const user_id = "{{ Auth::user()->id }}";
+            // キャリアリスト
+            const carriers = @json(config('const.CARRIER_LIST'));
+            const carrierCount = carriers.length; // キャリア数 ローカルストレージの管理と比較用
 
             // ローカルストレージから選択したキャリアを取得
             let receive_total_carrier = JSON.parse(localStorage.getItem('receive_total_opt')) || {};
 
             // ローカルストレージにチェック状態があるかどうか
-            if (!receive_total_carrier[user_id] || !receive_total_carrier[user_id][client_code]) {
+            if (!receive_total_carrier[user_id] || !receive_total_carrier[user_id][client_code] || Object.keys(receive_total_carrier[user_id][client_code]).length !== carrierCount) {
                 // ローカルストレージに保存されていない場合、全キャリア表示
                 $('input[type="checkbox"]').prop('checked', true);
             } else {
                 // ローカルストレージに保存されているチェックボックス復元
-                $.each(receive_total_carrier[user_id][client_code], function(index) {
+                $.each(receive_total_carrier[user_id][client_code], function(index, value) {
                     // i.softbankの場合、ドットをエスケープする
                     if (index === 'i.softbank') {
                         index = 'i\\.softbank';
                     }
-                    $(`#${index}`).prop('checked', true);
+                    $(`#${index}`).prop('checked', value);
                 });
             }
             // チェック状態のグラフ表示
             redrawGraph(datasets);
+            // アクセス時にもローカルストレージに保存
+            updateGraphAndStorage(receive_total_carrier, datasets, user_id, client_code);
 
             // チェックボックスの変更時にグラフを再生成 & ローカルストレージに選択したキャリアを保存
             $("input[type='checkbox']").change(function() {
@@ -469,12 +510,18 @@
             storage_data[user_id] = storage_data[user_id] || {};
             storage_data[user_id][client_code] = {};
 
-            // チェック済みのキャリア分ループ
-            $('input[type="checkbox"]:checked').each(function() {
-                // チェック済みのキャリアをグラフ表示する配列に追加
-                select_data.push(datasets[$(this).attr('id')]);
-                // チェックボックスのIDをキーにして、選択したキャリアを保存
-                storage_data[user_id][client_code][$(this).attr('id')] = true;
+            // すべてのキャリアの状態を保存（チェックあり/なし両方）
+            $('input[type="checkbox"]').each(function() {
+                let carrier = $(this).val();
+                let isChecked = $(this).prop('checked');
+
+                // チェック状態を保存（true/falseの両方）
+                storage_data[user_id][client_code][carrier] = isChecked;
+
+                // チェックされているキャリアのみグラフデータに追加
+                if (isChecked) {
+                    select_data.push(datasets[carrier]);
+                }
             });
 
             // ローカルストレージに保存

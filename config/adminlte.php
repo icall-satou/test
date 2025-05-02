@@ -293,7 +293,7 @@ return [
                     'can' => 'usage_opt',
                 ],
                 [
-                    'text' => 'スプール確認',
+                    'text' => 'メール滞留確認',
                     'url'  => 'spool_check',
                     'can' => 'usage_opt',
                 ],

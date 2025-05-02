@@ -6,14 +6,14 @@
 
 @stop
 
-@section('css')
+{{-- @section('css') モーダル表示と干渉するためコメントアウト
 <style>
     /* 画面アクセス時、全体を非表示に設定（JavaScript読込み後に表示） */
     body {
         display:none;
     }
 </style>
-@stop
+@stop --}}
 
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
@@ -679,7 +679,7 @@
             });
 
             // 画面を表示する
-            $('body').show();
+            //$('body').show(); モーダル表示と干渉するためコメントアウト
         });
 
         // DLkey入力

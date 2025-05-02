@@ -14,7 +14,7 @@ interface OptSettingSesDomainListRepositoryInterface
     public function getDomainList($client_id);
 
     /**
-     * インスタンスを指定して、ドメインリストを取得する処理
+     * インスタンスを指定して、ドメイン全てを取得する処理
      *
      * @param   string  $client_code    ：顧客コード
      * @param   string  $instance       ：インスタンス名
