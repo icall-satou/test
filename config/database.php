@@ -664,6 +664,15 @@ return [
                 'password' => 'wIW9GR0us6jbSbK',
                 'wan_ip' => '27.133.152.70',
             ],
+            'ar2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.96',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'x78avaSbEv42xAp',
+                'wan_ip' => '153.125.224.44',
+            ],
         ],
         'filter327' => [
             // OPT+103:株式会社MOTT
