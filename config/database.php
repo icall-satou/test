@@ -673,6 +673,15 @@ return [
                 'password' => 'x78avaSbEv42xAp',
                 'wan_ip' => '153.125.224.44',
             ],
+            'ar3' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.97',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'FQhjATZhQVzPLvL',
+                'wan_ip' => '27.133.155.220',
+            ],
         ],
         'filter327' => [
             // OPT+103:株式会社MOTT
