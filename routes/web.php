@@ -116,7 +116,7 @@ Route::group(['middleware' => 'auth'], function () {
             // 「spool」画面
             Route::group(['page_name' => 'spool_check'], function () {
                 Route::get('/spool_check', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
-                //Route::get('/spool_check/{client_code}', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
+                Route::get('/spool_check/{client_code}', 'SpoolCheck\SpoolCheckController@index')->name('spool_check.index');
                 Route::get('/spool_check/{client_code}/{carrier}/{spool_count}', 'SpoolCheck\SpoolCheckController@modalDelete')->name('spool_check_modal.index');
                 Route::delete('/spool_check/{client_code}/{carrier}', 'SpoolCheck\SpoolCheckController@delete')->name('spool_check.delete');
                 Route::get('/spool_check/lock_check/{client_code}', 'SpoolCheck\SpoolCheckController@lockCheck')->name('spool_check.lock_check');
@@ -127,6 +127,10 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::get('/setting_opt', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
                 //Route::get('/setting_opt/{client_code}', 'SettingOpt\SettingOptController@index')->name('setting_opt.index');
                 Route::post('/setting_opt', 'SettingOpt\SettingOptController@update')->name('setting_opt.index');
+
+                // FROMドメイン一覧
+                Route::get('/setting_opt/domain_list/{instance}', 'FromDomainListOpt\FromDomainListOptController@index')->name('setting_opt.domain_list');
+                Route::post('/setting_opt/domain_list_copy', 'FromDomainListOpt\FromDomainListOptController@copyDomain')->name('setting_opt.domain_list_copy');
             });
         });
 

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ReceiveTotalOpt\TotalOptRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\SendCountRepository;
+use App\Repositories\filter\OptSettingRepositoryInterface;
+use App\Repositories\opt_Api\OptSpoolRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
@@ -13,6 +15,8 @@ class TotalOptController extends Controller
 {
     protected $M_ClientCode_repository;
     protected $SendCount_repository;
+    protected $OptSetting_repository;
+    protected $OptSpool_repository;
 
     const SEARCH_TYPE_BY_TIME = "by_time";          // 時間別指定検索
     const SEARCH_TYPE_DAILY = "daily";              // 日別指定検索
@@ -22,10 +26,14 @@ class TotalOptController extends Controller
 
     public function __construct(
         M_ClientCodeRepositoryInterface $M_ClientCode_repository,
-        SendCountRepository $SendCountRepository
+        SendCountRepository $SendCountRepository,
+        OptSettingRepositoryInterface $OptSetting_repository,
+        OptSpoolRepositoryInterface $OptSpool_repository
     ) {
         $this->M_ClientCode_repository = $M_ClientCode_repository;
         $this->SendCount_repository = $SendCountRepository;
+        $this->OptSetting_repository = $OptSetting_repository;
+        $this->OptSpool_repository = $OptSpool_repository;
     }
 
     // 「配信集計」画面アクセス、検索時処理
@@ -65,6 +73,25 @@ class TotalOptController extends Controller
 
         $search_form_close_flag = false;            // 検索フォームを折り畳むかのフラグ(falseで開く)
 
+        try {
+            // 顧客に応じた配信設定を取得
+            $opt_setting = $this->OptSetting_repository->getOptSetting($client_code);
+            // 最大送信数を取得
+            $max_send_count = $opt_setting['max_send'];
+            // 直近24時間 or 1日単位かのチェックフラグ true: 直近24時間 false: 1日単位
+            $last_day_send_type = $opt_setting['last_day_send_type'];
+
+            // 現在のスプール合計数を取得
+            $spool_data = $this->OptSpool_repository->getSendmailcmdCarrierCount($client_code);
+            if (!is_array($spool_data)) {
+                // apiリクエストに失敗した場合
+                throw new \Exception('APIリクエストに失敗しました');
+            }
+            $spool_total = array_sum($spool_data ?? []);
+        } catch (\Exception $e) {
+            session()->flash('fatal_error', true);
+        }
+
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
         if (session()->has('fatal_error')) {
@@ -77,6 +104,10 @@ class TotalOptController extends Controller
                 ->with('display_date', Carbon::now()->format('Y年m月j日'))
                 ->with('aggregate_data', [])
                 ->with('total_daily', 0)
+                ->with('max_send_count', 0)
+                ->with('last_day_send_type', true)
+                ->with('progress_rate', 0)
+                ->with('spool_total', 0)
                 ->with('time_total_data', [])
                 ->with('carrier_total_data', [])
                 ->with('start_of_heading', self::START_TIME)
@@ -208,9 +239,6 @@ class TotalOptController extends Controller
             // 合計の位置に表示するキャリアのデータ
             [$time_total_data, $carrier_total_data] = $this->formatTotalData($normal_send_data_result, $start_of_heading, $end_of_heading);
 
-            // 直近24時間前までの送信数を取得
-            $total_daily = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
-
             // 全送信数の合計データを格納
             $all_total_data = array_sum($carrier_total_data);
         } elseif ($send_type === config('const.receive_total_opt.SEND_TYPE_VIP')) {
@@ -219,9 +247,6 @@ class TotalOptController extends Controller
 
             // 合計の位置に表示するキャリアのデータ
             [$time_total_data, $carrier_total_data] = $this->formatTotalData($ses_send_data_result, $start_of_heading, $end_of_heading);
-
-            // 直近24時間前までの送信数を取得
-            $total_daily = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
 
             // 全送信数の合計データを格納
             $all_total_data = array_sum($carrier_total_data);
@@ -246,14 +271,31 @@ class TotalOptController extends Controller
                 $carrier_total_data[$carrier] = $normal_carrier[$carrier] + ($ses_carrier[$carrier] ?? 0);
             }
 
-            // 直近24時間前までの送信数を取得
-            $normal_daily_data = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
-            $ses_daily_data = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
-
-            $total_daily = $normal_daily_data + $ses_daily_data;
-
             // 全送信数の合計データを格納
             $all_total_data = array_sum($carrier_total_data);
+        }
+
+        // 累計送信数を取得（通常配信はOPT+処理で通数上限チェックを行っていないためコメントアウト）
+        if (!$last_day_send_type) {
+            // 1日単位の送信数を取得
+            //$normal_daily_data = $this->SendCount_repository->getDailyCarrierCount(Carbon::now()->format('Ymd'), $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
+            $ses_daily_data = $this->SendCount_repository->getHourlyCarrierCount(Carbon::now()->format('Ymd'), $client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
+
+            $total_daily = array_map(function ($value) { // ネストした配列の値を合計
+                return array_sum($value);
+            }, $ses_daily_data);
+            $total_daily = array_sum($total_daily);
+        } else {
+            // 直近24時間前までの送信数を取得
+            //$normal_daily_data = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL'));
+            $total_daily = $this->SendCount_repository->aggregateDailyData($client_id, $client_code, config('const.receive_total_opt.VIP_SEND_TYPE.VIP'));
+        }
+
+        // 送信進捗率を計算
+        $decimal_point = 2; // 小数点以下の桁数
+        $progress_rate = 0; // 送信進捗率
+        if ($max_send_count !== 0 && $total_daily !== 0) {
+            $progress_rate = round($total_daily / $max_send_count * 100, $decimal_point);
         }
 
         return view('receive_total_opt.index', compact(
@@ -263,6 +305,10 @@ class TotalOptController extends Controller
             'display_date',
             'aggregate_data',
             'total_daily',
+            'max_send_count',
+            'last_day_send_type',
+            'progress_rate',
+            'spool_total',
             'time_total_data',
             'carrier_total_data',
             'all_total_data',

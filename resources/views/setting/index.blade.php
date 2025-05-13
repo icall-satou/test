@@ -286,7 +286,7 @@
                 });
 
                 // 迷惑メール設定
-                const carriers = ['docomo', 'gmail', 'yahoo', 'other'];
+                const carriers = ['docomo', 'icloud', 'gmail', 'yahoo', 'other'];
                 carriers.forEach(function(carrier) {
                     // トグルボタン横のテキストを表示
                     setToggleText('hdn_CheckContainSpam_' + carrier);

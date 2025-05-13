@@ -159,6 +159,7 @@ return [
         'au',
         'softbank',
         'i.softbank',
+        'icloud',
         'gmail',
         'yahoo',
         'other',
@@ -176,6 +177,7 @@ return [
         'au' => '#ff4500',
         'softbank' => '#808080',
         'i_softbank' => 'b0c4de',
+        'icloud' => '#3693F3',
         'gmail' => '#228b22',
         'yahoo' => '#ff0000',
         'other' => '#7b68ee',
@@ -393,7 +395,6 @@ return [
         ],
         // otherのドメインを変更する場合は、下記キャリアも同様の内容で変更
         'other' => [
-            'icloud',
 //            'rakuten',
 //            'hotmail',
             'ocn',

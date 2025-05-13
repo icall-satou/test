@@ -11,6 +11,7 @@ return [
     // 迷惑メール判定があるキャリア
     'SPAM_DECISION_CARRIER_LIST' => [
         'docomo',
+        'icloud',
         'gmail',
         'yahoo',
         'other'

@@ -80,20 +80,22 @@ class SettingOptController extends Controller
             $sel_ses_instance_list[$instance] = $instance_select_name;
 
             // インスタンス毎のドメインリストを表示するプルダウンデータを取得
-            $sel_domain_list[$instance] = [];
-            if (isset($value["domain_list"])) {
-                $domain_list = [];
-                foreach ($value["domain_list"] as $domain) {
-                    $domain_list[$domain] = $domain;
-                }
-                $sel_domain_list[$instance] = $domain_list;
+            if (isset($value["domain"])) {
+                $sel_domain_list[$instance][$value["domain"]] = $value["domain"]; // キーもドメインを設定しないとselect2が動作しない
+            }
 
-                // 転送用緊急ドメインリストを取得
-                $emergency_domain_list[$instance] = $value["emergency_domain_list"] ?? [];
-                if (empty($emergency_domain_list[$instance])) {
-                    // 緊急ドメインリストが未設定の場合、domain_listの0番目のドメインを緊急ドメインとする
-                    $emergency_domain_list[$instance] = reset($domain_list);
-                }
+            // 転送用緊急ドメインを取得
+            if (isset($value["emergency_domain_flag"]) && $value["emergency_domain_flag"] === true) {
+                $emergency_domain_list[$instance][$value["domain"]] = $value["domain"]; // キーもドメインを設定しないとselect2が動作しない
+            }
+        }
+
+        $instance_array = array_keys($sel_domain_list); // インスタンスの配列
+
+        foreach ($instance_array as $instance) {
+            if (empty($emergency_domain_list[$instance])) {
+                // 緊急ドメインリストが未設定の場合、domainの0番目のドメインを緊急ドメインとする
+                $emergency_domain_list[$instance] = [];
             }
         }
 
@@ -109,7 +111,7 @@ class SettingOptController extends Controller
         // 「指定回線」項目を表示するかどうかの判定
         $view_sel_ses_instance_list_flag = false;   // 「指定回線」項目を表示するかどうかのフラグ（true：表示する, false：表示しない）
         if (count($sel_ses_instance_list) > 1) {
-            // 「opt_setting_domain_list」コレクションのデータが2件以上の場合、「指定回線」項目を表示する
+            // 「opt_setting_domain_list」コレクションのインスタンスの種類が2種類以上の場合、「指定回線」項目を表示する
             $view_sel_ses_instance_list_flag = true;
         }
 
@@ -215,12 +217,43 @@ class SettingOptController extends Controller
                 // 転送用緊急ドメインの更新
                 $emergency_domain_list_name = 'emergency_domain_' . $select_ses_instance;
                 $emergency_domain_list = $request->$emergency_domain_list_name;
+
                 // 顧客ID、顧客コードに合わせて新規DB接続
-                $opt_setting_ses_domain_list_query = DB::connection($db_connection_name)->table('opt_setting_ses_domain_list');
-                $opt_setting_ses_domain_list_query->where('instance', "=", $select_ses_instance)->update([
-                    'emergency_domain_list' => $emergency_domain_list,
-                    'upd_date' => Carbon::now()->format('Y-m-d H:m:s')
-                ]);
+                $connection = DB::connection($db_connection_name);
+
+                // 更新前の緊急ドメイン一覧を取得
+                $old_emergency_domains = $connection->table('opt_setting_ses_domain_list')
+                    ->where('instance', '=', $select_ses_instance)
+                    ->where('emergency_domain_flag', '=', true)
+                    ->pluck('domain')
+                    ->toArray();
+
+                // 新しい緊急ドメインと古い緊急ドメインの差分を取得
+                // 第一引数に有って第二引数に無いドメインを取得
+                $domains_to_set_true = array_diff($emergency_domain_list, $old_emergency_domains);
+                $domains_to_set_false = array_diff($old_emergency_domains, $emergency_domain_list);
+
+                // 新たにtrueに設定するドメインを一括更新
+                if (!empty($domains_to_set_true)) {
+                    $connection->table('opt_setting_ses_domain_list')
+                        ->where('instance', '=', $select_ses_instance)
+                        ->whereIn('domain', $domains_to_set_true)
+                        ->update([
+                            'emergency_domain_flag' => true,
+                            'upd_date' => Carbon::now()->format('Y-m-d H:i:s')
+                        ]);
+                }
+
+                // trueからfalseに設定するドメインを一括更新
+                if (!empty($domains_to_set_false)) {
+                    $connection->table('opt_setting_ses_domain_list')
+                        ->where('instance', '=', $select_ses_instance)
+                        ->whereIn('domain', $domains_to_set_false)
+                        ->update([
+                            'emergency_domain_flag' => false,
+                            'upd_date' => Carbon::now()->format('Y-m-d H:i:s')
+                        ]);
+                }
             }
 
             DB::commit();
