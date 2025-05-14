@@ -241,6 +241,16 @@ return [
                 'password' => '2aHqmAUU6ZJVDHwb',
                 'wan_ip' => '27.133.152.61',
             ],
+            // OPT+118:Hansa
+            'ha2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.103',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'D03G6eZKnzuMPNQ',
+                'wan_ip' => '27.133.128.134',
+            ],
         ],
         'filter89' => [
             // OPT+030:LUCKY（Delta）
