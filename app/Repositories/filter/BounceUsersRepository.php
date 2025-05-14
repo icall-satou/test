@@ -143,6 +143,14 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
             });
         }
 
+        // 念のための小文字変換
+        $result->transform(function ($item) {
+            if (isset($item['mail_address'])) {
+                $item['mail_address'] = CommonStringClass::normalizeMailAddress($item['mail_address']);
+            }
+            return $item;
+        });
+
         return $result;
     }
 
@@ -157,6 +165,9 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
     public function deleteRelationBounceData($client_code, $mail_address, $instance_name = null): void
     {
         $client_id = Auth::user()->client_id;
+
+        // 小文字変換
+        $mail_address = CommonStringClass::normalizeMailAddress($mail_address);
 
         // インスタンス名が指定されていない場合はデフォルトのインスタンス名を設定
         if (!isset($instance_name)) {
@@ -244,7 +255,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
 
         foreach ($mail_address_list as $mail_address) {
             $insert_data[] = [
-                'mail_address' => $mail_address,
+                'mail_address' => CommonStringClass::normalizeMailAddress($mail_address),
                 'ins_date' => date('Y-m-d H:i:s')
             ];
         }
