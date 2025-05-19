@@ -318,15 +318,15 @@ return [
                 'password' => 'Kgic9Gyw2lSWOIz',
                 'wan_ip' => '163.43.195.90',
             ],
-            // OPT+104:S-NINE
-            'es4' => [
+            // OPT+120:S-NINE
+            'es1' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.89',
+                'host' => '172.17.4.104',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'bq1Q98pedJHinNu',
-                'wan_ip' => '163.43.28.42',
+                'password' => 'IuZlEqFpvcK3pbl',
+                'wan_ip' => '163.43.193.245',
             ],
             // OPT+119:S-NINE
             'es2' => [
@@ -338,15 +338,15 @@ return [
                 'password' => 'sOAHrHkQHwn4PPR',
                 'wan_ip' => '59.106.209.115',
             ],
-            // OPT+120:S-NINE
-            'es1' => [
+            // OPT+104:S-NINE
+            'es4' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.104',
+                'host' => '172.17.4.89',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'IuZlEqFpvcK3pbl',
-                'wan_ip' => '163.43.193.245',
+                'password' => 'bq1Q98pedJHinNu',
+                'wan_ip' => '163.43.28.42',
             ],
         ],
         //'filter207' => [
