@@ -338,6 +338,16 @@ return [
                 'password' => 'sOAHrHkQHwn4PPR',
                 'wan_ip' => '59.106.209.115',
             ],
+            // OPT+124:S-NINE
+            'es3' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.112',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'ep8STvtRfGGygHH',
+                'wan_ip' => '163.43.29.184',
+            ],
             // OPT+104:S-NINE
             'es4' => [
                 'driver' => 'mongodb',
