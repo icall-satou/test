@@ -864,6 +864,18 @@ return [
                 'wan_ip' => '163.43.108.36',
             ],
         ],
+        'filter346' => [
+            // OPT＋127:株式会社ニューアシスト
+            'nas' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.116',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'o5eW0LzlP3DaaNI',
+                'wan_ip' => '59.106.214.107',
+            ],
+        ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
         // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
