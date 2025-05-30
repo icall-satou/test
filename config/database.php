@@ -98,15 +98,15 @@ return [
                 'password' => 'Tt6EaZFutRXgeDC',
                 'wan_ip' => '163.43.103.168',
             ],
-            // OPT+105:STG（ubuntu）
+            // OPT+130:荒川検証用（ubuntu）
             'ic6' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.135',
+                'host' => '172.17.4.119',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'SrvVN43WPAlY8AB',
-                'wan_ip' => '163.43.108.36',
+                'password' => 'hjfPptuPj2aTscT',
+                'wan_ip' => '153.125.225.80',
             ],
         ],
         'filter124' => [
