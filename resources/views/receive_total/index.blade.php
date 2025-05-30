@@ -503,12 +503,18 @@
             storage_data[user_id] = storage_data[user_id] || {};
             storage_data[user_id][client_code] = {};
 
-            // チェック済みのキャリア分ループ
+            // すべてのキャリアの状態を保存（チェックあり/なし両方）
             $('input[type="checkbox"]').each(function() {
-                // チェック済みのキャリアをグラフ表示する配列に追加
-                select_data.push(datasets[$(this).attr('id')]);
-                // チェックボックスのIDをキーにして、選択したキャリアを保存
-                storage_data[user_id][client_code][$(this).attr('id')] = $(this).prop('checked');
+                let carrier = $(this).val();
+                let isChecked = $(this).prop('checked');
+
+                // チェック状態を保存（true/falseの両方）
+                storage_data[user_id][client_code][carrier] = isChecked;
+
+                // チェックされているキャリアのみグラフデータに追加
+                if (isChecked) {
+                    select_data.push(datasets[carrier]);
+                }
             });
 
             // ローカルストレージに保存
