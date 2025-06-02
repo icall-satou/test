@@ -575,18 +575,6 @@ return [
                 'wan_ip' => '27.133.152.97',
             ],
         ],
-        'filter24' => [
-            // OPT+068:THREAD HARF
-            'tdh' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.101',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'whxTLeZm7KV2n5Z',
-                'wan_ip' => '59.106.217.137',
-            ],
-        ],
         //'filter21' => [
         //    'uno' => [
         //        'driver' => 'mongodb',
