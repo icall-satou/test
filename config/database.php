@@ -840,18 +840,6 @@ return [
                 'wan_ip' => '59.106.209.174',
             ],
         ],
-        'filter342' => [
-            // OPT+112:株式会社IWF
-            'iwf' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.94',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'JWibWPoi8FlyAt7',
-                'wan_ip' => '163.43.107.164',
-            ],
-        ],
         'filter344' => [
             // OPT+109:Rich Perpetual Co.,Limited
             'rpc' => [
