@@ -102,6 +102,14 @@ class UsersRepository implements UsersRepositoryInterface
             });
         }
 
+        // 念のための小文字変換
+        $result->transform(function ($item) {
+            if (isset($item['mail_address'])) {
+                $item['mail_address'] = CommonStringClass::normalizeMailAddress($item['mail_address']);
+            }
+            return $item;
+        });
+
         return $result;
     }
 
@@ -124,7 +132,13 @@ class UsersRepository implements UsersRepositoryInterface
         // 検索条件を指定
         $query->where('_id', '=', $user_id);
 
-        return $query->first();
+        // 念のための小文字変換
+        $result = $query->first();
+        if ($result && isset($result['mail_address'])) {
+            $result['mail_address'] = CommonStringClass::normalizeMailAddress($result['mail_address']);
+        }
+
+        return $result;
     }
 
     /**
