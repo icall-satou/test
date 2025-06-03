@@ -119,4 +119,18 @@ class CommonStringClass
         // 大文字小文字を区別しないで検索
         return stripos($string, $search_string) !== false;
     }
+
+    /**
+     * MongoDBからメールアドレスを操作する際の正規化
+     *
+     * @param   string  $mail_address  メールアドレス
+     * @return  string  $mail_address  正規化されたメールアドレス
+     */
+    public static function normalizeMailAddress($mail_address)
+    {
+        // 全ての文字を小文字に変換
+        $mail_address = strtolower($mail_address);
+
+        return $mail_address;
+    }
 }

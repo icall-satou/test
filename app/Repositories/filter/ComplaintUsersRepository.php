@@ -103,6 +103,14 @@ class ComplaintUsersRepository implements ComplaintUsersRepositoryInterface
             });
         }
 
+        // 念のための小文字変換
+        $result->transform(function ($item) {
+            if (isset($item['mail_address'])) {
+                $item['mail_address'] = CommonStringClass::normalizeMailAddress($item['mail_address']);
+            }
+            return $item;
+        });
+
         return $result;
     }
 
@@ -116,6 +124,9 @@ class ComplaintUsersRepository implements ComplaintUsersRepositoryInterface
     {
         $client_id = Auth::user()->client_id;
         $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+
+        // 小文字変換
+        $mail_address = CommonStringClass::normalizeMailAddress($mail_address);
 
         // 「complaint_users」コレクションに対して接続
         $complaint_users_query = DB::connection($db_connection_name)->table(self::COMPLAINT_USERS_CONNECTION);
