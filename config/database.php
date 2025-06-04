@@ -877,7 +877,7 @@ return [
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
-        // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
+        // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。 
         'dbReference1' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST1'),
