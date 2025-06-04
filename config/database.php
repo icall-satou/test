@@ -865,8 +865,6 @@ return [
                 'password' => 'Tt6EaZFutRXgeDC',
                 'wan_ip' => '163.43.107.164',
             ],
-        ],
-                 'filter4' => [
             // OPT＋131：藤田正検証用
             'zz4' => [
                 'driver' => 'mongodb',
