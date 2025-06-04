@@ -856,7 +856,7 @@ return [
         ],
         'filter4' => [
             // OPT＋130：荒川検証用
-            'ast' => [
+            'yy5' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.121',
                 'port' => '27017',
