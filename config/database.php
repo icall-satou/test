@@ -855,16 +855,6 @@ return [
             ],
         ],
         'filter4' => [
-            // OPT＋130：荒川検証用
-            'yy5' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.121',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'Tt6EaZFutRXgeDC',
-                'wan_ip' => '163.43.107.164',
-            ],
             // OPT＋131：藤田正検証用
             'zz4' => [
                 'driver' => 'mongodb',
