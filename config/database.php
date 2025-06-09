@@ -866,8 +866,20 @@ return [
                 'wan_ip' => '153.125.225.80',
             ],
         ],
+        'filter4' => [
+            // OPT＋132：荒川検証用
+            'zz5' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.38',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Tt6EaZFutRXgeDC',
+                'wan_ip' => '163.43.107.164',
+            ],
+        ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
-        // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。 
+        // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
             'driver' => 'mysql',
             'host' => env('DBREFERENCE_HOST1'),
