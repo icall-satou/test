@@ -130,7 +130,6 @@ class DeleteWarmupSettingApi extends Controller
                     $deleted_count++;
                 } catch (\Exception $e) {
                     DB::rollBack();
-                    Log::error("ウォームアップ設定削除中にエラーが発生しました: ID={$sql_id}, " . $e->getMessage()); /////////////////////////////////////
                     $failed_ids[] = [
                         'id' => $sql_id,
                         'reason' => 'データ削除中にエラーが発生しました'

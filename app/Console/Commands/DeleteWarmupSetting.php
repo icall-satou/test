@@ -19,6 +19,8 @@ class DeleteWarmupSetting extends Command
     protected $warmup_setting_repository;
     protected $opt_plus_repository;
 
+    const DEV_CLIENT_CODE = 'ic';
+
     /**
      * Execute the console command.
      *
@@ -36,6 +38,11 @@ class DeleteWarmupSetting extends Command
             foreach ($client_codes as $client_code_data) {
                 $client_id = $client_code_data->client_id;
                 $client_code = $client_code_data->client_code;
+
+                // 開発用管理コードの場合はスキップ
+                if ($client_code === self::DEV_CLIENT_CODE) {
+                    continue;
+                }
 
                 // ServerNameが指定した管理コードで始まるレコードが存在するかチェック
                 $exists = $opt_plus_repository->existsWithClientCodePrefix($client_code);
