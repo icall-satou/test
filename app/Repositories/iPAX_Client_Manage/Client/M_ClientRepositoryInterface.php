@@ -50,4 +50,11 @@ interface M_ClientRepositoryInterface
      * @return object   M_Client, D_ClientAccountのCollection
      */
     public function getClientAndAccount();
+
+    /**
+     * OPT+/MAIL+を利用している顧客を取得する
+     * トライアルでも有効であれば取得する
+     * @return object   M_ClientのCollection
+     */
+    public function getOptMailClientList();
 }

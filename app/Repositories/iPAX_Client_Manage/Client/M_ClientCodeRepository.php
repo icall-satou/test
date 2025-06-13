@@ -11,6 +11,16 @@ class M_ClientCodeRepository implements M_ClientCodeRepositoryInterface
     const USE_FLAG = 1;     // 各商材を利用中のフラグ
 
     /**
+     * 全ての管理コードとそのクライアントIDを取得する
+     *
+     * @return  array   クライアントIDと管理コードのデータ
+     */
+    public function getAllClientCodes()
+    {
+        return M_ClientCode::select('client_id', 'client_code')->get();
+    }
+
+    /**
      * 顧客IDを指定して管理コードとその名前を取得する
      *
      * @param   int     $client_id      顧客ID

@@ -61,6 +61,7 @@
             'spool_check',
             'setting_opt',
             'csv_cleaning',
+            'warmup_setting',
         ];
     </script>
     <script>

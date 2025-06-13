@@ -200,6 +200,47 @@ Route::group(['middleware' => 'auth'], function () {
             // 「閲覧設定」画面
             Route::get('/view_setting', 'ViewSetting\ViewSettingController@index')->name('view_setting.index');
             Route::post('/view_setting/update', 'ViewSetting\ViewSettingController@update')->name('view_setting.update');
+
+            // 「ウォームアップ設定」画面のみ、Opt+のミドルウェアを適用
+            Route::middleware('check_mongodb_setting')->group(function () {
+                // 「ウォームアップ設定」画面
+                Route::group(['page_name' => 'warmup_setting'], function () {
+                    Route::get('/warmup_setting', 'WarmupSetting\WarmupSettingController@index')->name('warmup_setting.index');
+                    Route::post('/warmup_setting/store', 'WarmupSetting\WarmupSettingController@store')->name('warmup_setting.store');
+                    Route::post('/warmup_setting/check_duplicate', 'WarmupSetting\WarmupSettingController@checkDuplicate')->name('warmup_setting.check_duplicate');
+                });
+            });
+
+            // 「宛先アドレスグループ設定」画面
+            Route::get('/warmup_address_group', 'WarmupAddressGroup\WarmupAddressGroupController@index')->name('warmup_address_group.index');
+            Route::get('/warmup_address_group/modal/{id}', 'WarmupAddressGroup\WarmupAddressGroupController@modal')->name('warmup_address_group.modal');
+            Route::post('/warmup_address_group/store', 'WarmupAddressGroup\WarmupAddressGroupController@store')->name('warmup_address_group.store');
+            Route::get('/warmup_address_group/edit/{id}', 'WarmupAddressGroup\WarmupAddressGroupController@index')->name('warmup_address_group.edit');
+            Route::post('/warmup_address_group/update/{id}', 'WarmupAddressGroup\WarmupAddressGroupController@update')->name('warmup_address_group.update');
+            Route::delete('/warmup_address_group/delete', 'WarmupAddressGroup\WarmupAddressGroupController@delete')->name('warmup_address_group.delete');
+
+            // 「メール内容グループ設定」画面
+            Route::get('/warmup_mail_group', 'WarmupMailGroup\WarmupMailContentGroupController@index')->name('warmup_mail_group.index');
+            Route::get('/warmup_mail_group/modal/{id}', 'WarmupMailGroup\WarmupMailContentGroupController@modal')->name('warmup_mail_group.modal');
+            Route::post('/warmup_mail_group/store', 'WarmupMailGroup\WarmupMailContentGroupController@store')->name('warmup_mail_group.store');
+            Route::get('/warmup_mail_group/edit/{id}', 'WarmupMailGroup\WarmupMailContentGroupController@index')->name('warmup_mail_group.edit');
+            Route::post('/warmup_mail_group/update/{id}', 'WarmupMailGroup\WarmupMailContentGroupController@update')->name('warmup_mail_group.update');
+            Route::delete('/warmup_mail_group/delete', 'WarmupMailGroup\WarmupMailContentGroupController@delete')->name('warmup_mail_group.delete');
+
+            // 「スケジュールグループ設定」画面
+            Route::get('/warmup_schedule_group', 'WarmupScheduleGroup\WarmupScheduleGroupController@index')->name('warmup_schedule_group.index');
+            Route::get('/warmup_schedule_group/modal/{id}', 'WarmupScheduleGroup\WarmupScheduleGroupController@modal')->name('warmup_schedule_group.modal');
+            Route::post('/warmup_schedule_group/store', 'WarmupScheduleGroup\WarmupScheduleGroupController@store')->name('warmup_schedule_group.store');
+            Route::get('/warmup_schedule_group/edit/{id}', 'WarmupScheduleGroup\WarmupScheduleGroupController@index')->name('warmup_schedule_group.edit');
+            Route::post('/warmup_schedule_group/update/{id}', 'WarmupScheduleGroup\WarmupScheduleGroupController@update')->name('warmup_schedule_group.update');
+            Route::delete('/warmup_schedule_group/delete', 'WarmupScheduleGroup\WarmupScheduleGroupController@delete')->name('warmup_schedule_group.delete');
+
+            // 「ウォームアップ履歴」画面
+            Route::get('/warmup_setting_history', 'WarmupSettingHistory\WarmupSettingHistoryController@index')->name('warmup_setting_history.index');
+            Route::post('/warmup_setting_history', 'WarmupSettingHistory\WarmupSettingHistoryController@index')->name('warmup_setting_history.index');
+            Route::get('/warmup_setting_history/stop/{id}', 'WarmupSettingHistory\WarmupSettingHistoryController@stop')->name('warmup_setting_history.stop');
+            Route::get('/warmup_setting_history/reset/{id}', 'WarmupSettingHistory\WarmupSettingHistoryController@reset')->name('warmup_setting_history.reset');
+
         });
     });
 });

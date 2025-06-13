@@ -19,6 +19,7 @@ return [
 
     'ipax_select' => env('DB_CONNECTION_iPAX_SELECT', 'ipax_select'),
     'ipax_client_manage' => env('DB_CONNECTION', 'ipax_client_manage'),
+    'ipax_other' => env('DB_CONNECTION_iPAX_OTHER', 'ipax_other'),
     'filter' => env('OPTPLUS_CONNECTION', 'filter'),
     //'dbReference' => env('DB_CONNECTION_DBREFERENCE', 'dbReference'),
     // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
@@ -65,6 +66,21 @@ return [
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '1433'),
             'database' => env('DB_DATABASE', 'forge'),
+            'username' => env('DB_USERNAME', 'forge'),
+            'password' => env('DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            // 'encrypt' => env('DB_ENCRYPT', 'yes'),
+            // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+        ],
+
+        'ipax_other' => [
+            'driver' => 'sqlsrv',
+            #            'url' => env('DATABASE_URL'),
+            'host' => env('DB_HOST', 'localhost'),
+            'port' => env('DB_PORT', '1433'),
+            'database' => env('DB_DATABASE_iPAX_Other', 'forge'),
             'username' => env('DB_USERNAME', 'forge'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => 'utf8',
@@ -307,7 +323,7 @@ return [
                 'username' => 'worker',
                 'password' => 'bq1Q98pedJHinNu',
                 'wan_ip' => '163.43.28.42',
-            ],            
+            ],
         ],
         //'filter207' => [
         //    'hob' => [

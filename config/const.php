@@ -373,18 +373,21 @@ return [
         'MONTH' => 0,
         'DAY' => 1,
         'MINUTE' => 2,
+        'HOUR_ONLY' => 3,
     ],
     // カレンダーのプレースホルダー
     'CALENDAR_PLACEHOLDER' => [
         'MONTH' => '2000-01',
         'DAY' => '2000-01-01',
         'MINUTE' => '2000-01-01 00:00',
+        'HOUR_ONLY' => '00:00',
     ],
     // カレンダー（インプットマスク）のプレースホルダー
     'CALENDAR_INPUT_MASK_PLACEHOLDER' => [
         'MONTH' => '____-__',
         'DAY' => '____-__-__',
         'MINUTE' => '____-__-__ __:__',
+        'HOUR_ONLY' => '__:__',
     ],
 
     // opt_setting_ses_domainコレクションで、同様の内容で更新するキャリア

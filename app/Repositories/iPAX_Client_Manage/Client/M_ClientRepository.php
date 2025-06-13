@@ -100,4 +100,22 @@ class M_ClientRepository implements M_ClientRepositoryInterface
             ->orderBy('client_name', 'asc')
             ->get();
     }
+
+    /**
+     * OPT+/MAIL+を利用している顧客を取得する
+     * トライアルでも有効であれば取得する
+     * @return object   M_ClientのCollection
+     */
+    public function getOptMailClientList()
+    {
+        return M_Client::with('client_code')
+            ->whereHas('client_code', function($query) {
+                $query->where('use_optplus_admin', 1);
+            })
+            ->whereIn('client_status', [
+                config('const.account_manage.CLIENT_STATUS_ACTIVE'), // 有効
+                config('const.account_manage.CLIENT_STATUS_TRIAL') // トライアル
+            ])
+            ->get();
+    }
 }
