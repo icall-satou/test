@@ -153,9 +153,8 @@ class WarmupScheduleGroupController extends Controller
     public function modal(Request $request)
     {
         $group = $this->scheduleGroupRepository->getByIdAll($request->id);
-        if (empty($group)) {
-            return redirect()->route('warmup_schedule_group.index')
-                ->withErrors(['errors' => 'データが見つかりません。']);
+        if (empty($group) || empty($group->scheduleDetails)) {
+            throw new \Exception('データが見つかりません。');
         }
 
         // スケジュール詳細を取得

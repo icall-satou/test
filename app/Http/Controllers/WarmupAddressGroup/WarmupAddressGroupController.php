@@ -120,12 +120,10 @@ class WarmupAddressGroupController extends Controller
     {
         // 宛先アドレスグループを取得
         $warmup_address_data = $this->M_WarmupAddressGroup_repository->getByIdAll($request->id);
-        $warmup_address_group_name = $warmup_address_data->group_name ?? '';
-
-        // warmup_addressesのデータが紐づいていない場合エラー
-        if (empty($warmup_address_data->warmupAddresses)) {
-            throw new \Exception('宛先アドレスが見つかりません。');
+        if (empty($warmup_address_data) || empty($warmup_address_data->warmupAddresses)) {
+            throw new \Exception('データが見つかりません。');
         }
+        $warmup_address_group_name = $warmup_address_data->group_name;
 
         // 宛先アドレスをテキストに変換
         $warmup_address_text = $warmup_address_data->warmupAddresses->pluck('mail_address')->toArray();

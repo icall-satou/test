@@ -28,6 +28,13 @@ interface M_WarmupScheduleGroupRepositoryInterface
 
     /**
      * 指定されたIDのスケジュールグループ情報を取得する（無効なデータも含む）
+     * @param int $id
+     * @return \App\Models\iPAX_Client_Manage\M_WarmupScheduleGroup
+     */
+    public function getByIdAll($id);
+
+    /**
+     * 指定されたIDのスケジュールグループ情報を取得する（無効なデータも含む）
      * @param array $ids
      * @return Illuminate\Support\Collection スケジュールグループ情報
      */

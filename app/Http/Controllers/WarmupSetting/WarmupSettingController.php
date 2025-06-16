@@ -220,8 +220,8 @@ class WarmupSettingController extends Controller
                 $this->saveSqlSetting($sql_data, $client_code, $mongoId);
             } catch (\Exception $e) {
                 // エラー時にMongoDB登録を取り消す
-                $this->WarmupQueueRepository->deleteWarmupQueue($client_code, $mongoId);
-                $this->WarmupSettingRepository->deleteWarmupSetting($client_code, $mongoId);
+                $this->WarmupQueueRepository->deleteWarmupQueue($client_id, $client_code, $mongoId);
+                $this->WarmupSettingRepository->deleteWarmupSetting($client_id, $client_code, $mongoId);
                 throw $e;
             }
 

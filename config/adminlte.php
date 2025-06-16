@@ -369,12 +369,12 @@ return [
                 [
                     'text' => 'ウォームアップ設定',
                     'url'  => 'warmup_setting',
-                    'can'  => 'manage_auth', //認可の設定
+                    'can'  => 'usage_warmup', //認可の設定
                 ],
                 [
                     'text' => 'ウォームアップ履歴',
                     'url'  => 'warmup_setting_history',
-                    'can'  => 'manage_auth', //認可の設定
+                    'can'  => 'usage_warmup', //認可の設定
                 ],
             ]
         ],

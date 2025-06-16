@@ -235,6 +235,12 @@ class AuthServiceProvider extends ServiceProvider
             $usage_status = CommonCheckUseProductsClass::checkProductsUsage($client_id, config('const.USE_MAILPLUS_COLUMN_NAME'));
             return $usage_status === (int) self::TRUE;
         });
+
+        // ウォームアップ画面表示権限
+        Gate::define('usage_warmup', function ($user) {
+            // usage_optとmanage_authの両方の権限が必要
+            return Gate::allows('usage_opt') && Gate::allows('manage_auth');
+        });
     }
 
     /**

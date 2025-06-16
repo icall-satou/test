@@ -220,12 +220,12 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('/warmup_address_group/delete', 'WarmupAddressGroup\WarmupAddressGroupController@delete')->name('warmup_address_group.delete');
 
             // 「メール内容グループ設定」画面
-            Route::get('/warmup_mail_group', 'WarmupMailGroup\WarmupMailContentGroupController@index')->name('warmup_mail_group.index');
-            Route::get('/warmup_mail_group/modal/{id}', 'WarmupMailGroup\WarmupMailContentGroupController@modal')->name('warmup_mail_group.modal');
-            Route::post('/warmup_mail_group/store', 'WarmupMailGroup\WarmupMailContentGroupController@store')->name('warmup_mail_group.store');
-            Route::get('/warmup_mail_group/edit/{id}', 'WarmupMailGroup\WarmupMailContentGroupController@index')->name('warmup_mail_group.edit');
-            Route::post('/warmup_mail_group/update/{id}', 'WarmupMailGroup\WarmupMailContentGroupController@update')->name('warmup_mail_group.update');
-            Route::delete('/warmup_mail_group/delete', 'WarmupMailGroup\WarmupMailContentGroupController@delete')->name('warmup_mail_group.delete');
+            Route::get('/warmup_mail_group', 'WarmupMailContentGroup\WarmupMailContentGroupController@index')->name('warmup_mail_group.index');
+            Route::get('/warmup_mail_group/modal/{id}', 'WarmupMailContentGroup\WarmupMailContentGroupController@modal')->name('warmup_mail_group.modal');
+            Route::post('/warmup_mail_group/store', 'WarmupMailContentGroup\WarmupMailContentGroupController@store')->name('warmup_mail_group.store');
+            Route::get('/warmup_mail_group/edit/{id}', 'WarmupMailContentGroup\WarmupMailContentGroupController@index')->name('warmup_mail_group.edit');
+            Route::post('/warmup_mail_group/update/{id}', 'WarmupMailContentGroup\WarmupMailContentGroupController@update')->name('warmup_mail_group.update');
+            Route::delete('/warmup_mail_group/delete', 'WarmupMailContentGroup\WarmupMailContentGroupController@delete')->name('warmup_mail_group.delete');
 
             // 「スケジュールグループ設定」画面
             Route::get('/warmup_schedule_group', 'WarmupScheduleGroup\WarmupScheduleGroupController@index')->name('warmup_schedule_group.index');

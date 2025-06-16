@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\WarmupMailGroup;
+namespace App\Http\Controllers\WarmupMailContentGroup;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\WarmupMailGroup\MailContentGroupRequest;
@@ -97,6 +97,10 @@ class WarmupMailContentGroupController extends Controller
     public function modal(Request $request)
     {
         $data = $this->M_WarmupMailContentGroup_repository->getByIdAll($request->id);
+        if (empty($data)) {
+            throw new \Exception('データが見つかりません。');
+        }
+
         $group_name = $data->group_name ?? '';
         $mail_content_text = $data->mail_content ?? '';
 
