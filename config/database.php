@@ -844,6 +844,18 @@ return [
                 'wan_ip' => '59.106.223.17',
             ],
         ],
+        'filter212' => [
+            // OPT＋134：株式会社NARZ
+            'nrz' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.118',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'bmVXpKF78nEai8c',
+                'wan_ip' => '153.125.239.247',
+            ],
+        ],
         'filter4' => [
             // OPT＋131：藤田正検証用
             'zz4' => [
