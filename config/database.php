@@ -855,7 +855,7 @@ return [
                 'database' => 'filter',
                 'username' => 'worker',
                 'password' => 'JT7khiSAx1wTeAQ',
-                'wan_ip' => '153.125.239.247',
+                'wan_ip' => '59.106.209.6',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
