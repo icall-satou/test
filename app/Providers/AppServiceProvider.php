@@ -41,6 +41,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepository::class
         );
         $this->app->bind(
+            \App\Repositories\iPAX_OTHER\D_OptPlusRepositoryInterface::class,
+            \App\Repositories\iPAX_OTHER\D_OptPlusRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_Client_Manage\Client\D_SettingRepositoryInterface::class,
             \App\Repositories\iPAX_Client_Manage\Client\D_SettingRepository::class
         );
@@ -105,6 +109,14 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\opt_Api\OptSpoolRepository::class
         );
         $this->app->bind(
+            \App\Repositories\filter\WarmupQueueRepositoryInterface::class,
+            \App\Repositories\filter\WarmupQueueRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\filter\WarmupSettingRepositoryInterface::class,
+            \App\Repositories\filter\WarmupSettingRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_DBReference\D_UploadCsvFileRepositoryInterface::class,
             \App\Repositories\iPAX_DBReference\D_UploadCsvFileRepository::class
         );
@@ -147,6 +159,30 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             \App\Repositories\filter\SesStatisticsRepositoryInterface::class,
             \App\Repositories\filter\SesStatisticsRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Warmup\M_WarmupAddressGroupRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Warmup\M_WarmupAddressGroupRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Warmup\D_WarmupAddressRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Warmup\D_WarmupAddressRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Warmup\M_WarmupMailContentGroupRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Warmup\M_WarmupMailContentGroupRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Warmup\M_WarmupScheduleGroupRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Warmup\M_WarmupScheduleGroupRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Warmup\D_WarmupScheduleDetailRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Warmup\D_WarmupScheduleDetailRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Warmup\D_WarmupSettingRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Warmup\D_WarmupSettingRepository::class
         );
     }
 
