@@ -266,7 +266,6 @@ return [
             'yuantiankouichi2@gmail.com',
         ],
         'yahoo' => [
-            'copy_0203@yahoo.co.jp',
             'hfahj98@yahoo.co.jp',
             'oioosa21@yahoo.co.jp',
             'pasdh21@yahoo.co.jp',

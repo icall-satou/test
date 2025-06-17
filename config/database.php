@@ -247,6 +247,16 @@ return [
                 'password' => '2aHqmAUU6ZJVDHwb',
                 'wan_ip' => '27.133.152.61',
             ],
+            // OPT+118:Hansa
+            'ha2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.103',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'D03G6eZKnzuMPNQ',
+                'wan_ip' => '27.133.128.134',
+            ],
         ],
         'filter89' => [
             // OPT+030:LUCKY（Delta）
@@ -314,6 +324,36 @@ return [
                 'password' => 'Kgic9Gyw2lSWOIz',
                 'wan_ip' => '163.43.195.90',
             ],
+            // OPT+120:S-NINE
+            'es1' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.104',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'IuZlEqFpvcK3pbl',
+                'wan_ip' => '163.43.193.245',
+            ],
+            // OPT+119:S-NINE
+            'es2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.99',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'sOAHrHkQHwn4PPR',
+                'wan_ip' => '59.106.209.115',
+            ],
+            // OPT+124:S-NINE
+            'es3' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.112',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'ep8STvtRfGGygHH',
+                'wan_ip' => '163.43.29.184',
+            ],
             // OPT+104:S-NINE
             'es4' => [
                 'driver' => 'mongodb',
@@ -323,6 +363,56 @@ return [
                 'username' => 'worker',
                 'password' => 'bq1Q98pedJHinNu',
                 'wan_ip' => '163.43.28.42',
+            ],
+            // OPT+123:S-NINE
+            'es5' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.111',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'qQBlZsu65LQIc9k',
+                'wan_ip' => '163.43.116.165',
+            ],
+            // OPT+125:S-NINE
+            'es6' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.113',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'qeZDKZ2do6mz85J',
+                'wan_ip' => '59.106.221.156',
+            ],
+            // OPT+126:S-NINE
+            'es7' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.114',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'kZpCtq3nzcYK71k',
+                'wan_ip' => '163.43.193.115',
+            ],
+            // OPT+121:S-NINE
+            'es8' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.106',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'iUKRfzd1HEM0AJH',
+                'wan_ip' => '27.133.132.69',
+            ],
+            // OPT+122:S-NINE
+            'es9' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.109',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '1rL5KOJ5n67Z37B',
+                'wan_ip' => '163.43.106.252',
             ],
         ],
         //'filter207' => [
@@ -490,17 +580,15 @@ return [
                 'password' => 'QYPa5w7DI4x4OI3',
                 'wan_ip' => '163.43.117.247',
             ],
-        ],
-        'filter24' => [
-            // OPT+068:THREAD HARF
-            'tdh' => [
+            // OPT+107:ガラパゴス
+            'ga2' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.101',
+                'host' => '172.17.4.92',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'whxTLeZm7KV2n5Z',
-                'wan_ip' => '59.106.217.137',
+                'password' => '8heBhd7ZR4KHaaD',
+                'wan_ip' => '27.133.152.97',
             ],
         ],
         //'filter21' => [
@@ -524,18 +612,6 @@ return [
                 'username' => 'worker',
                 'password' => 'DYyYGPrIqKpgZU3',
                 'wan_ip' => '59.106.218.121',
-            ],
-        ],
-        'filter275' => [
-            // OPT+071:株式会社アタックル
-            'atk' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.104',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => '2APhbHeA4dzH6Y9',
-                'wan_ip' => '27.133.152.70',
             ],
         ],
         'filter143' => [
@@ -584,28 +660,6 @@ return [
                 'username' => 'worker',
                 'password' => 'FH7aIx1RjohJMwl',
                 'wan_ip' => '27.133.132.245',
-            ],
-        ],
-        'filter299' => [
-            // OPT+083:Raleigh
-            'ral' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.116',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'luFQ1SMOOKNNSHg',
-                'wan_ip' => '59.106.209.174',
-            ],
-            // OPT+098:エール
-            'aie' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.131',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'U2gjJHVEA9IxAXJ',
-                'wan_ip' => '163.43.106.179',
             ],
         ],
         //'filter163' => [
@@ -664,6 +718,15 @@ return [
                 'password' => 'Fi2MgTDlII1GBEz',
                 'wan_ip' => '163.43.116.113',
             ],
+            'gr1' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.91',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'wY21KOZPHQAOH9n',
+                'wan_ip' => '27.133.129.220',
+            ],
         ],
         'filter322' => [
             // OPT+102:オールライト
@@ -676,6 +739,42 @@ return [
                 'password' => 'Sl9VU4krwEP4TTu',
                 'wan_ip' => '27.133.154.190',
             ],
+            'ar1' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.95',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'wIW9GR0us6jbSbK',
+                'wan_ip' => '27.133.152.70',
+            ],
+            'ar2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.96',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'x78avaSbEv42xAp',
+                'wan_ip' => '153.125.224.44',
+            ],
+            'ar3' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.97',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'FQhjATZhQVzPLvL',
+                'wan_ip' => '27.133.155.220',
+            ],
+            'ar4' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.98',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'DH9OyWWemlGTM6C',
+                'wan_ip' => '163.43.106.179',
+            ],
         ],
         'filter327' => [
             // OPT+103:株式会社MOTT
@@ -687,6 +786,88 @@ return [
                 'username' => 'worker',
                 'password' => '6OMqyBwUTRVOtJB',
                 'wan_ip' => '59.106.209.222',
+            ],
+        ],
+        'filter339' => [
+            // OPT+108:合同会社ＫＹ
+            'kyt' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.81',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'WR1dGEC5Itc3mD0',
+                'wan_ip' => '59.106.216.84',
+            ],
+        ],
+        'filter148' => [
+            // OPT+109:Rich Perpetual Co.,Limited
+            'rpc' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.82',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'KR0RWx52giyZbfZ',
+                'wan_ip' => '163.43.108.36',
+            ],
+            // OPT+110:CONG TY TNHH THUONG MAI CO KHI XUAN ANH
+            'xak' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.84',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'qbffehtKDFDP2P9',
+                'wan_ip' => '163.43.195.60',
+            ],
+        ],
+        'filter341' => [
+            // OPT+111:MYANMAR TRAVEL PATH FINDER TRAVELS&TOURS CO.,LTD.
+            'mtp' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.90',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => '2QLFSCz0WpD7Ru4',
+                'wan_ip' => '59.106.209.174',
+            ],
+        ],
+        'filter344' => [
+            // OPT+109:Rich Perpetual Co.,Limited
+            'rpc' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.82',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'KR0RWx52giyZbfZ',
+                'wan_ip' => '163.43.108.36',
+            ],
+        ],
+        'filter346' => [
+            // OPT＋127:株式会社ニューアシスト
+            'nas' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.116',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'FBNDo29r4D9cLZW',
+                'wan_ip' => '59.106.214.107',
+            ],
+        ],
+        'filter204' => [
+            // OPT＋129：合同会社アシスト
+            'ast' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.120',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'lUdY228rvP7r3Po',
+                'wan_ip' => '59.106.223.17',
             ],
         ],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
