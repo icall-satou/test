@@ -221,7 +221,7 @@ return [
         //    ],
         //],
         'filter54' => [
-            // OPT+020:Hansa 
+            // OPT+020:Hansa
             'han' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.65',
@@ -298,7 +298,7 @@ return [
                 'password' => 'Kgic9Gyw2lSWOIz',
                 'wan_ip' => '163.43.195.90',
             ],
-            // OPT+124:S-NINE 
+            // OPT+124:S-NINE
             'es3' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.115',
@@ -836,7 +836,7 @@ return [
                 'wan_ip' => '153.125.239.247',
             ],
         ],
-        'filter4' => [
+        //'filter4' => [
         //    // OPT＋131：藤田正検証用
         //    'zz4' => [
         //        'driver' => 'mongodb',
@@ -847,17 +847,7 @@ return [
         //        'password' => 'Tt6EaZFutRXgeDC',
         //        'wan_ip' => '153.125.225.80',
         //    ],
-            // OPT＋135：荒川検証用
-            'zz5' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.119',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'JT7khiSAx1wTeAQ',
-                'wan_ip' => '59.106.209.6',
-            ],
-        ],
+        //],
         // DBクリーニングサーバー1台の場合は下記のみで、2台以上増える場合は[dbReference2][dbReference3]と増やしていってください。
         // 併せて[.env]ファイルに「DBREFERENCE_HOST2」などを追加して設定してください。
         'dbReference1' => [
