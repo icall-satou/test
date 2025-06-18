@@ -301,11 +301,11 @@ return [
             // OPT+124:S-NINE 
             'es3' => [
                 'driver' => 'mongodb',
-                'host' => '172.17.4.112',
+                'host' => '172.17.4.115',
                 'port' => '27017',
                 'database' => 'filter',
                 'username' => 'worker',
-                'password' => 'ep8STvtRfGGygHH',
+                'password' => 'x9p20eHzk5ymESR',
                 'wan_ip' => '163.43.29.184',
             ],
             // OPT+104:S-NINE
