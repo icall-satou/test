@@ -36,7 +36,12 @@
                 <tr>
                     <th>ステータス</th>
                     <td>
-                        {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type'] ?? ''] . '(' . $data['sub_type'] ?? '' . ')' }}
+                        @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']]))
+                            {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']] }}
+                            @can('manage_auth')
+                                {{ '(' . $data['sub_type'] . ')' }}
+                            @endcan
+                        @endif
                     </td>
                 </tr>
                 <tr>
