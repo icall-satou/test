@@ -833,7 +833,7 @@ return [
                'port' => '27017',
                'database' => 'filter',
                'username' => 'worker',
-               'password' => 'xL47OvD3LMSongM',
+               'password' => '2vH9VTGcMd1sgKw',
                'wan_ip' => '163.43.107.164',
            ],
         ],
