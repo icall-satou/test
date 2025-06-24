@@ -5,6 +5,7 @@
 
 @section('content_header')
 @stop
+@section('plugins.Datatables', true)
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
 
@@ -130,7 +131,7 @@
 
                 {{-- 検索ボタン --}}
                 <div class="text-center">
-                    {{ Form::submit('検索', ['class' => 'btn bg-gradient-info col-3']) }}
+                    {{ Form::button('検索', ['class' => 'btn bg-gradient-info col-3', 'id' => 'search-button']) }}
                 </div>
             </div>
         </div>
@@ -138,42 +139,9 @@
 
     {{ Form::close() }}
 
-    <div class="d-flex justify-content-between align-items-center mt-5">
-        <!-- 左側のコンテンツ -->
-        <div class="d-flex align-items-center">
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50 mr-2">
-                    表示件数
-                </span>
-                <div>
-                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'receive_check_form']) }}
-                </div>
-            </div>
-
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50">
-                    検索結果
-                </span>
-                <span class="font-weight-bold mx-1">
-                    {{ number_format($mail_log_list->total()) }}
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
-            </div>
-        </div>
-
-        @if ($mail_log_list->hasPages())
-            <!-- 右側のページネーション -->
-            <div class="mt-3">
-                {{ $mail_log_list->links() }}
-            </div>
-        @endif
-    </div>
-
     {{-- 検索結果 --}}
-    <div class="overflow-auto mw-100 @if (!$mail_log_list->hasPages()) mt-3 @endif">
-        <table id="mail_log_list" class="table table-bordered table-striped @if ($mail_log_list->hasPages()) mb-0 @endif" style="word-break: keep-all;">
+    <div class="mt-4 mw-100">
+        <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
             <thead>
                 <th class="bg-white font-weight-normal">送信日時</th>
                 <th class="bg-white font-weight-normal">受信日時</th>
@@ -184,81 +152,9 @@
                 <th class="bg-white font-weight-normal">メール詳細</th>
             </thead>
             <tbody>
-                @foreach ($mail_log_list as $mail_log)
-                    <tr>
-                        <td>{{ $mail_log->send_date }}</td>
-                        <td>{{ $mail_log->received_date }}</td>
-                        <td>{{ $mail_log->carrier }}</td>
-                        <td>{{ $mail_log->domain }}</td>
-                        <td>
-                            @php
-                                $match_flag = false;
-                            @endphp
-                            @foreach (config('const.SEND_TYPE_LIST.condition') as $key => $value)
-                                @if ($value['regexp'] !== '' && preg_match($value['regexp'], $mail_log->serv_name))
-                                    {{ config('const.SEND_TYPE_LIST.name.' . $key) }}
-                                    @php
-                                        $match_flag = true;
-                                        break;
-                                    @endphp
-                                @endif
-                            @endforeach
-                            @if (!$match_flag)
-                                {{ config('const.SEND_TYPE_LIST.name.ipax_select') }}
-                            @endif
-                        </td>
-                        <td>{{ config('const.SPAM_LIST.' . $mail_log->spam) }}</td>
-                        <td>
-                            @if ($mail_log->msg_date)
-                                <button class="btn btn-block bg-gradient-info btn-xs"
-                                    onclick="getDetail({{ $mail_log->mail_log_id }}, 'receive')">
-                                    確認
-                                </button>
-                            @elseif ($mail_log->send_log_id)
-                                <button class="btn btn-block bg-gradient-info btn-xs"
-                                    onclick="getDetail({{ $mail_log->send_log_id }}, 'send')">
-                                    確認
-                                </button>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
+                {{-- DataTableが動的にデータを生成 --}}
             </tbody>
         </table>
-
-        <div class="d-flex justify-content-between align-items-center">
-            <!-- 左側のコンテンツ -->
-            <div class="d-flex align-items-center">
-                <div class="d-flex align-items-center mr-4">
-                    <span class="text-black-50 mr-2">
-                        表示件数
-                    </span>
-                    <div>
-                        {{ Form::select(null, $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'receive_check_form']) }}
-                    </div>
-                </div>
-
-                <div class="d-flex align-items-center mr-4">
-                    <span class="text-black-50">
-                        検索結果
-                    </span>
-                    <span class="font-weight-bold mx-1">
-                        {{ number_format($mail_log_list->total()) }}
-                    </span>
-                    <span class="text-black-50">
-                        件
-                    </span>
-                </div>
-            </div>
-
-            @if ($mail_log_list->hasPages())
-                <!-- 右側のページネーション -->
-                <div class="mt-3">
-                    {{ $mail_log_list->links() }}
-                </div>
-            @endif
-        </div>
-
     </div>
 @stop
 
@@ -266,6 +162,7 @@
 @include('util.modal')
 
 @section('js')
+    <script src="{{ asset('js/dataTable.js') }}"></script>
     <script>
         $(function() {
             // エラーメッセージ表示
@@ -294,12 +191,54 @@
                 closeModal();
             });
 
-            // display_countのセレクト変更時にフォームを送信
-            $('.display_count').on('change', function() {
-                var selectedValue = $(this).val();
-                $('.display_count').not(this).val(selectedValue);
-                $('#receive_check_form').submit();
-            });
+            // DataTableのオプション設定
+            const tableOptions = {
+                // 必須設定
+                ajaxUrl: "{{ route('receive_check.data') }}",
+                columns: [
+                    {data: 'send_date', name: 'send_date'},
+                    {data: 'received_date', name: 'received_date'},
+                    {data: 'carrier', name: 'carrier'},
+                    {data: 'domain', name: 'domain'},
+                    {data: 'send_type', name: 'send_type'},
+                    {data: 'spam', name: 'spam'},
+                    {data: 'action', name: 'action', orderable: false}
+                ],
+
+                // オプション設定
+                searchFormId: 'receive_check_form',
+                searchButtonId: 'search-button',
+                order: [ // デフォルトで送信日時列を指定
+                    [{{ session()->get('sort_column_receive_check_' . $client_code, config('const.receive_check.RECEIVE_CHECK_DATA_VIEW_ITEM_SORT.send_date')) }},
+                        '{{ session()->get('sort_order_receive_check_' . $client_code, 'desc') }}'
+                    ]
+                ],
+                pageLength: {{ session()->get('receive_check_display_count_' . $client_code, config('const.DISPLAY_RESULT_COUNT.1')) }},
+                lengthMenu: [
+                    [
+                        // 表示件数の実際の値の配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $value)
+                            {{ $value }},
+                        @endforeach
+                    ],
+                    [
+                        // 表示用ラベルの配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $count)
+                            "{{ number_format($count) }}",
+                        @endforeach
+                    ]
+                ],
+
+                // 検索成功時のコールバック
+                onSearchSuccess: () => {
+                    $('.card-body').slideUp();
+                    $('.card').addClass('collapsed-card');
+                    $('.fa-minus').removeClass('fa-minus').addClass('fa-plus');
+                }
+            };
+
+            // カスタムDataTableの初期化
+            const dataTable = new CustomDataTable('mail_log_list', tableOptions);
         });
 
         // modal用処理

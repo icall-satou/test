@@ -27,14 +27,14 @@
                 </tr>
                 <tr>
                     <th>苦情判定日時</th>
-                    @if (isset($display_data['ins_date']['from']) || isset($display_data['ins_date']['to']))
+                    @if (!empty($display_data['ins_date']['from']) || !empty($display_data['ins_date']['to']))
                         <td>
                             {{ $display_data['ins_date']['from'] ?? '' }}
                             ～
                             {{ $display_data['ins_date']['to'] ?? '' }}
                         </td>
                     @else
-                        <td>{{ $display_data['ins_date'] }}</td>
+                        <td>全て</td>
                     @endif
                 </tr>
             </tbody>

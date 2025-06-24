@@ -51,13 +51,18 @@ class DeleteWarmupSetting extends Command
                 if (!$exists) {
                     try {
                         // client_idとclient_codeに一致するウォームアップ設定を検索
-                        $warmup_settings = $warmup_setting_repository->getWarmupSettingDataBySearchForm(
+                        $warmup_settings = $warmup_setting_repository->getWarmupSettingDataBySearchFormForDataTable(
                             0,
                             [
                                 'client_id' => $client_id,
                                 'client_code' => $client_code,
                             ]
                         );
+
+                        // ページネーションオブジェクトの場合はitems()でコレクションを取得
+                        if (method_exists($warmup_settings, 'items')) {
+                            $warmup_settings = $warmup_settings->items();
+                        }
 
                         foreach ($warmup_settings as $setting) {
                             // ウォームアップ設定を削除

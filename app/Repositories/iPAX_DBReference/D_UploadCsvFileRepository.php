@@ -13,9 +13,10 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
      * @param  int      $limit_cnt          取得するレコード数
      * @param  array    $where_param        検索条件
      * @param  int      $cleaning_server_id クリーニングサーバーID
+     * @param  int|null $page_number        ページ番号（DataTable用、nullの場合は通常のpaginate）
      * @return object                       D_UploadCsvFileのCollection
      */
-    public function getLatestUploadCsvCleaningSearchForm($client_code, $limit_cnt, $where_param, $cleaning_server_id) {
+    public function getLatestUploadCsvCleaningSearchForm($client_code, $limit_cnt, $where_param, $cleaning_server_id, $page_number = null) {
         $uploadcsvfile = new D_UploadCsvFile($cleaning_server_id);
 
         $query = $uploadcsvfile->select(
@@ -47,8 +48,36 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
             $query->where('D_UploadCsvFile.created_at', '<=', $where_param['regist_date']['to']);
         }
 
-        // 登録日時の新しい順でソート
-        $query->orderBy('D_UploadCsvFile.log_id', 'desc');
+        // ソート処理（DataTable対応）
+        if (!empty($where_param['sort_column']) && !empty($where_param['sort_order'])) {
+            $sortableColumns = [
+                'log_id' => 'D_UploadCsvFile.log_id',
+                'created_at' => 'D_UploadCsvFile.created_at',
+                'csvfile_name' => 'D_UploadCsvFile.csvfile_name',
+                'complete_count' => 'D_UploadCsvFile.complate_count',
+                'status' => 'D_UploadCsvFile.status',
+                'complate_date' => 'D_UploadCsvFile.complate_date',
+                'resultnotice_address' => 'D_UploadCsvFile.resultnotice_address'
+            ];
+
+            $sort_column = $where_param['sort_column'];
+            $sort_order = $where_param['sort_order'];
+
+            if (array_key_exists($sort_column, $sortableColumns)) {
+                $query->orderBy($sortableColumns[$sort_column], $sort_order);
+            } else {
+                // デフォルトソート
+                $query->orderBy('D_UploadCsvFile.log_id', 'desc');
+            }
+        } else {
+            // デフォルトソート（登録日時の新しい順）
+            $query->orderBy('D_UploadCsvFile.log_id', 'desc');
+        }
+
+        // DataTable用のページネーション
+        if ($page_number !== null) {
+            return $query->paginate($limit_cnt, ['*'], 'page', $page_number);
+        }
 
         return $query->paginate($limit_cnt);
     }

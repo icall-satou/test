@@ -3,6 +3,7 @@
 namespace App\Repositories\iPAX_Client_Manage\Warmup;
 
 use App\Models\iPAX_Client_Manage\D_WarmupSetting;
+use Illuminate\Support\Facades\DB;
 
 /**
  * ウォームアップ設定データリポジトリ
@@ -14,9 +15,10 @@ class D_WarmupSettingRepository implements D_WarmupSettingRepositoryInterface
      * （withを利用して紐づく各グループの詳細データを取得）
      * @param  int $display_count 表示件数
      * @param  array $where_param 検索条件
+     * @param  int $page_number ページ番号（オプション）
      * @return App\Models\iPAX_Client_Manage\D_WarmupSetting ウォームアップ設定情報
      */
-    public function getWarmupSettingDataBySearchForm($display_count, $where_param)
+    public function getWarmupSettingDataBySearchFormForDataTable($display_count, $where_param, $page_number = null)
     {
         $query = D_WarmupSetting::with([
             'client',
@@ -89,12 +91,67 @@ class D_WarmupSettingRepository implements D_WarmupSettingRepositoryInterface
             $query->where('start_date', '<=', $where_param['start_date']['to']);
         }
 
-        // 登録日時の新しい順でソート
-        $query->orderBy('ins_date', 'desc');
+        // ソート処理：ハイブリッドアプローチ
+        // リレーション先でのソートが必要な場合のみJOINを使用、それ以外はEloquent標準
+        if (!empty($where_param['sort_column']) && !empty($where_param['sort_order'])) {
+            $sort_column = $where_param['sort_column'];
+            $sort_order = $where_param['sort_order'];
 
-        if ($display_count) {
-            // 取得するレコード数に指定がある場合
-            $result = $query->paginate($display_count);
+            switch ($sort_column) {
+                case 'address_group_name':
+                    // リレーション先でのソート：LEFT JOINを使用してNULL値も考慮
+                    $query->leftJoin('M_WarmupAddressGroup as wag', 'D_WarmupSetting.address_group_id', '=', 'wag.id')
+                        ->orderBy('wag.group_name', $sort_order)
+                        ->orderBy('wag.is_deleted', 'asc')
+                        ->orderBy('wag.is_updated', 'asc')
+                        ->select('D_WarmupSetting.*');
+                    break;
+                case 'mail_content_group_name':
+                    $query->leftJoin('M_WarmupMailContentGroup as wmcg', 'D_WarmupSetting.mail_content_group_id', '=', 'wmcg.id')
+                        ->orderBy('wmcg.group_name', $sort_order)
+                        ->orderBy('wmcg.is_deleted', 'asc')
+                        ->orderBy('wmcg.is_updated', 'asc')
+                        ->select('D_WarmupSetting.*');
+                    break;
+                case 'schedule_group_name':
+                    $query->leftJoin('M_WarmupScheduleGroup as wsg', 'D_WarmupSetting.schedule_group_id', '=', 'wsg.id')
+                        ->orderBy('wsg.group_name', $sort_order)
+                        ->orderBy('wsg.is_deleted', 'asc')
+                        ->orderBy('wsg.is_updated', 'asc')
+                        ->select('D_WarmupSetting.*');
+                    break;
+                case 'client_name':
+                    $query->leftJoin('M_Client as mc', 'D_WarmupSetting.client_id', '=', 'mc.client_id')
+                        ->orderBy('mc.client_name', $sort_order)
+                        ->select('D_WarmupSetting.*');
+                    break;
+                case 'end_date':
+                    // 完了予定日のソートはPHP側で行うため、ここではデフォルトソートを適用
+                    $query->orderBy('ins_date', 'desc');
+                    break;
+                default:
+                    // その他のカラム：Eloquent標準のorderByを使用
+                    if (in_array($sort_column, ['id', 'status', 'local_part', 'from_domain', 'ins_date', 'start_date'])) {
+                        $query->orderBy($sort_column, $sort_order);
+                    } else {
+                        // デフォルトソート
+                        $query->orderBy('ins_date', 'desc');
+                    }
+                    break;
+            }
+        } else {
+            // デフォルトソート：登録日時の新しい順
+            $query->orderBy('ins_date', 'desc');
+        }
+
+        // ページネーション
+        if ($display_count > 0) {
+            if ($page_number) {
+                // ページ番号が指定されている場合
+                $result = $query->paginate($display_count, ['*'], 'page', $page_number);
+            } else {
+                $result = $query->paginate($display_count);
+            }
         } else {
             // 取得するレコード数の指定が無い(0)の場合は全て取得
             $result = $query->get();

@@ -39,7 +39,7 @@ class CustomDataTable {
             language: {
                 processing: "処理中...",
                 lengthMenu: "表示件数 _MENU_",
-                zeroRecords: "該当するレコードがありません",
+                zeroRecords: "該当するデータがありません",
                 info: "検索結果 _TOTAL_件",
                 infoEmpty: "0件中0件表示",
                 infoFiltered: "(全_MAX_件から抽出)",
@@ -94,8 +94,6 @@ class CustomDataTable {
      * ここでサーバーへ送るデータを記載する
      */
     handleAjaxData(d) {
-        console.log('ajax発火');
-
         d.page = Math.floor(d.start / d.length) + 1; // ページ番号
 
         // 検索フォームのデータを追加（単純な形式）
@@ -107,8 +105,6 @@ class CustomDataTable {
 
         // CSRFトークンの追加
         d._token = $('meta[name="csrf-token"]').attr('content');
-
-        console.log(d);
         return d;
     }
 
@@ -125,8 +121,6 @@ class CustomDataTable {
             // より使いやすい形式でサーバーに送信
             d.sort_column = columnName; // カラム名
             d.sort_order = sortDirection; // 昇順・降順
-
-            console.log('ソート条件:', columnName, sortDirection);
         }
     }
 
@@ -170,8 +164,6 @@ class CustomDataTable {
 
         // ajax通信前のイベント設定
         this.table.on('preXhr.dt', () => {
-            console.log('preXhr.dt ajax通信前のイベント');
-
             // 処理中フラグを設定
             this.isProcessing = true;
 
@@ -205,8 +197,6 @@ class CustomDataTable {
 
         // ajax通信完了後のイベント設定
         this.table.on('xhr.dt', () => {
-            console.log('xhr.dt ajax通信完了後のイベント');
-
             // 処理中フラグをリセット
             this.isProcessing = false;
 
@@ -255,7 +245,6 @@ class CustomDataTable {
 
         // テーブルの描画後に結果情報を更新し、テーブルの高さを調整する
         this.table.on('draw.dt', () => {
-            console.log('draw.dt イベント発火');
             this.updateResultInfo();
 
             // テーブルの幅制御（描画完了後に実行）
@@ -295,7 +284,6 @@ class CustomDataTable {
 
         // 表示件数変更時に高さを再調整
         this.table.on('length.dt', () => {
-            console.log('length.dt イベント発火');
             // テーブルの再描画とカラム幅の調整
             this.table.columns.adjust().draw();
 
@@ -310,7 +298,6 @@ class CustomDataTable {
     // 検索イベント
     setupSearchEvent() {
         $(`#${this.options.searchButtonId}`).on('click', () => {
-            console.log('検索ボタン押されたイベント');
             // ボタンを無効化
             const $searchBtn = $(`#${this.options.searchButtonId}`);
             $searchBtn.prop('disabled', true).css('opacity', 0.6);
@@ -339,7 +326,6 @@ class CustomDataTable {
 
     // 結果情報の更新
     updateResultInfo() {
-        console.log('結果情報の更新');
         const pageInfo = this.table.page.info();
         $('.result-info').html(
             `<div class="text-muted"> 検索結果 ` +
@@ -350,7 +336,7 @@ class CustomDataTable {
 
     // 一括削除ボタンの設定
     setupBulkDeleteButton() {
-        // パフォーマンス最適化：既にセットアップ済みの場合はスキップ
+        // 既にセットアップ済みの場合はスキップ
         if (this.bulkDeleteSetupDone) {
             return;
         }
@@ -359,21 +345,13 @@ class CustomDataTable {
         const bulkDeleteBtn = $(this.options.bulkDelete.buttonId);
 
         if (!bulkDeleteBtn.length) {
-            console.error('一括削除ボタンが見つかりません:', this.options.bulkDelete.buttonId);
             return;
         }
-
-        console.log('一括削除ボタン設定:', {
-            recordsTotal: pageInfo.recordsTotal,
-            buttonExists: bulkDeleteBtn.length > 0,
-            buttonSelector: this.options.bulkDelete.buttonId
-        });
 
         // ボタンのクリックイベントを設定（重複登録を防ぐため一度unbind）
         bulkDeleteBtn.off('click.bulkDelete').on('click.bulkDelete', () => {
             // 現在の検索条件を取得
             const whereParam = this.getFormData();
-            console.log('一括削除条件:', whereParam);
 
             // 一括削除モーダルを表示
             if (this.options.bulkDelete.postDetailFunction) {
