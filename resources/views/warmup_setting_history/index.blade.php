@@ -8,6 +8,7 @@
 
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
+@section('plugins.Datatables', true)
 @section('content')
     {{-- コンポーネントの確認ダイアログを表示する --}}
     <x-check-dialog-button id="check_stop_data" title_text="" text="中止してよろしいですか？" />
@@ -164,7 +165,7 @@
             @if (session()->has('fatal_error'))
                 {{ Form::button('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2', 'disabled']) }}
             @else
-                {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2']) }}
+                {{ Form::button('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2', 'id' => 'search-button']) }}
             @endif
         </div>
     </div>
@@ -174,188 +175,26 @@
     {{ Form::close() }}
 
 
-    <div class="d-flex justify-content-between align-items-center @if (!method_exists($warmup_setting_data, 'hasPages') || !$warmup_setting_data->hasPages()) mb-3 @endif">
-        <!-- 左側のコンテンツ -->
-        <div class="d-flex align-items-center">
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50 mr-2">
-                    表示件数
-                </span>
-                <div>
-                    {{ Form::select('display_count_id', $display_count_list, old('display_count_id', $display_count_id), ['class' => 'form-control display_count', 'form' => 'warmup_setting_history_form']) }}
-                </div>
-            </div>
 
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50">
-                    検索結果
-                </span>
-                <span class="font-weight-bold mx-1">
-                    @if (session()->has('fatal_error'))
-                        0
-                    @else
-                        {{ method_exists($warmup_setting_data, 'total')
-                            ? number_format($warmup_setting_data->total())
-                            : number_format($warmup_setting_data->count()) }}
-                    @endif
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
-            </div>
-        </div>
 
-        @if (!session()->has('fatal_error'))
-            @if (method_exists($warmup_setting_data, 'hasPages') && $warmup_setting_data->hasPages())
-                <!-- 右側のページネーション -->
-                <div class="mt-3">
-                    {{ $warmup_setting_data->links() }}
-                </div>
-            @endif
-        @endif
-    </div>
-
-    <div class="overflow-auto mw-100 mt-3">
-        <table class="table table-bordered table-striped mb-0" style="word-break: keep-all;">
+    {{-- 検索結果 --}}
+    <div class="mt-4">
+        <table id="warmup_setting_history_data_list" class="table table-bordered table-striped dataTable mb-0">
             <thead>
                 @foreach (config('const.warmup_history.VIEW_ITEM') as $item)
                     <th class="bg-white font-weight-normal">{{ $item }}</th>
                 @endforeach
             </thead>
             <tbody>
-
-                @foreach ($warmup_setting_data as $data)
-                    <tr style="word-break: break-all;">
-                        <td>{{ $data->id ?? '' }}</td>
-                        <td>{{ $data->client->client_name ?? '' }}</td>
-                        <td>{{ config('const.warmup_history.WARMUP_STATUS')[$data->status] ?? '' }}</td>
-                        <td>{{ $data->local_part ?? '' }}</td>
-                        <td>{{ $data->from_domain ?? '' }}</td>
-                        <td>
-                            {{-- 宛先アドレスグループ --}}
-                            <a href="#"
-                                onclick="getDetail('warmup_address_group/modal/{{ $data->address_group_id ?? '' }}')">
-                                <span class="h6">
-                                    @if ($data->addressGroup)
-                                        {{ $data->addressGroup->group_name ?? '' }}
-                                        @if ($data->addressGroup->is_deleted)
-                                            (削除済み)
-                                        @elseif($data->addressGroup->is_updated)
-                                            (更新済み)
-                                        @endif
-                                    @endif
-                                </span>
-                            </a>
-                        </td>
-                        <td>
-                            {{-- メール内容グループ --}}
-                            <a href="#"
-                                onclick="getDetail('warmup_mail_group/modal/{{ $data->mail_content_group_id ?? '' }}')">
-                                <span class="h6">
-                                    @if ($data->mailContentGroup)
-                                        {{ $data->mailContentGroup->group_name ?? '' }}
-                                        @if ($data->mailContentGroup->is_deleted)
-                                            (削除済み)
-                                        @elseif($data->mailContentGroup->is_updated)
-                                            (更新済み)
-                                        @endif
-                                    @endif
-                                </span>
-                            </a>
-                        </td>
-                        <td>
-                            {{-- スケジュールグループ --}}
-                            <a href="#"
-                                onclick="getDetail('warmup_schedule_group/modal/{{ $data->schedule_group_id ?? '' }}')">
-                                <span class="h6">
-                                    @if ($data->scheduleGroup)
-                                        {{ $data->scheduleGroup->group_name ?? '' }}
-                                        @if ($data->scheduleGroup->is_deleted)
-                                            (削除済み)
-                                        @elseif($data->scheduleGroup->is_updated)
-                                            (更新済み)
-                                        @endif
-                                    @endif
-                                </span>
-                            </a>
-                        </td>
-                        <td>{{ $data->ins_date ?? '' }}</td>
-                        <td style="white-space: nowrap;">{{ $data->start_date ?? '' }}</td>
-                        <td style="white-space: nowrap;">{{ $data->end_date ?? '' }}</td>
-                        <td style="white-space: nowrap;">
-                            {{-- 操作 --}}
-                            <div class="d-flex justify-content-between align-items-center">
-                                <a href="{{ route('warmup_setting_history.reset', ['id' => $data->id, 'page' => $warmup_setting_data->currentPage()]) }}"
-                                    class="btn bg-gradient-dark btn-sm mx-2 reset_button" data-id="{{ $data->id }}">
-                                    再セット
-                                </a>
-
-                                @if (
-                                    (int) $data->status === array_search('開始前', config('const.warmup_history.WARMUP_STATUS')) ||
-                                        (int) $data->status === array_search('実施中', config('const.warmup_history.WARMUP_STATUS')))
-                                    <a href="{{ route('warmup_setting_history.stop', ['id' => $data->id, 'page' => $warmup_setting_data->currentPage()]) }}"
-                                        class="btn bg-gradient-danger btn-sm mx-2 stop_button"
-                                        data-id="{{ $data->id }}">
-                                        中止
-                                    </a>
-                                @else
-                                    <button class="btn bg-gradient-danger btn-sm mx-2" disabled>
-                                        中止
-                                    </button>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @endforeach
+                {{-- DataTableで動的に生成されるため、静的なforeachループは削除 --}}
             </tbody>
         </table>
-    </div>
-
-    <div class="d-flex justify-content-between align-items-center @if (!method_exists($warmup_setting_data, 'hasPages') || !$warmup_setting_data->hasPages()) mt-3 @endif">
-        <!-- 左側のコンテンツ -->
-        <div class="d-flex align-items-center">
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50 mr-2">
-                    表示件数
-                </span>
-                <div>
-                    {{ Form::select(null, $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count', 'form' => 'warmup_setting_history_form']) }}
-                </div>
-            </div>
-
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50">
-                    検索結果
-                </span>
-                <span class="font-weight-bold mx-1">
-                    @if (session()->has('fatal_error'))
-                        0
-                    @else
-                        {{ method_exists($warmup_setting_data, 'total')
-                            ? number_format($warmup_setting_data->total())
-                            : number_format($warmup_setting_data->count()) }}
-                    @endif
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
-            </div>
-        </div>
-
-        @if (!session()->has('fatal_error'))
-            @if (method_exists($warmup_setting_data, 'hasPages') && $warmup_setting_data->hasPages())
-                <!-- 右側のページネーション -->
-                <div class="mt-3">
-                    {{ $warmup_setting_data->links() }}
-                </div>
-            @endif
-        @endif
-    </div>
     </div>
 @stop
 
 @section('js')
     <script src="{{ asset('js/modal.js') }}"></script>
+    <script src="{{ asset('js/dataTable.js') }}"></script>
     <script>
         $(function() {
             // 成功・エラーメッセージ表示
@@ -365,41 +204,128 @@
                 @endforeach
             @endif
             @if (session('message'))
-                // toastr.options = {
-                //     "timeOut": "5000",      // 通知の表示時間（ミリ秒）
-                // }
                 toastr.success('{{ session('message') }}');
             @endif
 
-            $("#send_date_from").on("change.datetimepicker", function(e) {
-                $('#send_date_to').datetimepicker('minDate', e.date);
+            $("#ins_date_from").on("change.datetimepicker", function(e) {
+                $('#ins_date_to').datetimepicker('minDate', e.date);
             });
-            $("#send_date_to").on("change.datetimepicker", function(e) {
-                $('#send_date_from').datetimepicker('maxDate', e.date);
+            $("#ins_date_to").on("change.datetimepicker", function(e) {
+                $('#ins_date_from').datetimepicker('maxDate', e.date);
             });
-
-            // display_countのセレクト変更時にフォームを送信
-            $('.display_count').on('change', function() {
-                var selectedValue = $(this).val();
-                $('.display_count').not(this).val(selectedValue);
-                $('#warmup_setting_history_form').submit();
+            $("#start_date_from").on("change.datetimepicker", function(e) {
+                $('#start_date_to').datetimepicker('minDate', e.date);
             });
-
-            // 中止ボタン押下時の確認ポップアップ
-            let stopUrl;
-            $('.stop_button').on('click', function(e) {
-                e.preventDefault();
-                stopUrl = $(this).attr('href');
-                // タイトルを動的に変更
-                $('#check_stop_data .modal-title').text('「ID : ' + $(this).data('id') +
-                    '」 のウォームアップを中止しようとしています。');
-                $('#check_stop_data').modal('show');
-            });
-            // 確認ダイアログで「はい」をクリックしたときの遷移
-            $('#check_stop_data').on('dialog.confirm', function() {
-                window.location.href = stopUrl;
+            $("#start_date_to").on("change.datetimepicker", function(e) {
+                $('#start_date_from').datetimepicker('maxDate', e.date);
             });
 
+            // DataTableのオプション設定
+            const tableOptions = {
+                // 必須設定
+                ajaxUrl: "{{ route('warmup_setting_history.data') }}",
+                columns: [
+                    {data: 'id', name: 'id'},
+                    {data: 'client_name', name: 'client_name'},
+                    {data: 'status', name: 'status'},
+                    {data: 'local_part', name: 'local_part'},
+                    {data: 'from_domain', name: 'from_domain'},
+                    {data: 'address_group_name', name: 'address_group_name'},
+                    {data: 'mail_content_group_name', name: 'mail_content_group_name'},
+                    {data: 'schedule_group_name', name: 'schedule_group_name'},
+                    {data: 'ins_date', name: 'ins_date'},
+                    {data: 'start_date', name: 'start_date'},
+                    {data: 'end_date', name: 'end_date'},
+                    {data: 'action', name: 'action', orderable: false}
+                ],
+
+                // オプション設定
+                searchFormId: 'warmup_setting_history_form',
+                searchButtonId: 'search-button',
+                order: [ // デフォルトでID列を指定
+                    [{{ session()->get('sort_column_warmup_setting_history_' . config('const.CURRENT_CLIENT_CODE') , config('const.warmup_history.WARMUP_HISTORY_DATA_VIEW_ITEM_SORT.id')) }},
+                        '{{ session()->get('sort_order_warmup_setting_history_' . config('const.CURRENT_CLIENT_CODE') , 'desc') }}'
+                    ]
+                ],
+                pageLength: {{ session()->get('warmup_setting_history_display_count_' . config('const.CURRENT_CLIENT_CODE'), config('const.DISPLAY_RESULT_COUNT.1')) }},
+                // セッションに保存されたページ番号があれば、その値を指定
+                displayStart: {{ session()->get('warmup_setting_history_page_num_' . config('const.CURRENT_CLIENT_CODE'), 1) - 1 }} *
+                    {{ session()->get('warmup_setting_history_display_count_' . config('const.CURRENT_CLIENT_CODE'), config('const.DISPLAY_RESULT_COUNT.1')) }},
+                lengthMenu: [
+                    [
+                        // 表示件数の実際の値の配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $count)
+                            {{ $count }},
+                        @endforeach
+                    ],
+                    [
+                        // 表示用ラベルの配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $count)
+                            "{{ number_format($count) }}",
+                        @endforeach
+                    ]
+                ],
+
+                // 検索成功時のコールバック
+                onSearchSuccess: () => {
+                    $('.card-body').slideUp();
+                    $('.card').addClass('collapsed-card');
+                    $('.fa-minus').removeClass('fa-minus').addClass('fa-plus');
+                },
+
+                // カスタムイベント
+                customEvents: (table) => {
+                    // 各種ボタンのイベント設定
+                    table.on('draw.dt', function() {
+                        // 再セットボタン押下時の非同期チェック
+                        $('.reset_button').off('click.resetEvent').on('click.resetEvent', function() {
+                            const resetId = $(this).data('id');
+                            const $btn = $(this);
+
+                            // ボタンを無効化
+                            $btn.prop('disabled', true).text('チェック中...');
+
+                            // 非同期チェック
+                            $.ajax({
+                                url: "{{ route('warmup_setting_history.reset', ':id') }}".replace(':id', resetId),
+                                method: 'GET',
+                                success: function(response) {
+                                    $btn.prop('disabled', false).text('再セット');
+                                    if (response.success) {
+                                        // チェック成功時は遷移
+                                        window.location.href = response.redirect_url;
+                                    } else {
+                                        // チェック失敗時はエラー表示
+                                        toastr.error(response.message);
+                                    }
+                                },
+                                error: function() {
+                                    toastr.error('エラーが発生しました。');
+                                    $btn.prop('disabled', false).text('再セット');
+                                }
+                            });
+                        });
+
+                        // 中止ボタン押下時の確認ポップアップ
+                        let stopUrl;
+                        $('.stop_button').off('click.stopEvent').on('click.stopEvent', function(e) {
+                            e.preventDefault();
+                            stopUrl = $(this).attr('href');
+                            // タイトルを動的に変更
+                            $('#check_stop_data .modal-title').text('「ID : ' + $(this).data('id') +
+                                '」 のウォームアップを中止しようとしています。');
+                            $('#check_stop_data').modal('show');
+                        });
+                        // 確認ダイアログで「はい」をクリックしたときの遷移
+                        $('#check_stop_data').off('dialog.confirm').on('dialog.confirm', function() {
+                            window.location.href = stopUrl;
+                        });
+                    });
+                }
+            };
+
+            // カスタムDataTableの初期化
+            new CustomDataTable('warmup_setting_history_data_list', tableOptions);
         });
     </script>
 @stop

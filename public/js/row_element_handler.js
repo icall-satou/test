@@ -27,7 +27,6 @@ function addRowItem(itemGroupClass, addButtonClass, itemClass, afterAddCallback 
 
         // 要素が存在するかチェック
         if (sourceElement.length === 0) {
-            console.error('クローン元の要素が見つかりません:', itemClass);
             return; // 要素がなければ処理を中止
         }
 

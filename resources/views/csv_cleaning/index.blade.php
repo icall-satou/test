@@ -15,6 +15,7 @@
 </style>
 @stop --}}
 
+@section('plugins.Datatables', true)
 @section('plugins.tempusdominus-bootstrap-4', true)
 @section('content')
     {{-- モーダルウィンドウ表示用HTML読込み --}}
@@ -287,173 +288,17 @@
 
     {{ Form::open(['route' => ['csv_cleaning.index'], 'files' => true, 'name' => 'list', 'id' => 'list']) }}
     @csrf
-    <div class="overflow-auto mw-100 mt-5">
-        <table id="mail_log_list" class="table table-bordered table-striped" style="word-break: keep-all;">
-            <tbody>
-                <tr>
-                    <th class="bg-white font-weight-normal">処理ID</th>
-                    <th class="bg-white font-weight-normal">CSV登録日時</th>
-                    <th class="bg-white font-weight-normal">ファイル名</th>
-                    <th class="bg-white font-weight-normal">完了件数</th>
-                    <th class="bg-white font-weight-normal">処理状況</th>
-                    <th class="bg-white font-weight-normal">DL状況</th>
-                    <th class="bg-white font-weight-normal">完了日時</th>
-                    <th class="bg-white font-weight-normal">結果通知先アドレス</th>
-                    <th class="bg-white font-weight-normal">処理完了データ</th>
-                    <th class="bg-white font-weight-normal">操作</th>
-                </tr>
-                @foreach ($upload_csv_show_data as $data)
-                    <tr>
-                        <td>
-                            {{ $data['log_id'] }}
-                        </td>
-                        <td>
-                            {{ $data['created_at'] }}
-                        </td>
-                        <td>
-                            {{ $data['csvfile_name'] }}
-                        </td>
-                        <td>
-                            {{ $data['complate_count'] }}/{{ $data['data_count'] }}
-                        </td>
-                        <td id="status{{ $data['log_id'] }}">
-                            {{ $data['status'] }}
-                        </td>
-                        <td>
-                            {{ $data['dl_status'] }}
-                        </td>
-                        <td>
-                            {{ $data['complate_date'] }}
-                        </td>
-                        <td>
-                            @foreach ($data['resultnotice_address'] as $address)
-                                {{ $address }}@if (!$loop->last)
-                                    <br>
-                                @endif
-                            @endforeach
-                        </td>
-                        @if ($can_clean_view)
-                            {{-- 情報表示権限のある顧客に表示 --}}
-                            <td>
-                                <div class="d-flex">
-                                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true &&
-                                            $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
-                                        {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
-                                    @else
-                                        {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
-                                    @endif
-                                    <button class="btn btn-block bg-gradient-dark btn-xs col-4 ml-2" type="button"
-                                        onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
-                                        @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
-                                        結果CSV DL
-                                    </button>
-                                </div>
-                            </td>
-                        @else
-                            {{-- 権限がなければdisabled化 --}}
-                            <td>
-                                <div class="d-flex">
-                                    @if (config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true &&
-                                            $use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS'))
-                                        {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
-                                    @else
-                                        {{ Form::select('csv_download_type' . $data['log_id'], config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST'), $csv_download_type_value, ['class' => 'form-control flex-fill', 'id' => 'csv_download_type' . $data['log_id']]) }}
-                                    @endif
-                                    <button class="btn btn-block bg-gradient-dark btn-xs col-4 ml-2" type="button"
-                                        onclick="csvDownload({{ $data['log_id'] }}, '{{ $client_code }}', {{$data['dlkey_input_type']}})"
-                                        @disabled($data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE'))>
-                                        結果CSV DL
-                                    </button>
-                                </div>
-                            </td>
-                        @endif
-
-                        @if ($can_clean_additional_update)
-                            {{-- 追加/更新権限のある顧客に表示 --}}
-                            <td>
-                                <button class="btn btn-block bg-gradient-dark btn-xs mb-2" type="button"
-                                    onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                    @disabled(
-                                        $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
-                                        || $data['dlkey_input_type'] === config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF')
-                                    )>
-                                    DLkey再送
-                                </button>
-
-                                @if ($data['pause'] === config('const.csv_cleaning.PAUSE_NO'))
-                                    <button class="btn btn-block bg-gradient-dark btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}"
-                                        type="button"
-                                        onclick="cleaningPause({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                        @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
-                                        一時停止
-                                    </button>
-                                    {{ Form::hidden('pause_type', 0, ['id' => 'pause_type' . $data['log_id']]) }}
-                                @else
-                                    <button class="btn btn-block bg-gradient-dark btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}"
-                                        type="button"
-                                        onclick="cleaningPause({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                        @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
-                                        再開
-                                    </button>
-                                    {{ Form::hidden('pause_type', 1, ['id' => 'pause_type' . $data['log_id']]) }}
-                                @endif
-
-                                <button class="btn btn-block bg-gradient-danger btn-xs" id="btn_cancel{{ $data['log_id'] }}" type="button"
-                                    onclick="cleaningCancel({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                    @disabled($data['status_value'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') || $data['cancel'] === config('const.csv_cleaning.CANCEL_YES'))>
-                                    キャンセル
-                                </button>
-                            </td>
-                        @else
-                            {{-- 権限がなければdisabled化 --}}
-                            <td>
-                                <button class="btn btn-block bg-gradient-dark btn-xs mb-2" type="button"
-                                    onclick="dlkeyDelivery({{ $data['log_id'] }}, '{{ $client_code }}')"
-                                    @disabled(
-                                        $data['status_value'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE')
-                                        || $data['dlkey_input_type'] === config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF')
-                                    )>
-                                    DLkey再送
-                                </button>
-
-                                @if ($data['pause'] === config('const.csv_cleaning.PAUSE_NO'))
-                                    <button class="btn btn-block bg-gradient-dark btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
-                                        一時停止
-                                    </button>
-                                    {{ Form::hidden('pause_type', 0, ['id' => 'pause_type' . $data['log_id']]) }}
-                                @else
-                                    <button class="btn btn-block bg-gradient-dark btn-xs mb-2" id="btn_pause{{ $data['log_id'] }}" type="button" disabled>
-                                        再開
-                                    </button>
-                                    {{ Form::hidden('pause_type', 1, ['id' => 'pause_type' . $data['log_id']]) }}
-                                @endif
-
-                                <button class="btn btn-block bg-gradient-danger btn-xs" id="btn_cancel{{ $data['log_id'] }}" type="button" disabled>
-                                    キャンセル
-                                </button>
-                            </td>
-                        @endif
-                        <input type="hidden" id="status_value{{ $data['log_id'] }}" value="{{$data['status_value']}}">
-                    </tr>
+    <div class="mt-4 mw-100">
+        <table id="csv_cleaning_data_list" class="table table-bordered table-striped mb-0" style="word-break: keep-all;">
+            <thead>
+                @foreach (config('const.csv_cleaning.CSV_CLEANING_DATA_VIEW_ITEM') as $item)
+                    <th class="bg-white font-weight-normal">{{ $item }}</th>
                 @endforeach
+            </thead>
+            <tbody>
+                {{-- DataTableでデータを読み込み --}}
             </tbody>
         </table>
-        <div class="d-flex justify-content-center align-items-center">
-            <div class="mb-3 mr-3">
-                <span class="text-black-50">
-                    検索結果
-                </span>
-                <span class="font-weight-bold">
-                    {{ number_format($upload_csv_data_paginate->total()) }}
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
-            </div>
-
-            {{-- ページネーション --}}
-            {{ $upload_csv_data_paginate->links() }}
-        </div>
     </div>
     {{ Form::hidden('action_no', 0, ['id' => 'action_no']) }}
     {{ Form::hidden('log_id', 0, ['id' => 'log_id']) }}
@@ -465,6 +310,7 @@
     <script src="{{ asset('js/modal.js') }}"></script>
     <script src="{{ asset('js/toggle.js') }}"></script>
     <script src="{{ asset('js/tooltip.js') }}"></script>
+    <script src="{{ asset('js/dataTable.js') }}"></script>
     <script>
         $(function() {
             // エラーメッセージ表示
@@ -680,6 +526,67 @@
 
             // 画面を表示する
             //$('body').show(); モーダル表示と干渉するためコメントアウト
+
+            // DataTableのオプション設定
+            const tableOptions = {
+                // 必須設定
+                ajaxUrl: "{{ route('csv_cleaning.data') }}",
+                columns: [
+                    {data: 'log_id',name: 'log_id'},
+                    {data: 'created_at', name: 'created_at'},
+                    {data: 'csvfile_name', name: 'csvfile_name'},
+                    {data: 'complete_count', name: 'complete_count', orderable: false},
+                    {data: 'status', name: 'status'},
+                    {data: 'dl_status', name: 'dl_status'},
+                    {data: 'complate_date', name: 'complate_date'},
+                    {data: 'resultnotice_address', name: 'resultnotice_address', orderable: false},
+                    {data: 'process_data', name: 'process_data', orderable: false},
+                    {data: 'action', name: 'action', orderable: false}
+                ],
+
+                // オプション設定
+                order: [ // デフォルトで処理ID列を指定
+                    [{{ session()->get('sort_column_csv_cleaning_' . $client_code, config('const.csv_cleaning.CSV_CLEANING_DATA_VIEW_ITEM_SORT.log_id')) }},
+                        '{{ session()->get('sort_order_csv_cleaning_' . $client_code, 'desc') }}'
+                    ]
+                ],
+                pageLength: {{ session()->get('csv_cleaning_display_count_' . $client_code, config('const.DISPLAY_RESULT_COUNT.1')) }},
+                lengthMenu: [
+                    [
+                        // 表示件数の実際の値の配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $count)
+                            {{ $count }},
+                        @endforeach
+                    ],
+                    [
+                        // 表示用ラベルの配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $count)
+                            "{{ number_format($count) }}",
+                        @endforeach
+                    ]
+                ],
+
+                // カスタムイベント
+                customEvents: (table) => {
+                    // DataTable描画後に既存の関数を再アタッチ
+                    table.on('draw.dt', function() {
+                        // 既存のJavaScript関数をテーブル更新後も使用できるようにする
+                        attachCustomEvents();
+                    });
+                }
+            };
+
+            // カスタムDataTableの初期化
+            const csvCleaningDataTable = new CustomDataTable('csv_cleaning_data_list', tableOptions);
+
+            // グローバル変数として保存（他の関数から参照できるように）
+            window.csvCleaningTable = csvCleaningDataTable.table;
+
+            // 既存のイベントを再アタッチする関数
+            function attachCustomEvents() {
+                // 特に追加処理が必要な場合はここに記述
+                // 現在は既存のonclick属性で動作するため、特別な処理は不要
+            }
         });
 
         // DLkey入力
@@ -768,7 +675,8 @@
         //----------------------------------------------------------
         function checkBeforeSubmit() {
             // dlkey_input_typeのidを取得
-            let dlkey_input_type_id = "{{ $toggle_id }}";
+            let dlkey_input_type_id = 'dlkey_input_type';
+
             // 結果通知先アドレスが空 かつ dlkey入力がオフ かどうかを判定
             let show_check_dialog_flag = $('#resultnotice_address').val() === '' && !$('#' + dlkey_input_type_id).prop('checked');
             // 連続同名ファイルチェック
@@ -794,6 +702,9 @@
                         $('#check_same_name_file').one('dialog.confirm', resolve);
                     });
                 }
+
+                // ボタンを即座に無効化（連打防止）
+                $('#btn_upload').prop('disabled', true);
 
                 // フォーム送信
                 $('#upload').submit();
@@ -930,27 +841,9 @@
                 //成功時の処理
                 .done((res) => {
                     if (res["check_flg"] == true) {
-                        btn_name = '#btn_pause' + res["log_id"];
-                        var status_id = '#status' + res["log_id"];
-                        if (res["pause_type"] == 0) {
-                            // ボタンの内容を変更
-                            $(btn_name).text("一時停止");
-                            btn_name = '#pause_type' + log_id;
-                            $(btn_name).val(0);
-
-                            // 処理状況の文言を変更
-                            var status = $("#status_value" + res["log_id"]).val();
-                            var status_list = <?=json_encode(config("const.csv_cleaning.STATUS_LIST")) ?>;
-                            var status_name = status_list[status];
-                            $(status_id).text(status_name);
-                        } else {
-                            // ボタンの内容を変更
-                            $(btn_name).text("再開");
-                            btn_name = '#pause_type' + log_id;
-                            $(btn_name).val(1);
-
-                            // 処理状況の文言を変更
-                            $(status_id).text("{{config("const.csv_cleaning.PAUSE_STATUS_NAME")}}");
+                        // DataTableを再読み込み
+                        if (typeof window.csvCleaningTable !== 'undefined') {
+                            window.csvCleaningTable.ajax.reload(null, false); // ページングを維持して再読み込み
                         }
                         alert("CSVクリーニングを" + pause_str + "しました。");
                     } else {
@@ -987,17 +880,10 @@
                 //成功時の処理
                 .done((res) => {
                     if (res["check_flg"] == true) {
-                        // 対象のキャンセルボタンをdisable化する
-                        var cancel_btn_name = '#btn_cancel' + res["log_id"];
-                        $(cancel_btn_name).prop('disabled', true);
-
-                        // 対象の一時停止/再開ボタンをdisable化する
-                        var pause_btn_name = '#btn_pause' + res["log_id"];
-                        $(pause_btn_name).prop('disabled', true);
-
-                        // 処理状況の文言を変更
-                        var status_id = '#status' + res["log_id"];
-                        $(status_id).text("{{config("const.csv_cleaning.CANCEL_STATUS_NAME")}}");
+                        // DataTableを再読み込み
+                        if (typeof window.csvCleaningTable !== 'undefined') {
+                            window.csvCleaningTable.ajax.reload(null, false); // ページングを維持して再読み込み
+                        }
                         alert("CSVクリーニングを" + cancel_str + "しました。");
                     } else {
                         alert("再度【" + cancel_str + "】ボタンを押下してください。");

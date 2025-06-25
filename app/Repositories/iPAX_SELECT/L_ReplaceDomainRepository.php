@@ -14,7 +14,7 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
     /**
      * 指定された顧客のデータを検索フォームの条件で取得する
      * @param  string   $client_code        顧客コード
-     * 
+     *
      * @param  int      $limit_cnt          取得するレコード数
      * @param  array    $where_param        検索条件
      * @return object                       L_ReplaceDomain, L_CheckmailSendのCollection
@@ -110,9 +110,29 @@ class L_ReplaceDomainRepository implements L_ReplaceDomainRepositoryInterface
             $query->where('L_ReplaceDomain.spam', '=', intval($where_param['spam']));
         }
 
-        // 送信日時の新しい順でソート
-        $query->orderBy('L_CheckmailSend.ins_date', 'desc');
-        $query->orderBy('L_ReplaceDomain.ins_date', 'desc');
+        // ソート条件を適用
+        if (!empty($where_param['sort_column']) && !empty($where_param['sort_order'])) {
+            // カラムとテーブルのマッピング
+            $sort_field_map = [
+                'msg_send_date' => 'L_CheckmailSend.ins_date',
+                'send_date' => 'L_CheckmailSend.ins_date',
+                'msg_date' => 'L_ReplaceDomain.ins_date',
+                'received_date' => 'L_ReplaceDomain.ins_date',
+                'carrier' => 'L_CheckmailSend.carrier',
+                'domain' => 'L_ReplaceDomain.domain',
+                'send_type' => 'L_CheckmailSend.serv_name',
+                'spam' => 'L_ReplaceDomain.spam'
+            ];
+
+            // マッピングにあるカラム名の場合はそれを使用、なければデフォルト
+            $sort_field = $sort_field_map[$where_param['sort_column']] ?? 'L_CheckmailSend.ins_date';
+            $sort_order = strtolower($where_param['sort_order']) === 'asc' ? 'asc' : 'desc';
+
+            $query->orderBy($sort_field, $sort_order);
+        } else {
+            // デフォルトのソート条件
+            $query->orderBy('L_CheckmailSend.ins_date', 'desc');
+        }
 
         return $query->paginate($limit_cnt);
     }

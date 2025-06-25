@@ -11,9 +11,10 @@ interface D_WarmupSettingRepositoryInterface
      * 検索条件に合致するウォームアップ設定情報を取得する
      * @param  int $display_count 表示件数
      * @param  array $where_param 検索条件
+     * @param  int $page_number ページ番号（オプション）
      * @return App\Models\iPAX_Client_Manage\D_WarmupSetting ウォームアップ設定情報
      */
-    public function getWarmupSettingDataBySearchForm($display_count, $where_param);
+    public function getWarmupSettingDataBySearchFormForDataTable($display_count, $where_param, $page_number = null);
 
     /**
      * 指定されたFROMアドレス（ローカルパート + ドメイン）とステータスに完全一致する設定を取得する

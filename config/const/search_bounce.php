@@ -116,4 +116,13 @@ return [
         500,
         503,
     ],
+
+    // DataTablesのソート項目
+    'BOUNCE_SEARCH_DATA_VIEW_ITEM_SORT' => [
+        'mail_address' => 0,
+        'send_date' => 1,
+        'type' => 2,
+        'sub_type' => 3,
+        'simple_error_flag' => 4
+    ],
 ];

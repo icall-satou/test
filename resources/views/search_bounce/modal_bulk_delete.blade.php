@@ -51,7 +51,10 @@
                     <th>ステータス</th>
                     <td>
                         @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$where_param['sub_type']]))
-                            {{ config('const.search_bounce.SUB_TYPE_LIST')[$where_param['sub_type']] . '(' . $where_param['sub_type'] . ')' }}
+                            {{ config('const.search_bounce.SUB_TYPE_LIST')[$where_param['sub_type']] }}
+                            @can('manage_auth')
+                                {{ '(' . $where_param['sub_type'] . ')' }}
+                            @endcan
                         @else
                             {{ $where_param['sub_type'] }}
                         @endif

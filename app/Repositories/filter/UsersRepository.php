@@ -21,14 +21,16 @@ class UsersRepository implements UsersRepositoryInterface
      * 指定されたオプトデータを検索フォームの条件で取得する
      * @param  int      $limit_cnt          取得するレコード数（0を指定すると全て取得）
      * @param  array    $where_param        検索条件（顧客コードは必須）
-     *                                      ソート条件（キー：sort）は、ソートするカラムと昇順・降順の指定をセットにした配列を設定してください
+     * @param  int      $page_number        ページ番号（カスタムする場合は指定）
      * @return object                       usersコレクションの検索結果
      */
-    public function getOptDataBySearchForm($limit_cnt, $where_param)
+    public function getOptDataBySearchForm($limit_cnt, $where_param, $page_number = null)
     {
         $user = Auth::user();
         $client_id = $user->client_id;
         $wildcard_symbol = config('const.OPT_SYMBOL_MASK')[$client_id] ?? config('const.DEFAULT_WILDCARD_SYMBOL'); // OPTのマスク記号
+        $can_opt_view = Gate::allows('auth_view', 'OPT');
+        $wildcard_flag = false;
 
         // ロールデータの、wildcard_countを取得
         $role_data = $this->client_role_repository->getClientRole($user->id);
@@ -43,7 +45,7 @@ class UsersRepository implements UsersRepositoryInterface
         if (!empty($where_param['mail_address'])) {
             $search_term = $where_param['mail_address'];
 
-            $is_not_opt_auth = !Gate::allows('auth_view', 'OPT');
+            $is_not_opt_auth = !$can_opt_view;
             $has_wildcard = strpos($search_term, $wildcard_symbol) !== false;
             $is_wildcard_enabled = $wildcard_flag && $wildcard_count > 0;
 
@@ -74,15 +76,23 @@ class UsersRepository implements UsersRepositoryInterface
         }
 
         // ソート
-        if (isset($where_param['sort']) && !empty($where_param['sort'])) {
-            foreach ($where_param['sort'] as $sort_setting) {
-                $query->orderBy($sort_setting["sort_column_name"], $sort_setting["sort_order"]);
+        if (!empty($where_param['sort_column']) && !empty($where_param['sort_order'])) {
+            $is_mask_mail_sort = $where_param['sort_column'] === 'mail_address' && $wildcard_flag && !$can_opt_view;
+
+            if (!$is_mask_mail_sort) {
+                // マスク化条件を満たさない場合、DB側でソート(mail_addressカラムも含む)
+                $query->orderBy($where_param['sort_column'], $where_param['sort_order']);
             }
         }
 
+        // 取得するレコード数の指定がある場合
         if ($limit_cnt) {
-            // 取得するレコード数に指定がある場合
-            $result = $query->paginate($limit_cnt);
+            if ($page_number) {
+                // ページ番号が指定されている場合
+                $result = $query->paginate($limit_cnt, ['*'], 'page', $page_number);
+            } else {
+                $result = $query->paginate($limit_cnt);
+            }
         } else {
             // 取得するレコード数の指定が無い(0)の場合は全て取得
             $result = $query->get();
@@ -90,7 +100,7 @@ class UsersRepository implements UsersRepositoryInterface
 
         // * のマスク処理
         // mail_addressカラムにreplaceStringToAsterisk関数を適用
-        if (!Gate::allows('auth_view', 'OPT') && $wildcard_flag) {
+        if (!$can_opt_view && $wildcard_flag) {
             // 情報表示権限が無効 かつ wildcard_flagがtrueの場合
             $result->transform(function ($item) use ($wildcard_count, $wildcard_symbol) {
                 if (isset($item['mail_address'])) {
@@ -100,6 +110,15 @@ class UsersRepository implements UsersRepositoryInterface
                 }
                 return $item;
             });
+
+            // マスク化が有効で、情報表示権限が無効で、mail_addressカラムのソートの場合、マスク化した後でソートし直す
+            if (!empty($where_param['sort_column']) && $where_param['sort_column'] === 'mail_address') {
+                $sort_order = $where_param['sort_order'] === 'desc';
+                // ページネーションのため、コレクションだけをソートして再設定
+                // SORT_REGULAR: 通常の比較 bool値でソート true: 降順 false: 昇順
+                $sorted_items = $result->getCollection()->sortBy('mail_address', SORT_REGULAR, $sort_order);
+                $result->setCollection($sorted_items);
+            }
         }
 
         // 念のための小文字変換

@@ -6,11 +6,12 @@
 @stop
 
 @section('plugins.tempusdominus-bootstrap-4', true)
+@section('plugins.Datatables', true)
 @section('content')
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
-    {{ Form::open(['route' => 'search_complaint.index', 'id' => 'search_complaint_form']) }}
+    {{ Form::open(['route' => 'search_complaint.index', 'class' => 'pb-3', 'id' => 'search_complaint_form']) }}
     <div class="container col-12 col-xl-9 mx-0 px-0 pt-3">
 
         {{-- 検索フォーム --}}
@@ -75,9 +76,9 @@
                 {{ Form::button('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3', 'disabled']) }}
                 {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
             @else
-                {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3']) }}
+                {{ Form::button('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3', 'id' => 'search-button']) }}
                 @if ($can_opt_view)
-                    {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
+                    {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'id' => 'btn_csv']) }}
                 @else
                     {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
                 @endif
@@ -90,65 +91,17 @@
     {{ Form::close() }}
 
     {{-- 検索結果 --}}
-    @if (!session()->has('fatal_error') && $complaint_data_list->hasPages() && $manage_auth_flag)
-        {{-- ページネーションがある場合 --}}
-        <div class="text-right mt-4">
-            <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4"
-                onclick='postDetail("/search_complaint/{{ $client_code }}", @json($bulk_delete_data))'>
+    @if (!session()->has('fatal_error') && $manage_auth_flag)
+        {{-- 一括削除ボタン DataTableで動的に機能を追加 --}}
+        <div class="text-right mb-3">
+            <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" id="bulk-delete-btn">
                 一括削除
             </button>
         </div>
     @endif
 
-    <div class="d-flex justify-content-between align-items-center @if (!session()->has('fatal_error') && !$complaint_data_list->hasPages()) mt-5 @endif">
-        <!-- 左側のコンテンツ -->
-        <div class="d-flex align-items-center">
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50 mr-2">
-                    表示件数
-                </span>
-                <div>
-                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count', 'form' => 'search_complaint_form']) }}
-                </div>
-            </div>
-
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50">
-                    検索結果
-                </span>
-                <span class="font-weight-bold mx-1">
-                    @if (session()->has('fatal_error'))
-                        0
-                    @else
-                        {{ number_format($complaint_data_list->total()) }}
-                    @endif
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
-            </div>
-        </div>
-
-        <!-- 右側のページネーション -->
-        @if (!session()->has('fatal_error') && $complaint_data_list->hasPages())
-            <div class="mt-2">
-                {{ $complaint_data_list->links() }}
-            </div>
-        @else
-            {{-- ページネーションがない場合、一括削除ボタンを同じ位置に表示 --}}
-            @if (!session()->has('fatal_error') && $manage_auth_flag)
-                <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4"
-                    onclick='postDetail("/search_complaint/{{ $client_code }}", @json($bulk_delete_data ?? []))'>
-                    一括削除
-                </button>
-            @endif
-        @endif
-    </div>
-
-    <div class="overflow-auto mw-100 @if (!session()->has('fatal_error') && !$complaint_data_list->hasPages()) mt-3 @endif">
-        <table id="complaint_data_list"
-            class="table table-bordered table-striped @if (!session()->has('fatal_error') && $complaint_data_list->hasPages()) mb-0 @endif"
-            style="word-break: keep-all;">
+    <div class="mw-100">
+        <table id="complaint_data_list" class="table table-bordered table-striped mb-0" style="word-break: keep-all;">
             <thead>
                 @foreach (config('const.search_complaint.COMPLAINT_SEARCH_DATA_VIEW_ITEM') as $item)
                     <th class="bg-white font-weight-normal">{{ $item }}</th>
@@ -160,86 +113,108 @@
                 @endif
             </thead>
             <tbody>
-                @foreach ($complaint_data_list as $data)
-                    <tr>
-                        @if ($can_opt_view || (!$can_opt_view && $can_opt_wildcard))
-                            {{-- 情報表示権限のある顧客 または マスク化設定がある場合に表示 --}}
-                            <td>{{ $data['mail_address'] }}</td>
-                        @else
-                            <td>
-                                @for ($i = 0, $length = strlen($data['mail_address']); $i < $length; $i++)
-                                    *
-                                @endfor
-                            </td>
-                        @endif
-                        <td>{{ $data['ins_date'] ?? '' }}</td>
-                        @if ($manage_auth_flag)
-                            {{-- アイコールIPなら操作列を表示 --}}
-                            <td>
-                                <button class="btn btn-block bg-gradient-danger btn-xs"
-                                    onclick="getDetail('/search_complaint/{{ $client_code }}/{{ $data['_id'] }}')">
-                                    削除
-                                </button>
-                            </td>
-                        @endif
-                    </tr>
-                @endforeach
+                {{-- DataTableで動的に生成されるため、静的なforeachループは削除 --}}
             </tbody>
         </table>
-
-        <div class="d-flex justify-content-between align-items-center">
-            <!-- 左側のコンテンツ -->
-            <div class="d-flex align-items-center">
-                <div class="d-flex align-items-center mr-4">
-                    <span class="text-black-50 mr-2">
-                        表示件数
-                    </span>
-                    <div>
-                        {{ Form::select(null, $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count', 'form' => 'search_complaint_form']) }}
-                    </div>
-                </div>
-
-                <div class="d-flex align-items-center mr-4">
-                    <span class="text-black-50">
-                        検索結果
-                    </span>
-                    <span class="font-weight-bold mx-1">
-                        @if (session()->has('fatal_error'))
-                            0
-                        @else
-                            {{ number_format($complaint_data_list->total()) }}
-                        @endif
-                    </span>
-                    <span class="text-black-50">
-                        件
-                    </span>
-                </div>
-            </div>
-
-            @if (!session()->has('fatal_error'))
-                @if ($complaint_data_list->hasPages())
-                    <!-- 右側のページネーション -->
-                    <div class="mt-3">
-                        {{ $complaint_data_list->links() }}
-                    </div>
-                @endif
-            @endif
-        </div>
     </div>
 @stop
 
 @section('js')
     <script src="{{ asset('js/modal.js') }}"></script>
     <script src="{{ asset('js/search_complaint/search_complaint.js') }}"></script>
+    <script src="{{ asset('js/dataTable.js') }}"></script>
     <script>
-        // 成功・エラーメッセージ表示
-        @if (count($errors) > 0)
-            @foreach ($errors->all() as $error)
-                toastr.error({!! json_encode($error) !!});
-            @endforeach
-        @endif
-        @if (session('message'))
-            toastr.success('{{ session('message') }}');
-        @endif
+        $(function() {
+            // 成功・エラーメッセージ表示
+            @if (count($errors) > 0)
+                @foreach ($errors->all() as $error)
+                    toastr.error({!! json_encode($error) !!});
+                @endforeach
+            @endif
+            @if (session('message'))
+                toastr.success('{{ session('message') }}');
+            @endif
+
+            // CSV出力ボタンの連打防止
+            $('#btn_csv').on('click', function() {
+                $(this).prop('disabled', true);
+                // hiddenフィールドを追加して、CSVボタンが押されたことを示す
+                $('#search_complaint_form').append('<input type="hidden" name="btn_csv" value="true">');
+                // フォームのsubmitイベントをキャンセルしないよう、標準のsubmitメソッドを使用
+                $('#search_complaint_form').submit();
+            });
+
+            // DataTableのオプション設定
+            const tableOptions = {
+                // 必須設定
+                ajaxUrl: "{{ route('search_complaint.data') }}",
+                columns: [{
+                        data: 'mail_address',
+                        name: 'mail_address'
+                    },
+                    {
+                        data: 'ins_date',
+                        name: 'ins_date'
+                    }
+                    @if ($manage_auth_flag)
+                        , {
+                            data: 'action',
+                            name: 'action',
+                            orderable: false
+                        }
+                    @endif
+                ],
+
+                // オプション設定
+                searchFormId: 'search_complaint_form',
+                searchButtonId: 'search-button',
+                csvButtonId: 'btn_csv',
+                @if($manage_auth_flag)bulkDeleteButtonId: 'bulk-delete-btn',@endif // 一括削除ボタンの権限がある場合のみ
+                order: [ // デフォルトで苦情判定日時列を指定
+                    [{{ session()->get('sort_column_search_complaint_' . $client_code, config('const.search_complaint.COMPLAINT_SEARCH_DATA_VIEW_ITEM_SORT.ins_date')) }},
+                        '{{ session()->get('sort_order_search_complaint_' . $client_code, 'desc') }}'
+                    ]
+                ],
+                pageLength: {{ session()->get('search_complaint_display_count_' . $client_code, config('const.DISPLAY_RESULT_COUNT.1')) }},
+                // セッションに保存されたページ番号があれば、その値を指定
+                displayStart: {{ session()->get('search_complaint_page_num_' . $client_code, 1) - 1 }} *
+                    {{ session()->get('search_complaint_display_count_' . $client_code, config('const.DISPLAY_RESULT_COUNT.1')) }},
+                lengthMenu: [
+                    [
+                        // 表示件数の実際の値の配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $count)
+                            {{ $count }},
+                        @endforeach
+                    ],
+                    [
+                        // 表示用ラベルの配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $count)
+                            "{{ number_format($count) }}",
+                        @endforeach
+                    ]
+                ],
+
+                // 検索成功時のコールバック
+                onSearchSuccess: () => {
+                    $('.card-body').slideUp();
+                    $('.card').addClass('collapsed-card');
+                    $('.fa-minus').removeClass('fa-minus').addClass('fa-plus');
+                    //toastr.success('検索条件を更新しました');
+                },
+
+                @if ($manage_auth_flag)
+                    // 一括削除機能の設定
+                    bulkDelete: {
+                        enabled: true,
+                        buttonId: '#bulk-delete-btn',
+                        url: '/search_complaint/modal_bulk_delete/{{ $client_code }}',
+                        postDetailFunction: postDetail // modal.jsのpostDetail関数を使用
+                    }
+                @endif
+            };
+
+            // カスタムDataTableの初期化
+            new CustomDataTable('complaint_data_list', tableOptions);
+        });
     </script>
 @stop

@@ -4,6 +4,31 @@ return [
     // CSVクリーニング画面で1ページに表示するデータ件数
     'LIST_LIMIT_CNT' => 100,
 
+    // 検索結果のヘッダー
+    'CSV_CLEANING_DATA_VIEW_ITEM' => [
+        "処理ID",
+        "CSV登録日時",
+        "ファイル名",
+        "完了件数",
+        "処理状況",
+        "DL状況",
+        "完了日時",
+        "結果通知先アドレス",
+        "処理完了データ",
+        "操作"
+    ],
+    'CSV_CLEANING_DATA_VIEW_ITEM_SORT' => [
+        "log_id" => 0,
+        "created_at" => 1,
+        "csvfile_name" => 2,
+        "complete_count" => 3,
+        "status" => 4,
+        "dl_status" => 5,
+        "complate_date" => 6,
+        "resultnotice_address" => 7,
+        "process_data" => 8,
+    ],
+
     // CSVクリーニング画面で出力データ項目を指定させるラジオボタンの選択肢
     'OUTPUTDATA_TYPE_RADIO_LIST' => [
         2 => 'メールアドレスのみ',

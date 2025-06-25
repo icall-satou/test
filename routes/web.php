@@ -48,6 +48,8 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::get('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
                 Route::post('/receive_check', 'ReceiveCheck\IndexController@index')->name('receive_check.index');
                 Route::get('/receive_check/detail/{log_id}/{type}', 'ReceiveCheck\DetailController@index')->name('receive_check.detail');
+                // ajaxでデータを取得
+                Route::post('/receive_check/data', 'ReceiveCheck\IndexController@data')->name('receive_check.data');
             });
 
             // 「着弾集計」画面
@@ -82,6 +84,8 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::get('/receive_opt/opt_delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@index')->name('receive_opt.opt_delete');
                 Route::post('/receive_opt/opt_delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@index')->name('receive_opt.opt_delete');
                 Route::post('/receive_opt/opt_delete/delete/{client_code}/{user_id}', 'ReceiveOpt\OptDeleteController@delete')->name('receive_opt.opt_delete.delete');
+                // ajaxでデータを取得
+                Route::post('/receive_opt/data', 'ReceiveOpt\IndexOptController@data')->name('receive_opt.data');
             });
 
             // 「配信集計」画面
@@ -97,20 +101,24 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::get('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
                 //Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.show');
                 Route::get('/search_bounce/{client_code}/{id}', 'SearchBounce\SearchBounceController@modalDelete')->name('search_bounce.modal.index');
-                Route::post('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@modalBulkDelete')->name('search_bounce.modal_bulk.index');
+                Route::post('/search_bounce/modal_bulk_delete/{client_code}', 'SearchBounce\SearchBounceController@modalBulkDelete')->name('search_bounce.modal_bulk.index');
                 Route::post('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
                 Route::delete('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@delete')->name('search_bounce.delete');
                 Route::delete('/search_bounce{client_code}', 'SearchBounce\SearchBounceController@bulkDelete')->name('search_bounce.bulk_delete');
+                // ajaxでデータを取得
+                Route::post('/search_bounce/data', 'SearchBounce\SearchBounceController@data')->name('search_bounce.data');
             });
 
             // 「苦情データ検索」画面
             Route::group(['page_name' => 'search_complaint'], function () {
                 Route::get('/search_complaint', 'SearchComplaint\SearchComplaintController@index')->name('search_complaint.index');
                 Route::get('/search_complaint/{client_code}/{id}', 'SearchComplaint\SearchComplaintController@modalDelete')->name('search_complaint.modal.index');
-                Route::post('/search_complaint/{client_code}', 'SearchComplaint\SearchComplaintController@modalBulkDelete')->name('search_complaint.modal_bulk.index');
+                Route::post('/search_complaint/modal_bulk_delete/{client_code}', 'SearchComplaint\SearchComplaintController@modalBulkDelete')->name('search_complaint.modal_bulk.index');
                 Route::post('/search_complaint', 'SearchComplaint\SearchComplaintController@index')->name('search_complaint.index');
                 Route::delete('/search_complaint/{client_code}', 'SearchComplaint\SearchComplaintController@delete')->name('search_complaint.delete');
                 Route::delete('/search_complaint/bulk_delete/{client_code}', 'SearchComplaint\SearchComplaintController@bulkDelete')->name('search_complaint.bulk_delete');
+                // ajaxでデータを取得
+                Route::post('/search_complaint/data', 'SearchComplaint\SearchComplaintController@data')->name('search_complaint.data');
             });
 
             // 「spool」画面
@@ -142,6 +150,8 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::get('/csv_cleaning/spf_copy/{spf_info}', 'CsvCleaning\CsvCleaningController@modalSpfCopy')->name('csv_cleaning.modal_spf_copy'); //SPF情報コピー完了通知 モーダルで表示
                 Route::post('/csv_cleaning', 'CsvCleaning\CsvCleaningController@upload')->name('csv_cleaning.index');
                 Route::post('/csv_cleaning_control', 'CsvCleaning\CsvCleaningProcessController@index');
+                // ajaxでデータを取得
+                Route::post('/csv_cleaning/data', 'CsvCleaning\CsvCleaningController@data')->name('csv_cleaning.data');
             });
         });
 
@@ -240,6 +250,8 @@ Route::group(['middleware' => 'auth'], function () {
             Route::post('/warmup_setting_history', 'WarmupSettingHistory\WarmupSettingHistoryController@index')->name('warmup_setting_history.index');
             Route::get('/warmup_setting_history/stop/{id}', 'WarmupSettingHistory\WarmupSettingHistoryController@stop')->name('warmup_setting_history.stop');
             Route::get('/warmup_setting_history/reset/{id}', 'WarmupSettingHistory\WarmupSettingHistoryController@reset')->name('warmup_setting_history.reset');
+            // ajaxでデータを取得
+            Route::post('/warmup_setting_history/data', 'WarmupSettingHistory\WarmupSettingHistoryController@data')->name('warmup_setting_history.data');
 
         });
     });

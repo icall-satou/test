@@ -42,13 +42,15 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
      * @param  int      $limit_cnt          取得するレコード数（0を指定すると全て取得）
      * @param  string   $client_code        顧客コード
      * @param  array    $where_param        検索条件
+     * @param  int      $page_number        ページ番号（カスタムする場合は指定）
      * @return object                       bounce_usersコレクションの検索結果
      */
-    public function getOptBounceDataBySearchForm($limit_cnt, $client_code, $where_param)
+    public function getOptBounceDataBySearchForm($limit_cnt, $client_code, $where_param, $page_number = null)
     {
         $user = Auth::user();
         $client_id = $user->client_id;
         $wildcard_symbol = config('const.OPT_SYMBOL_MASK')[$client_id] ?? config('const.DEFAULT_WILDCARD_SYMBOL'); // OPTのマスク記号
+        $can_opt_view = Gate::allows('auth_view', 'OPT');
 
         // ロールデータの、wildcard_countを取得
         $role_data = $this->client_role_repository->getClientRole($user->id);
@@ -68,11 +70,10 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
         if (!empty($where_param['mail_address'])) {
             $search_term = $where_param['mail_address'];
 
-            $is_not_opt_auth = !Gate::allows('auth_view', 'OPT');
             $has_wildcard = strpos($search_term, $wildcard_symbol) !== false;
             $is_wildcard_enabled = $wildcard_flag && $wildcard_count > 0;
 
-            if ($is_not_opt_auth && $has_wildcard && $is_wildcard_enabled) {
+            if (!$can_opt_view && $has_wildcard && $is_wildcard_enabled) {
                 // OPT+の情報表示権限が無効、検索内容に 顧客指定のワイルドカード が含まれている、マスク化フラグが有効、ワイルドカード数が1以上
                 // 上記全てを満たす場合、マスク化有の前方一致検索を行う
 
@@ -101,7 +102,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
         }
 
         // 検索条件：ステータス
-        if (!empty($where_param['sub_type'])) {
+        if (!empty($where_param['sub_type']) && !empty($where_param['type'])) {
             if (in_array($where_param['sub_type'], self::SUB_TYPE_SET_MULTI_CONDITIONS)) {
                 $query->whereIn('sub_type', config('const.search_bounce.SUB_TYPE_VALUE_LIST')[$where_param['sub_type']][$where_param['type']]);
             } else {
@@ -118,12 +119,27 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
             }
         }
 
-        // バウンス変更日時の新しい順でソート
-        $query->orderBy('send_date', 'desc');
+        // ソート条件
+        if (!empty($where_param['sort_column']) && !empty($where_param['sort_order'])) {
+            $is_mask_mail_sort = $where_param['sort_column'] === 'mail_address' && $wildcard_flag && !$can_opt_view;
 
+            if (!$is_mask_mail_sort) {
+                // マスク化条件を満たさない場合、DB側でソート(mail_addressカラムも含む)
+                $query->orderBy($where_param['sort_column'], $where_param['sort_order']);
+            }
+        } else {
+            // デフォルトソート: バウンス変更日時の新しい順
+            $query->orderBy('send_date', 'desc');
+        }
+
+        // 取得するレコード数の指定がある場合
         if ($limit_cnt) {
-            // 取得するレコード数に指定がある場合
-            $result = $query->paginate($limit_cnt);
+            if ($page_number) {
+                // ページ番号が指定されている場合
+                $result = $query->paginate($limit_cnt, ['*'], 'page', $page_number);
+            } else {
+                $result = $query->paginate($limit_cnt);
+            }
         } else {
             // 取得するレコード数の指定が無い(0)の場合は全て取得
             $result = $query->get();
@@ -131,7 +147,7 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
 
         // * のマスク処理
         // mail_addressカラムにreplaceStringToAsterisk関数を適用
-        if (!Gate::allows('auth_view', 'OPT') && $wildcard_flag) {
+        if (!$can_opt_view && $wildcard_flag) {
             // 情報表示権限が無効 かつ wildcard_flagがtrueの場合
             $result->transform(function ($item) use ($wildcard_count, $wildcard_symbol) {
                 if (isset($item['mail_address'])) {
@@ -141,6 +157,15 @@ class BounceUsersRepository implements BounceUsersRepositoryInterface
                 }
                 return $item;
             });
+
+            // マスク化が有効で、情報表示権限が無効で、mail_addressカラムのソートの場合、マスク化した後でソートし直す
+            if (!empty($where_param['sort_column']) && $where_param['sort_column'] === 'mail_address') {
+                $sort_order = $where_param['sort_order'] === 'desc';
+                // ページネーションのため、コレクションだけをソートして再設定
+                // SORT_REGULAR: 通常の比較 bool値でソート true: 降順 false: 昇順
+                $sorted_items = $result->getCollection()->sortBy('mail_address', SORT_REGULAR, $sort_order);
+                $result->setCollection($sorted_items);
+            }
         }
 
         // 念のための小文字変換
