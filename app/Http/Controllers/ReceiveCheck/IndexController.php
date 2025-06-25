@@ -151,7 +151,11 @@ class IndexController extends Controller
         $where_param = [];
 
         // キャリア
-        $where_param['carrier'] = $request->input('carrier', '');
+        $carrier = $request->input('carrier', '');
+        if (isset(config('const.CARRIER_LIST')[$carrier])) {
+            $carrier = config('const.CARRIER_LIST')[$carrier];
+        }
+        $where_param['carrier'] = $carrier;
 
         // 受信日時
         $msg_date = $request->input('msg_date', []);

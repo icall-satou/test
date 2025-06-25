@@ -57,7 +57,8 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
                 'complete_count' => 'D_UploadCsvFile.complate_count',
                 'status' => 'D_UploadCsvFile.status',
                 'complate_date' => 'D_UploadCsvFile.complate_date',
-                'resultnotice_address' => 'D_UploadCsvFile.resultnotice_address'
+                'resultnotice_address' => 'D_UploadCsvFile.resultnotice_address',
+                'dl_status' => 'D_UploadCsvFile.first_dl_date'
             ];
 
             $sort_column = $where_param['sort_column'];
@@ -126,7 +127,7 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
      * アップロードCSVデータを登録する
      * @param   array   $data               各種設定のデータ
      * @param   int     $cleaning_server_id クリーニングサーバーID
-     * @return 
+     * @return
      */
     public function insertUploadCsvCleaning($data, $cleaning_server_id) {
         $uploadcsvfile = new D_UploadCsvFile($cleaning_server_id);
@@ -157,7 +158,7 @@ class D_UploadCsvFileRepository implements D_UploadCsvFileRepositoryInterface
      * @param  array $log_id                ログID
      * @param  array $data                  各種設定のデータ
      * @param  int   $cleaning_server_id    クリーニングサーバーID
-     * @return 
+     * @return
      */
     public function updateUploadCsvCleaning($log_id, $data, $cleaning_server_id) {
         $uploadcsvfile = new D_UploadCsvFile($cleaning_server_id);
