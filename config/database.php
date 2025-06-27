@@ -78,18 +78,8 @@ return [
         // 各顧客の接続設定名は「filter顧客ID」という名前の配列にまとめてください。この配列の中に顧客コードごとの接続設定を登録してください。
         // 例）顧客IDが「3」で、顧客コードが「ic」の接続設定は、「filter3.ic」に設定します。
         'filter3' => [
-            // OPT+002:STG
-            'ic' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.83',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'Wy6TPdCeZfzhQE4',
-                'wan_ip' => '163.43.113.22',
-            ],
             // OPT+100:STG（ubuntu）
-            'ic2' => [
+            'ic' => [
                 'driver' => 'mongodb',
                 'host' => '172.17.4.134',
                 'port' => '27017',
@@ -97,6 +87,16 @@ return [
                 'username' => 'worker',
                 'password' => 'Tt6EaZFutRXgeDC',
                 'wan_ip' => '163.43.103.168',
+            ],
+            // OPT+002:STG
+            'ic2' => [
+                'driver' => 'mongodb',
+                'host' => '172.17.4.83',
+                'port' => '27017',
+                'database' => 'filter',
+                'username' => 'worker',
+                'password' => 'Wy6TPdCeZfzhQE4',
+                'wan_ip' => '163.43.113.22',
             ],
         ],
         'filter124' => [
