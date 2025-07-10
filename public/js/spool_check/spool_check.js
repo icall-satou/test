@@ -1,0 +1,75 @@
+$(function () {
+    // 成功・エラーメッセージ表示
+    if (typeof errors !== 'undefined' && errors.length > 0) {
+        errors.forEach(function (error) {
+            toastr.error(error);
+        });
+    }
+    if (typeof message !== 'undefined' && message) {
+        toastr.success(message);
+    }
+
+    // 削除中のトーストを表示
+    if (typeof lock_carrier !== 'undefined' && lock_carrier) {
+        toastr.options = {
+            closeButton: true, // 閉じるボタンを有効にする
+            timeOut: 0, // 自動で消えるタイマーを無効にする（0は無限）
+            extendedTimeOut: 0 // ホバー時に追加されるタイムアウトも無効にする
+        };
+        toastr.info('<h5>現在「' + (lock_carrier === 'all' ? '全キャリア' : lock_carrier) + '」の削除中です。</h5>完了するまで次の「一括削除 / 削除」は使用できません。');
+    }
+
+    // 削除中の場合、スプール件数を更新
+    checkLockFile(clientCode);
+});
+
+function checkLockFile(clientCode) {
+    const checkLockFileUrl = "/spool_check/lock_check/" + clientCode;
+
+    // 最初にロックファイルの存在チェック
+    $.get(checkLockFileUrl)
+        .done(function (data) {
+            if (data.lock_exists) {
+                // ロックファイルが存在する場合のみ、定期チェックを開始
+                updateSpoolCounts(clientCode);
+
+                // 30秒ごとにロックファイルの存在チェック
+                const intervalId = setInterval(() => {
+                    $.get(checkLockFileUrl)
+                        .done(function (data) {
+                            if (data.lock_exists) {
+                                // ロックファイルが存在する場合、スプール件数を更新
+                                updateSpoolCounts(clientCode);
+                            } else {
+                                clearInterval(intervalId);
+                                // ページリロード後にメッセージを表示するため実行を停止
+                                location.href = "/spool_check/" + clientCode; // ロックファイルが存在しない場合、再アクセス
+                            }
+                        })
+                        .fail(function (error) {
+                            // エラーが発生した場合は、30秒ごとのチェックを停止
+                            clearInterval(intervalId);
+                        });
+                }, 30000); // 30秒ごとにチェック
+            }
+        });
+}
+
+function updateSpoolCounts(clientCode) {
+    $.get("/spool_check/" + clientCode)
+        .done(function (data) {
+            if (data && data.spool_data) {
+                // スプール件数を更新
+                // entriesはspool_dataのkeyとvalueを配列にしたもの
+                Object.entries(data.spool_data).forEach(([carrier, count]) => {
+                    $("#spool-count-" + (carrier === 'i.softbank' ? 'i_softbank' : carrier)).text(count.toLocaleString());
+                });
+                $("#spool-count-all").text(data.all_total_data.toLocaleString());
+            } else {
+                location.reload(); // スプールデータが見つからない場合、ページをリロード
+            }
+        })
+        .fail(function (error) {
+            // スプール件数の取得に失敗した場合
+        });
+}

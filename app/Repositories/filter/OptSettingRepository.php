@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Repositories\filter;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+
+class OptSettingRepository implements OptSettingRepositoryInterface
+{
+    /**
+     * 該当顧客のオプト設定を取得する
+     *
+     * @param   string $client_code     オプト設定を取得する顧客コード
+     * @return  object
+     */
+    public function getOptSetting($client_code)
+    {
+        $user = Auth::user();
+        $client_id = $user->client_id;
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+
+        // 顧客ID、顧客コードに合わせて新規DB接続
+        $query = DB::connection($db_connection_name)->table('opt_setting');
+
+        return $query->first();
+    }
+
+    /**
+     * 該当顧客のオプト設定を更新する
+     *
+     * @param   string $client_code     オプト設定を更新する顧客コード
+     * @return  void
+     */
+    public function updateOptSetting($client_code, $update_data)
+    {
+        $user = Auth::user();
+        $client_id = $user->client_id;
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+
+        // 顧客ID、顧客コードに合わせて新規DB接続
+        $query = DB::connection($db_connection_name)->table('opt_setting');
+
+        // データ更新
+        $query->update($update_data);
+    }
+}
