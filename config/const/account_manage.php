@@ -11,4 +11,7 @@ return [
     'CLIENT_STATUS_ACTIVE' => 0, // 有効
     'CLIENT_STATUS_INACTIVE' => 1, // 無効
     'CLIENT_STATUS_TRIAL' => 2, // トライアル
+
+    // 追加通知先アドレスの最大件数
+    'ADD_MAIL_ADDRESS_MAX_COUNT' => 10,
 ];

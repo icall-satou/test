@@ -5,6 +5,7 @@ namespace App\Http\Controllers\AccountManage;
 use App\Http\Controllers\Controller;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientRepositoryInterface;
 use App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountRepositoryInterface;
+use App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountAddMailAddressRepositoryInterface;
 use Illuminate\Http\Request;
 use App\Http\Requests\AccountManage\AccountStoreRequest;
 use App\Http\Requests\AccountManage\AccountUpdateRequest;
@@ -17,13 +18,15 @@ class AccountManageController extends Controller
 {
     protected $M_Client_repository;
     protected $D_ClientAccount_repository;
-
+    protected $D_ClientAccountAddMailAddress_repository;
     public function __construct(
         M_ClientRepositoryInterface $M_Client_repository,
         D_ClientAccountRepositoryInterface $D_ClientAccount_repository,
+        D_ClientAccountAddMailAddressRepositoryInterface $D_ClientAccountAddMailAddress_repository,
     ) {
         $this->M_Client_repository = $M_Client_repository;
         $this->D_ClientAccount_repository = $D_ClientAccount_repository;
+        $this->D_ClientAccountAddMailAddress_repository = $D_ClientAccountAddMailAddress_repository;
     }
 
     /**
@@ -42,9 +45,22 @@ class AccountManageController extends Controller
         $client_list->prepend(config('const.account_manage.ALL_CLIENT_NAME'), config('const.account_manage.ALL_CLIENT_ID'));
         $client_account_list->prepend($client_account_list->flatten(), config('const.account_manage.ALL_CLIENT_ID'));
 
+        // D_ClientAccountのIDリストを作成
+        $account_id_list = $client_and_account->pluck('clientAccount')
+            ->flatten() // ネストされた配列を平坦化
+            ->pluck('id')
+            ->toArray();
+
+        // 追加通知先アドレスを取得
+        $add_mail_address_list = $this->D_ClientAccountAddMailAddress_repository->getAddMailAddressByAccountIds($account_id_list);
+
         // アカウントデータ整形(モデルのhidden設定によりパスワードが消えるため)
         foreach ($client_account_list as $client_id => $account_list) {
-            $client_account_list[$client_id] = $account_list->map(function ($account) {
+            $client_account_list[$client_id] = $account_list->map(function ($account) use ($add_mail_address_list) {
+                // 該当アカウントの追加通知先アドレス一覧を取得して改行区切り文字列に変換
+                $additional_addresses = isset($add_mail_address_list[$account->id]) ? $add_mail_address_list[$account->id] : [];
+                $additional_addresses_str = !empty($additional_addresses) ? implode('<br>', $additional_addresses) : '';
+
                 return [
                     'id' => $account->id,
                     'client_id' => $account->client_id,
@@ -53,6 +69,7 @@ class AccountManageController extends Controller
                     'password' => $account->password,
                     'role' => $account->role,
                     'memo' => nl2br(e($account->memo)), // 改行を<br>に変換 & HTMLエスケープ
+                    'additional_mail_addresses' => $additional_addresses_str, // 追加通知先アドレス（改行区切り文字列）
                 ];
             });
         }
@@ -75,8 +92,10 @@ class AccountManageController extends Controller
     public function store(AccountStoreRequest $request)
     {
         // バリデーション済みのデータのみ配列として取得
-        // バリデーションを掛けているデータは全てアカウントのカラムデータなので、そのまま登録処理に渡す
-        $account_data = $request->validated();
+        $validated_data = $request->validated();
+
+        // 追加通知先アドレスを除外してアカウントデータを作成
+        $account_data = collect($validated_data)->except('additional_mail_addresses')->toArray();
 
         $default_role = config('const.DEFAULT_ROLE'); // デフォルトのロール
         $client_id = $account_data['client_id'] ?? config('const.account_manage.ALL_CLIENT_ID');
@@ -95,6 +114,10 @@ class AccountManageController extends Controller
                 'client_role_clean' => $default_role,
                 'client_role_other' => $default_role,
             ]);
+
+            // 追加通知先アドレスの登録
+            $additional_mail_addresses = $validated_data['additional_mail_addresses'] ?? [];
+            $this->D_ClientAccountAddMailAddress_repository->saveAddMailAddresses($createdAccount->id, $additional_mail_addresses);
 
             DB::commit();
         } catch (\Exception $e) {
@@ -122,7 +145,15 @@ class AccountManageController extends Controller
         $account_data = $this->D_ClientAccount_repository->getAccount($request->account_id);
         $select_client_id = $request->select_client_id;
 
-        return view('account_manage.modal_update', compact('account_data', 'select_client_id'));
+        // 追加通知先アドレス一覧を取得
+        $additional_mail_addresses = $this->D_ClientAccountAddMailAddress_repository->getAddMailAddressByAccountId($request->account_id);
+        $additional_mail_addresses_array = $additional_mail_addresses->pluck('mail_address')->toArray();
+
+        return view('account_manage.modal_update', compact(
+            'account_data',
+            'select_client_id',
+            'additional_mail_addresses_array'
+        ));
     }
 
     /**
@@ -146,9 +177,20 @@ class AccountManageController extends Controller
         ];
 
         try {
+            DB::beginTransaction();
+
+            // アカウント情報を更新
             $this->D_ClientAccount_repository->updateAccount($account_data);
+
+            // 追加通知先アドレスを更新
+            $additional_mail_addresses = $request->modal_additional_mail_addresses ?? [];
+            $this->D_ClientAccountAddMailAddress_repository->saveAddMailAddresses($request->modal_id, $additional_mail_addresses);
+
+            DB::commit();
+
             $client_id = $request->select_client_id;
         } catch (\Exception $e) {
+            DB::rollBack();
             if ($request->ajax()) {
                 return response()->json(['success' => false, 'message' => '更新に失敗しました。'], 422);
             }
@@ -190,8 +232,17 @@ class AccountManageController extends Controller
         $client_id = config('const.account_manage.ALL_CLIENT_ID');
 
         try {
+            DB::beginTransaction();
+
             $client_id = $request->select_client_id;
+
+            // 追加通知先アドレスを削除
+            $this->D_ClientAccountAddMailAddress_repository->deleteAllAddMailAddresses($request->account_id);
+
+            // アカウントを削除
             $this->D_ClientAccount_repository->deleteClientAccount($request->account_id);
+
+            DB::commit();
 
             return redirect()->route('account_manage.index')->with(
                 [
@@ -200,6 +251,7 @@ class AccountManageController extends Controller
                 ]
             );
         } catch (\Exception $e) {
+            DB::rollBack();
             return redirect()->route('account_manage.index')
                 ->withErrors(['errors' => '削除に失敗しました'])
                 ->with(['client_id' => $client_id]);

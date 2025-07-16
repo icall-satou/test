@@ -40,6 +40,8 @@ class AccountUpdateRequest extends FormRequest
                         return $query->where('email', '!=', $this->input('modal_email'));
                     }),
             ],
+            'modal_additional_mail_addresses' => ['nullable', 'array', 'max:' . config('const.account_manage.ADD_MAIL_ADDRESS_MAX_COUNT')], // 最大件数制限
+            'modal_additional_mail_addresses.*' => ['nullable', 'string', 'email', 'max:255', 'distinct'], // 各メールアドレスのバリデーション（重複チェック含む）
             'modal_password' => ['required', 'max:255', 'confirmed', 'min:8', 'regex:/^[\x21-\x7E]+$/'],
             'modal_client_id' => ['required', 'integer', 'exists:ipax_client_manage.M_Client,client_id'],
             'modal_role' => ['required', 'integer', Rule::in(array_values(config("const.ROLE_LIST")))],
@@ -62,6 +64,10 @@ class AccountUpdateRequest extends FormRequest
             'modal_email.max' => 'メールアドレスは255文字以内で入力してください。',
             'modal_email.unique' => 'メールアドレスは既に使用されています。',
             'modal_email.*' => 'メールアドレスにエラーがあります。',
+            'modal_additional_mail_addresses.max' => '追加通知先アドレスは' . config('const.account_manage.ADD_MAIL_ADDRESS_MAX_COUNT') . '件まで登録できます。',
+            'modal_additional_mail_addresses.*.email' => '追加通知先アドレスの形式が不正です。',
+            'modal_additional_mail_addresses.*.max' => '追加通知先アドレスは255文字以内で入力してください。',
+            'modal_additional_mail_addresses.*.distinct' => '追加通知先アドレスに重複があります。',
             'modal_password.required' => 'パスワードは必須です。',
             'modal_password.max' => 'パスワードは255文字以内で入力してください。',
             'modal_password.confirmed' => 'パスワードとパスワード確認が一致しません。',

@@ -1,6 +1,6 @@
 ---
 description: フロントエンドコーディングルール
-globs: resources/**/*, public/**/*
+globs: resources/**/*,public/**/*
 alwaysApply: false
 ---
 - このファイルを参照したら、「frontend-rulesを読み込みました。」と返答時の冒頭に加えてください。

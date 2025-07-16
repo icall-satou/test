@@ -145,6 +145,22 @@
                             <div class="col-12">
                                 <div class="form-group row mb-3">
                                     <div class="col-4 col-xl-4">
+                                        {{ Form::label('additional_mail_addresses', '追加通知先アドレス', ['class' => 'col-form-label font-weight-normal']) }}
+                                    </div>
+                                    <div class="col-8 col-xl-8">
+                                        <x-dynamic-input
+                                            fieldName="additional_mail_addresses"
+                                            :values="old('additional_mail_addresses', [''])"
+                                            placeholder=""
+                                            :maxItems="config('const.account_manage.ADD_MAIL_ADDRESS_MAX_COUNT')"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-group row mb-3">
+                                    <div class="col-4 col-xl-4">
                                         {{ Form::label('password', 'パスワード', ['class' => 'col-form-label font-weight-normal']) }}
                                     </div>
                                     <div class="col-8 col-xl-8">
@@ -252,6 +268,7 @@
                     <th class="bg-white font-weight-normal">顧客名</th>
                     <th class="bg-white font-weight-normal">ログイン名</th>
                     <th class="bg-white font-weight-normal">メールアドレス</th>
+                    <th class="bg-white font-weight-normal">追加通知先アドレス</th>
                     <th class="bg-white font-weight-normal">パスワード</th>
                     <th class="bg-white font-weight-normal">権限</th>
                     <th class="bg-white font-weight-normal">メモ</th>
