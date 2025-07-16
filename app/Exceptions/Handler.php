@@ -32,8 +32,8 @@ class Handler extends ExceptionHandler
      */
     protected $dontFlash = [
         'current_password',
-        'password',
-        'password_confirmation',
+        // 'password', oldでパスワードの入力を保持するため
+        // 'password_confirmation',
     ];
 
     /**
