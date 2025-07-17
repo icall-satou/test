@@ -253,7 +253,21 @@ Route::group(['middleware' => 'auth'], function () {
             // ajaxでデータを取得
             Route::post('/warmup_setting_history/data', 'WarmupSettingHistory\WarmupSettingHistoryController@data')->name('warmup_setting_history.data');
 
+            // 「通知先選択」画面
+            Route::get('/notification_select/{category}/{id}', 'NotificationSelect\NotificationSelectController@index')->name('notification_select.index');
+            Route::post('/notification_select/modal/content_edit', 'NotificationSelect\NotificationSelectController@modalContentEdit')->name('notification_select.content_edit_modal');
+
+            // 「最終確認」画面
+            Route::post('/notification_select/check', 'NotificationSelect\CheckNotificationSelectController@index')->name('notification_select.check');
+
+            // 「送信処理」
+            Route::post('/notification_select/send', 'NotificationSelect\SendNotificationController@send')->name('notification_select.send');
+
         });
+
+        // 「アカウント情報」画面
+        Route::get('/account_info/{account_id?}', 'AccountInfo\AccountInfoController@index')->name('account_info.index');
+        Route::post('/account_info/update', 'AccountInfo\AccountInfoController@update')->name('account_info.update');
     });
 });
 

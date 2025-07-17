@@ -90,6 +90,16 @@ class D_ClientAccountRepository implements D_ClientAccountRepositoryInterface
     }
 
     /**
+     * 複数の指定アカウントの取得
+     * @param array $ids アカウントIDの配列
+     * @return object
+     */
+    public function getAccountsByIds(array $ids)
+    {
+        return D_ClientAccount::with('client')->whereIn('id', $ids)->get()->sortBy('client.client_name');
+    }
+
+    /**
      * アカウント更新
      * @param array $data
      * @return void

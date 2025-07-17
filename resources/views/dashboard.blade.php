@@ -153,6 +153,9 @@
                                                 <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/emergency-announcement/{{ $data->id }}")'>
                                                     編集
                                                 </button>
+                                                <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn" value="{{ $data->id }}">
+                                                    通知
+                                                </button>
                                                 <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
                                                     削除
                                                 </button>
@@ -182,6 +185,9 @@
                                             @can('manage_auth')
                                                 <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/announcement/{{ $data->id }}")'>
                                                     編集
+                                                </button>
+                                                <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn" value="{{ $data->id }}">
+                                                    通知
                                                 </button>
                                                 <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
                                                     削除
@@ -274,6 +280,10 @@
                 @foreach (array_unique($errors->all()) as $error)
                     toastr.error('{{ $error }}');
                 @endforeach
+            @endif
+            // 成功メッセージ表示
+            @if (session('message'))
+                toastr.success('{{ session('message') }}');
             @endif
 
             // 各キャリアの着弾成功率のグラフを表示する処理（LineChart）
@@ -598,6 +608,24 @@
                 // 非同期の登録/更新/削除処理
                 handleCategoryAction(action, id, category_id, category_name, data);
             });
+
+            @can('manage_auth')
+                // 通知選択用定数 {1:'emergency',3:'announcement'} をJSに渡す
+                const announceTypeMap = @json(config('const.notification_select.ANNOUNCE_TYPE'));
+
+                $(document).on('click', '.notify-btn', function (e) {
+                    e.stopPropagation();
+                    const id = $(this).val();
+                    const category_id = $(this).closest('.category').data('category-id');
+                    const category = announceTypeMap[category_id];
+
+                    if (category) {
+                        window.location.href = `/notification_select/${category}/${id}`;
+                    } else {
+                        toastr.error('カテゴリ判定に失敗しました。');
+                    }
+                });
+            @endcan
         });
 
         // グラフ生成関数
@@ -772,6 +800,9 @@
                                                 <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/emergency-announcement/${response.id}")'>
                                                     編集
                                                 </button>
+                                                <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn" value="${response.id}">
+                                                    通知
+                                                </button>
                                                 <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
                                                     削除
                                                 </button>
@@ -812,6 +843,9 @@
                                             @can('manage_auth')
                                                 <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/announcement/${response.id}")'>
                                                     編集
+                                                </button>
+                                                <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn" value="${response.id}">
+                                                    通知
                                                 </button>
                                                 <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
                                                     削除

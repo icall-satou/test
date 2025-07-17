@@ -53,6 +53,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\iPAX_Client_Manage\Client\D_SettingMailRepository::class
         );
         $this->app->bind(
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountAddMailAddressRepositoryInterface::class,
+            \App\Repositories\iPAX_Client_Manage\Client\D_ClientAccountAddMailAddressRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\iPAX_SELECT\L_ReplaceDomainRepositoryInterface::class,
             \App\Repositories\iPAX_SELECT\L_ReplaceDomainRepository::class
         );
@@ -206,6 +210,10 @@ class AppServiceProvider extends ServiceProvider
         // adminlteのオリジナルのビューをカスタムビューに差し替え
         View::composer('adminlte::partials.navbar.navbar', function ($view) use ($adminlte) {
             $view->setPath(resource_path('views/custom_adminlte/navbar.blade.php'));
+            $view->with('adminlte', $adminlte); // 必要なデータを注入
+        });
+        View::composer('adminlte::partials.navbar.menu-item-dropdown-user-menu', function ($view) use ($adminlte) {
+            $view->setPath(resource_path('views/custom_adminlte/menu-item-dropdown-user-menu.blade.php'));
             $view->with('adminlte', $adminlte); // 必要なデータを注入
         });
     }
