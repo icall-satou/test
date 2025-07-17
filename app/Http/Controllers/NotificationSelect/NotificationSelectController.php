@@ -73,6 +73,10 @@ class NotificationSelectController extends Controller
             $notification->title = config('const.notification_select.EMERGENCY_TITLE');
         }
 
+        // 改行を<br>タグに変換 & スクリプトタグを削除
+        $notification->title = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $notification->title);
+        $notification->message = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $notification->message);
+
         // 顧客一覧取得（顧客管理画面と同じロジック）
         $client_manage_data  = $this->clientAccountRepository->getClientManage();
         $client_manage_array = $client_manage_data->toArray();

@@ -74,22 +74,22 @@ class RocketChatService
      * @param int         $hour       インターバル（時間）
      * @return void
      */
-    public function checkTimeSend(string $rocketStr, int $channel = 99, string $cache_key = 'rocket_chat', int $hour = 1): void
-    {
-        // 9時以降は即送信対象
-        if (idate('H') < 9) {
-            return;
-        }
+    // public function checkTimeSend(string $rocketStr, int $channel = 99, string $cache_key = 'rocket_chat', int $hour = 1): void
+    // {
+    //     // 9時以降は即送信対象
+    //     if (idate('H') < 9) {
+    //         return;
+    //     }
 
-        $interval = $hour * 60 * 60; // インターバルを秒に変換
-        $cache_key = sprintf('%s:%s', $cache_key, $channel);
-        $last_sent = Cache::get($cache_key); // デフォルトでstorage/framework/cache/data/ に保存される
+    //     $interval = $hour * 60 * 60; // インターバルを秒に変換
+    //     $cache_key = sprintf('%s:%s', $cache_key, $channel);
+    //     $last_sent = Cache::get($cache_key); // デフォルトでstorage/framework/cache/data/ に保存される
 
-        if (!$last_sent || (time() - $last_sent) >= $interval) {
-            // 送信
-            $this->sendToChat($rocketStr, $channel);
-            // 送信時間を記録
-            Cache::put($cache_key, time(), $interval); // 第三引数でキャッシュの有効期限を設定
-        }
-    }
+    //     if (!$last_sent || (time() - $last_sent) >= $interval) {
+    //         // 送信
+    //         $this->sendToChat($rocketStr, $channel);
+    //         // 送信時間を記録
+    //         Cache::put($cache_key, time(), $interval); // 第三引数でキャッシュの有効期限を設定
+    //     }
+    // }
 }

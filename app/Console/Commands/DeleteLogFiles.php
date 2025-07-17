@@ -50,7 +50,9 @@ class DeleteLogFiles extends Command
                 }
                 // タイムスタンプ判定
                 if ($fileInfo->getMTime() < $threshold) {
-                    @unlink($fileInfo->getRealPath());
+                    if (!unlink($fileInfo->getRealPath())) {
+                        \Log::error('DeleteLogFiles: ファイル削除失敗: ' . $fileInfo->getRealPath());
+                    }
                 }
             }
         } catch (\Exception $e) {

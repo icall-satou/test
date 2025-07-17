@@ -44,7 +44,10 @@ class DeleteBounceMailCurFiles extends Command
                 }
 
                 if (filemtime($path) < $threshold) {
-                    @unlink($path);
+                    // 失敗時でもログに書き込む
+                    if (!unlink($path)) {
+                        File::append($log_file, 'ファイル削除失敗: ' . $path . PHP_EOL);
+                    }
                 }
             }
         } catch (\Exception $e) {

@@ -580,22 +580,22 @@
                 switch (category_id) {
                     // 緊急連絡
                     case {{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}:
-                        message = $('textarea[name="emergency_message"]').val();
+                        message = $('textarea[name="emergency_message"]').val().replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
                         category_name = 'emergency-announcement';
                         data.emergency_message = message;
                         break;
 
                         // 管理者通知
                     case {{ config('const.dashboard.ANNOUNCE_TYPE.CLIENT') }}:
-                        message = $('textarea[name="client_message"]').val();
+                        message = $('textarea[name="client_message"]').val().replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
                         category_name = 'client-announcement';
                         data.client_message = message;
                         break;
 
                         // お知らせ
                     case {{ config('const.dashboard.ANNOUNCE_TYPE.ANNOUNCEMENT') }}:
-                        title = $('input[name="announcement_title"]').val();
-                        message = $('textarea[name="announcement_message"]').val();
+                        title = $('input[name="announcement_title"]').val().replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
+                        message = $('textarea[name="announcement_message"]').val().replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
                         category_name = 'announcement';
                         data.announcement_title = title;
                         data.announcement_message = message;

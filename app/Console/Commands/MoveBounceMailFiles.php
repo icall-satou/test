@@ -55,8 +55,10 @@ class MoveBounceMailFiles extends Command
                 }
 
                 // ファイル移動
-                if (@rename($from, $to)) {
+                if (rename($from, $to)) {
                     $move_flag = true;
+                } else {
+                    File::append($log_file, 'ファイル移動失敗: ' . $from . ' → ' . $to . PHP_EOL);
                 }
             }
 

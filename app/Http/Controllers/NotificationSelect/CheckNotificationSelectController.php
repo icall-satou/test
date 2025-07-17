@@ -84,10 +84,47 @@ class CheckNotificationSelectController extends Controller
         $account_ids = $client_manage_data->pluck('id')->all();
         $add_mail_address_group = $this->addMailRepository->getAddMailAddressByAccountIds($account_ids);
 
-        $clients = $client_manage_data->map(function ($item) {
-            return $item->client;
-        });
+        // 顧客単位の商材利用状況を計算する
+        $usage_status = $this->calculateUsageStatus($client_manage_data);
 
+        // アカウント情報を構築する
+        $selected_accounts_info = $this->buildSelectedAccountsInfo($client_manage_data, $add_mail_address_group, $usage_status);
+
+        // --- 送信データをセッションに保持 ---
+        // 既存の通知セッションをクリア
+        session()->forget('notification_send');
+
+        // メールアドレス => メタ情報 マップ生成 (メール送信処理用)
+        $address_meta = $this->createAddressMeta($selected_accounts_info);
+
+        // セッションに保存
+        session([
+            'notification_send' => [
+                'address_meta' => $address_meta,
+                'ins_date'     => $ins_date,
+                'subject'      => $title,
+                'message'      => $message,
+            ],
+        ]);
+
+        return view('notification_select.check', compact(
+            'category',
+            'is_emergency',
+            'title',
+            'message',
+            'selected_accounts_info',
+        ));
+    }
+
+
+    /**
+     * 顧客管理データから各顧客の利用状況を計算します。
+     *
+     * @param \Illuminate\Support\Collection $client_manage_data
+     * @return array 各顧客の利用状況の配列（client_idをキーとする）
+     */
+    private function calculateUsageStatus($client_manage_data)
+    {
         $usage_status = [];
         $client_list = [
             'CHECK+',
@@ -97,7 +134,11 @@ class CheckNotificationSelectController extends Controller
             'CLEAN+',
         ];
 
-        // 顧客単位の商材利用状況を算出
+        // 顧客管理データから顧客データを取得
+        $clients = $client_manage_data->map(function ($item) {
+            return $item->client;
+        });
+
         foreach ($clients as $client) {
             if (!$client) {
                 continue;
@@ -138,8 +179,21 @@ class CheckNotificationSelectController extends Controller
                 }
             }
         }
+        return $usage_status;
+    }
 
-        // アカウント情報を取得
+
+    /**
+     * 顧客管理データと追加メール情報、利用状況から通知用のアカウント情報を構築します。
+     *
+     * @param \Illuminate\Support\Collection $client_manage_data
+     * @param array $add_mail_address_group
+     * @param array $usage_status
+     * @return array 通知対象のアカウント情報配列
+     */
+    private function buildSelectedAccountsInfo($client_manage_data, $add_mail_address_group, $usage_status)
+    {
+        $selected_accounts_info = [];
         foreach ($client_manage_data as $account) {
             $client_id = $account->client_id;
             $account_id = $account->id;
@@ -172,12 +226,18 @@ class CheckNotificationSelectController extends Controller
 
             $selected_accounts_info[] = $info;
         }
+        return $selected_accounts_info;
+    }
 
-        // --- 送信データをセッションに保持 ---
-        // 既存の通知セッションをクリア
-        session()->forget('notification_send');
 
-        // メールアドレス => メタ情報 マップ生成 (メール送信処理用)
+    /**
+     * 通知用アカウント情報からメールアドレスをキーとしたメタ情報のマップを生成します。
+     *
+     * @param array $selected_accounts_info
+     * @return array メールアドレスをキーとしたメタ情報の配列
+     */
+    private function createAddressMeta($selected_accounts_info)
+    {
         $address_meta = [];
         foreach ($selected_accounts_info as $info) {
             // メインアドレス
@@ -205,23 +265,6 @@ class CheckNotificationSelectController extends Controller
                 ];
             }
         }
-
-        // セッションに保存
-        session([
-            'notification_send' => [
-                'address_meta' => $address_meta,
-                'ins_date'     => $ins_date,
-                'subject'      => $title,
-                'message'      => $message,
-            ],
-        ]);
-
-        return view('notification_select.check', compact(
-            'category',
-            'is_emergency',
-            'title',
-            'message',
-            'selected_accounts_info',
-        ));
+        return $address_meta;
     }
 }
