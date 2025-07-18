@@ -15,10 +15,15 @@ switch ($attributes->get('calendar_type')) {
         $placeholder = config('const.CALENDAR_PLACEHOLDER.MINUTE');
         $input_mask_placeholder = config('const.CALENDAR_INPUT_MASK_PLACEHOLDER.MINUTE');
         break;
+    case config('const.CALENDAR_TYPE.HOUR_ONLY'):
+        // 時間のみの場合
+        $placeholder = config('const.CALENDAR_PLACEHOLDER.HOUR_ONLY');
+        $input_mask_placeholder = config('const.CALENDAR_INPUT_MASK_PLACEHOLDER.HOUR_ONLY');
+        break;
 }
 @endphp
 
-<div class="input-group date" id="{{ $id }}" data-target-input="nearest">
+<div class="input-group date timepicker" id="{{ $id }}" data-target-input="nearest">
     {{ Form::text($name, old($name, $attributes->get('post_data') ?? ''), ['class' => 'form-control datetimepicker-input', 'data-target' => '#' . $id, 'autocomplete' => 'off', 'placeholder' => $placeholder]) }}
     <div class="input-group-append" data-target = "#{{ $id }}" data-toggle = 'datetimepicker'>
         <div class="input-group-text"><i class="fa fa-calendar"></i></div>
@@ -67,6 +72,19 @@ switch ($attributes->get('calendar_type')) {
                     locale: 'ja',
                     sideBySide: true,
                     stepping: 5,
+                    useCurrent: false,
+                });
+                @break
+
+            // 時間のみの場合
+            @case(config('const.CALENDAR_TYPE.HOUR_ONLY'))
+                @php $inputFormat = "HH:MM" @endphp
+
+                // 時間のみのピッカー初期化（stepping:1で分を保持）
+                $('#{{ $id }}').datetimepicker({
+                    format: 'HH:mm',
+                    locale: 'ja',
+                    stepping: 1,
                     useCurrent: false,
                 });
                 @break

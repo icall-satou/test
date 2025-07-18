@@ -9,9 +9,10 @@ interface BounceUsersRepositoryInterface
      * @param  int      $limit_cnt          取得するレコード数（0を指定すると全て取得）
      * @param  string   $client_code        顧客コード
      * @param  array    $where_param        検索条件
+     * @param  int      $page_number        ページ番号（カスタムする場合は指定）
      * @return object                       bounce_usersコレクションの検索結果
      */
-    public function getOptBounceDataBySearchForm($limit_cnt, $client_code, $where_param);
+    public function getOptBounceDataBySearchForm($limit_cnt, $client_code, $where_param, $page_number = null);
 
     /**
      * 「bounce_users」「bounce_users_detail」「awsサプレッションリスト」から指定のメールアドレスのデータを削除する

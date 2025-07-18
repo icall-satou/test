@@ -10,9 +10,10 @@ interface D_UploadCsvFileRepositoryInterface
      * @param  int      $limit_cnt          取得するレコード数
      * @param  array    $where_param        検索条件
      * @param  int      $cleaning_server_id クリーニングサーバーID
+     * @param  int|null $page_number        ページ番号（DataTable用、nullの場合は通常のpaginate）
      * @return object                       D_UploadCsvFileのCollection
      */
-    public function getLatestUploadCsvCleaningSearchForm($client_code, $limit_cnt, $where_param, $cleaning_server_id);
+    public function getLatestUploadCsvCleaningSearchForm($client_code, $limit_cnt, $where_param, $cleaning_server_id, $page_number = null);
 
     /**
      * 指定されたアップロードCSVデータをログIDから取得する

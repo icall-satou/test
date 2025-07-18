@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 use App\Models\iPAX_Client_Manage\D_ClientRole;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CsvCleaningController extends Controller
 {
@@ -63,7 +65,7 @@ class CsvCleaningController extends Controller
         $this->M_ClientRepository = $M_ClientRepository;
         $this->M_ClientCodeRepository = $M_ClientCodeRepository;
         $this->DBReference_M_ClientCodeRepository = $DBReference_M_ClientCodeRepository;
-        $this->sfp_copy_str = config('const.csv_cleaning.SPF_START') . ' ' . implode(' ', array_map(function($item) {
+        $this->sfp_copy_str = config('const.csv_cleaning.SPF_START') . ' ' . implode(' ', array_map(function ($item) {
             return 'include:' . $item;
         }, config('const.csv_cleaning.SPF_INCLUDE'))) . ' ' . config('const.csv_cleaning.SPF_END');
     }
@@ -102,15 +104,26 @@ class CsvCleaningController extends Controller
             abort(403);
         }
 
+        // セッションキー
+        $search_key = 'csv_cleaning_search';
+        $page_num_key = 'csv_cleaning_page_num_' . $client_code; // 現状削除等の操作がないため使用していない
+        $sort_column_key = 'sort_column_csv_cleaning_' . $client_code;
+        $sort_order_key = 'sort_order_csv_cleaning_' . $client_code;
+
+        if (empty($request->change_client_code)) {
+            // アクセス時にセッションを削除
+            $request->session()->forget($search_key);
+            $request->session()->forget($page_num_key);
+            $request->session()->forget($sort_column_key);
+            $request->session()->forget($sort_order_key);
+        }
+
         // 顧客コードからM_CinentCodeの情報を取得
         $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_id, $client_code);
         // AWSクリーニングを使用するかどうかのフラグを取得する
         $use_awscleaning = intval($clientcode_info->use_awscleaning);
         // 利用するクリーニングサーバーIDを取得する
         $cleaning_server_id = $clientcode_info->cleaning_server_id;
-        // 表示データを取得
-        $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
-        $upload_csv_data_paginate = $this->paginate;
         // 「クレームアドレス疑惑を除外」項目の表示フラグを取得する
         $use_claim_list = $this->getUseClaimList($client_code);
 
@@ -120,14 +133,12 @@ class CsvCleaningController extends Controller
         $upload_flag = false;
 
         return view('csv_cleaning.index', compact(
-            'upload_csv_show_data',
             'input_data',
             'csv_download_type_value',
             'client_code',
             'use_awscleaning',
             'set_sfp_copy_str',
             'upload_flag',
-            'upload_csv_data_paginate',
             'use_claim_list'
         ));
     }
@@ -294,9 +305,6 @@ class CsvCleaningController extends Controller
             // アップロード完了フラグ
             $upload_flag = true;
         }
-        // 表示データを取得
-        $upload_csv_show_data = $this->getUploadCsvShowData($client_code, $cleaning_server_id);
-        $upload_csv_data_paginate = $this->paginate;
 
         // 「クレームアドレス疑惑を除外」項目の表示フラグを取得する
         $use_claim_list = $this->getUseClaimList($client_code);
@@ -304,14 +312,12 @@ class CsvCleaningController extends Controller
         $set_sfp_copy_str = $this->sfp_copy_str;
 
         return view('csv_cleaning.index', compact(
-            'upload_csv_show_data',
             'input_data',
             'csv_download_type_value',
             'client_code',
             'use_awscleaning',
             'set_sfp_copy_str',
             'upload_flag',
-            'upload_csv_data_paginate',
             'use_claim_list'
         ));
     }
@@ -407,5 +413,212 @@ class CsvCleaningController extends Controller
         }
 
         return $use_claim_list;
+    }
+
+    /**
+     * ajaxでデータを取得
+     * 画面内のページング・ソートに対応
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function data(Request $request)
+    {
+        if (session()->has('fatal_error') || !$request->ajax()) {
+            // エラーが発生している場合はエラー
+            return response()->json([]);
+        }
+
+        $user = Auth::user();
+        $client_id = $user->client_id;
+        $client_code = $request->client_code;
+
+        // DataTablesパラメータを取得
+        $draw = $request->input('draw', 1);
+        $order = $request->input('order', []);
+        $order = $order[0] ?? []; // 整形
+        $page = (int)$request->input('page', 1); // start/lengthから計算されたページ番号
+
+        // 権限チェック（サーバーサイドで毎回実行）
+        $can_clean_view = Gate::allows('auth_view', 'CLEAN');
+        $can_clean_additional_update = Gate::allows('auth_additional_update', 'CLEAN');
+
+        // セッションキー
+        $sort_column_key = 'sort_column_csv_cleaning_' . $client_code;
+        $sort_order_key = 'sort_order_csv_cleaning_' . $client_code;
+        $display_count_key = 'csv_cleaning_display_count_' . $client_code;
+        $page_num_key = 'csv_cleaning_page_num_' . $client_code; // 現状削除等の操作がないため使用していない
+
+        /**
+         * ソート条件
+         */
+        $sort_column_id = config('const.csv_cleaning.CSV_CLEANING_DATA_VIEW_ITEM_SORT.log_id'); // デフォルト
+        if (isset($order['column'])) {
+            $sort_column_id = (int)$order['column'];
+        }
+        $sort_column_mapping = array_flip(config('const.csv_cleaning.CSV_CLEANING_DATA_VIEW_ITEM_SORT'));
+
+        // カラムIDから項目名を取得
+        $sort_column_name = $sort_column_mapping[$sort_column_id] ?? 'log_id';
+        $sort_order = $order['dir'] ?? 'desc';
+
+        // ソート条件をwhere_paramに追加
+        $where_param['sort_column'] = $sort_column_name;
+        $where_param['sort_order'] = $sort_order;
+
+        /**
+         * 表示件数
+         */
+        $display_count = $request->input('length', config('const.csv_cleaning.LIST_LIMIT_CNT')); // デフォルト100件
+
+        /**
+         * セッションに保存
+         */
+        session()->put($sort_column_key, $sort_column_id); // このソートをbladeで初期値として設定
+        session()->put($sort_order_key, $sort_order);
+        session()->put($display_count_key, $display_count);
+        session()->put($page_num_key, $page);
+
+        // 顧客コードからM_ClientCodeの情報を取得
+        $clientcode_info = $this->M_ClientCodeRepository->getClientCode($client_id, $client_code);
+        // 利用するクリーニングサーバーIDを取得する
+        $cleaning_server_id = $clientcode_info->cleaning_server_id;
+
+        /**
+         * データ取得
+         */
+        $upload_csv_data = $this->D_UploadCsvFileRepository->getLatestUploadCsvCleaningSearchForm(
+            $client_code,
+            $display_count,
+            $where_param,
+            $cleaning_server_id,
+            $page
+        );
+
+        // Ajaxリクエストの場合はJSON形式で返す
+        $formatted_data = [];
+
+        foreach ($upload_csv_data as $value) {
+            // 「処理状況」項目の文言設定
+            $status_name = $this->setStatusDisplay(intval($value['cancel']), intval($value['pause']), intval($value['status']));
+
+            // 「DL状況」項目の文言設定
+            $dl_status_name = $value['first_dl_date'] ? config("const.csv_cleaning.DL_STATUS_YES_NAME") : config("const.csv_cleaning.DL_STATUS_NO_NAME");
+
+            // 処理完了データカラムの内容生成
+            $process_data_html = $this->generateProcessDataHtml($value, $client_code, $can_clean_view);
+
+            // 操作カラムの内容生成
+            $action_html = $this->generateActionHtml($value, $client_code, $can_clean_additional_update);
+
+            $formatted_data[] = [
+                'log_id' => $value['log_id'],
+                'created_at' => Carbon::parse($value['created_at'])->format('Y-m-d H:i:s'),
+                'csvfile_name' => $value['csvfile_name'],
+                'complete_count' => $value['complate_count'] . '/' . $value['data_count'],
+                'status' => $status_name,
+                'dl_status' => $dl_status_name,
+                'complate_date' => $value['complate_date'],
+                'resultnotice_address' => implode('<br>', explode(',', $value['resultnotice_address'])),
+                'process_data' => $process_data_html,
+                'action' => $action_html
+            ];
+        }
+
+        // DataTablesのサーバーサイド処理が期待するJSON形式で返す
+        return response()->json([
+            'draw' => intval($draw),
+            'recordsTotal' => $upload_csv_data->total(),
+            'recordsFiltered' => $upload_csv_data->total(),
+            'data' => $formatted_data,
+            'current_page' => $upload_csv_data->currentPage(),
+            'last_page' => $upload_csv_data->lastPage()
+        ]);
+    }
+
+    /**
+     * 処理完了データカラムのHTML生成
+     *
+     * @param array $data データ配列
+     * @param string $client_code 顧客コード
+     * @param bool $can_clean_view 表示権限
+     * @return string HTML文字列
+     */
+    private function generateProcessDataHtml($data, $client_code, $can_clean_view)
+    {
+        // 処理完了フラグ
+        $disabled = $data['status'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') ? 'disabled' : '';
+
+        // AWSクリーニングの設定を取得
+        $is_aws_check = config('const.csv_cleaning.USE_CSVCLEANING_AWSCHECK') === true;
+        $is_clean_plus = $this->M_ClientCodeRepository
+            ->getClientCode(Auth::user()->client_id, $client_code)
+            ->use_awscleaning === config('const.csv_cleaning.CLEANING_TYPE_CLEAN_PLUS');
+
+        if ($is_aws_check && $is_clean_plus) {
+            // AWSクリーニングの設定がある場合はAWSクリーニングの設定を取得
+            $download_options = config('const.csv_cleaning.CSV_USEAWS_DOWNLOAD_TYPE_RADIO_LIST');
+        } else {
+            // AWSクリーニングの設定がない場合はAWSクリーニングの設定を取得
+            $download_options = config('const.csv_cleaning.CSV_NOUSEAWS_DOWNLOAD_TYPE_RADIO_LIST');
+        }
+
+        // ダウンロードオプションのHTML生成
+        $select_html = '<select class="form-control flex-fill" id="csv_download_type' . $data['log_id'] . '">';
+        foreach ($download_options as $key => $value) {
+            $select_html .= '<option value="' . $key . '">' . $value . '</option>';
+        }
+        $select_html .= '</select>';
+
+        // ダウンロードボタンの無効化フラグ
+        $button_disabled = $can_clean_view && !$disabled ? '' : 'disabled';
+
+        // ダウンロードボタンのHTML生成
+        return '<div class="d-flex">' . $select_html .
+            '<button class="btn btn-block bg-gradient-dark btn-xs col-4 ml-2" type="button" ' .
+            'onclick="csvDownload(' . $data['log_id'] . ', \'' . $client_code . '\', ' . $data['dlkey_input_type'] . ')" ' .
+            $button_disabled . '>結果CSV DL</button></div>';
+    }
+
+    /**
+     * 操作カラムのHTML生成
+     *
+     * @param array $data データ配列
+     * @param string $client_code 顧客コード
+     * @param bool $can_clean_additional_update 更新権限
+     * @return string HTML文字列
+     */
+    private function generateActionHtml($data, $client_code, $can_clean_additional_update)
+    {
+        $dlkey_disabled = ($data['status'] !== config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') ||
+            $data['dlkey_input_type'] === config('const.csv_cleaning.DLKEY_INPUT_TYPE_OFF')) ? 'disabled' : '';
+
+        $pause_cancel_disabled = ($data['status'] === config('const.csv_cleaning.STATUS_LIST_CSVUPLOADCOMPLETE') ||
+            $data['cancel'] === config('const.csv_cleaning.CANCEL_YES')) ? 'disabled' : '';
+
+        $dlkey_button_disabled = $can_clean_additional_update && !$dlkey_disabled ? '' : 'disabled';
+        $pause_button_disabled = $can_clean_additional_update && !$pause_cancel_disabled ? '' : 'disabled';
+        $cancel_button_disabled = $can_clean_additional_update && !$pause_cancel_disabled ? '' : 'disabled';
+
+        $pause_text = $data['pause'] === config('const.csv_cleaning.PAUSE_NO') ? '一時停止' : '再開';
+        $pause_type = $data['pause'] === config('const.csv_cleaning.PAUSE_NO') ? '0' : '1';
+
+        $html = '<button class="btn btn-block bg-gradient-dark btn-xs mb-2" type="button" ' .
+            'onclick="dlkeyDelivery(' . $data['log_id'] . ', \'' . $client_code . '\')" ' .
+            $dlkey_button_disabled . '>DLkey再送</button>';
+
+        $html .= '<button class="btn btn-block bg-gradient-dark btn-xs mb-2" id="btn_pause' . $data['log_id'] . '" type="button" ' .
+            'onclick="cleaningPause(' . $data['log_id'] . ', \'' . $client_code . '\')" ' .
+            $pause_button_disabled . '>' . $pause_text . '</button>';
+
+        $html .= '<input type="hidden" id="pause_type' . $data['log_id'] . '" value="' . $pause_type . '">';
+
+        $html .= '<button class="btn btn-block bg-gradient-danger btn-xs" id="btn_cancel' . $data['log_id'] . '" type="button" ' .
+            'onclick="cleaningCancel(' . $data['log_id'] . ', \'' . $client_code . '\')" ' .
+            $cancel_button_disabled . '>キャンセル</button>';
+
+        $html .= '<input type="hidden" id="status_value' . $data['log_id'] . '" value="' . $data['status'] . '">';
+
+        return $html;
     }
 }

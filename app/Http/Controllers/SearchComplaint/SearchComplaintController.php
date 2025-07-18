@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 
 class SearchComplaintController extends Controller
 {
@@ -45,87 +46,51 @@ class SearchComplaintController extends Controller
         $ins_date = [];                         // 苦情判定日時
         $ins_date['from'] = "";
         $ins_date['to'] = "";
-        $where_param = [];                      // 検索条件
 
         // ミドルウェアでエラーが発生した場合
         // 管理コードチェック・MongoDB接続設定のエラー
         if (session()->has('fatal_error')) {
             return view('search_complaint.index')
                 ->withErrors(['errors' => '情報の取得に失敗しました。'])
-                ->with('complaint_data_list', [])
                 ->with('mail_address', $mail_address)
                 ->with('ins_date', $ins_date)
                 ->with('client_code', $client_code)
-                ->with('search_form_close_flag', $search_form_close_flag)
-                ->with('display_count_list', [])
-                ->with('display_count_id', '');
+                ->with('search_form_close_flag', $search_form_close_flag);
         }
 
-        $method = $request->method();
-        // 初回アクセス・ページ移動
-        if ($method == self::METHOD_MODE_GET) {
-            // ページング・バリデーションエラー・削除完了時・顧客コード変更時
-            if (!empty($request->page) || session('validation_failed') || session('deleted') || !empty($request->change_client_code)) {
-                // セッションから検索条件を取得
-                $session = $request->session()->get('search_complaint');
-                if (!empty($session)) {
-                    if (empty($request->change_client_code)) {
-                        //検索フォームを折り畳むかのフラグ(trueで畳む)
-                        $search_form_close_flag = true;
-                    }
+        // セッションキー
+        $search_key = 'search_complaint';
+        $page_num_key = 'search_complaint_page_num_' . $client_code;
+        $sort_column_key = 'sort_column_search_complaint_' . $client_code;
+        $sort_order_key = 'sort_order_search_complaint_' . $client_code;
 
-                    $mail_address = $session['mail_address'];
-                    $ins_date = $session['ins_date'];
-                }
-                // 初回アクセス 又は 管理コード変更時
-            } else {
-                $request->session()->forget('search_complaint');
-                // 検索項目を初期化
-                $mail_address = "";
-                $ins_date['from'] = "";
-                $ins_date['to'] = "";
-
-                // セッションに検索条件を保存
-                $request->session()->put('search_complaint', [
-                    'mail_address' => $mail_address,
-                    'ins_date' => $ins_date,
-                ]);
-            }
-        } elseif ($method == self::METHOD_MODE_POST) {
-            if ($request->btn_search || $request->display_count) {
-                // 「検索」ボタン押下時
-                //検索フォームを折り畳むかのフラグ(trueで畳む)
-                $search_form_close_flag = true;
-
-                // フォームから検索条件を取得
-                $mail_address = $request->mail_address;
-                $ins_date = $request->ins_date;
-
-                if (!empty($ins_date['from'])) {
-                    $ins_date['from'] = Carbon::parse($request->ins_date['from'])->format('Y-m-d H:i:00');
-                }
-                if (!empty($ins_date['to'])) {
-                    $ins_date['to'] = Carbon::parse($request->ins_date['to'])->format('Y-m-d H:i:59');
-                }
-
-                // セッションに検索条件を保存
-                $request->session()->put('search_complaint', [
-                    'mail_address' => $mail_address,
-                    'ins_date' => $ins_date,
-                ]);
-            } elseif ($request->btn_csv) {
-                // 「CSV」ボタン押下時
-                $session = $request->session()->get('search_complaint');
-                if (!empty($session)) {
-                    $mail_address = $session['mail_address'];
-                    $ins_date = $session['ins_date'];
-                }
-            }
+        if (!session('deleted') && empty($request->change_client_code) && empty($request->btn_csv)) {
+            // アクセス時にセッションを削除
+            $request->session()->forget($search_key);
+            $request->session()->forget($page_num_key);
+            $request->session()->forget($sort_column_key);
+            $request->session()->forget($sort_order_key);
         }
+
+        // セッションからデータを取得
+        $session = $request->session()->get($search_key);
+        if (!empty($session)) {
+            $mail_address = $session['mail_address'];
+            $ins_date = $session['ins_date'];
+        }
+
+        // ソート条件
+        $sort_column_id = $request->session()->get($sort_column_key, config('const.search_complaint.COMPLAINT_SEARCH_DATA_VIEW_ITEM_SORT.ins_date'));
+        $sort_column_name = array_search($sort_column_id, config('const.search_complaint.COMPLAINT_SEARCH_DATA_VIEW_ITEM_SORT'));
+        $sort_order = $request->session()->get($sort_order_key, 'desc');
 
         // getComplaintDataBySearchFormに渡す検索フォームの条件
+        $where_param = [];
         $where_param['mail_address'] = $mail_address;
         $where_param['ins_date'] = $ins_date;
+        $where_param['sort_column'] = $sort_column_name;
+        $where_param['sort_order'] = $sort_order;
+        $where_param['client_code'] = $client_code;
 
         if ($request->btn_csv) {
             // 「CSV出力」ボタン押下時は、現在表示中のデータをCSV出力する
@@ -133,39 +98,143 @@ class SearchComplaintController extends Controller
             $this->createNowResultCsv($csv_data);
         }
 
-        // 表示件数
-        $display_count_array = config('const.DISPLAY_RESULT_COUNT');
-        $display_count_id = key($display_count_array); // デフォルトは100件
-        $display_count_list = array_map(function ($value) {
-            return number_format($value); // 数値をカンマ区切りにする
-        }, $display_count_array);
-
-        // セッションから表示件数を取得
-        $display_count_id = session()->get('search_complaint_display_count_' . $client_code, $display_count_id);
-
-        // display_countが選択されている場合は上書き
-        $display_count_id = $request->input('display_count', $display_count_id);
-        $display_count = config('const.DISPLAY_RESULT_COUNT.' . $display_count_id);
-
-        // セッションへの保存
-        $request->session()->put('search_complaint_display_count_' . $client_code, $display_count_id);
-
-        // 検索フォームの条件で苦情データを取得
-        $complaint_data_list = $this->complaint_users_repository->getComplaintDataBySearchForm($display_count, $client_code, $where_param);
-
-        // 一括削除用のデータを作成
-        $bulk_delete_data = ['where_param' => $where_param, 'data_count' => $complaint_data_list->total()];
-
         return view('search_complaint.index', compact(
-            'complaint_data_list',
             'mail_address',
             'ins_date',
             'client_code',
-            'search_form_close_flag',
-            'display_count_list',
-            'display_count_id',
-            'bulk_delete_data'
+            'search_form_close_flag'
         ));
+    }
+
+    /**
+     * Ajaxでデータを取得
+     * 画面内の検索・表示件数・ソートの変更に対応
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function data(Request $request)
+    {
+        if (session()->has('fatal_error') || !$request->ajax()) {
+            // 他顧客のデータを閲覧しようとしている場合はエラー
+            return response()->json([]);
+        }
+
+        $user = Auth::user();
+        $client_id = $user->client_id;
+        $client_code = $request->client_code;
+        $sort_column_id = config('const.search_complaint.COMPLAINT_SEARCH_DATA_VIEW_ITEM_SORT.ins_date'); // デフォルト：苦情判定日時
+        $sort_column_name = 'ins_date'; // デフォルト：ソート対象のカラム
+        $sort_order = 'desc'; // デフォルト：降順
+
+        // DataTablesパラメータを取得
+        $draw = $request->input('draw', 1);
+        $order = $request->input('order', []);
+        $order = $order[0] ?? []; //整形
+        $page = (int)$request->input('page', 1); // start/lengthから計算されたページ番号
+
+        // 権限チェック（サーバーサイドで毎回実行）
+        $can_opt_view = Gate::allows('auth_view', 'OPT'); // 情報表示権限
+        $can_opt_wildcard = Gate::allows('auth_view_wildcard'); // ワイルドカードフラグ
+        $manage_auth_flag = Gate::allows('manage_auth'); // アイコールIPチェック
+
+        // セッションキー
+        $sort_column_key = 'sort_column_search_complaint_' . $client_code;
+        $sort_order_key = 'sort_order_search_complaint_' . $client_code;
+        $display_count_key = 'search_complaint_display_count_' . $client_code;
+        $page_num_key = 'search_complaint_page_num_' . $client_code;
+
+        /**
+         * 検索フォームの条件
+         */
+        $where_param = [];
+        $where_param['mail_address'] = $request->input('mail_address', '');
+        $where_param['client_code'] = $client_code;
+
+        // 苦情判定日時の処理
+        $ins_date = $request->input('ins_date', []);
+        $ins_date['from'] = $ins_date['from'] ?? '';
+        $ins_date['to'] = $ins_date['to'] ?? '';
+
+        // 日付フォーマット処理
+        if (!empty($ins_date['from'])) {
+            $ins_date['from'] = Carbon::parse($ins_date['from'])->format('Y-m-d H:i:00');
+        }
+        if (!empty($ins_date['to'])) {
+            $ins_date['to'] = Carbon::parse($ins_date['to'])->format('Y-m-d H:i:59');
+        }
+        $where_param['ins_date'] = $ins_date;
+
+        /**
+         * ソート条件
+         * sort_column_id：DataTablesの仕様上、カラムを整数で管理するためのID(orderオプション)
+         * sort_column_name：検索用にjsで追加したカラム名
+         * sort_order：desc or asc
+         */
+        $where_param['sort_column'] = $request->input('sort_column', $sort_column_name); // 検索はカラム名で管理
+        $where_param['sort_order'] = $request->input('sort_order', session()->get($sort_order_key, $sort_order));
+
+        /**
+         * 表示件数
+         */
+        $display_count = $request->input('length', config('const.DISPLAY_RESULT_COUNT.1')); // デフォルト100件
+
+        /**
+         * セッションに保存
+         */
+        // sort_columnはDataTableの仕様上、整数で管理する
+        session()->put($sort_column_key, (int)($order['column'] ?? $sort_column_id)); // このソートをbladeで初期値として設定
+        session()->put($sort_order_key, $order['dir'] ?? $sort_order);
+
+        session()->put('search_complaint', [
+            'mail_address' => $where_param['mail_address'],
+            'ins_date' => $where_param['ins_date'],
+        ]);
+
+        session()->put($display_count_key, $display_count);
+        session()->put($page_num_key, $page);
+
+        /**
+         * データ取得
+         */
+        $complaint_data_list = $this->complaint_users_repository->getComplaintDataBySearchForm($display_count, $client_code, $where_param, $page);
+
+        // Ajaxリクエストの場合はJSON形式で返す
+        $formatted_data = [];
+
+        foreach ($complaint_data_list as $data) {
+            $mail_address = $data['mail_address'];
+
+            // メールアドレスのマスク処理
+            if (!$can_opt_view && !$can_opt_wildcard) {
+                // 表示権限も無く、ワイルドカードフラグが無効の場合はマスク処理
+                $mail_address = str_repeat('*', strlen($mail_address));
+            }
+
+            // アクションボタン生成
+            $action = '';
+            if ($manage_auth_flag) {
+                $action = '<button class="btn btn-block bg-gradient-danger btn-xs" onclick="getDetail(\'/search_complaint/' . $client_code . '/' . $data['_id'] . '\')">削除</button>';
+            } else {
+                $action = '<button class="btn btn-block bg-gradient-danger btn-xs" disabled>削除</button>';
+            }
+
+            $formatted_data[] = [
+                'mail_address' => $mail_address,
+                'ins_date' => $data['ins_date'] ?? '',
+                'action' => $action
+            ];
+        }
+
+        // DataTablesのサーバーサイド処理が期待するJSON形式で返す
+        return response()->json([
+            'draw' => intval($draw),
+            'recordsTotal' => $complaint_data_list->total(),
+            'recordsFiltered' => $complaint_data_list->total(),
+            'data' => $formatted_data,
+            'current_page' => $complaint_data_list->currentPage(),
+            'last_page' => $complaint_data_list->lastPage()
+        ]);
     }
 
     /**
@@ -239,7 +308,6 @@ class SearchComplaintController extends Controller
     {
         $client_code = $request->client_code;
         $where_param = $request->where_param ?? [];
-        $display_data = $where_param;
         $data_count = $request->data_count ?? 0;
         $default = '全て';
 
@@ -248,13 +316,29 @@ class SearchComplaintController extends Controller
             return response()->json(['errors' => '削除対象のデータが見つかりませんでした'], 400);
         }
 
+        // jsonで送信されているため、キーが[from]や[to]となっている
+        if (isset($where_param['ins_date[from]'])) {
+            $where_param['ins_date']['from'] = $where_param['ins_date[from]'];
+        } else {
+            $where_param['ins_date']['from'] = null;
+        }
+
+        if (isset($where_param['ins_date[to]'])) {
+            $where_param['ins_date']['to'] = $where_param['ins_date[to]'];
+        } else {
+            $where_param['ins_date']['to'] = null;
+        }
+
+        // 表示用データ
+        $display_data = $where_param;
+
         // メールアドレスを確認
-        if (!isset($display_data['mail_address'])) {
+        if (!isset($where_param['mail_address'])) {
             $display_data['mail_address'] = $default;
         }
 
         // 苦情判定日時を確認
-        if (!isset($display_data['ins_date']['from']) && !isset($display_data['ins_date']['to'])) {
+        if (!isset($where_param['ins_date']['from']) && !isset($where_param['ins_date']['to'])) {
             $display_data['ins_date'] = $default;
         }
 
@@ -283,12 +367,20 @@ class SearchComplaintController extends Controller
             return redirect()->back()->withErrors(['errors' => '削除に失敗しました']);
         }
 
-        // 苦情判定日時を調整
-        $where_param['ins_date']['from'] =
-            $where_param['ins_date']['from'] ? Carbon::parse($where_param['ins_date']['from'])->format('Y-m-d H:i:s') : null;
+        // 日付パラメータの処理とフォーマット
+        $ins_date = $where_param['ins_date'] ?? [];
+        $ins_date['from'] = $ins_date['from'] ?? '';
+        $ins_date['to'] = $ins_date['to'] ?? '';
 
-        $where_param['ins_date']['to'] =
-            $where_param['ins_date']['to'] ? Carbon::parse($where_param['ins_date']['to'])->format('Y-m-d H:i:s') : null;
+        if (!empty($ins_date['from'])) {
+            $ins_date['from'] = Carbon::parse($ins_date['from'])->format('Y-m-d H:i:00');
+        }
+        if (!empty($ins_date['to'])) {
+            $ins_date['to'] = Carbon::parse($ins_date['to'])->format('Y-m-d H:i:59');
+        }
+
+        // 検索条件を更新
+        $where_param['ins_date'] = $ins_date;
 
         try {
             // 検索条件に一致するデータを一括削除

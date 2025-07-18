@@ -12,6 +12,7 @@ class Kernel extends ConsoleKernel
         , \App\Console\Commands\TotalDailyCommand::class
         , \App\Console\Commands\DeleteCsvDownloadFiles::class
         , \App\Console\Commands\DeleteCsvUploadFiles::class
+        , \App\Console\Commands\DeleteWarmupSetting::class
     ];
 
     /**
@@ -27,6 +28,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('command:TotalDailyCommand')->dailyAt('0'.config("const.RECOUNT_TIME").':15');
         $schedule->command('command:DeleteCsvDownloadFiles')->dailyAt('00:00');
         //$schedule->command('command:DeleteCsvUploadFiles')->dailyAt('00:25');
+        $schedule->command('command:DeleteWarmupSetting')->dailyAt('00:00');
     }
 
     /**

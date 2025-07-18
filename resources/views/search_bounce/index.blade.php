@@ -6,20 +6,21 @@
 
 @stop
 @section('plugins.tempusdominus-bootstrap-4', true)
+@section('plugins.Datatables', true)
 @section('content')
     {{-- モーダルウィンドウ表示用HTML読込み --}}
     @include('util.modal')
 
-    {{ Form::open(['route' => 'search_bounce.index' , 'id' => 'search_bounce_form'])}}
-    <div class="container col-12 mx-0 pt-3">
+    <div class="container col-12 mx-0 pt-3 pb-3">
         <div class="row align-items-start">
             <div class="col-12 col-xl-8 p-0">
+                {{ Form::open(['route' => 'search_bounce.index' , 'id' => 'search_bounce_form'])}}
 
                 {{-- 検索フォーム --}}
                 @if ($search_form_close_flag)
-                    <div class="card collapsed-card">
+                    <div class="card collapsed-card" id="search_bounce_form_card">
                 @else
-                    <div class="card">
+                    <div class="card" id="search_bounce_form_card">
                 @endif
                     <div class="card-header">
                         <div class="card-title">
@@ -108,10 +109,10 @@
                                 {{ Form::button('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3', 'disabled']) }}
                                 {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
                             @else
-                                {{ Form::submit('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3']) }}
+                                {{ Form::button('検索', ['name' => 'btn_search', 'class' => 'btn bg-gradient-info col-2 mr-3', 'id' => 'search-button']) }}
                                 @if ($can_opt_view)
                                     {{-- 情報表示権限のある顧客に表示 --}}
-                                    {{ Form::submit('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2']) }}
+                                    {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'id' => 'btn_csv']) }}
                                 @else
                                     {{ Form::button('CSV出力', ['name' => 'btn_csv', 'class' => 'btn bg-gradient-dark col-2', 'disabled']) }}
                                 @endif
@@ -119,6 +120,7 @@
                         </div>
                     </div>
                 </div>
+                {{ Form::close() }}
             </div>
 
             <div class="col-12 col-xl-4 p-0 pl-xl-3">
@@ -162,209 +164,45 @@
         </div>
     </div>
 
-    {{ Form::close() }}
-
     {{-- 検索結果 --}}
-    @if (!session()->has('fatal_error') && $bounce_data_list->hasPages())
-        {{-- ページネーションがある場合 --}}
-        @if ($manage_auth_flag || $bounce_delete_flag)
-            <div class="text-right mt-3">
-                @if (session()->has('fatal_error'))
-                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
-                        一括削除
-                    </button>
-                @elseif ($bulk_delete_count > 0)
-                    {{-- 一括削除実行中 --}}
-                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
-                        一括削除
-                    </button>
-                @else
-                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4"
-                        onclick='postDetail("/search_bounce/{{ $client_code }}", @json($bulk_delete_data))'>
-                        一括削除
-                    </button>
-                @endif
-            </div>
-        @endif
+    @if (!session()->has('fatal_error'))
+        {{-- 一括削除ボタン --}}
+        <div class="text-right mb-3 mt-3">
+            <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" id="bulk-delete-btn"
+                {{-- アイコールIPでなく、一括削除フラグもない、または、一括削除データが0件の場合、一括削除ボタンを無効化 --}}
+                @if ((!$manage_auth_flag && !$bounce_delete_flag) || $bulk_delete_count !== 0) disabled @endif>
+                一括削除
+            </button>
+        </div>
     @endif
 
-    <div class="d-flex justify-content-between align-items-center @if (!session()->has('fatal_error') && (!$bounce_data_list->hasPages())) mt-5 @endif">
-        <!-- 左側のコンテンツ -->
-        <div class="d-flex align-items-center">
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50 mr-2">
-                    表示件数
-                </span>
-                <div>
-                    {{ Form::select('display_count', $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'search_bounce_form']) }}
-                </div>
-            </div>
-
-            <div class="d-flex align-items-center mr-4">
-                <span class="text-black-50">
-                    検索結果
-                </span>
-                <span class="font-weight-bold mx-1">
-                    @if(session()->has('fatal_error'))
-                        0
-                    @else
-                        {{ number_format($bounce_data_list->total()) }}
-                    @endif
-                </span>
-                <span class="text-black-50">
-                    件
-                </span>
-            </div>
-        </div>
-
-        <!-- 右側のページネーション -->
-        @if (!session()->has('fatal_error') && $bounce_data_list->hasPages())
-            <div class="mt-2">
-                {{ $bounce_data_list->links() }}
-            </div>
-        @else
-            {{-- ページネーションがない場合、一括削除ボタンを同じ位置に表示 --}}
-            @if ($manage_auth_flag || $bounce_delete_flag)
-                @if (session()->has('fatal_error'))
-                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
-                        一括削除
-                    </button>
-                @elseif ($bulk_delete_count > 0)
-                    {{-- 一括削除実行中 --}}
-                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4" disabled>
-                        一括削除
-                    </button>
-                @else
-                    <button type="button" class="btn bg-gradient-danger btn-sm mx-0 px-4"
-                        onclick='postDetail("/search_bounce/{{ $client_code }}", @json($bulk_delete_data))'>
-                        一括削除
-                    </button>
-                @endif
-            @endif
-        @endif
-    </div>
-
-    <div class="overflow-auto mw-100 @if (!session()->has('fatal_error') && !$bounce_data_list->hasPages()) mt-3 @endif">
-        <table id="bounce_data_list" class="table table-bordered table-striped @if (!session()->has('fatal_error') && $bounce_data_list->hasPages()) mb-0 @endif" style="word-break: keep-all;">
+    <div class="mw-100">
+        <table id="bounce_data_list" class="table table-bordered table-striped mb-0" style="word-break: keep-all;">
             <thead>
                 @foreach (config('const.search_bounce.BOUNCE_SEARCH_DATA_VIEW_ITEM') as $item)
                     <th class="bg-white font-weight-normal">{{ $item }}</th>
                 @endforeach
-                @if ($manage_auth_flag || $bounce_delete_flag)
-                    <th class="bg-white font-weight-normal">操作</th>
-                @endif
+                <th class="bg-white font-weight-normal">操作</th>
             </thead>
             <tbody>
-                @foreach ($bounce_data_list as $data)
-                    <tr>
-                        @if ($can_opt_view)
-                            {{-- 情報表示権限のある顧客に表示 --}}
-                            <td>{{ $data['mail_address'] }}</td>
-                        @elseif ($can_opt_wildcard)
-                            {{-- * でマスクするかどうか --}}
-                            <td>{{ $data['mail_address'] }}</td>
-                        @else
-                            <td>
-                                @for ($i = 0, $length = strlen($data['mail_address']); $i < $length; $i++)
-                                    *
-                                @endfor
-                            </td>
-                        @endif
-                        <td>{{ $data['send_date'] ?? '' }}</td>
-                        <td>
-                            @if (isset(config('const.search_bounce.TYPE_LIST')[$data['type']]))
-                                {{ config('const.search_bounce.TYPE_LIST')[$data['type']] }}
-                            @endif
-                        </td>
-                        <td>
-                            @if ($can_opt_view)
-                                {{-- アイコールIPかどうか --}}
-                                @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']]))
-                                    {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']] . '(' . $data['sub_type'] . ')' }}
-                                @endif
-                            @else
-                                @if (isset(config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']]))
-                                    {{ config('const.search_bounce.SUB_TYPE_LIST')[$data['sub_type']] }}
-                                @endif
-                            @endif
-                        </td>
-                        <td>
-                            @isset($data['simple_error_flag'])
-                                {{ config('const.search_bounce.SIMPLE_ERROR_LIST')[$data['simple_error_flag'] === true ? config('const.search_bounce.SIMPLE_ERROR_PAUSE') : config('const.search_bounce.SIMPLE_ERROR_BLOCK')] }}
-                            @endisset
-                        </td>
-
-                        @if ($manage_auth_flag || $bounce_delete_flag)
-                            <td>
-                                @if ($bulk_delete_count > 0)
-                                    {{-- 一括削除実行中 --}}
-                                    <button class="btn btn-block bg-gradient-danger btn-xs" disabled>
-                                        削除
-                                    </button>
-                                @else
-                                    <button class="btn btn-block bg-gradient-danger btn-xs"
-                                        onclick="getDetail('/search_bounce/{{ $client_code }}/{{ $data['_id'] }}')">
-                                        削除
-                                    </button>
-                                @endif
-                            </td>
-                        @endif
-
-                    </tr>
-                @endforeach
+                {{-- DataTableで動的に生成されるため、静的なforeachループは削除 --}}
             </tbody>
         </table>
-
-        <div class="d-flex justify-content-between align-items-center">
-            <!-- 左側のコンテンツ -->
-            <div class="d-flex align-items-center">
-                <div class="d-flex align-items-center mr-4">
-                    <span class="text-black-50 mr-2">
-                        表示件数
-                    </span>
-                    <div>
-                        {{ Form::select(null, $display_count_list, old('display_count', $display_count_id), ['class' => 'form-control display_count' , 'form' => 'search_bounce_form']) }}
-                    </div>
-                </div>
-
-                <div class="d-flex align-items-center mr-4">
-                    <span class="text-black-50">
-                        検索結果
-                    </span>
-                    <span class="font-weight-bold mx-1">
-                        @if(session()->has('fatal_error'))
-                            0
-                        @else
-                            {{ number_format($bounce_data_list->total()) }}
-                        @endif
-                    </span>
-                    <span class="text-black-50">
-                        件
-                    </span>
-                </div>
-            </div>
-
-            @if (!session()->has('fatal_error'))
-                @if ($bounce_data_list->hasPages())
-                    <!-- 右側のページネーション -->
-                    <div class="mt-3">
-                        {{ $bounce_data_list->links() }}
-                    </div>
-                @endif
-            @endif
-        </div>
     </div>
 @stop
 
 @section('js')
     <script src="{{ asset('js/modal.js') }}"></script>
+    <script src="{{ asset('js/search_bounce/search_bounce.js') }}"></script>
+    <script src="{{ asset('js/dataTable.js') }}"></script>
     <script>
-        window.addEventListener('load', function() {
-            // 「ステータス」項目の表示を変更
-            changeSubTypeSelDisplay("{{ $type }}");
-        });
 
         $(function() {
+            // 一括削除トーストのID保持用変数
+            let bulkDeleteToastId = null;
+            let bulkDeleteFlag = @json(($manage_auth_flag || $bounce_delete_flag));
+            let previousBulkDeleteCount = {{ $bulk_delete_count ?? 0 }};
+
             // 成功・エラーメッセージ表示
             @if (count($errors) > 0)
                 @foreach ($errors->all() as $error)
@@ -372,111 +210,135 @@
                 @endforeach
             @endif
             @if (session('message'))
-                // toastr.options = {
-                //     "timeOut": "5000",      // 通知の表示時間（ミリ秒）
-                // }
                 toastr.success('{{ session('message') }}');
             @endif
 
-            @if ($manage_auth_flag || $bounce_delete_flag)
-                @if ($bulk_delete_count > 0)
-                    toastr.options = {
-                        closeButton: true, // 閉じるボタンを有効にする
-                        timeOut: 0, // 自動で消えるタイマーを無効にする（0は無限）
-                        extendedTimeOut: 0 // ホバー時に追加されるタイムアウトも無効にする
-                    };
-                    toastr.info('<h5>現在、一括削除中です。（残り：' +
-                        '{{ number_format($bulk_delete_count) }}' + '件）</h5>完了するまで次の「一括削除 / 削除」は使用できません。');
-                @endif
-            @endif
+            // 一括削除トースト表示関数
+            function showBulkDeleteToast(count) {
+                // 既存のトーストがあれば閉じる
+                if (bulkDeleteToastId) {
+                    toastr.clear(bulkDeleteToastId);
+                }
 
-            $("#send_date_from").on("change.datetimepicker", function(e) {
-                $('#send_date_to').datetimepicker('minDate', e.date);
-            });
-            $("#send_date_to").on("change.datetimepicker", function(e) {
-                $('#send_date_from').datetimepicker('maxDate', e.date);
-            });
+                toastr.options = {
+                    closeButton: true,
+                    timeOut: 0,
+                    extendedTimeOut: 0,
+                    preventDuplicates: false
+                };
 
-            // 「バウンスタイプ」項目選択変更時、「ステータス」項目の選択肢の内容を変更する
-            var oTypeSelectElement = document.querySelector("select[name=type]");
-            var sOldType = "";
-            oTypeSelectElement.addEventListener('change', function() {
-                var sType = oTypeSelectElement.value;
-                changeSubTypeSelDisplay(sType, sOldType);
-                sOldType = sType;
-            });
+                if (count > 0) {
+                    // 削除中トースト
+                    bulkDeleteToastId = toastr.info('<h5>現在、一括削除中です。（残り：' + count.toLocaleString() + '件）</h5>完了するまで次の「一括削除 / 削除」は使用できません。');
+                } else if (previousBulkDeleteCount > 0 && count === 0) {
+                    // 削除完了トースト（前回カウントが0より大きく、現在のカウントが0の場合のみ表示）
+                    toastr.options.timeOut = 3000; // 完了メッセージは3秒後に消える
+                    bulkDeleteToastId = toastr.success('一括削除が完了しました。');
+                }
 
-            // display_countのセレクト変更時にフォームを送信
-            $('.display_count').on('change', function() {
-                var selectedValue = $(this).val();
-                $('.display_count').not(this).val(selectedValue);
-                $('#search_bounce_form').submit();
-            });
-        });
-
-        //----------------------------------------------------------
-        //#概要     「バウンスタイプ」項目の選択に応じて「ステータス」項目の選択肢を変更する処理
-        //#ＩＮ     p_sType     ：「バウンスタイプ」項目の選択肢
-        //#　　     p_sOldType  ：「バウンスタイプ」項目の前の選択肢
-        //#ＯＵＴ   なし
-        //#戻り値   なし
-        //----------------------------------------------------------
-        function changeSubTypeSelDisplay(p_sType, p_sOldType) {
-            var sSubTypePermanentDisplay = "none";
-            var bSubTypePermanentDisabled = true;
-
-            var sSubTypeTransientDisplay = "none";
-            var bSubTypeTransientDisabled = true;
-
-            var sSubTypeUndeterminedDisplay = "none";
-            var bSubTypeUndeterminedDisabled = true;
-
-            var oSubTypePermanentElement = document.getElementById('sub_type_permanent');
-            var oSubTypeTransientElement = document.getElementById('sub_type_transient');
-            var oSubTypeUndeterminedElement = document.getElementById('sub_type_undetermined');
-
-            // 「バウンスタイプ」項目の選択肢に応じて、「ステータス」項目の選択肢を変更
-            switch (p_sType) {
-                case "Permanent":
-                    // 「恒久的エラー」の場合
-                    sSubTypePermanentDisplay = "";
-                    bSubTypePermanentDisabled = false;
-                    break;
-                case "Transient":
-                    // 「一時的エラー」の場合
-                    sSubTypeTransientDisplay = "";
-                    bSubTypeTransientDisabled = false;
-                    break;
-                case "Undetermined":
-                    // 「不明」の場合
-                    sSubTypeUndeterminedDisplay = "";
-                    bSubTypeUndeterminedDisabled = false;
-                    break;
-                default:
-                    // 「全て」の場合
-                    switch (p_sOldType) {
-                        case "Permanent":
-                            sSubTypePermanentDisplay = "";
-                            break;
-                        case "Transient":
-                            sSubTypeTransientDisplay = "";
-                            break;
-                        case "Undetermined":
-                            sSubTypeUndeterminedDisplay = "";
-                            break;
-                        default:
-                            sSubTypePermanentDisplay = "";
-                    }
+                // 現在のカウントを保存
+                previousBulkDeleteCount = count;
             }
 
-            $("#sub_type_permanent").css("display", sSubTypePermanentDisplay);
-            oSubTypePermanentElement.disabled = bSubTypePermanentDisabled;
+            // 初回読み込み時に一括削除データがある場合はトースト表示
+            if (previousBulkDeleteCount > 0) showBulkDeleteToast(previousBulkDeleteCount);
 
-            $("#sub_type_transient").css("display", sSubTypeTransientDisplay);
-            oSubTypeTransientElement.disabled = bSubTypeTransientDisabled;
+            // DataTableのオプション設定
+            const tableOptions = {
+                // 必須設定
+                ajaxUrl: "{{ route('search_bounce.data') }}",
+                columns: [
+                    {data: 'mail_address',name: 'mail_address'},
+                    {data: 'send_date',name: 'send_date'},
+                    {data: 'type',name: 'type'},
+                    {data: 'sub_type',name: 'sub_type'},
+                    {data: 'simple_error',name: 'simple_error'},
+                    {data: 'action',name: 'action',orderable: false}
+                ],
 
-            $("#sub_type_undetermined").css("display", sSubTypeUndeterminedDisplay);
-            oSubTypeUndeterminedElement.disabled = bSubTypeUndeterminedDisabled;
-        }
+                // 非同期通信時にdisabledにするボタンのID
+                searchButtonId: 'search-button',
+                csvButtonId: 'btn_csv',
+                @if(($manage_auth_flag || $bounce_delete_flag))bulkDeleteButtonId: 'bulk-delete-btn',@endif // 一括削除ボタンの権限がある場合のみ
+                // オプション設定
+                searchFormId: 'search_bounce_form',
+                order: [ // デフォルトでバウンス判定日時列を指定
+                    [{{ session()->get('sort_column_search_bounce_' . $client_code, config('const.search_bounce.BOUNCE_SEARCH_DATA_VIEW_ITEM_SORT.send_date')) }},
+                        '{{ session()->get('sort_order_search_bounce_' . $client_code, 'desc') }}'
+                    ]
+                ],
+                pageLength: {{ session()->get('search_bounce_display_count_' . $client_code, config('const.DISPLAY_RESULT_COUNT.1')) }},
+                // セッションに保存されたページ番号があれば、その値を指定
+                displayStart: {{ session()->get('search_bounce_page_num_' . $client_code, 1) - 1 }} *
+                    {{ session()->get('search_bounce_display_count_' . $client_code, config('const.DISPLAY_RESULT_COUNT.1')) }},
+                lengthMenu: [
+                    [
+                        // 表示件数の実際の値の配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $count)
+                            {{ $count }},
+                        @endforeach
+                    ],
+                    [
+                        // 表示用ラベルの配列
+                        @foreach (config('const.DISPLAY_RESULT_COUNT') as $key => $count)
+                            "{{ number_format($count) }}",
+                        @endforeach
+                    ]
+                ],
+                // 一括削除機能の設定
+                @if (!session()->has('fatal_error'))
+                    bulkDelete: {
+                        enabled: @json(($manage_auth_flag || $bounce_delete_flag) && $bulk_delete_count === 0),
+                        buttonId: '#bulk-delete-btn',
+                        url: '/search_bounce/modal_bulk_delete/{{ $client_code }}',
+                        postDetailFunction: postDetail // modal.jsのpostDetail関数を使用
+                    },
+                @endif
+                // 検索成功時のコールバック
+                onSearchSuccess: () => {
+                    $('#search_bounce_form_card .card-body').slideUp();
+                    $('#search_bounce_form_card').addClass('collapsed-card');
+                    $('#search_bounce_form_card .fa-minus').removeClass('fa-minus').addClass('fa-plus');
+                },
+
+                // 非同期通信完了後のカスタムイベント
+                onXhrSuccess: (table, options) => {
+                    // 一括削除データ数を確認し、一括削除ボタンのdisabledを切り替える
+                    const bulkDeleteCount = table.ajax.json().bulk_delete_count;
+
+                    // 前回と値が変わった場合のみ処理を実行
+                    if (previousBulkDeleteCount === bulkDeleteCount) {
+                        return; // 値に変化がなければ処理をスキップ
+                    }
+
+                    const bulkDeleteBtn = $('#bulk-delete-btn');
+
+                    if (bulkDeleteCount > 0) {
+                        bulkDeleteBtn.prop('disabled', true); // 一括削除ボタンを無効化
+                        showBulkDeleteToast(bulkDeleteCount); // トースト表示を更新
+                    } else {
+                        // 0件の場合の処理
+                        showBulkDeleteToast(bulkDeleteCount); // トースト表示を更新
+
+                            if (bulkDeleteFlag) {
+                                // 一括削除が有効な場合のみ、ボタンと削除イベントを有効化
+                                bulkDeleteBtn.prop('disabled', false); // 一括削除ボタンを有効化
+
+                            // bulkDeleteオプションの有効/無効を切り替え
+                            if (options.bulkDelete) {
+                                options.bulkDelete.enabled = true;
+                                bounceTable.setupBulkDeleteButton(); // datatable.jsの関数を実行
+                            }
+                        }
+                    }
+
+                    // 前回の値を更新
+                    previousBulkDeleteCount = bulkDeleteCount;
+                },
+            };
+
+            // カスタムDataTableの初期化
+            const bounceTable = new CustomDataTable('bounce_data_list', tableOptions);
+        });
     </script>
 @stop
