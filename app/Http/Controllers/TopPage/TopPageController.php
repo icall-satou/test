@@ -59,24 +59,24 @@ class TopPageController extends Controller
         // 緊急お知らせを取得
         $emergency_data = $this->emergency_announcement_repository->get($client_id);
         foreach ($emergency_data as $key => $item) {
-            // 改行を<br>タグに変換
-            $item->message = nl2br($item->message);
+            // 改行を<br>タグに変換 & スクリプトタグを削除
+            $item->message = nl2br(preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $item->message));
             $emergency_date[$key]['ins_date'] = $item['ins_date']->format('Y/m/d');
         }
 
         // 管理者通知を取得
         $client_data = $this->client_announcement_repository->get($client_id);
         foreach ($client_data as $key => $item) {
-            // 改行を<br>タグに変換
-            $item->message = nl2br($item->message);
+            // 改行を<br>タグに変換 & スクリプトタグを削除
+            $item->message = nl2br(preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $item->message));
             $client_date[$key]['ins_date'] = $item['ins_date']->format('Y/m/d');
         }
 
         // お知らせを取得
         $announcement_data = $this->announcement_repository->all();
         foreach ($announcement_data as $key => $item) {
-            // 改行を<br>タグに変換
-            $item->message = nl2br($item->message);
+            // 改行を<br>タグに変換 & スクリプトタグを削除
+            $item->message = nl2br(preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $item->message));
             $announce_date[$key]['ins_date'] = $item['ins_date']->format('Y/m/d');
         }
 

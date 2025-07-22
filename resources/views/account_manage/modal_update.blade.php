@@ -55,6 +55,20 @@
 
         <div class="form-group row mb-3">
             <div class="col-4">
+                {{ Form::label('modal_additional_mail_addresses', '追加通知先アドレス', ['class' => 'col-form-label font-weight-normal']) }}
+            </div>
+            <div class="col-8">
+                <x-dynamic-input
+                    fieldName="modal_additional_mail_addresses"
+                    :values="old('modal_additional_mail_addresses', $additional_mail_addresses_array ?? [''])"
+                    placeholder=""
+                    :maxItems="config('const.account_manage.ADD_MAIL_ADDRESS_MAX_COUNT')"
+                />
+            </div>
+        </div>
+
+        <div class="form-group row mb-3">
+            <div class="col-4">
                 {{ Form::label('modal_password', 'パスワード', ['class' => 'col-form-label font-weight-normal']) }}
             </div>
             <div class="col-8">

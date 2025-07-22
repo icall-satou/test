@@ -1,0 +1,39 @@
+--------------------------------------------------------------------------------
+	#2586_【プラス管理画面】連絡事項・通知にて記載した内容をメール通知_手順書
+--------------------------------------------------------------------------------
+
+手順1 : テーブル追加・ファイル実装
+手順1-1 : SQL実行
+同階層のsqlファイルを順に実行。
+
+手順1-2 : ファイル実装
+以下コマンドを worker権限 で順に実行。
+------------------------
+# ディレクトリ移動
+cd /var/icall/ipax-admin-system/
+
+# 不要ファイルを削除
+git checkout .
+git clean -fd
+
+# 実装
+git pull
+------------------------
+
+手順1-3 : 以上で終了です。
+
+
+手順2 : crontab設定
+手順2-1 : /etc/crontab に以下を追加（変更保存時、自動でcronがRELOAD想定）
+--------------------------------
+#/home/notice/Maildir/new　から curへファイルを移動(10分毎)
+*/10 * * * * notice php /var/icall/ipax-admin-system/artisan command:MoveBounceMailFiles 1>> /dev/null 2>&1
+
+#/home/notice/Maildir/cur/配下のファイルのみを7日残しで削除(毎日0時0分)
+0 0 * * * notice php /var/icall/ipax-admin-system/artisan command:DeleteBounceMailCurFiles 1>> /dev/null 2>&1
+
+--------------------------------
+※最後に改行がないと最後のタスクが実行されないため、注意してください！
+
+
+手順2-2 : 以上で終了です。

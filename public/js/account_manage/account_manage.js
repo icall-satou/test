@@ -14,8 +14,11 @@ $(function () {
  */
 function initializeMessages() {
     if (typeof errors !== 'undefined' && errors.length > 0) {
+        // エラーメッセージの重複を除去
+        const uniqueErrors = [...new Set(errors)]; // Setを使用して重複を除去できる配列を作成、...は配列を展開して新しい配列を作成
+
         // エラーメッセージを逆順に表示
-        errors.reverse().forEach(function (error) {
+        uniqueErrors.reverse().forEach(function (error) {
             toastr.error(error);
         });
         // アカウント登録フォームを展開
@@ -109,6 +112,7 @@ function updateAccountList(clientId) {
         row.append($('<td style="word-break: break-word;"></td>').text(clientList[account.client_id] || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(account.name || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(account.email || ''));
+        row.append($('<td style="word-break: break-word;"></td>').text(account.additional_mail_addresses || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(account.password || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(roleSelectList[account.role] || ''));
         row.append($('<td style="word-break: break-word;"></td>').html(account.memo || ''));
@@ -150,6 +154,10 @@ function handleModalUpdate(event) {
                 // ツールチップのイベントをクリア
                 $('#modal_update_form input, #modal_update_form select, #modal_update_form textarea').off('mouseover mouseout');
 
+                // 配列フィールドのエラーを統合し、トーストメッセージを収集
+                const processedFields = new Set();
+                const toastMessages = [];
+
                 // エラー項目分ループ
                 Object.keys(errors).forEach(field => {
                     const inputField = $('#' + field);
@@ -163,8 +171,19 @@ function handleModalUpdate(event) {
                         hideTooltip();
                     });
 
-                    // トーストを表示
-                    toastr.error(errors[field][0]);
+                    // 配列フィールドの場合は基底フィールド名を取得
+                    const baseFieldName = field.replace(/\.\d+$/, '');
+
+                    // まだ処理していないフィールド（配列の場合は基底フィールド名）の場合のみトーストメッセージに追加
+                    if (!processedFields.has(baseFieldName)) {
+                        toastMessages.push(errors[field][0]);
+                        processedFields.add(baseFieldName);
+                    }
+                });
+
+                // トーストメッセージを逆順で表示
+                toastMessages.reverse().forEach(message => {
+                    toastr.error(message);
                 });
             } else {
                 toastr.error('エラーが発生しました。');

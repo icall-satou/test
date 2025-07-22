@@ -8,6 +8,15 @@ const ROLE_TYPE_DELETE = 'auth_delete';
 const ROLE_TYPE_DELETE_NAME = '削除';
 
 return [
+    // ログファイルの保存ディレクトリ
+    'LOG_FILE_DIR' => '/var/icall/ipax-admin-system/storage/logs/',
+    // ダッシュボードからの通知メール送信ログ
+    'LOG_FILE_DIR_NOTIFICATION_SELECT' => '/var/icall/ipax-admin-system/storage/logs/notification_select/',
+
+    // バウンスメールの受信ボックスディレクトリ
+    'BOUNCE_MAIL_BOX_NOW_DIR' => '/home/notice/Maildir/new/', // 未読ディレクトリ
+    'BOUNCE_MAIL_BOX_CUR_DIR' => '/home/notice/Maildir/cur/', // 既読ディレクトリ
+
     // 各商材定数
     // ※ 契約商材リストと一致している必要があり、要素はproduct_idとして管理する
     'CHECK+' => 1,
@@ -422,4 +431,24 @@ return [
 
     // タブのクッキー名
     'TAB_COOKIE_NAME' => 'tabs',
+
+
+    // 通知メール送信用アドレス
+    'NOTICE_MAIL_ADDRESS' => 'notice@ipax-admin.net',
+    // システム確認用アドレス
+    'SYSTEM_CHECK_MAIL_ADDRESS' => [
+        'relay@i-call.co.jp',
+    ],
+
+    // 通知メールの件名プレフィックス
+    'NOTICE_MAIL_SUBJECT_PREFIX' => '【プラス管理画面】【[INS_DATE]】',
+
+    // MoveBounceMailFiles のロケチャ文言
+    'MOVE_BOUNCE_MAIL_FILES_MESSAGE' => 'プラス管理画面で `[MAIL_ADDRESS]` 宛のメールを受信しました。 [対応手順](https://growi.kl.5963.tv/6870dfd34c937e4836e2f500)',
+
+    // DeleteBounceMailCurFiles の削除対象日数
+    'DELETE_BOUNCE_MAIL_CUR_FILES_DAYS' => 7,
+
+    // /var/icall/ipax-admin-system/storage/logs/ 配下のログファイルを削除する日数
+    'DELETE_LOG_FILES_DAYS' => 7,
 ];

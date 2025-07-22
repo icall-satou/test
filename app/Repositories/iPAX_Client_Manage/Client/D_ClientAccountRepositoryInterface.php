@@ -21,7 +21,7 @@ interface D_ClientAccountRepositoryInterface
     /**
      * 「顧客管理用」のデータを取得する
      * 「ClientAccount」「Client」「ClientCode」のデータを取得
-     * IDを指定しない場合は全てのデータを取得
+     * IDを指定しない場合は全てのデータを取得
      * @param int      $id            ID
      * @return object                 D_ClientAccount
      */
@@ -40,6 +40,13 @@ interface D_ClientAccountRepositoryInterface
      * @return object
      */
     public function getAccount($id);
+
+    /**
+     * 複数の指定アカウントの取得
+     * @param array $ids アカウントIDの配列
+     * @return object
+     */
+    public function getAccountsByIds(array $ids);
 
     /**
      * アカウント更新

@@ -31,6 +31,8 @@ class AccountStoreRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:50'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:ipax_client_manage.D_ClientAccount'],
+            'additional_mail_addresses' => ['nullable', 'array', 'max:' . config('const.account_manage.ADD_MAIL_ADDRESS_MAX_COUNT')], // 最大件数制限
+            'additional_mail_addresses.*' => ['nullable', 'string', 'email', 'max:255', 'distinct'], // 各メールアドレスのバリデーション（重複チェック含む）
             'password' => ['required', 'max:255', 'confirmed', 'min:8', 'regex:/^[\x21-\x7E]+$/'], // 半角英数字および記号のみ許可
             'client_id' => ['required', 'integer', 'exists:ipax_client_manage.M_Client'],
             'role' => ['required', 'integer', Rule::in(array_values(config("const.ROLE_LIST")))],
@@ -53,6 +55,10 @@ class AccountStoreRequest extends FormRequest
             'email.max' => 'メールアドレスは255文字以内で入力してください。',
             'email.unique' => 'メールアドレスは既に使用されています。',
             'email.*' => 'メールアドレスにエラーがあります。',
+            'additional_mail_addresses.max' => '追加通知先アドレスは' . config('const.account_manage.ADD_MAIL_ADDRESS_MAX_COUNT') . '件まで登録できます。',
+            'additional_mail_addresses.*.email' => '追加通知先アドレスの形式が不正です。',
+            'additional_mail_addresses.*.max' => '追加通知先アドレスは255文字以内で入力してください。',
+            'additional_mail_addresses.*.distinct' => '追加通知先アドレスに重複があります。',
             'password.required' => 'パスワードは必須です。',
             'password.max' => 'パスワードは255文字以内で入力してください。',
             'password.confirmed' => 'パスワードとパスワード確認が一致しません。',

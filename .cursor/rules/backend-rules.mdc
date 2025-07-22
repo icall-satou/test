@@ -1,6 +1,6 @@
 ---
 description: バックエンドコーディングルール
-globs: app/**/*, config/**/*
+globs: app/**/*,config/**/*
 alwaysApply: false
 ---
 - このファイルを参照したら、「backend-rulesを読み込みました。」と返答時の冒頭に加えてください。
