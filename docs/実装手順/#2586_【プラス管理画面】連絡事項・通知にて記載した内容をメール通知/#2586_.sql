@@ -11,7 +11,9 @@ CREATE TABLE [iPAX_Client_Manage].[dbo].[D_ClientAccountAddMailAddress] (
 );
 
 -- メールアドレス検索用インデックス（推奨）
-CREATE INDEX ON [iPAX_Client_Manage].[dbo].[D_ClientAccountAddMailAddress] ([mail_address]);
+CREATE INDEX IX_D_ClientAccountAddMailAddress_mail_address
+ON [iPAX_Client_Manage].[dbo].[D_ClientAccountAddMailAddress] ([mail_address]);
 
 -- 更新日時検索用インデックス（必要に応じて）
-CREATE INDEX ON [iPAX_Client_Manage].[dbo].[D_ClientAccountAddMailAddress] ([upd_date]);
+CREATE INDEX IX_D_ClientAccountAddMailAddress_upd_date
+ON [iPAX_Client_Manage].[dbo].[D_ClientAccountAddMailAddress] ([upd_date]);
