@@ -3,7 +3,7 @@
 ----------------------------------------------------------------------
 CREATE TABLE [iPAX_Client_Manage].[dbo].[D_ClientAccountAddMailAddress] (
     [id] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    [group_id] INT NOT NULL,
+    [account_id] INT NOT NULL,
     [mail_address] VARCHAR(255) NOT NULL DEFAULT '',
     [ins_date] DATETIME NOT NULL DEFAULT GETDATE(),
     [upd_date] DATETIME NOT NULL DEFAULT GETDATE(),
