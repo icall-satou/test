@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\BounceRateTotal;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BounceRateTotal\BounceRateTotalRequest;
 use App\Repositories\iPAX_Client_Manage\Client\M_ClientCodeRepositoryInterface;
 use App\Repositories\filter\SendCountRepository;
 use App\Repositories\filter\SesCarrierPermanentBouncesRepositoryInterface;
