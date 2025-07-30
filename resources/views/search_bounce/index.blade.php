@@ -122,45 +122,6 @@
                 </div>
                 {{ Form::close() }}
             </div>
-
-            <div class="col-12 col-xl-4 p-0 pl-xl-3">
-                <div class="card">
-                    <div class="card-header">
-                        <div class="card-title">
-                            直近24時間 バウンス率
-                        </div>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-3">
-                                <strong>時刻</strong>
-                            </div>
-                            <div class="col-9">
-                                {{ $yesterday->format('Y-m-d H:i:s') }} ～ {{ $now->format('Y-m-d H:i:s') }}
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-3">
-                                <strong>バウンス率</strong>
-                            </div>
-
-                            {{-- バウンス率の色を変更 --}}
-                            @php
-                                $warning =
-                                    (float) $bounce_rate > config('const.search_bounce.BOUNCE_RATE_WARNING') &&
-                                    (float) $bounce_rate <= config('const.search_bounce.BOUNCE_RATE_DANGER');
-                                $danger = (float) $bounce_rate > config('const.search_bounce.BOUNCE_RATE_DANGER');
-                            @endphp
-
-                            <div
-                                class="col-9 @if ($warning) bg-warning @elseif ($danger) bg-danger @endif">
-                                {{ $bounce_rate }}%
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 

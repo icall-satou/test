@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SettingOpt\SettingOptRequest;
 use App\Http\Requests\SettingOpt\SettingOptUpdateRequest;
 use App\Repositories\filter\OptSettingRepositoryInterface;
+use App\Repositories\filter\TransferSendSettingRepositoryInterface;
 use App\Repositories\filter\OptSettingSesDomainRepositoryInterface;
 use App\Repositories\filter\OptSettingSesDomainListRepositoryInterface;
 use App\Libs\CommonStringClass;
@@ -16,15 +17,18 @@ use Illuminate\Support\Facades\DB;
 class SettingOptController extends Controller
 {
     protected $optSetting_repository;
+    protected $transferSendSetting_repository;
     protected $optSettingSesDomain_repository;
     protected $optSettingSesDomainList_repository;
 
     public function __construct(
         OptSettingRepositoryInterface $optSetting_repository,
+        TransferSendSettingRepositoryInterface $transferSendSetting_repository,
         OptSettingSesDomainRepositoryInterface $optSettingSesDomain_repository,
         OptSettingSesDomainListRepositoryInterface $optSettingSesDomainList_repository
     ) {
         $this->optSetting_repository = $optSetting_repository;
+        $this->transferSendSetting_repository = $transferSendSetting_repository;
         $this->optSettingSesDomain_repository = $optSettingSesDomain_repository;
         $this->optSettingSesDomainList_repository = $optSettingSesDomainList_repository;
     }
@@ -55,8 +59,8 @@ class SettingOptController extends Controller
         // オプトアウト設定を取得
         $opt_setting = $this->optSetting_repository->getOptSetting($client_code);
 
-        // 転送機能の利用フラグ取得
-        $transfer_flag = $opt_setting["transfer_flag"] ?? false;
+        // 転送機能の利用フラグ取得（transfer_send_settingコレクションの全キャリアをチェック）
+        $transfer_flag = $this->transferSendSetting_repository->hasTransferFlag($client_code);
 
         // オプトアウト形式を取得
         $opt_out_method = $opt_setting["opt_out_method"];
@@ -189,7 +193,8 @@ class SettingOptController extends Controller
 
             // 顧客ID、顧客コードに合わせて新規DB接続
             $opt_setting_query = DB::connection($db_connection_name)->table('opt_setting');
-            $transfer_flag = $opt_setting_query->value('transfer_flag');
+            // 転送機能の利用フラグ取得（transfer_send_settingコレクションの全キャリアをチェック）
+            $transfer_flag = $this->transferSendSetting_repository->hasTransferFlag($client_code);
             // データ更新
             $opt_setting_query->update($update_data);
 

@@ -202,4 +202,105 @@ class SendCountRepository implements SendCountRepositoryInterface
 
         return $result_total;
     }
+
+    /**
+     * キャリアごとの直近24時間の送信数を取得する
+     *
+     * @param   int         $client_id      顧客ID
+     * @param   string      $client_code    顧客コード
+     * @param   int         $send_type      送信種別
+     * @return  array       $result_total   キャリアごとの直近24時間の送信数
+     */
+    public function aggregateDailySendData($client_id, $client_code, $send_type)
+    {
+        $collection_name = "";
+        $yesterday = Carbon::now()->subDay()->format('Ymd'); // 昨日の日付
+        $today = Carbon::now()->format('Ymd');              // 今日の日付
+        $carrier_collection = collect(config('const.CARRIER_LIST')); // キャリア一覧のコレクション
+        $include_aggregate_carrier_collection = collect(config('const.INCLUDE_AGGREGATE_CARRIER_LIST')); // 集計に加算するキャリア設定
+        $result_total = []; // キャリアごとの送信数を格納する配列
+
+        // 各キャリアの送信数を初期化
+        foreach ($carrier_collection as $carrier) {
+            $result_total[$carrier] = 0;
+        }
+        $result_total['other'] = 0; // その他のキャリア用
+
+        $db_connection_name = config('database.filter') . $client_id . "." . $client_code;
+
+        // 顧客ID、顧客コードに合わせてDB接続
+        $mongo_db = DB::connection($db_connection_name);
+
+        // 配信タイプによって接続するコレクションを変更する
+        if ($send_type === config('const.receive_total_opt.VIP_SEND_TYPE.NORMAL')) {
+            $collection_name = self::CONNECTION_BASE_NORMAL;
+        } elseif ($send_type === config('const.receive_total_opt.VIP_SEND_TYPE.VIP')) {
+            $collection_name = self::CONNECTION_BASE_SES;
+        }
+
+        // 24時間前の時刻（正確な日時）
+        $one_day_ago = Carbon::now()->subDay()->format('Y-m-d H:i:s');
+
+        // 昨日のデータを集計（24時間前以降のデータのみ）
+        $yesterday_cursor = $mongo_db->collection($collection_name . $yesterday)->raw(function ($collection) use ($one_day_ago) {
+            return $collection->aggregate([
+                [
+                    '$match' => [
+                        'ins_date' => ['$gte' => $one_day_ago]
+                    ]
+                ],
+                [
+                    '$group' => [
+                        '_id' => '$carrier',     // $carrier フィールドの値によってグループ化
+                        'count' => ['$sum' => 1] // 各グループのドキュメント数をカウント
+                    ]
+                ]
+            ]);
+        });
+
+        // 今日のデータを集計
+        $today_cursor = $mongo_db->collection($collection_name . $today)->raw(function ($collection) {
+            return $collection->aggregate([
+                ['$group' => [
+                    '_id' => '$carrier',     // $carrier フィールドの値によってグループ化
+                    'count' => ['$sum' => 1] // 各グループのドキュメント数をカウント
+                ]]
+            ]);
+        });
+
+        // 昨日のデータ処理
+        $result_total = $this->processAggregateData($result_total, $yesterday_cursor, $carrier_collection, $include_aggregate_carrier_collection);
+
+        // 今日のデータ処理
+        $result_total = $this->processAggregateData($result_total, $today_cursor, $carrier_collection, $include_aggregate_carrier_collection);
+
+        return $result_total;
+    }
+
+    /**
+     * 集計データを処理し、キャリアごとの集計を行う
+     *
+     * @param   array       $result_total                        集計結果を格納する配列
+     * @param   object      $cursor                              集計データのカーソル
+     * @param   Collection  $carrier_collection                  キャリア一覧のコレクション
+     * @param   Collection  $include_aggregate_carrier_collection 集計に加算するキャリア設定
+     * @return  array       $result_total                        更新された集計結果
+     */
+    private function processAggregateData($result_total, $cursor, $carrier_collection, $include_aggregate_carrier_collection)
+    {
+        foreach ($cursor as $object) {
+            if ($object->_id !== 'other' && $carrier_collection->contains($object->_id)) {
+                // 集計を表示するキャリアの場合
+                $result_total[$object->_id] += $object->count;
+            } elseif ($include_aggregate_carrier_collection->has($object->_id)) {
+                // 集計をまとめるキャリアの場合
+                $include_aggregate_carrier = $include_aggregate_carrier_collection->get($object->_id);
+                $result_total[$include_aggregate_carrier] += $object->count;
+            } else {
+                // 表示しないキャリアは「other」にまとめる
+                $result_total['other'] += $object->count;
+            }
+        }
+        return $result_total;
+    }
 }

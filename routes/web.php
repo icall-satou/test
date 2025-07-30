@@ -96,7 +96,7 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::post('/receive_total_opt', 'ReceiveTotalOpt\TotalOptController@index')->name('receive_total_opt.index');
             });
 
-            // 「バウンスデータ検索」画面
+            // 「エラー登録アドレス検索」画面
             Route::group(['page_name' => 'search_bounce'], function () {
                 Route::get('/search_bounce', 'SearchBounce\SearchBounceController@index')->name('search_bounce.index');
                 //Route::get('/search_bounce/{client_code}', 'SearchBounce\SearchBounceController@index')->name('search_bounce.show');
@@ -109,7 +109,18 @@ Route::group(['middleware' => 'auth'], function () {
                 Route::post('/search_bounce/data', 'SearchBounce\SearchBounceController@data')->name('search_bounce.data');
             });
 
-            // 「苦情データ検索」画面
+            // 「バウンス率集計」画面
+            Route::group(['page_name' => 'bounce_rate_total'], function () {
+                Route::get('/bounce_rate_total', 'BounceRateTotal\BounceRateTotalController@index')->name('bounce_rate_total.index');
+                Route::get('/bounce_rate_total/{client_code}/{search_type}/{search_date}', 'BounceRateTotal\BounceRateTotalController@index')->name('bounce_rate_total.index');
+                Route::post('/bounce_rate_total', 'BounceRateTotal\BounceRateTotalController@index')->name('bounce_rate_total.index');
+                // アイコールIPのみアクセス可
+                Route::middleware('check_adminip')->group(function () {
+                    Route::post('/bounce_rate_total/transfer/stop', 'BounceRateTotal\BounceRateTotalController@stopTransfer')->name('bounce_rate_total.stop_transfer');
+                });
+            });
+
+            // 「苦情アドレス検索」画面
             Route::group(['page_name' => 'search_complaint'], function () {
                 Route::get('/search_complaint', 'SearchComplaint\SearchComplaintController@index')->name('search_complaint.index');
                 Route::get('/search_complaint/{client_code}/{id}', 'SearchComplaint\SearchComplaintController@modalDelete')->name('search_complaint.modal.index');

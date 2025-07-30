@@ -192,6 +192,9 @@ return [
         'other' => '#7b68ee',
     ],
 
+    // 全キャリアのカラー
+    'ALL_CARRIER_COLOR' => '#FFD700',
+
     // 送信種別 （nameとconditionのキーは、送信種別ごとに一致させてください）
     // name : プルダウンや一覧表に表示される送信種別名
     // search_condition : 送信種別を判定する条件

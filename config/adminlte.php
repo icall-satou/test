@@ -283,12 +283,17 @@ return [
                     'can' => 'usage_opt',
                 ],
                 [
-                    'text' => 'バウンスデータ検索',
+                    'text' => 'エラー登録アドレス検索',
                     'url'  => 'search_bounce',
                     'can' => 'usage_opt',
                 ],
+                                [
+                    'text' => 'バウンス率集計',
+                    'url'  => 'bounce_rate_total',
+                    'can' => 'usage_opt',
+                ],
                 [
-                    'text' => '苦情データ検索',
+                    'text' => '苦情アドレス検索',
                     'url'  => 'search_complaint',
                     'can' => 'usage_opt',
                 ],
