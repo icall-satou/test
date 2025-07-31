@@ -1,5 +1,7 @@
 <?php
 
+// 2025/7/24 現在このファイルは使用されていません
+
 namespace App\Repositories\filter;
 
 use Illuminate\Support\Facades\DB;

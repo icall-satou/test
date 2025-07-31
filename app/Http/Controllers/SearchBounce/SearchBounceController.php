@@ -7,7 +7,6 @@ use App\Http\Requests\SearchBounce\SearchBounceRequest;
 use App\Http\Requests\SearchBounce\DeleteBounceRequest;
 use App\Http\Requests\SearchBounce\BulkDeleteBounceRequest;
 use App\Repositories\filter\BounceUsersRepositoryInterface;
-use App\Repositories\filter\SesStatisticsRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -17,7 +16,6 @@ use Illuminate\Support\Facades\Gate;
 class SearchBounceController extends Controller
 {
     protected $BounceUsers_repository;
-    protected $Ses_statistics_repository;
 
     const METHOD_MODE_GET = "GET";                  // GET送信
     const METHOD_MODE_POST = "POST";                // POST送信
@@ -25,10 +23,8 @@ class SearchBounceController extends Controller
 
     public function __construct(
         BounceUsersRepositoryInterface $BounceUsers_repository,
-        SesStatisticsRepositoryInterface $Ses_statistics_repository
     ) {
         $this->BounceUsers_repository = $BounceUsers_repository;
-        $this->Ses_statistics_repository = $Ses_statistics_repository;
     }
 
     /**
@@ -58,14 +54,6 @@ class SearchBounceController extends Controller
         // バウンスタイプ一覧リストに「全て」を追加してテンプレートにアサイン
         $type_list = collect(config('const.search_bounce.TYPE_LIST'))->prepend('全て', '');
 
-        // SESの統計に関する情報
-        $now = Carbon::now();
-        $yesterday = Carbon::now()->subDay();
-        $send_count = 0;   // 送信数
-        $bounce_count = 0; // バウンス数
-        $bounce_rate = "0.00";  // バウンス率
-        $decimal_point = 2; // 小数点以下の桁数
-
         // bounceデータ削除の権限を取得（ビューコンポーザーで未定義のため）
         $bounce_delete_flag = Gate::allows('delete_bounce', $client_code);
 
@@ -80,33 +68,9 @@ class SearchBounceController extends Controller
                 ->with('type', $type)
                 ->with('sub_type', $sub_type)
                 ->with('simple_error', $simple_error)
-                ->with('yesterday', $yesterday)
-                ->with('now', $now)
-                ->with('bounce_rate', $bounce_rate)
                 ->with('client_code', $client_code)
                 ->with('search_form_close_flag', $search_form_close_flag)
                 ->with('bounce_delete_flag', $bounce_delete_flag);
-        }
-
-        // SESの統計情報を取得
-        $ses_data = $this->Ses_statistics_repository->getSesStatistics($client_id, $client_code, self::INSTANCE_NAME);
-        $last_one_day = collect();
-
-        if (!empty($ses_data)) {
-            $ses_data = $ses_data['SendDataPoints'];
-
-            // 直近24時間のデータポイントをコレクションで取得
-            $last_one_day = collect($ses_data)->filter(function ($data_point) use ($yesterday) {
-                // 現在時刻から24時間以内のデータポイントを選択
-                // greaterThanOrEqualToは引数の日時よりも後の日時ならtrueを返す
-                return $data_point['Timestamp']->greaterThanOrEqualTo($yesterday);
-            });
-        }
-        // バウンス率を計算
-        $send_count = $last_one_day->sum('DeliveryAttempts');
-        $bounce_count = $last_one_day->sum('Bounces');
-        if ($send_count != 0) {
-            $bounce_rate = number_format(round($bounce_count / $send_count * 100, $decimal_point), $decimal_point);
         }
 
         // セッションキー
@@ -166,9 +130,6 @@ class SearchBounceController extends Controller
             'type_list',
             'simple_error',
             'client_code',
-            'now',
-            'yesterday',
-            'bounce_rate',
             'bulk_delete_count',
             'search_form_close_flag',
             'bounce_delete_flag'

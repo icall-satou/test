@@ -85,6 +85,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\filter\SesSendCountRepository::class
         );
         $this->app->bind(
+            \App\Repositories\filter\SesCarrierPermanentBouncesRepositoryInterface::class,
+            \App\Repositories\filter\SesCarrierPermanentBouncesRepository::class
+        );
+        $this->app->bind(
             \App\Repositories\filter\SendCountRepositoryInterface::class,
             \App\Repositories\filter\SendCountRepository::class
         );
@@ -99,6 +103,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             \App\Repositories\filter\OptSettingRepositoryInterface::class,
             \App\Repositories\filter\OptSettingRepository::class
+        );
+        $this->app->bind(
+            \App\Repositories\filter\TransferSendSettingRepositoryInterface::class,
+            \App\Repositories\filter\TransferSendSettingRepository::class
         );
         $this->app->bind(
             \App\Repositories\filter\OptSettingSesDomainRepositoryInterface::class,
