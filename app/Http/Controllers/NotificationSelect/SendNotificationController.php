@@ -53,7 +53,7 @@ class SendNotificationController extends Controller
             $system_check_addresses = config('const.SYSTEM_CHECK_MAIL_ADDRESS');
 
             // 件名は UTF-8 のまま送信（RFC 6532 対応クライアントを前提）
-            $encoded_subject = str_replace('[INS_DATE]', $ins_date, config('const.NOTICE_MAIL_SUBJECT_PREFIX')) . $subject;
+            $encoded_subject = $subject;
 
             // ヘッダー生成（HTML 専用）※Message-ID 以外は共通部分として保持
             $base_headers  = "From: {$from}\r\n";
