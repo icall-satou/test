@@ -112,7 +112,7 @@ function updateAccountList(clientId) {
         row.append($('<td style="word-break: break-word;"></td>').text(clientList[account.client_id] || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(account.name || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(account.email || ''));
-        row.append($('<td style="word-break: break-word;"></td>').text(account.additional_mail_addresses || ''));
+        row.append($('<td style="word-break: break-word;"></td>').html(account.additional_mail_addresses || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(account.password || ''));
         row.append($('<td style="word-break: break-word;"></td>').text(roleSelectList[account.role] || ''));
         row.append($('<td style="word-break: break-word;"></td>').html(account.memo || ''));
