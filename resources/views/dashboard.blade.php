@@ -149,16 +149,20 @@
                                             </div>
                                         </div>
                                         @can('manage_auth')
-                                            <div class="p-0 pl-2 card-tools" style="width: 160px;">
-                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/emergency-announcement/{{ $data->id }}")'>
-                                                    編集
-                                                </button>
-                                                <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn" value="{{ $data->id }}">
-                                                    通知
-                                                </button>
-                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
-                                                    削除
-                                                </button>
+                                            <div class="p-0 pl-2 card-tools" style="width: 100px;">
+                                                <div class="row">
+                                                    <div class="col">
+                                                    <button type="button" class="btn btn-dark btn-sm btn-edit mb-1" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/emergency-announcement/{{ $data->id }}")'>
+                                                        編集
+                                                    </button>
+                                                    <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn mb-1" value="{{ $data->id }}">
+                                                        通知
+                                                    </button>
+                                                    <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
+                                                        削除
+                                                    </button>
+                                                    </div>
+                                                </div>
                                             </div>
                                         @endcan
                                     </div>
@@ -181,17 +185,29 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="p-0 pl-2 card-tools" @can('manage_auth') style="width: 160px;" @endcan>
+                                        <div class="pl-2 card-tools" @can('manage_auth') style="width: 100px;" @endcan>
                                             @can('manage_auth')
-                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/announcement/{{ $data->id }}")'>
-                                                    編集
-                                                </button>
-                                                <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn" value="{{ $data->id }}">
-                                                    通知
-                                                </button>
-                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
-                                                    削除
-                                                </button>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <button type="button" class="btn btn-dark btn-sm btn-edit mb-1"
+                                                            value="{{ $data->id }}" data-toggle="modal"
+                                                            onclick='getDetail("/announcement/{{ $data->id }}")'>
+                                                            編集
+                                                        </button>
+
+                                                        <button type="button"
+                                                            class="btn btn-primary btn-sm btn-edit notify-btn mb-1"
+                                                            value="{{ $data->id }}">
+                                                            通知
+                                                        </button>
+
+                                                        <button type="button"
+                                                            class="btn btn-danger btn-sm action-btn delete-btn"
+                                                            value="{{ $data->id }}">
+                                                            削除
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             @endcan
                                             <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                                 <i class="fas fa-la fa-plus">
@@ -241,13 +257,17 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="p-0 pl-2 card-tools text-right" style="width: 120px;">
-                                            <button type="button" class="btn btn-dark btn-sm btn-edit" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/client-announcement/{{ $data->id }}")'>
-                                                編集
-                                            </button>
-                                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
-                                                削除
-                                            </button>
+                                        <div class="p-0 pl-2 card-tools text-center" style="width: 100px;">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <button type="button" class="btn btn-dark btn-sm btn-edit mb-1" value="{{ $data->id }}" data-toggle="modal" onclick='getDetail("/client-announcement/{{ $data->id }}")'>
+                                                        編集
+                                                    </button>
+                                                    <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="{{ $data->id }}">
+                                                        削除
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -580,25 +600,37 @@
                 switch (category_id) {
                     // 緊急連絡
                     case {{ config('const.dashboard.ANNOUNCE_TYPE.EMERGENCY') }}:
-                        message = $('textarea[name="emergency_message"]').val().replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
+                        message = $('textarea[name="emergency_message"]').val();
+                        if (message) {
+                            message = message.replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
+                            data.emergency_message = message;
+                        }
                         category_name = 'emergency-announcement';
-                        data.emergency_message = message;
                         break;
 
                         // 管理者通知
                     case {{ config('const.dashboard.ANNOUNCE_TYPE.CLIENT') }}:
-                        message = $('textarea[name="client_message"]').val().replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
+                        message = $('textarea[name="client_message"]').val();
+                        if (message) {
+                            message = message.replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
+                            data.client_message = message;
+                        }
                         category_name = 'client-announcement';
-                        data.client_message = message;
                         break;
 
                         // お知らせ
                     case {{ config('const.dashboard.ANNOUNCE_TYPE.ANNOUNCEMENT') }}:
-                        title = $('input[name="announcement_title"]').val().replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
-                        message = $('textarea[name="announcement_message"]').val().replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
+                        title = $('input[name="announcement_title"]').val();
+                        message = $('textarea[name="announcement_message"]').val();
+                        if (title) {
+                            title = title.replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
+                            data.announcement_title = title;
+                        }
+                        if (message) {
+                            message = message.replace(/<script\b[^>]*>(.*?)<\/script>/gi, '');
+                            data.announcement_message = message;
+                        }
                         category_name = 'announcement';
-                        data.announcement_title = title;
-                        data.announcement_message = message;
                         break;
 
                     default:
@@ -796,16 +828,20 @@
                                             </div>
                                         </div>
                                         @can('manage_auth')
-                                            <div class="p-0 pl-2 card-tools" style="width: 160px;">
-                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/emergency-announcement/${response.id}")'>
-                                                    編集
-                                                </button>
-                                                <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn" value="${response.id}">
-                                                    通知
-                                                </button>
-                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
-                                                    削除
-                                                </button>
+                                            <div class="p-0 pl-2 card-tools" style="width: 100px;">
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <button type="button" class="btn btn-dark btn-sm btn-edit mb-1" value="${response.id}" data-toggle="modal" onclick='getDetail("/emergency-announcement/${response.id}")'>
+                                                            編集
+                                                        </button>
+                                                        <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn mb-1" value="${response.id}">
+                                                            通知
+                                                        </button>
+                                                        <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
+                                                            削除
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             </div>
                                         @endcan
                                     </div>
@@ -839,17 +875,21 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="p-0 pl-2 card-tools" @can('manage_auth') style="width: 160px;" @endcan>
+                                        <div class="p-0 pl-2 card-tools" @can('manage_auth') style="width: 100px;" @endcan>
                                             @can('manage_auth')
-                                                <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/announcement/${response.id}")'>
-                                                    編集
-                                                </button>
-                                                <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn" value="${response.id}">
-                                                    通知
-                                                </button>
-                                                <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
-                                                    削除
-                                                </button>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <button type="button" class="btn btn-dark btn-sm btn-edit mb-1" value="${response.id}" data-toggle="modal" onclick='getDetail("/announcement/${response.id}")'>
+                                                            編集
+                                                        </button>
+                                                        <button type="button" class="btn btn-primary btn-sm btn-edit notify-btn mb-1" value="${response.id}">
+                                                            通知
+                                                        </button>
+                                                        <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
+                                                            削除
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             @endcan
                                             <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                                 <i class="fas fa-la fa-plus">
@@ -895,13 +935,17 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="p-0 pl-2 card-tools text-right" style="width: 120px;">
-                                            <button type="button" class="btn btn-dark btn-sm btn-edit" value="${response.id}" data-toggle="modal" onclick='getDetail("/client-announcement/${response.id}")'>
-                                                編集
-                                            </button>
-                                            <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
-                                                削除
-                                            </button>
+                                        <div class="p-0 pl-2 card-tools text-center" style="width: 100px;">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <button type="button" class="btn btn-dark btn-sm btn-edit mb-1" value="${response.id}" data-toggle="modal" onclick='getDetail("/client-announcement/${response.id}")'>
+                                                        編集
+                                                    </button>
+                                                    <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" value="${response.id}">
+                                                        削除
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

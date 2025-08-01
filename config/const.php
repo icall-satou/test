@@ -443,9 +443,6 @@ return [
         'relay@i-call.co.jp',
     ],
 
-    // 通知メールの件名プレフィックス
-    'NOTICE_MAIL_SUBJECT_PREFIX' => '【プラス管理画面】【[INS_DATE]】',
-
     // MoveBounceMailFiles のロケチャ文言
     'MOVE_BOUNCE_MAIL_FILES_MESSAGE' => 'プラス管理画面で `[MAIL_ADDRESS]` 宛のメールを受信しました。 [対応手順](https://growi.kl.5963.tv/6870dfd34c937e4836e2f500)',
 
