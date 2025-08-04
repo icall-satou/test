@@ -259,16 +259,6 @@ return [
                 'password' => 'sd4N2xiGGtSG9zQ',
                 'wan_ip' => '59.106.215.43',
             ],
-            // OPT+084:LUCKY（Delta）
-            'dm3' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.117',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'uTsYZwMx6aotwed',
-                'wan_ip' => '59.106.212.183',
-            ],
         ],
         //'filter81' => [
         //    'acl' => [
