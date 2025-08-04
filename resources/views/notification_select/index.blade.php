@@ -52,9 +52,9 @@
                                                     <span style="font-size: 1rem; word-break: break-all;"
                                                         id="content-title">{!! $display_title !!}</span>
                                                 </div>
-                                                <div class="card-tools">
-                                                    <button type="button" class="btn btn-dark btn-sm"
-                                                        id="editContentBtn">編集</button>
+                                                <div class="card-tools" style="width: 60px;">
+                                                    <button type="button" class="btn btn-dark"
+                                                        id="editContentBtn" style="padding: 5px 10px;">編集</button>
                                                 </div>
                                             </div>
                                             <div class="card-body" id="content-body"
