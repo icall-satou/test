@@ -439,18 +439,6 @@ return [
         //        'wan_ip' => '163.43.29.184',
         //    ],
         //],
-        'filter200' => [
-            // OPT+041:TMG
-            'tmg' => [
-                'driver' => 'mongodb',
-                'host' => '172.17.4.88',
-                'port' => '27017',
-                'database' => 'filter',
-                'username' => 'worker',
-                'password' => 'l8adRLf33HvnPId',
-                'wan_ip' => '59.106.220.94',
-            ],
-        ],
         'filter222' => [
             // OPT+092:G&D
             'gad' => [
