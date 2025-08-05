@@ -20,9 +20,12 @@
         {{ Form::textarea('client_message', $client_data['message'] ?? '', ['class' => 'form-control', 'rows' => 10, 'placeholder' => '5,000字以内で入力してください']) }}
 
         @if (isset($client_data['id']))
-            <button type="button" class="btn bg-gradient-dark btn-block col-3 mx-auto mt-4 update-btn" value="{{ $client_data['id'] ?? 0 }}">{{ $action }}</button>
+            <button type="button" class="btn bg-gradient-dark btn-block col-3 mx-auto mt-4 update-btn"
+            style="width: auto; min-width: 80px; white-space: nowrap; overflow: visible;"
+            value="{{ $client_data['id'] ?? 0 }}">{{ $action }}</button>
         @else
-            <button type="button" class="btn bg-gradient-dark btn-block col-3 mx-auto mt-4 store-btn">{{ $action }}</button>
+            <button type="button" class="btn bg-gradient-dark btn-block col-3 mx-auto mt-4 store-btn"
+            style="width: auto; min-width: 80px; white-space: nowrap; overflow: visible;">{{ $action }}</button>
         @endif
     </div>
 @stop
