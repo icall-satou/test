@@ -54,7 +54,7 @@
                                                 </div>
                                                 <div class="card-tools" style="width: 60px;">
                                                     <button type="button" class="btn btn-dark"
-                                                        id="editContentBtn" style="padding: 5px 10px;">編集</button>
+                                                        id="editContentBtn" style="white-space: nowrap;">編集</button>
                                                 </div>
                                             </div>
                                             <div class="card-body" id="content-body"
